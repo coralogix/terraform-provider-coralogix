@@ -3,7 +3,12 @@ package provider
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"testing"
+
+	cxsdkOpenapi "github.com/coralogix/coralogix-management-sdk/go/openapi/cxsdk"
+	teamGroups "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/team_groups_management_service"
+	"github.com/coralogix/terraform-provider-coralogix/internal/utils"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
@@ -30,55 +35,31 @@ func TestAccCoralogixResourceGroupAttachment(t *testing.T) {
 }
 
 func testCheckUserInGroup(s *terraform.State) error {
-	cs, err := testAccNewClientSet()
+	client, err := testAccTeamGroupsClient()
 	if err != nil {
 		return err
 	}
-	groupsClient := cs.Groups()
 	ctx := context.TODO()
 
-	var groupId, userId string
-	for _, rs := range s.RootModule().Resources {
-		if rs.Type == "coralogix_group" {
-			if rs.Primary.Attributes["display_name"] == "ReadOnlyUsers" {
-				groupId = rs.Primary.ID
-			}
-		}
-		if rs.Type == "coralogix_user" {
-			if rs.Primary.Attributes["user_name"] == userNameToAttach {
-				userId = rs.Primary.ID
-			}
-		}
-
-		if groupId != "" && userId != "" {
-			break
-		}
-	}
-
-	if groupId == "" {
-		return fmt.Errorf("group not found in state")
-	}
-	if userId == "" {
-		return fmt.Errorf("user not found in state")
-	}
-
-	groupResp, err := groupsClient.GetGroup(ctx, groupId)
+	groupId, userId, err := groupAndUserIDsFromState(s)
 	if err != nil {
-		return fmt.Errorf("error getting group: %w", err)
+		return err
 	}
-	if groupResp == nil {
-		return fmt.Errorf("group not found")
+
+	userIDs, err := testAccListGroupUserIDs(ctx, client, groupId)
+	if err != nil {
+		return err
 	}
 
 	memberFound := false
-	for _, member := range groupResp.Members {
-		if member.Value == userId {
+	for _, id := range userIDs {
+		if id == userId {
 			memberFound = true
 			break
 		}
 	}
 
-	membersBeforeRemove = len(groupResp.Members)
+	membersBeforeRemove = len(userIDs)
 
 	if !memberFound {
 		return fmt.Errorf("user not found in group")
@@ -88,13 +69,44 @@ func testCheckUserInGroup(s *terraform.State) error {
 }
 
 func testCheckUserWasRemovedFromGroup(s *terraform.State) error {
-	cs, err := testAccNewClientSet()
+	client, err := testAccTeamGroupsClient()
 	if err != nil {
 		return err
 	}
-	groupsClient := cs.Groups()
 	ctx := context.TODO()
 
+	groupId, userId, err := groupAndUserIDsFromState(s)
+	if err != nil {
+		return err
+	}
+
+	userIDs, err := testAccListGroupUserIDs(ctx, client, groupId)
+	if err != nil {
+		return err
+	}
+
+	for _, id := range userIDs {
+		if id == userId {
+			return fmt.Errorf("user still in group")
+		}
+	}
+
+	if membersBeforeRemove != len(userIDs)+1 {
+		return fmt.Errorf("accpected number of members to be %d, but got %d", membersBeforeRemove-1, len(userIDs))
+	}
+
+	return nil
+}
+
+func testAccTeamGroupsClient() (*teamGroups.TeamGroupsManagementServiceAPIService, error) {
+	cs, err := testAccNewClientSet()
+	if err != nil {
+		return nil, err
+	}
+	return cs.TeamGroups(), nil
+}
+
+func groupAndUserIDsFromState(s *terraform.State) (string, string, error) {
 	var groupId, userId string
 	for _, rs := range s.RootModule().Resources {
 		if rs.Type == "coralogix_group" {
@@ -114,32 +126,33 @@ func testCheckUserWasRemovedFromGroup(s *terraform.State) error {
 	}
 
 	if groupId == "" {
-		return fmt.Errorf("group not found in state")
+		return "", "", fmt.Errorf("group not found in state")
 	}
 	if userId == "" {
-		return fmt.Errorf("user not found in state")
+		return "", "", fmt.Errorf("user not found in state")
 	}
+	return groupId, userId, nil
+}
 
-	groupResp, err := groupsClient.GetGroup(ctx, groupId)
+func testAccListGroupUserIDs(ctx context.Context, client *teamGroups.TeamGroupsManagementServiceAPIService, groupID string) ([]string, error) {
+	id, err := strconv.ParseInt(groupID, 10, 64)
 	if err != nil {
-		return fmt.Errorf("error getting group: %w", err)
+		return nil, fmt.Errorf("invalid group ID %q: %w", groupID, err)
 	}
-	if groupResp == nil {
-		return fmt.Errorf("group not found")
+	resp, httpResp, err := client.GroupsMgmtServiceGetGroupUsers(ctx, id).Execute()
+	if err != nil {
+		return nil, fmt.Errorf("error getting group users: %s", utils.FormatOpenAPIErrors(cxsdkOpenapi.NewAPIError(httpResp, err), "Read", nil))
 	}
-
-	for _, member := range groupResp.Members {
-		if member.Value == userId {
-			return fmt.Errorf("user still in group")
+	if resp == nil {
+		return nil, fmt.Errorf("group users not found")
+	}
+	var userIDs []string
+	for _, user := range resp.Users {
+		if user.UserId != "" {
+			userIDs = append(userIDs, user.UserId)
 		}
 	}
-
-	// check if only one member was removed
-	if membersBeforeRemove != len(groupResp.Members)+1 {
-		return fmt.Errorf("accpected number of members to be %d, but got %d", membersBeforeRemove-1, len(groupResp.Members))
-	}
-
-	return nil
+	return userIDs, nil
 }
 
 func testAccCoralogixResourceGroupAttachment(userName string) string {

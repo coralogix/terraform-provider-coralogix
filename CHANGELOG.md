@@ -1,5 +1,14 @@
 # Unreleased
 
+#### resource/coralogix_group
+- CHORE: Use the public Team Groups API instead of SCIM. Terraform attributes are unchanged.
+
+#### data-source/coralogix_group
+- CHORE: Use the public Team Groups API instead of SCIM. Terraform attributes are unchanged.
+
+#### resource/coralogix_group_attachment
+- CHORE: Use the public Team Groups API instead of SCIM. Terraform attributes are unchanged.
+
 #### resource/coralogix_saved_pathway
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
 
