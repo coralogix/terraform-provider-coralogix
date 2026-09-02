@@ -38,6 +38,7 @@ env:
   GLOBAL_ROUTER_MIGRATION_ACC_PATTERN: &global_router_migration_acc_pattern '^TestAccCoralogixResourceGlobalRouterMigration$'
   # Every generated resource has a test whose name ends in GeneratedUpgrade. One shard runs them all.
   GENERATED_UPGRADE_ACC_PATTERN: &generated_upgrade_acc_pattern 'GeneratedUpgrade$'
+<<<<<<< HEAD
   # These tests mutate the singleton IP access setting. Keep them in one serial shard.
   IP_ACCESS_ACC_PATTERN: &ip_access_acc_pattern '^Test(AccCoralogixDataSourceIpAccess|IpAccessResource|IpAccessGeneratedLiveAcceptance|AccCoralogixResourceIpAccessGenerated)$'
   # The settings test switches Product Analytics on and off for the whole team, and the funnel,
@@ -69,6 +70,9 @@ env:
   # The generated upgrade shard leaves out the tests that have a shard of their own, and the team
   # tests.
   GENERATED_UPGRADE_SKIP_PATTERN: &generated_upgrade_skip_pattern '^TestAccCoralogix(Resource|DataSource)(Resource)?Archive(Logs|Metrics|Retentions)|^TestAccCoralogix(Resource|DataSource)QuotaAllocation|^TestAccCoralogix(Resource|DataSource)(ParsingRules|RulesGroup)|^TestAccCoralogix(Resource|DataSource)(TCO|Tco)Policies|^TestAccCoralogix(Resource|DataSource)Team'
+=======
+  GROUP_MIGRATION_ACC_PATTERN: &group_migration_acc_pattern '^TestAccCoralogixResourceGroupMigration'
+>>>>>>> 911761d3 (Send group roles by name and keep GET names unchanged.)
   DASHBOARD_SHARD_STRUCTURED_LINE_AND_TABLE: &dashboard_shard_structured_line_and_table '^TestAccCoralogixResourceDashboardOpenAPIWidget(Logs|Metrics|Spans|DataPrime)Queries$/line-and-table$'
   DASHBOARD_SHARD_STRUCTURED_GAUGE_AND_BARS: &dashboard_shard_structured_gauge_and_bars '^TestAccCoralogixResourceDashboardOpenAPIWidget(Logs|Metrics|Spans|DataPrime)Queries$/gauge-and-bars$'
   DASHBOARD_SHARD_STRUCTURED_HORIZONTAL_AND_HEXAGON: &dashboard_shard_structured_horizontal_and_hexagon '^TestAccCoralogixResourceDashboardOpenAPIWidget(Logs|Metrics|Spans|DataPrime)Queries$/horizontal-and-hexagon$'
@@ -670,6 +674,7 @@ jobs:
             procs: 1
           - shard: generated-upgrade
             pattern: *generated_upgrade_acc_pattern
+<<<<<<< HEAD
             skip: *generated_upgrade_skip_pattern
           - shard: quota-allocation-rule-set
             pattern: *quota_acc_pattern
@@ -691,6 +696,10 @@ jobs:
             pattern: *team_acc_pattern
             org_key: true
             paused: true
+=======
+          - shard: group-scim-v3.13.0
+            pattern: *group_migration_acc_pattern
+>>>>>>> 911761d3 (Send group roles by name and keep GET names unchanged.)
     runs-on: ubuntu-latest
     steps:
       # Skips the shard when its bucket did not change. A step-level check keeps the matrix
@@ -792,6 +801,7 @@ jobs:
           go-version-file: go.mod
       - name: List every test in every package
         run: |
+<<<<<<< HEAD
           set -euo pipefail
           mkdir -p listed-tests
           go test -ldflags "-X google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn" -list '.*' ./... \
@@ -890,6 +900,9 @@ jobs:
       - name: Fail if any acceptance job failed or was cancelled
         if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
         run: exit 1
+=======
+          bash .github/scripts/run-tests-with-summary.sh env CORALOGIX_DASHBOARD_MIGRATION_ACC=1 CORALOGIX_EVENTS2METRIC_MIGRATION_ACC=1 CORALOGIX_USER_MIGRATION_ACC=1 CORALOGIX_GROUP_MIGRATION_ACC=1 CORALOGIX_GLOBAL_ROUTER_MIGRATION_ACC=1 CORALOGIX_GENERATED_UPGRADE_ACC=1 TF_ACC=1 TF_ACC_PROVIDER_NAMESPACE=coralogix go test -ldflags "-X google.golang.org/protobuf/reflect/protoregistry.conflictPolicy=warn" ./internal/provider/... -run '${{ matrix.pattern }}' -v -count=1 -timeout 120m -parallel=3
+>>>>>>> 911761d3 (Send group roles by name and keep GET names unchanged.)
 
   notify-failure:
     name: Notify Slack on failure
