@@ -128,6 +128,16 @@ var defaultAttrs = map[string]attr.Value{
 {{- end}}
 }
 {{- end}}
+{{- if $.OmittedSetDefaults}}
+
+// omittedSetDefaults are the nested attributes of set items whose server default a response can
+// leave out, by path.
+var omittedSetDefaults = map[string]attr.Value{
+{{- range $.OmittedSetDefaults}}
+	{{printf "%q" .Path}}: {{.Value}},
+{{- end}}
+}
+{{- end}}
 {{- if $.DefaultObjects}}
 
 // defaultObjects are the objects that hold an attribute with a server default, by path.
@@ -473,7 +483,7 @@ func priorEmptySet(ctx context.Context, at string, v, prior types.Set, diags *di
 	for i, child := range elems {
 		out[i] = child
 		for j, twin := range priorElems {
-			if twin != nil && emptyNormal(at, child).Equal(emptyNormal(at, twin)) {
+			if twin != nil && {{if $.OmittedSetDefaults}}matchesPrior(at, child, twin){{else}}emptyNormal(at, child).Equal(emptyNormal(at, twin)){{end}} {
 				out[i] = priorEmpty(ctx, at, child, twin, diags)
 				priorElems[j] = nil
 				break
@@ -487,6 +497,56 @@ func priorEmptySet(ctx context.Context, at string, v, prior types.Set, diags *di
 	return value
 }
 
+{{if $.OmittedSetDefaults -}}
+// matchesPrior reports whether the API element v is the prior element p. They match when they are
+// equal in the normal form of emptyNormal. Two more values match: a value that is unknown in p matches
+// any value of v, because after Create or Update the prior is the plan, and the plan leaves the values
+// that the server fills in unknown; and the declared server default of a set item matches a missing
+// value, because a response can leave it out.
+func matchesPrior(at string, v, p attr.Value) bool {
+	if p.IsUnknown() {
+		return true
+	}
+	if d := omittedSetDefaults[at]; d != nil && (v.IsNull() && p.Equal(d) || p.IsNull() && v.Equal(d)) {
+		return true
+	}
+	if v.IsNull() || v.IsUnknown() || p.IsNull() {
+		return emptyNormal(at, v).Equal(emptyNormal(at, p))
+	}
+	switch v := v.(type) {
+	case types.Object:
+		if p, ok := p.(types.Object); ok {
+			priorAttrs := p.Attributes()
+			for name, child := range v.Attributes() {
+				if other, ok := priorAttrs[name]; !ok || !matchesPrior(at+"."+name, child, other) {
+					return false
+				}
+			}
+			return true
+		}
+	case types.List:
+		if p, ok := p.(types.List); ok && len(v.Elements()) == len(p.Elements()) {
+			for i, child := range v.Elements() {
+				if !matchesPrior(at, child, p.Elements()[i]) {
+					return false
+				}
+			}
+			return true
+		}
+	case types.Map:
+		if p, ok := p.(types.Map); ok && len(v.Elements()) == len(p.Elements()) {
+			for key, child := range v.Elements() {
+				if other, ok := p.Elements()[key]; !ok || !matchesPrior(at, child, other) {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return emptyNormal(at, v).Equal(emptyNormal(at, p))
+}
+
+{{end -}}
 // emptyNormal returns v with every empty value as null, at any depth, so that two values that differ
 // only in the form of an empty value are equal.
 func emptyNormal(at string, v attr.Value) attr.Value {

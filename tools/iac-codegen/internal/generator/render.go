@@ -103,7 +103,9 @@ func planEquality(data *tfResource, files map[string]string) error {
 	if !data.EqualityFile {
 		return nil
 	}
-	if data.PlanKeepsState && data.SetServerDefaults {
+	// An implicit zero default of a set item is read back as the zero value, so the step keeps the state
+	// for it as for any computed value. A declared default is refused: see the test of this refusal.
+	if data.PlanKeepsState && data.SetServerDefaults && data.DeclaredSetDefault() {
 		return fmt.Errorf("keepUnsetComputedState and the server default of an attribute inside a set of objects in one resource are not supported")
 	}
 	// ModifyPlan keeps the state in place of every unknown that the configuration does not set. A

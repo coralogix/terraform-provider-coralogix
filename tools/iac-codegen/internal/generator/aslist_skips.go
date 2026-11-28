@@ -12,8 +12,10 @@ import (
 
 // skipListArmFields skips the fields that the list arm of a typedArms.asList oneOf has next to its
 // list. The oneOf is shown as that list of strings, so a field that the API adds to the list arm has
-// no place in the schema: expand leaves it unset, and flatten drops it. A field that has a line in
-// the file, such as a skip line, keeps its line.
+// no place in the schema: expand leaves it unset, and flatten drops it. The shown list is the first
+// list of strings that the file does not skip, because the API adds new fields at the end. A later
+// list of strings is skipped like any other field. A field that has a line in the file, such as a
+// skip line, keeps its line.
 func skipListArmFields(doc *v3.Document, file *overrides.File) {
 	if file == nil || doc.Components == nil || doc.Components.Schemas == nil {
 		return
@@ -38,8 +40,8 @@ func skipListArmFields(doc *v3.Document, file *overrides.File) {
 }
 
 // listArmOthers returns the component of the list arm of the oneOf component, and the names of its
-// properties other than the list of strings that the file does not skip. It returns nothing for a
-// oneOf that has no one list arm.
+// properties other than the shown list of strings. It returns nothing for a oneOf that has no one
+// list arm.
 func listArmOthers(doc *v3.Document, file *overrides.File, oneOf string) (string, []string) {
 	proxy := doc.Components.Schemas.GetOrZero(oneOf)
 	if proxy == nil {
@@ -64,9 +66,10 @@ func listArmOthers(doc *v3.Document, file *overrides.File, oneOf string) (string
 		lists, rest := splitStringLists(armSchema)
 		// A list that the file skips is no list of the oneOf.
 		lists = slices.DeleteFunc(lists, func(n string) bool { return file.Types[component].Fields[n].Skip })
-		if len(lists) != 1 {
+		if len(lists) == 0 {
 			continue
 		}
+		rest = append(rest, lists[1:]...)
 		if armName != "" {
 			return "", nil // two list arms: the oneOf is no list and an empty arm
 		}

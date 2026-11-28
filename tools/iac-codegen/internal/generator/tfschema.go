@@ -2122,7 +2122,7 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 	if !f.Attrs.Required && (f.Attrs.Default == nil || *f.Attrs.Default != d) {
 		return nil
 	}
-	if err := checkSetItemDefault(p, f); err != nil {
+	if err := checkSetItemDefault(b.policy, p, f); err != nil {
 		return err
 	}
 	value, err := serverDefaultValueFor(f.Type, d, b.file, component, f.Name)
@@ -2132,13 +2132,21 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 	a.Computed = true
 	if countSetItems(p) > 1 {
 		// No modifier can address the item of a set within a set. The attribute is Optional and
-		// Computed: the request leaves an unknown value out, so the server stores the zero value,
-		// and the read returns it.
-		b.addDefaultPath(a, p, value, true)
+		// Computed: the request leaves an unknown value out, so the server stores its default
+		// (the zero value of a scalar without presence), and the read returns it.
+		b.addDefaultPath(a, p, value, f.Type.ImplicitDefault)
 		return nil
 	}
+	b.addDefaultModifier(a, p, f, value)
+	return nil
+}
+
+// addDefaultModifier gives the nested attribute a at p the server-default plan modifier, and records it as
+// one with a server default.
+func (b *tfBuilder) addDefaultModifier(a *tfAttr, p attrPath, f *model.Field, value string) {
+	inSet := slices.Contains(p, anySetItem)
 	modifier := "serverDefaultModifier{value: " + value + "}"
-	if slices.Contains(p, anySetItem) {
+	if inSet {
 		// The framework gives a plan modifier inside a set item the state of the item at the same
 		// index, which can be another item. Terraform proposes the value of the prior item that it
 		// paired with the configured one, so the modifier reads the plan instead.
@@ -2147,30 +2155,42 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 	}
 	a.Modifiers = append(a.Modifiers, modifier)
 	b.addDefaultPath(a, p, value, f.Type.ImplicitDefault)
-	return nil
+	if inSet && omitsSetItemDefault(f) {
+		b.defaultPaths[len(b.defaultPaths)-1].OmittedInSet = true
+	}
 }
 
 // addDefaultPath records the nested attribute a at p as one with a server default.
 func (b *tfBuilder) addDefaultPath(a *tfAttr, p attrPath, value string, implicit bool) {
-	b.defaultPaths = append(b.defaultPaths, defaultPath{Path: p.dotted(), Value: value, Implicit: implicit})
+	b.defaultPaths = append(b.defaultPaths, defaultPath{Path: p.dotted(), Value: value, Implicit: implicit, InSet: slices.Contains(p, anySetItem)})
 	if !containsString(b.defaultKinds, a.ValueKind) {
 		b.defaultKinds = append(b.defaultKinds, a.ValueKind)
 	}
 }
 
 // checkSetItemDefault rejects a server default that the plan modifier cannot keep inside a set.
-func checkSetItemDefault(p attrPath, f *model.Field) error {
+// A released resource has no refusal for a default inside a set: its flatten matches a set element that
+// the response returns without the default (see omitsSetItemDefault).
+func checkSetItemDefault(policy model.Policy, p attrPath, f *model.Field) error {
 	implicit := f.Type.ImplicitDefault && !f.Attrs.Required
-	if countSetItems(p) > 1 && !implicit {
+	// A new resource follows the contract. A field whose response declares the request default
+	// stores the default when the request omits it, and the response returns the stored value: no
+	// element needs a match. This holds for a field that tracks presence in the request and the
+	// response, and for an enum, whose zero value is never a valid choice. Another scalar can read
+	// back as its zero value, and a released resource may return an element without the default,
+	// so both keep the rules below.
+	tracked := f.Attrs.Presence && f.Create != nil && f.Create.Presence
+	returnsDefault := !policy.Existing && f.Attrs.Default != nil && (tracked || f.Type.Kind == model.Enum)
+	if countSetItems(p) > 1 && !implicit && !returnsDefault {
 		// The modifier asks whether the configuration sets the set that holds the field, and can
 		// address only the outermost set: the key of a set element is a planned value. A scalar
 		// without presence that the contract gives no default has no modifier (see nestedServerDefault).
 		return fmt.Errorf("%s: a nested server default inside a set within another set is unsupported", p.dotted())
 	}
-	if slices.Contains(p, anySetItem) && !f.Attrs.Required && !f.Type.ImplicitDefault {
-		// Flatten cannot match a set element that the API returns without the default to the
-		// configured element, so it could not keep the configured default. A response that
-		// requires the field always returns the stored value, so the element needs no match. A
+	if !policy.Existing && slices.Contains(p, anySetItem) && !f.Attrs.Required && !f.Type.ImplicitDefault && !returnsDefault {
+		// Flatten of a new resource cannot match a set element that the API returns without the
+		// default to the configured element, so it could not keep the configured default. A response
+		// that requires the field always returns the stored value, so the element needs no match. A
 		// scalar without presence that the contract gives no default is read back as its zero
 		// value, which is the default, so the element needs no match either.
 		return fmt.Errorf("%s: a nested server default inside a set is unsupported unless the response requires it", p.dotted())
@@ -2178,12 +2198,43 @@ func checkSetItemDefault(p attrPath, f *model.Field) error {
 	return nil
 }
 
+// omitsSetItemDefault reports whether the response may leave out the server default of f, a field of a
+// set item. The server stores the default when a request omits the field, but a response that does not
+// require the field can come without it, for example from an item that an older service version stored.
+// A configured default then differs from the item that the read returns, so the set match of flatten
+// must treat the declared default as equal to a missing value.
+func omitsSetItemDefault(f *model.Field) bool {
+	return !f.Attrs.Required && !f.Type.ImplicitDefault
+}
+
 // defaultPath is a nested attribute with a server default: its path in the form of
 // ComputedPaths, and the Go expression of the default. Implicit is true for the zero value of a
-// scalar without presence, which the contract does not declare.
+// scalar without presence, which the contract does not declare. OmittedInSet is true for a field of a
+// set item whose response can leave out the default (see omitsSetItemDefault).
 type defaultPath struct {
-	Path, Value string
-	Implicit    bool
+	Path, Value  string
+	Implicit     bool
+	OmittedInSet bool
+	// InSet is true for a field of a set item.
+	InSet bool
+}
+
+// DeclaredSetDefault reports whether a set item has a server default that the contract declares. A
+// scalar without presence has an implicit zero default and does not count.
+func (r *tfResource) DeclaredSetDefault() bool {
+	return slices.ContainsFunc(r.DefaultPaths, func(d defaultPath) bool { return d.InSet && !d.Implicit })
+}
+
+// OmittedSetDefaults are the nested attributes of set items with a server default that a response can
+// leave out.
+func (r *tfResource) OmittedSetDefaults() []defaultPath {
+	var out []defaultPath
+	for _, d := range r.DefaultPaths {
+		if d.OmittedInSet {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 // DefaultObjects are the paths of the objects that hold a nested attribute with a declared server

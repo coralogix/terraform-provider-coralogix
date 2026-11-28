@@ -1,0 +1,119 @@
+# A new resource (no behavior-overrides file) whose messages are written the way the API contract
+# writes them: an allOf wrapper of one $ref for a nested message, and a list that is a set. The rules
+# are a set of messages, and each rule holds a set of filters, which is a set within a set.
+openapi: 3.1.0
+info: {title: nested default, version: 1.0.0}
+paths:
+  /nested/v1/things:
+    post:
+      tags: [Nested Default Things Service]
+      operationId: NestedDefaultThingsService_CreateNestedDefaultThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Nested Default Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, x-coralogix-presence: true}
+                options:
+                  allOf:
+                    - $ref: '#/components/schemas/NestedOptions'
+                rules:
+                  type: array
+                  x-coralogix-collection: set
+                  items: {$ref: '#/components/schemas/NestedRule'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NestedDefaultThing'}
+  /nested/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Nested Default Things Service]
+      operationId: NestedDefaultThingsService_GetNestedDefaultThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NestedDefaultThing'}
+    put:
+      tags: [Nested Default Things Service]
+      operationId: NestedDefaultThingsService_ReplaceNestedDefaultThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Replace Nested Default Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, x-coralogix-presence: true}
+                options:
+                  allOf:
+                    - $ref: '#/components/schemas/NestedOptions'
+                rules:
+                  type: array
+                  x-coralogix-collection: set
+                  items: {$ref: '#/components/schemas/NestedRule'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NestedDefaultThing'}
+    delete:
+      tags: [Nested Default Things Service]
+      operationId: NestedDefaultThingsService_DeleteNestedDefaultThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteNestedDefaultThingResponse'}
+components:
+  schemas:
+    DeleteNestedDefaultThingResponse:
+      type: object
+    NestedDefaultThing:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, readOnly: true}
+        name: {type: string, minLength: 1, x-coralogix-presence: true}
+        options:
+          allOf:
+            - $ref: '#/components/schemas/NestedOptions'
+        rules:
+          type: array
+          x-coralogix-collection: set
+          items: {$ref: '#/components/schemas/NestedRule'}
+    NestedOptions:
+      type: object
+      properties:
+        label: {type: string, x-coralogix-presence: true}
+    NestedRule:
+      type: object
+      properties:
+        name: {type: string, x-coralogix-presence: true}
+        options:
+          allOf:
+            - $ref: '#/components/schemas/NestedOptions'
+        filters:
+          type: array
+          x-coralogix-collection: set
+          items: {$ref: '#/components/schemas/NestedFilter'}
+    NestedFilter:
+      type: object
+      properties:
+        field: {type: string, x-coralogix-presence: true}
+        options:
+          allOf:
+            - $ref: '#/components/schemas/NestedOptions'

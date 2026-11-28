@@ -48,6 +48,8 @@ func mapsKeys[V any](m map[string]V) func(yield func(string) bool) {
 
 // typedArms are the arms of the oneOf t, without its discriminator. An object with one oneOf group
 // that does not hold every field has the arms of the group, and its other fields are typedSiblings.
+// An object with no oneOf group has the fields that are messages without a oneOf of their own as
+// arms, and the other fields are typedSiblings (see armLike).
 func typedArms(t *model.Type) []*model.Field {
 	arms, _ := typedArmFields(t)
 	return arms
@@ -75,6 +77,27 @@ func typedArmFields(t *model.Type) (arms, siblings []*model.Field) {
 		default:
 			siblings = append(siblings, f)
 		}
+	}
+	if t.Kind == model.Object && len(t.Groups) == 0 {
+		return armLike(arms)
+	}
+	return arms, siblings
+}
+
+// armLike splits the fields of an object that has no oneOf group. The object still has a typedArms
+// line, so it has arms, but only a message without a oneOf of its own can be an arm. A field that
+// the API adds next to the arms, such as a text, a number, a list or a message with a oneOf, is a
+// sibling: a plain attribute. An object with no such arm keeps all its fields as arms.
+func armLike(fields []*model.Field) (arms, siblings []*model.Field) {
+	for _, f := range fields {
+		if f.Type != nil && f.Type.Kind == model.Object && len(f.Type.Groups) == 0 {
+			arms = append(arms, f)
+		} else {
+			siblings = append(siblings, f)
+		}
+	}
+	if len(arms) == 0 {
+		return fields, nil
 	}
 	return arms, siblings
 }

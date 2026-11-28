@@ -34,14 +34,36 @@ const (
 	ProbeObjectField = "object-field"
 	// ProbeOneOfArm adds a new arm, a new message, to every oneOf that a message has.
 	ProbeOneOfArm = "oneof-arm"
+	// ProbeDefaultField adds two optional fields that the server defaults: a bool that defaults to true
+	// and a string that defaults to a text. Both track presence, as the contract rules need.
+	ProbeDefaultField = "default-field"
+	// ProbeCollectionField adds an optional list of strings and an optional map of strings.
+	ProbeCollectionField = "collection-field"
+	// ProbeNestedOneOf adds an optional field that holds a new message, and that message has a oneOf.
+	ProbeNestedOneOf = "nested-oneof"
+	// The next changes are the kinds of field that the real API added in the past months.
+	// ProbeEnumField adds a field of a new enum type, and one that also has a default.
+	ProbeEnumField = "enum-field"
+	// ProbeMessageList adds a list of a new message, and a set of it.
+	ProbeMessageList = "message-list"
+	// ProbeNumberField adds a double, an int64, and an int32 that has a default and bounds.
+	ProbeNumberField = "number-field"
+	// ProbeReadOnlyField adds read-only fields to the response message only: a string, a timestamp and an integer.
+	ProbeReadOnlyField = "readonly-field"
+	// ProbeConstrainedField adds a string with a pattern and length limits, and a deprecated string.
+	ProbeConstrainedField = "constrained-field"
+	// ProbeScalarList adds a list of enum values and a list of int64 with a minimum size.
+	ProbeScalarList = "scalar-list"
 )
 
 // defaultProbeParallel is the number of checks that run at once when the options do not say.
 const defaultProbeParallel = 1
 
-// ProbeShapeChanges are the changes that add a new message: a nested object and a oneOf arm. ProbeAll
-// tries them after ProbeChanges.
-var ProbeShapeChanges = []string{ProbeObjectField, ProbeOneOfArm}
+// ProbeShapeChanges are the changes that add a new message, a default or a collection: a nested object, a
+// oneOf arm, a server default, a list and a map, and a oneOf inside a new object. ProbeAll tries them after
+// ProbeChanges.
+var ProbeShapeChanges = []string{ProbeObjectField, ProbeOneOfArm, ProbeDefaultField, ProbeCollectionField, ProbeNestedOneOf,
+	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeScalarList}
 
 // ProbeChanges are the changes that Probe tries.
 var ProbeChanges = []string{ProbeStringField, ProbeBoolField, ProbeIntegerField, ProbeEnumValue}
@@ -304,6 +326,20 @@ func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) 
 				probeAddObjectField(schemas, component, index)
 			case ProbeOneOfArm:
 				probeAddOneOfArm(schemas, component, index)
+			case ProbeDefaultField:
+				probeAddFields(component, index, map[string]string{
+					"zzProbeDefaultBool":   "{type: boolean, default: true, x-coralogix-presence: true}",
+					"zzProbeDefaultString": "{type: string, default: zz-default, x-coralogix-presence: true}",
+				})
+			case ProbeCollectionField:
+				probeAddFields(component, index, map[string]string{
+					"zzProbeList": "{type: array, items: {type: string}}",
+					"zzProbeMap":  "{type: object, additionalProperties: {type: string}}",
+				})
+			case ProbeNestedOneOf:
+				probeAddNestedOneOf(schemas, component, index)
+			case ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeScalarList:
+				probeAddKindFields(schemas, component, index, change, name == group[0])
 			default:
 				probeAddField(component, change, fmt.Sprintf("zzProbe%d", index))
 			}
@@ -328,6 +364,43 @@ func probeAddField(component *yaml.Node, change, name string) {
 		return
 	}
 	properties.Content = append(properties.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: name}, value.Content[0])
+}
+
+// probeAddFields adds each field to the properties of the component. The name of a field ends with the
+// index of the group, so every group has its own names.
+func probeAddFields(component *yaml.Node, index int, fields map[string]string) {
+	properties := mapValue(component, "properties")
+	if properties == nil || properties.Kind != yaml.MappingNode {
+		return
+	}
+	names := make([]string, 0, len(fields))
+	for name := range fields {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if value := probeNode(fields[name]); value != nil {
+			properties.Content = append(properties.Content, probeScalar(fmt.Sprintf("%s%d", name, index)), value)
+		}
+	}
+}
+
+// probeAddNestedOneOf adds an optional field that holds a new message with a oneOf of two arms and the
+// entry that allows none, as the contract writes a oneOf. Every message of the group refers to the
+// one new message.
+func probeAddNestedOneOf(schemas, component *yaml.Node, index int) {
+	properties := mapValue(component, "properties")
+	if properties == nil || properties.Kind != yaml.MappingNode {
+		return
+	}
+	message := fmt.Sprintf("ZzProbeChoice%d", index)
+	if mapValue(schemas, message) == nil {
+		schemas.Content = append(schemas.Content, probeScalar(message), probeNode(
+			"{type: object, oneOf: [{required: [zzProbeLeft], type: object}, {required: [zzProbeRight], type: object},"+
+				" {type: object, not: {anyOf: [{required: [zzProbeLeft], type: object}, {required: [zzProbeRight], type: object}]}}],"+
+				" properties: {zzProbeLeft: {type: string}, zzProbeRight: {type: string}}}"))
+	}
+	properties.Content = append(properties.Content, probeScalar(fmt.Sprintf("zzProbeChoice%d", index)), probeRef(message))
 }
 
 func probeAddEnumValue(component *yaml.Node, index int) {
@@ -437,4 +510,62 @@ func probeUntested(paths []string) error {
 		Message:     "No config of the acceptance test sets " + strings.Join(probe, ", ") + ".",
 		Remediation: "Make the generated test set the new field, with no line in the acceptance file.",
 	}}}
+}
+
+// probeKindFields are the fields of the changes that add the kinds of field that the real API added. The
+// text is the schema of the field in the form of the contract. {enum} and {message} stand for a new enum
+// and a new message of the group. A field with responseOnly is added to the response message only.
+var probeKindFields = map[string][]struct {
+	name, schema string
+	responseOnly bool
+}{
+	ProbeEnumField: {
+		{"zzProbeEnum", "{allOf: [{$ref: '#/components/schemas/{enum}'}], description: Added by the probe.}", false},
+		{"zzProbeEnumDefault", "{allOf: [{$ref: '#/components/schemas/{enum}'}], default: ZZ_PROBE_ENUM_FIRST, description: Added by the probe.}", false},
+	},
+	ProbeMessageList: {
+		{"zzProbeMessageList", "{type: array, minItems: 0, maxItems: 10, items: {$ref: '#/components/schemas/{message}'}}", false},
+		{"zzProbeMessageSet", "{type: array, minItems: 0, maxItems: 10, x-coralogix-collection: set, items: {$ref: '#/components/schemas/{message}'}}", false},
+	},
+	ProbeNumberField: {
+		{"zzProbeDouble", "{type: number, format: double, minimum: 0, multipleOf: 0.5, x-coralogix-presence: true}", false},
+		{"zzProbeInt64", "{type: integer, format: int64, minimum: 1, maximum: 100, x-coralogix-presence: true}", false},
+		{"zzProbeBounded", "{type: integer, format: int32, default: 5, minimum: 1, maximum: 10, x-coralogix-presence: true}", false},
+	},
+	ProbeReadOnlyField: {
+		{"zzProbeReadString", "{type: string, readOnly: true, minLength: 1, maxLength: 64, x-coralogix-presence: true}", true},
+		{"zzProbeReadTime", "{type: string, format: date-time, readOnly: true, x-coralogix-presence: true}", true},
+		{"zzProbeReadInt", "{type: integer, format: int32, readOnly: true, minimum: 0, maximum: 1000}", true},
+	},
+	ProbeConstrainedField: {
+		{"zzProbeConstrained", "{type: string, minLength: 1, maxLength: 64, pattern: '^[a-z]+$', x-coralogix-presence: true}", false},
+		{"zzProbeDeprecated", "{type: string, deprecated: true, x-coralogix-presence: true}", false},
+	},
+	ProbeScalarList: {
+		{"zzProbeEnumList", "{type: array, minItems: 0, maxItems: 10, items: {$ref: '#/components/schemas/{enum}'}}", false},
+		{"zzProbeInt64List", "{type: array, minItems: 1, maxItems: 10, items: {type: integer, format: int64}}", false},
+	},
+}
+
+// probeAddKindFields adds the fields of the change to the component. The new enum and the new message are
+// added to the schemas once for the group. isResponse is true for the response message of the group.
+func probeAddKindFields(schemas, component *yaml.Node, index int, change string, isResponse bool) {
+	properties := mapValue(component, "properties")
+	if properties == nil || properties.Kind != yaml.MappingNode {
+		return
+	}
+	enum, message := fmt.Sprintf("ZzProbeEnum%d", index), probeNested(schemas, index)
+	if mapValue(schemas, enum) == nil {
+		schemas.Content = append(schemas.Content, probeScalar(enum), probeNode(
+			"{type: string, enum: [ZZ_PROBE_ENUM_UNSPECIFIED, ZZ_PROBE_ENUM_FIRST, ZZ_PROBE_ENUM_SECOND]}"))
+	}
+	for _, field := range probeKindFields[change] {
+		if field.responseOnly && !isResponse {
+			continue
+		}
+		text := strings.NewReplacer("{enum}", enum, "{message}", message).Replace(field.schema)
+		if value := probeNode(text); value != nil {
+			properties.Content = append(properties.Content, probeScalar(fmt.Sprintf("%s%d", field.name, index)), value)
+		}
+	}
 }

@@ -72,7 +72,62 @@ func TestProbeAllTriesTheNewMessageChanges(t *testing.T) {
 			t.Errorf("%s: %s %s", result.Change, result.Component, result.Problem)
 		}
 	}
-	if got := results[len(results)-1].Change; got != ProbeOneOfArm {
-		t.Errorf("last change = %s, want %s", got, ProbeOneOfArm)
+	if got := results[len(results)-1].Change; got != ProbeScalarList {
+		t.Errorf("last change = %s, want %s", got, ProbeScalarList)
+	}
+}
+
+// Each new change adds its fields to every message of the group. A change that adds nothing would pass
+// every resource, so this test counts the names in the changed contract.
+func TestProbeMutateAddsTheDefaultCollectionAndChoiceFields(t *testing.T) {
+	for change, names := range map[string][]string{
+		ProbeDefaultField:    {"zzProbeDefaultBool0:", "zzProbeDefaultString0:"},
+		ProbeCollectionField: {"zzProbeList0:", "zzProbeMap0:"},
+		ProbeNestedOneOf:     {"zzProbeChoice0:"},
+	} {
+		out, err := probeMutate([]byte(probeShapesContract), change, [][]string{{"Thing", "ThingCreate"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range names {
+			if got := bytes.Count(out, []byte(name)); got != 2 {
+				t.Errorf("%s: %s is in %d messages, want 2:\n%s", change, name, got, out)
+			}
+		}
+		if _, err := model.Load(out); err != nil {
+			t.Errorf("%s: the changed contract does not load: %v\n%s", change, err, out)
+		}
+	}
+}
+
+// Each kind of field of the real API is added to every message of the group. A read-only field goes
+// to the response message only.
+func TestProbeMutateAddsTheKindsOfTheRealAPI(t *testing.T) {
+	for change, names := range map[string][]string{
+		ProbeEnumField:        {"zzProbeEnum0:", "zzProbeEnumDefault0:"},
+		ProbeMessageList:      {"zzProbeMessageList0:", "zzProbeMessageSet0:"},
+		ProbeNumberField:      {"zzProbeDouble0:", "zzProbeInt64", "zzProbeBounded0:"},
+		ProbeConstrainedField: {"zzProbeConstrained0:", "zzProbeDeprecated0:"},
+		ProbeScalarList:       {"zzProbeEnumList0:", "zzProbeInt64List0:"},
+	} {
+		out, err := probeMutate([]byte(probeShapesContract), change, [][]string{{"Thing", "ThingCreate"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range names {
+			if got := bytes.Count(out, []byte(name)); got < 2 {
+				t.Errorf("%s: %s is in %d messages, want 2:\n%s", change, name, got, out)
+			}
+		}
+		if _, err := model.Load(out); err != nil {
+			t.Errorf("%s: the changed contract does not load: %v\n%s", change, err, out)
+		}
+	}
+	out, err := probeMutate([]byte(probeShapesContract), ProbeReadOnlyField, [][]string{{"Thing", "ThingCreate"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := bytes.Count(out, []byte("zzProbeReadString0:")); got != 1 {
+		t.Errorf("a read-only field is in %d messages, want only the response message:\n%s", got, out)
 	}
 }

@@ -1,0 +1,2 @@
+# The acceptance file of the group set thing with a default that the response omits.
+resource: GroupSetThing

@@ -138,7 +138,9 @@ func TestRequiredLineStatesAnEmptyStringOfASharedComponent(t *testing.T) {
 
 // Flatten cannot match a set element that the API returns without a nested default to the
 // configured element, so a nested server default inside a set is an error, unless the response
-// requires the field and so always returns the stored value. In a list it works.
+// requires the field and so always returns the stored value. In a list it works. A new resource
+// also works for an enum whose response declares the default: the stored default is returned (see
+// nested_default_test.go for the other cases).
 func TestNestedServerDefaultInsideASetIsAnError(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("testdata", "gadget.yaml"))
 	if err != nil {
@@ -149,7 +151,7 @@ func TestNestedServerDefaultInsideASetIsAnError(t *testing.T) {
 		set, outRequires bool
 		wantErr          bool
 	}{
-		{name: "set", set: true, wantErr: true},
+		{name: "set", set: true},
 		{name: "set whose response requires the default", set: true, outRequires: true},
 		{name: "list"},
 	} {
