@@ -131,3 +131,27 @@ if (cd "$repo" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>
   printf 'a line that no entry names must not be removed\n' >&2; exit 1
 fi
 grep -q -F 'edited' "$work/out"
+
+# A new generator version edits the version line of a golden versions.yaml: that passes. A golden versions.yaml
+# with another changed line fails.
+repo=$work/version-line
+new_repo "$repo"
+mkdir -p "$repo/tools/iac-codegen/internal/generator/testdata/golden/provider"
+printf '# header\nthing: v0.1.0-beta.1\n' >"$repo/tools/iac-codegen/internal/generator/testdata/golden/provider/versions.yaml"
+commit_all "$repo" versions
+base=$(git -C "$repo" rev-parse HEAD)
+printf 'package generator\n// code\n' >"$repo/tools/iac-codegen/internal/generator/generator.go"
+printf '# header\nthing: v0.1.0-beta.2\n' >"$repo/tools/iac-codegen/internal/generator/testdata/golden/provider/versions.yaml"
+commit_all "$repo" bump
+expect_ok "$repo" "$base" "a version line of a golden"
+
+repo=$work/version-file-other-line
+new_repo "$repo"
+mkdir -p "$repo/tools/iac-codegen/internal/generator/testdata/golden/provider"
+printf '# header\nthing: v0.1.0-beta.1\n' >"$repo/tools/iac-codegen/internal/generator/testdata/golden/provider/versions.yaml"
+commit_all "$repo" versions
+base=$(git -C "$repo" rev-parse HEAD)
+printf 'package generator\n// code\n' >"$repo/tools/iac-codegen/internal/generator/generator.go"
+printf '# other header\nthing: v0.1.0-beta.2\n' >"$repo/tools/iac-codegen/internal/generator/testdata/golden/provider/versions.yaml"
+commit_all "$repo" bump
+expect_fail "$repo" "$base" "another line of a golden versions.yaml" "versions.yaml"

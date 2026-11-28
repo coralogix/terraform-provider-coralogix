@@ -52,9 +52,21 @@ while IFS=$'\t' read -r added removed path; do
   fi
 done < <(git diff --numstat --no-renames "$base"...HEAD -- ':(glob)**/*_test.go')
 
+# A new generator version edits the version line of a golden versions.yaml. That file may change only in
+# its version lines: "<name>: v<semver>".
+only_version_lines() {
+  local line
+  while IFS= read -r line; do
+    [[ "$line" =~ ^[-+][a-z0-9_-]+:\ v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]] || return 1
+  done < <(git diff -U0 --no-renames "$base"...HEAD -- "$1" | grep -E '^[-+]' | grep -vE '^(---|\+\+\+)')
+}
+
 # Any file of a golden, test input, or acceptance input: no change, no delete.
 while read -r status path; do
   [[ -z "$path" ]] && continue
+  if [[ $status == M && $path == */golden/*/versions.yaml ]] && only_version_lines "$path"; then
+    continue
+  fi
   bad+="  $([[ $status == D ]] && echo deleted || echo changed) $path"$'\n'
 done < <(git diff --name-status --no-renames "$base"...HEAD -- \
   ':(glob)tools/iac-codegen/internal/**/testdata/**' \
