@@ -410,7 +410,7 @@ type convField struct {
 	Enum     bool
 	EnumZero string   // exact protobuf zero sentinel for enum conversion
 	EnumMap  *enumMap // set when the overrides state the Terraform values of the enum
-	// ReadEmptyAsNull: flatten reads an empty string, an empty list, or an object
+	// ReadEmptyAsNull: flatten reads an empty string, an empty list or map, or an object
 	// with no value, as null.
 	ReadEmptyAsNull bool
 	// ReadZeroAsNull: flatten reads the zero value of a string or a number as null. The
@@ -1348,6 +1348,12 @@ func checkEmptyError(cf *convField) error {
 	return nil
 }
 
+// readsEmptyAsNullResourceWide reports whether the resource-wide readEmptyAs: "null" applies to a
+// field of this conversion: a list or set of objects or strings, and a map of objects.
+func readsEmptyAsNullResourceWide(conv string) bool {
+	return conv == convObjects || conv == convStrings || conv == convObjectMap
+}
+
 // nestedEmptyReadsNull reports whether a list or set below the root reads an empty response as null.
 // The API does not tell an empty list from a missing one (proto3), and a value that is null in the
 // plan must read back as null, or apply fails with "Provider produced inconsistent result". A list
@@ -1359,7 +1365,7 @@ func (b *convBuilder) nestedEmptyReadsNull(cf *convField, component string) bool
 		return false
 	}
 	switch cf.Conv {
-	case convObjects, convStrings, convScalars, convTimes:
+	case convObjects, convStrings, convScalars, convTimes, convObjectMap:
 		return !cf.ReadEmptyAsNull && !cf.ReadNullAsEmpty && !cf.SendEmpty
 	}
 	return false
@@ -1379,10 +1385,11 @@ func checkReadEmptyAs(cf *convField) error {
 		return nil
 	}
 	if cf.Conv == convString || (cf.Conv == convObj && !cf.ObjectValue) || cf.Conv == convObjects || cf.Conv == convStrings ||
-		cf.Conv == convScalars || cf.Conv == convTimes || cf.Conv == convKeyedObjects || cf.Conv == convKeyedValues {
+		cf.Conv == convScalars || cf.Conv == convTimes || cf.Conv == convKeyedObjects || cf.Conv == convKeyedValues ||
+		cf.Conv == convObjectMap {
 		return nil
 	}
-	return fmt.Errorf("readEmptyAs: \"null\" is supported for a string, an object, a list or set of strings, numbers, bools, times or objects, and a keyedBy map, not for the %s field %s", cf.Conv, cf.TFName)
+	return fmt.Errorf("readEmptyAs: \"null\" is supported for a string, an object, a list or set of strings, numbers, bools, times or objects, a map of objects, and a keyedBy map, not for the %s field %s", cf.Conv, cf.TFName)
 }
 
 // ValueKind is the Terraform value kind of a string or number field, for example "Int32".
@@ -2000,7 +2007,7 @@ func (b *convBuilder) fieldAt(refPath, component, name string, t *model.Type, co
 		}
 		cf.Conv, cf.Split, cf.Collection = convSplit, sep, "Set"
 	}
-	if b.file != nil && b.file.ReadEmptyAs == "null" && (cf.Conv == convObjects || cf.Conv == convStrings) && !cf.ReadEmptyAsNull && !cf.ReadNullAsEmpty && !cf.SendEmpty {
+	if b.file != nil && b.file.ReadEmptyAs == "null" && readsEmptyAsNullResourceWide(cf.Conv) && !cf.ReadEmptyAsNull && !cf.ReadNullAsEmpty && !cf.SendEmpty {
 		cf.ReadEmptyAsNull = true
 	}
 	if format := durationOf(b.file, component, name); format != "" {
