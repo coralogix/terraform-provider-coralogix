@@ -177,7 +177,8 @@ func (s *accSynth) noteArm(a *tfAttr, key string) {
 
 // gain counts what the config sets new when it sets the attribute: the enum values below it that no
 // config has set, one per enum attribute. A fixed value of the acceptance file and a left out
-// attribute set nothing.
+// attribute set nothing. An arm that the file or the resource keeps out of the sweep, and an attribute
+// that no arm of a typedArms type has, are never set: what is below them gains nothing.
 func (s *accSynth) gain(a *tfAttr, key string) int {
 	if !s.include(a, key, accFull, false) {
 		return 0
@@ -185,25 +186,40 @@ func (s *accSynth) gain(a *tfAttr, key string) int {
 	if _, _, fixed := s.fileValue(key); fixed {
 		return 0
 	}
-	g := 0
-	if len(choices(a)) != 0 && (a.Kind == "String" || a.Kind == "List" || a.Kind == "Set") {
-		if _, ok := s.uncovered(a, key); ok {
-			g++
-		}
-	}
+	g := s.enumGain(a, key)
 	below := key
 	if a.Kind == "ListNested" || a.Kind == "SetNested" {
 		below = key + "[]"
 	}
 	taken := s.requiredArms(a.Attributes, below, accFull, false)
+	never := s.neverSetInArms(a.Attributes)
 	for _, c := range a.Attributes {
 		childKey := joinPath(below, c.Name)
+		if never[c.Name] || s.leftOutArm(c, taken) {
+			continue // no config sets it, so what is below it gains nothing
+		}
 		g += s.gain(c, childKey)
 		if !taken[c.OneOfGroup] && s.armToSweep(c, childKey) && !s.cov[s.armKey(c, childKey)] {
 			g += sweepArmWeight // an arm below that no config has set outweighs the enum values
 		}
 	}
-	return g
+	return g + s.foldGain(a.Attributes, below)
+}
+
+// enumGain is 1 when the attribute holds enum values that no config has set, else 0.
+func (s *accSynth) enumGain(a *tfAttr, key string) int {
+	if len(choices(a)) != 0 && (a.Kind == "String" || a.Kind == "List" || a.Kind == "Set") {
+		if _, ok := s.uncovered(a, key); ok {
+			return 1
+		}
+	}
+	return 0
+}
+
+// leftOutArm reports whether a is an optional arm of a oneOf group that no config sets: another arm of
+// the group is required, the file skips it, or the resource refuses it.
+func (s *accSynth) leftOutArm(a *tfAttr, taken map[string]bool) bool {
+	return a.OneOfGroup != "" && !a.Required && (taken[a.OneOfGroup] || s.skippedArm(a) || refused(a))
 }
 
 // armToSweep reports whether the sweep sets the attribute as an arm of a oneOf group: it is an arm
@@ -433,8 +449,12 @@ func (s *accSynth) leftOut(attrs []*tfAttr) error {
 func (s *accSynth) leftOutBelow(attrs []*tfAttr, key string) []string {
 	var lines []string
 	taken := s.requiredArms(attrs, key, accFull, false)
+	never := s.neverSetInArms(attrs)
 	for _, a := range attrs {
 		attrKey := joinPath(key, a.Name)
+		if never[a.Name] {
+			continue // no arm of the type sets it, so no config can set what is below it
+		}
 		if _, _, fixed := s.fileValue(attrKey); fixed || !s.include(a, attrKey, accFull, false) {
 			continue // the file writes the value and what is below it, or the config leaves it out
 		}
@@ -450,6 +470,31 @@ func (s *accSynth) leftOutBelow(attrs []*tfAttr, key string) []string {
 		lines = append(lines, s.leftOutInArms(a, attrKey)...)
 	}
 	return lines
+}
+
+// neverSetInArms returns the names of the merged attributes of a typedArms object that no arm of its
+// type sets in a config. A rule that wants exactly one of some attributes keeps the first, so the
+// others are in no config. What is below such an attribute is set by no config either, so it counts
+// for no gain: the sweep would pick the same arm for ever, hoping to reach it.
+func (s *accSynth) neverSetInArms(attrs []*tfAttr) map[string]bool {
+	i := slices.IndexFunc(attrs, func(a *tfAttr) bool { return a.Typed != nil })
+	if i < 0 {
+		return nil
+	}
+	typed := attrs[i]
+	reached := map[string]bool{}
+	for _, o := range choices(typed) {
+		if !s.skippedValue(typed, o) {
+			maps.Copy(reached, typed.Typed.fields(o.TF))
+		}
+	}
+	never := map[string]bool{}
+	for _, c := range typed.Typed.Attrs {
+		if !reached[c.Name] {
+			never[c.Name] = true
+		}
+	}
+	return never
 }
 
 // leftOutInArms describes what the sweep did not set in the arms of a typedArms attribute. The
