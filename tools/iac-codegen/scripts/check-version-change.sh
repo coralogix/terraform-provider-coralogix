@@ -57,6 +57,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# phase prints the seconds since the last phase, so a slow run shows which part is slow.
+phase_start=$(date +%s)
+phase() {
+  local now
+  now=$(date +%s)
+  printf 'check-version-change: %s took %ss\n' "$1" "$((now - phase_start))" >&2
+  phase_start=$now
+}
+
 old=${TFGEN_OLD:-}
 new=${TFGEN_NEW:-}
 if [[ -z "$old" ]]; then
@@ -69,12 +78,14 @@ if [[ -z "$new" ]]; then
   new=$work/tfgen-new
 fi
 
+phase "build of both generators"
 # Both binaries read the same input: a copy of HEAD each, so one cannot see the files of the other.
 for side in old new; do
   mkdir -p "$work/$side-tree" "$work/$side-out/components" "$work/$side-out/resources"
   git archive HEAD | tar -x -C "$work/$side-tree"
 done
 
+phase "copy of both trees"
 spec=${SPEC:-}
 if [[ -z "$spec" ]]; then
   go mod download
@@ -101,6 +112,7 @@ generate_old=$!
 generate_all new "$new" &
 generate_new=$!
 wait "$generate_old" "$generate_new"
+phase "generate of every resource"
 
 check() {
   local side=$1 binary=$2 file=$3
@@ -119,6 +131,7 @@ export old new spec work
 for overrides in internal/provider/generated/*/behavior-overrides.yaml; do
   printf '%s %s\n' "$(basename "$(dirname "$overrides")")" "$(awk '/^resource:/ { print $2; exit }' "$overrides")"
 done | xargs -P 4 -L1 bash -c 'check_resource "$0" "$1"'
+phase "check of every resource"
 
 components() {
   awk '
@@ -151,6 +164,7 @@ components_old=$!
 check_components new "$new" &
 components_new=$!
 wait "$components_old" "$components_new"
+phase "check of every component"
 
 # tfgen writes into internal and examples. A diff that cannot compare also counts as a difference.
 differences=""
