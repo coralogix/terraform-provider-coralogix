@@ -12,7 +12,7 @@
     {"path":"family.id","omit":"computed"},
     {"path":"family.lastActivatedAt","omit":"computed"},
     {"path":"family.preset","target":"family.preset"},
-    {"path":"family.preset.chartName","target":"family.preset.chart_name","absent":"zero","enum":{"CHART_NAME_OTEL_ECS_EC2":"chart_name_otel_ecs_ec2","CHART_NAME_OTEL_INTEGRATION":"chart_name_otel_integration","CHART_NAME_OTEL_LINUX_STANDALONE":"chart_name_otel_linux_standalone","CHART_NAME_OTEL_MACOS_STANDALONE":"chart_name_otel_macos_standalone","CHART_NAME_OTEL_WINDOWS_STANDALONE":"chart_name_otel_windows_standalone","CHART_NAME_UNSPECIFIED":"CHART_NAME_UNSPECIFIED"},"enumRefused":{"CHART_NAME_OPENTELEMETRY_COLLECTOR":"The provider does not accept this value."}},
+    {"path":"family.preset.chartName","target":"family.preset.chart_name","enum":{"CHART_NAME_OTEL_ECS_EC2":"chart_name_otel_ecs_ec2","CHART_NAME_OTEL_INTEGRATION":"chart_name_otel_integration","CHART_NAME_OTEL_LINUX_STANDALONE":"chart_name_otel_linux_standalone","CHART_NAME_OTEL_MACOS_STANDALONE":"chart_name_otel_macos_standalone","CHART_NAME_OTEL_WINDOWS_STANDALONE":"chart_name_otel_windows_standalone"},"enumRefused":{"CHART_NAME_OPENTELEMETRY_COLLECTOR":"The provider does not accept this value.","CHART_NAME_UNSPECIFIED":"The provider reads this value, but a configuration does not accept it."}},
     {"path":"family.preset.chartVersion","target":"family.preset.chart_version","absent":"zero"},
     {"path":"family.preset.collectorVersion","omit":"computed"},
     {"path":"family.preset.integrationVersion","target":"family.preset.integration_version","absent":"zero"},

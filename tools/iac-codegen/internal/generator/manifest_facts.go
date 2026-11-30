@@ -97,6 +97,9 @@ func (b *manifestBuilder) scalarFacts(e *manifest.Field, vt *model.Type, attr *t
 		e.Number = number
 	case model.Enum:
 		e.Enum, e.EnumRefused = enumFacts(cf, vt, isCollectionKind(wireKindOf(vt)) || cf.Collection != "")
+		if accepted, ok := enumValidatorValues(attr); ok {
+			e.Enum, e.EnumRefused = onlyAccepted(e.Enum, e.EnumRefused, accepted)
+		}
 	}
 	if cf.Equality != "" {
 		if cf.Equality != manifest.EqualityJSON && cf.Equality != manifest.EqualityYAML {
@@ -177,6 +180,32 @@ func enumFacts(cf *convField, vt *model.Type, inCollection bool) (map[string]*st
 		refused = nil
 	}
 	return enum, refused
+}
+
+// onlyAccepted moves each enum value that the validators of the attribute reject to the refused map.
+// A read can show the value, but Terraform rejects the configuration that a renderer would write
+// for it (for example the zero value, which an enumExceptZero line removes). A value that reads as
+// null stays: it is no configuration.
+func onlyAccepted(enum map[string]*string, refused map[string]string, accepted []string) (map[string]*string, map[string]string) {
+	out := make(map[string]*string, len(enum))
+	moved := map[string]string{}
+	for api, spelling := range enum {
+		if spelling != nil && !slices.Contains(accepted, *spelling) {
+			moved[api] = "The provider reads this value, but a configuration does not accept it."
+			continue
+		}
+		out[api] = spelling
+	}
+	if len(moved) == 0 {
+		return enum, refused
+	}
+	if refused == nil {
+		refused = map[string]string{}
+	}
+	for api, reason := range moved {
+		refused[api] = reason
+	}
+	return out, refused
 }
 
 // presenceFacts fills absent and default.

@@ -224,3 +224,22 @@ func TestEnumFactsRefuseARejectedValueThatReadsBack(t *testing.T) {
 		t.Errorf("the accepted value must keep its spelling, got %v", got)
 	}
 }
+
+// A value that the validators of the attribute reject is refused, also when a read shows it.
+func TestOnlyAcceptedRefusesWhatTheValidatorRejects(t *testing.T) {
+	spell := func(s string) *string { return &s }
+	enum := map[string]*string{"T_A": spell("a"), "T_B": spell("b"), "T_UNSPECIFIED": spell("T_UNSPECIFIED"), "T_NONE": nil}
+	got, refused := onlyAccepted(enum, nil, []string{"a", "b"})
+	if _, ok := got["T_UNSPECIFIED"]; ok || refused["T_UNSPECIFIED"] == "" {
+		t.Errorf("the rejected value must be refused: enum %v refused %v", got, refused)
+	}
+	if got["T_A"] == nil || got["T_B"] == nil {
+		t.Errorf("an accepted value must stay: %v", got)
+	}
+	if v, ok := got["T_NONE"]; !ok || v != nil {
+		t.Errorf("a value that reads as null must stay as it is: %v", got)
+	}
+	if same, none := onlyAccepted(enum, nil, []string{"a", "b", "T_UNSPECIFIED"}); len(same) != len(enum) || none != nil {
+		t.Errorf("with every value accepted nothing changes: %v %v", same, none)
+	}
+}

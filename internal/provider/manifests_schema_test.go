@@ -25,6 +25,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	resourceschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/coralogix/terraform-provider-coralogix/manifests"
 )
@@ -37,11 +39,12 @@ type manifestFile struct {
 		Name string `json:"name"`
 	} `json:"target"`
 	Fields []struct {
-		Path       string          `json:"path"`
-		Target     string          `json:"target"`
-		Omit       string          `json:"omit"`
-		Collection string          `json:"collection"`
-		Default    json.RawMessage `json:"default"`
+		Path       string             `json:"path"`
+		Target     string             `json:"target"`
+		Omit       string             `json:"omit"`
+		Collection string             `json:"collection"`
+		Default    json.RawMessage    `json:"default"`
+		Enum       map[string]*string `json:"enum"`
 		Secret     *struct {
 			StandIn string `json:"standIn"`
 		} `json:"secret"`
@@ -156,6 +159,7 @@ func TestManifestsMatchTheProviderSchema(t *testing.T) {
 				}
 				shown[strings.NewReplacer("[]", "", "{}", "").Replace(f.Target)] = true
 				checkShownField(t, schema, f.Path, f.Target, f.Collection, f.Default, f.Secret != nil)
+				checkEnumSpellings(t, schema, f.Path, f.Target, f.Enum)
 			}
 			// A required attribute that the manifest does not show gives a configuration that the
 			// provider rejects.
@@ -226,6 +230,33 @@ func checkDefault(t *testing.T, apiPath, target string, attr resourceschema.Attr
 		var got bool
 		if json.Unmarshal(def, &got) != nil || got != resp.PlanValue.ValueBool() {
 			t.Errorf("%s: the manifest default %s differs from the schema default %t of %s", apiPath, def, resp.PlanValue.ValueBool(), target)
+		}
+	}
+}
+
+// checkEnumSpellings runs each enum spelling of the manifest through the validators of the attribute:
+// a renderer writes the spelling, so Terraform must accept it. A value that a read shows but a
+// configuration rejects belongs in enumRefused.
+func checkEnumSpellings(t *testing.T, schema resourceschema.Schema, apiPath, target string, enum map[string]*string) {
+	t.Helper()
+	attr, ok := attributeAt(schema.Attributes, target)
+	if !ok {
+		return
+	}
+	str, ok := attr.(resourceschema.StringAttribute)
+	if !ok {
+		return
+	}
+	for api, spelling := range enum {
+		if spelling == nil {
+			continue
+		}
+		for _, v := range str.Validators {
+			var resp validator.StringResponse
+			v.ValidateString(context.Background(), validator.StringRequest{ConfigValue: types.StringValue(*spelling)}, &resp)
+			if resp.Diagnostics.HasError() {
+				t.Errorf("%s: the manifest spells %s as %q, and a validator of %s rejects it: %s", apiPath, api, *spelling, target, resp.Diagnostics)
+			}
 		}
 	}
 }
