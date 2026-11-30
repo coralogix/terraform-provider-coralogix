@@ -205,6 +205,11 @@ func checkContract(c *contract, options CheckOptions) error {
 		// Check has no SDK. As for every SDK symbol, it assumes that the SDK matches the contract.
 		return unneededDeleteOverrideError(validated)
 	}
+	// A resource that has a manifest must keep it valid when the contract changes. The check does
+	// not scan the handwritten hooks: it only finds a manifest that the generator builds wrongly.
+	if _, err := manifestFor(validated.resource, validated.refs, validated.overrides, nil); err != nil {
+		return eligibilityIssue("MANIFEST_INVALID", "manifest", err, "Fix the manifest builder: the manifest that it writes for this contract does not match the model.")
+	}
 	acc, err := readAcceptance(Options{Resource: options.Resource, AcceptancePath: options.AcceptancePath})
 	if err != nil {
 		return err
@@ -281,6 +286,12 @@ func generateFromInput(options Options, input source.Input, loadDir string) erro
 		if extras, err = providerFiles(options, input.ModuleRoot, input.Module, validated.overrides == nil, tfName(validated.resource.Name), files); err != nil {
 			return err
 		}
+		// The manifest goes before the registry, which stays last.
+		manifestExtra, err := manifestProviderFile(input.ModuleRoot, filepath.Base(output), validated)
+		if err != nil {
+			return err
+		}
+		extras = slices.Insert(extras, len(extras)-1, manifestExtra)
 	}
 	delete(files, exampleKey)
 	delete(files, importKey)
@@ -490,6 +501,11 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	if file != nil {
 		if refs, err = showSDKNames(doc, refs, file); err != nil {
 			return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName, err, "Fix the show line of the dataSource section.")
+		}
+	}
+	if file != nil {
+		if refs, err = dropSDKNames(doc, refs, file); err != nil {
+			return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName, err, "Fix the dropItemWhen line.")
 		}
 	}
 	if file != nil && file.DataSource != nil && file.DataSource.QueryID {

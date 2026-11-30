@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"math/big"
 
-	quotaRules "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/quota_allocation_rule_set_service"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/quotaallocationruleset"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -35,39 +34,9 @@ const quotaAllocationTypePercentage = "percentage"
 
 func NewQuotaAllocationRuleSetResource() resource.Resource {
 	return quotaallocationruleset.NewResource(quotaallocationruleset.Hooks{
-		BeforeFlatten:  dropCxManagedQuotaAllocationRules,
 		ValidateConfig: validateQuotaAllocationRulesConfig,
 		BeforeWrite:    validateQuotaAllocationRulesBeforeWrite,
 	})
-}
-
-// dropCxManagedQuotaAllocationRules keeps the rules that Coralogix manages out of the state of the
-// resource. The API returns them next to the rules of the customer and preserves them on every
-// write. The data source shows them.
-func dropCxManagedQuotaAllocationRules(ctx context.Context, ruleSet *quotaRules.QuotaAllocationEntityTypeRuleSet) diag.Diagnostics {
-	ruleSet.Rules = customerQuotaAllocationRules(ruleSet.Rules)
-	return normalizeQuotaAllocationTypes(ctx, ruleSet)
-}
-
-// normalizeQuotaAllocationTypes reads a rule with no type, or an unspecified one, as a percentage
-// rule, which is what the API stores for it.
-func normalizeQuotaAllocationTypes(_ context.Context, ruleSet *quotaRules.QuotaAllocationEntityTypeRuleSet) diag.Diagnostics {
-	for i := range ruleSet.Rules {
-		if allocationType, ok := ruleSet.Rules[i].GetAllocationTypeOk(); !ok || *allocationType == quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_UNSPECIFIED {
-			ruleSet.Rules[i].SetAllocationType(quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_PERCENTAGE)
-		}
-	}
-	return nil
-}
-
-func customerQuotaAllocationRules(rules []quotaRules.QuotaAllocationEntityTypeRule) []quotaRules.QuotaAllocationEntityTypeRule {
-	customer := make([]quotaRules.QuotaAllocationEntityTypeRule, 0, len(rules))
-	for _, rule := range rules {
-		if !rule.GetCxManaged() {
-			customer = append(customer, rule)
-		}
-	}
-	return customer
 }
 
 // quotaRuleConfig is a rule in the configuration. A nil allocation or an empty field is a value

@@ -1,0 +1,22 @@
+{
+  "formatVersion": 1,
+  "component": "OutRuleGroupSet",
+  "target": {"type":"resource","name":"coralogix_recording_rules_groups_set"},
+  "fields": [
+    {"path":"groups","target":"groups","collection":"set"},
+    {"path":"groups[].id","omit":"skipped"},
+    {"path":"groups[].interval","target":"groups[].interval","absent":"zero","number":"int"},
+    {"path":"groups[].lastEvalAt","omit":"skipped"},
+    {"path":"groups[].limit","target":"groups[].limit","absent":"zero","number":"int"},
+    {"path":"groups[].name","target":"groups[].name","absent":"zero"},
+    {"path":"groups[].rules","target":"groups[].rules","collection":"list","absent":"zero"},
+    {"path":"groups[].rules[].evaluationDelayMs","target":"groups[].rules[].evaluation_delay_ms","number":"int"},
+    {"path":"groups[].rules[].expr","target":"groups[].rules[].expr","absent":"zero"},
+    {"path":"groups[].rules[].labels","target":"groups[].rules[].labels"},
+    {"path":"groups[].rules[].lastEvalDurationMs","omit":"skipped"},
+    {"path":"groups[].rules[].record","target":"groups[].rules[].record","absent":"zero"},
+    {"path":"groups[].version","omit":"skipped"},
+    {"path":"id","omit":"identity"},
+    {"path":"name","target":"name","absent":"zero"}
+  ]
+}

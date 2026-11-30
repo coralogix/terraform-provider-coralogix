@@ -18,6 +18,7 @@ expect false internal/provider/dashboards/dashboard.go examples/resources/coralo
 expect true tools/iac-codegen/internal/generator/probe.go
 expect true internal/provider/generated/dashboard/resource.go
 expect true internal/provider/codegen.go
+expect true manifests/quota_allocation_rule_set.json
 expect true internal/clientset/clientset.go
 expect true go.mod
 expect true internal/provider/alerts/resource_alert.go go.sum

@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "component": "DashboardFolder",
+  "target": {"type":"resource","name":"coralogix_dashboards_folder"},
+  "fields": [
+    {"path":"id","omit":"identity"},
+    {"path":"name","target":"name","absent":"zero"},
+    {"path":"parentId","target":"parent_id"}
+  ]
+}

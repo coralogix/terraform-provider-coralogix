@@ -171,6 +171,9 @@ type enumMap struct {
 	ZeroNull string
 	// NullValues are rejected API values that flatten reads as null (readRejectedAs: "null").
 	NullValues []string
+	// ReadZero is the Terraform value that flatten gives the API zero value and a missing value
+	// (readZeroAs), or "".
+	ReadZero string
 }
 
 // NullAPIValues are the API values that flatten reads as null: the zero value with zeroNull, and the
@@ -183,7 +186,19 @@ func (m *enumMap) NullAPIValues() []string {
 	return append(out, m.NullValues...)
 }
 
-type enumMapValue struct{ TF, API string }
+type enumMapValue struct {
+	TF, API string
+	// ReadTF is the Terraform value that flatten gives the API value, when it is not TF.
+	ReadTF string
+}
+
+// FromTF is the Terraform value that the API value reads as.
+func (v enumMapValue) FromTF() string {
+	if v.ReadTF != "" {
+		return v.ReadTF
+	}
+	return v.TF
+}
 
 // maskField is one top-level Update field. With leaf masks, it is also a
 // node of the mask tree: Children are the fields of an object or the arms of
@@ -524,6 +539,9 @@ type convField struct {
 	// Duration is the released text of a duration (protoText or goDuration): the API holds a
 	// protobuf JSON duration such as 900s.
 	Duration string
+	// DropWhen are the conditions of the dropItemWhen lines of the item component: flatten leaves
+	// out an item for which one holds.
+	DropWhen []dropWhen
 }
 
 // dropParent is an optional request object that expand leaves out when the configuration sets
@@ -918,6 +936,9 @@ func buildConvWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 		return nil, err
 	}
 	if err := b.arms(out); err != nil {
+		return nil, err
+	}
+	if err := b.checkDropsUsed(); err != nil {
 		return nil, err
 	}
 	unmarkCarriedOneOfs(b.objects)
@@ -1622,6 +1643,7 @@ type convBuilder struct {
 	projections  []*itemProjection
 	keyedObjects []*keyedObject
 	dists        map[string]*convDistribution // by the name of the top-level list
+	dropsUsed    map[string]bool              // dropPath of each dropItemWhen line that a list uses
 }
 
 // keepsAPIValue reports whether a field of a singleton that always exists is left out of the
@@ -1687,7 +1709,8 @@ func (b *convBuilder) enumMapFor(schema, sdkType string, t *model.Type) (*enumMa
 		if t.EnumZero == "" {
 			return nil, fmt.Errorf("enum %s has no *_UNSPECIFIED zero value", schema)
 		}
-		m.Values = append(m.Values, enumMapValue{TF: over.Zero, API: t.EnumZero})
+		m.Values = append(m.Values, enumMapValue{TF: over.Zero, API: t.EnumZero, ReadTF: over.ReadZeroAs})
+		m.ReadZero = over.ReadZeroAs
 	}
 	for _, v := range over.Values {
 		m.Values = append(m.Values, enumMapValue{TF: over.TFValue(v), API: v})
@@ -2527,6 +2550,9 @@ func (b *convBuilder) enumsConv(cf *convField, t *model.Type) (string, error) {
 		// A list or set has no null element to read the zero value as.
 		return "", fmt.Errorf("zeroNull on %s reads its zero value as null, but a list or set of it has no null element", t.Elem.Schema)
 	}
+	if m != nil && m.ReadZero != "" {
+		return "", fmt.Errorf("readZeroAs on %s is for a scalar field: a list or set of it has no missing element to read as a value", t.Elem.Schema)
+	}
 	cf.EnumMap = m
 	return "[]" + enum.Name, nil
 }
@@ -2571,6 +2597,7 @@ func (b *convBuilder) collectionConv(cf *convField, t *model.Type) (string, erro
 			b.listed = append(b.listed, obj)
 		}
 		cf.Conv, cf.Object, cf.SDKType = convObjects, obj, b.qualify(obj.SDK)
+		cf.DropWhen = b.dropWhen(t.Elem.Schema)
 		return "[]" + obj.SDK, nil
 	}
 	return "", fmt.Errorf("%s of %s is not supported", t.Kind, t.Elem.Kind)

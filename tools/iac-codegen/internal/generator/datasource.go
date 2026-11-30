@@ -217,31 +217,37 @@ func showSDKNames(doc *v3.Document, refs []sdkcheck.Ref, file *overrides.File) (
 
 // showFieldKind returns Bool or String for the contract type of the field of a show line.
 func showFieldKind(doc *v3.Document, line overrides.DataSourceLine) (string, error) {
+	return plainFieldKind(doc, line.String(), "show", line.Component, line.Field)
+}
+
+// plainFieldKind returns Bool or String for the contract type of a field that a line reads from the
+// SDK struct: a bool, or a plain string. where names the line and key the key that needs the type.
+func plainFieldKind(doc *v3.Document, where, key, component, field string) (string, error) {
 	if doc.Components == nil || doc.Components.Schemas == nil {
-		return "", fmt.Errorf("%s: the API contract has no component schemas", line)
+		return "", fmt.Errorf("%s: the API contract has no component schemas", where)
 	}
-	proxy := doc.Components.Schemas.GetOrZero(line.Component)
+	proxy := doc.Components.Schemas.GetOrZero(component)
 	if proxy == nil {
-		return "", fmt.Errorf("%s: no component %q", line, line.Component)
+		return "", fmt.Errorf("%s: no component %q", where, component)
 	}
 	schema, err := proxy.BuildSchema()
 	if err != nil {
-		return "", fmt.Errorf("%s: %w", line, err)
+		return "", fmt.Errorf("%s: %w", where, err)
 	}
-	if schema.Properties == nil || schema.Properties.GetOrZero(line.Field) == nil {
-		return "", fmt.Errorf("%s: component %s has no field %s", line, line.Component, line.Field)
+	if schema.Properties == nil || schema.Properties.GetOrZero(field) == nil {
+		return "", fmt.Errorf("%s: component %s has no field %s", where, component, field)
 	}
-	field, err := schema.Properties.GetOrZero(line.Field).BuildSchema()
+	f, err := schema.Properties.GetOrZero(field).BuildSchema()
 	if err != nil {
-		return "", fmt.Errorf("%s: %w", line, err)
+		return "", fmt.Errorf("%s: %w", where, err)
 	}
 	switch {
-	case slices.Contains(field.Type, "boolean"):
+	case slices.Contains(f.Type, "boolean"):
 		return "Bool", nil
-	case slices.Contains(field.Type, "string") && field.Format == "" && len(field.Enum) == 0:
+	case slices.Contains(f.Type, "string") && f.Format == "" && len(f.Enum) == 0:
 		return "String", nil
 	}
-	return "", fmt.Errorf("%s: show supports a boolean and a plain string, not the field %s", line, line.Field)
+	return "", fmt.Errorf("%s: %s supports a boolean and a plain string, not the field %s", where, key, field)
 }
 
 // showLines returns the lines of the data source section that show a field.

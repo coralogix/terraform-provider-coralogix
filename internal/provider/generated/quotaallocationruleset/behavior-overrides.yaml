@@ -31,6 +31,8 @@ types:
       rules:
         # The contract does not require it, because [] is a valid rule set. The released resource does.
         required: true
+        # The API omits an empty list, and the released resource read it as an empty set, also after import.
+        readNullAs: empty
         # The API rejects two rules for one entity type.
         uniqueBy: entityType
         markdownDescription: "Complete set of customer-managed quota allocation rules. Because the backend stores a single account-level rule set, Terraform replaces the full customer-managed set during update. Set `rules = []` to clear all customer-managed rules."
@@ -53,13 +55,15 @@ types:
         required: true
         markdownDescription: "Whether this entity type can overflow beyond its allocation."
       # The data source shows cx_managed. The resource keeps the rules that Coralogix manages out of state.
-      cxManaged: {skip: true}
+      cxManaged: {skip: true, dropItemWhen: true}
 
 enums:
   # The API stores an unspecified type as percentage. The released resource accepts "unspecified" as an
-  # alias, and the plan shows percentage.
+  # alias, and the plan shows percentage. The API stores an unspecified or a missing type as percentage,
+  # so a read shows percentage for both.
   QuotaAllocationType:
     zero: unspecified
+    readZeroAs: percentage
     aliases: {unspecified: percentage}
     trimPrefix: QUOTA_ALLOCATION_TYPE_
 

@@ -1,0 +1,25 @@
+# The behavior-overrides file of the synthetic resource whose list holds items that the API manages.
+resource: DropThing
+mode: existing
+
+validators:
+  inferred: false
+
+enums:
+  # The API stores an unspecified or a missing mode as fast, so a read shows fast for both. The
+  # configuration may still say unspecified, which is an alias of fast.
+  DropMode:
+    zero: unspecified
+    readZeroAs: fast
+    aliases: {unspecified: fast}
+    trimPrefix: DROP_MODE_
+
+types:
+  DropThing:
+    fields:
+      # The API omits an empty list. The released resource read it as an empty list.
+      items: {required: true, readNullAs: empty}
+  DropItem:
+    fields:
+      # The resource keeps the items that the API manages out of its state.
+      managed: {skip: true, dropItemWhen: true}

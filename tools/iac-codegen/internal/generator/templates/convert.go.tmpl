@@ -45,7 +45,7 @@ var {{.Name}}ToAPI = map[string]{{$type}}{
 {{- end}}
 var {{.Name}}FromAPI = map[{{$type}}]string{
 {{- range .Values}}
-	{{$type}}({{printf "%q" .API}}): {{printf "%q" .TF}},
+	{{$type}}({{printf "%q" .API}}): {{printf "%q" .FromTF}},
 {{- end}}
 {{- range .Read}}
 	{{$type}}({{printf "%q" .API}}): {{printf "%q" .TF}},
@@ -2796,9 +2796,10 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		out.{{.Model}} = flattenEnumMapped({{$p}}, api, {{.EnumMap.Name}}FromAPI, diags)
 	}
 {{- else if and (eq .Conv "enum") .EnumMap}}
-	{{- if .Missing}}
+	{{- $missing := .Missing}}{{if .EnumMap.ReadZero}}{{$missing = .EnumMap.ReadZero}}{{end}}
+	{{- if $missing}}
 	if {{$v}} == nil {
-		out.{{.Model}} = types.StringValue({{printf "%q" .Missing}})
+		out.{{.Model}} = types.StringValue({{printf "%q" $missing}})
 	} else {
 		out.{{.Model}} = flattenEnumMapped({{$p}}, {{$v}}, {{.EnumMap.Name}}FromAPI, diags)
 	}
@@ -3078,6 +3079,11 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		pairs := pairPrior(ctx, {{$src}}, prior{{.Model}}, expand{{.Object.Func}}, same{{.Object.Func}})
 		{{- end}}
 		for i := range {{$src}} {
+			{{- range .DropWhen}}
+			if {{.Expr (printf "%s[i]" $src)}} {
+				continue // dropItemWhen: the resource keeps this item out of its state
+			}
+			{{- end}}
 			{{- if eq .Collection "Set"}}
 			{{- if .SetPrior}}
 			items = append(items, *flatten{{.Object.Func}}(ctx, {{$p}}, &{{$src}}[i], pairs[i], diags))
