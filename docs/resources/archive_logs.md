@@ -3,12 +3,12 @@
 page_title: "coralogix_archive_logs Resource - terraform-provider-coralogix"
 subcategory: ""
 description: |-
-  Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket and region is its location, for example us-central1; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.
+  Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket: set bucket, leave region out or set it to the environment's region (us-central1 on US3), and grant Storage Object Admin on the bucket to the Coralogix archive service account; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.
 ---
 
 # coralogix_archive_logs (Resource)
 
-Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket and `region` is its location, for example `us-central1`; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.
+Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket: set `bucket`, leave `region` out or set it to the environment's region (`us-central1` on US3), and grant Storage Object Admin on the bucket to the Coralogix archive service account; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.
 
 ## Example Usage
 
@@ -30,12 +30,14 @@ provider "coralogix" {
 resource "coralogix_archive_logs" "example" {
   bucket = "<your-bucket-name>"
 }
+
 # In a GCP environment (US3) the archive is a Google Cloud Storage bucket. Give its name as
-# `bucket` and its location as `region`:
+# `bucket` and grant Storage Object Admin on it to the Coralogix archive service account. `region`
+# is optional: leave it out, or set the environment's region (`us-central1` on US3). Any other
+# value is rejected.
 #
 # resource "coralogix_archive_logs" "example" {
 #   bucket = "<your-gcs-bucket-name>"
-#   region = "us-central1"
 # }
 ```
 
@@ -49,7 +51,7 @@ resource "coralogix_archive_logs" "example" {
 ### Optional
 
 - `active` (Boolean) Whether archiving to this target is active.
-- `region` (String) The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions. In a GCP environment (US3) it is the location of the Google Cloud Storage bucket, for example `us-central1`.
+- `region` (String) The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions. In a GCP environment (US3) the API checks it against the environment's region (`us-central1`): leave it out or set exactly that value, because any other value is rejected.
 
 ### Read-Only
 
