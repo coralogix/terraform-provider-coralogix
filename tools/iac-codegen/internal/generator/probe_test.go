@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -103,5 +104,22 @@ func TestProbeRefusesAResourceThatFailsTheCheck(t *testing.T) {
 	_, err := Probe(ProbeOptions{Resource: "NoSuchThing", OpenAPIPath: filepath.Join("testdata", "keything.yaml")})
 	if err == nil || !strings.Contains(err.Error(), "before any change") {
 		t.Fatalf("want an error about the check before the change, got %v", err)
+	}
+}
+
+func TestProbePartSplitsTheChangesWithoutLoss(t *testing.T) {
+	all := slices.Concat(ProbeChanges, ProbeShapeChanges)
+	if got := probePart(all, 0, 0); !slices.Equal(got, all) {
+		t.Fatalf("no part must keep every change, got %v", got)
+	}
+	var joined []string
+	for part := 1; part <= 3; part++ {
+		joined = append(joined, probePart(all, part, 3)...)
+	}
+	slices.Sort(joined)
+	want := slices.Clone(all)
+	slices.Sort(want)
+	if !slices.Equal(joined, want) {
+		t.Fatalf("the three parts must hold every change once, got %v", joined)
 	}
 }

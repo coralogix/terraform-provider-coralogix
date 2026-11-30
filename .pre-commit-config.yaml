@@ -19,11 +19,18 @@ repos:
       - id: no-go-testing
       - id: golangci-lint
       #- id: go-critic
-      - id: go-unit-tests
       - id: go-build
       - id: go-mod-tidy
   - repo: local
     hooks:
+      # The hook of pre-commit-golang fixes the timeout at 30 seconds, and the dashboard package
+      # needs about 35. This hook uses the 120 seconds of `make test`.
+      - id: go-unit-tests
+        name: go unit tests
+        entry: go test -tags=unit -short -timeout=120s ./...
+        language: system
+        types: [go]
+        pass_filenames: false
       - id: iac-codegen-go-vet
         name: go vet (tools/iac-codegen)
         entry: bash -c 'cd tools/iac-codegen && go vet ./...'
