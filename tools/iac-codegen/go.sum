@@ -10,6 +10,8 @@ github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130060601-26674c53
 github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130060601-26674c53401f/go.mod h1:sap17qvp+dr3U71nzI7oLvIGM8V9G2twSKGmQ1xUltw=
 github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130080453-1ef5f4b198ca h1:ZXCDcdC3x4V7eLq/3RIEyIMNyGgCzfXBBF7vAb7bZo4=
 github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130080453-1ef5f4b198ca/go.mod h1:sap17qvp+dr3U71nzI7oLvIGM8V9G2twSKGmQ1xUltw=
+github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130092723-bc083c473df9 h1:LBInMzAht+kjC7q+VTL2uMWxPsJ20wNoH27gqRam+ow=
+github.com/coralogix/coralogix-management-sdk/iac v0.0.0-20261130092723-bc083c473df9/go.mod h1:sap17qvp+dr3U71nzI7oLvIGM8V9G2twSKGmQ1xUltw=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/go-test/deep v1.0.3 h1:ZrJSEWsXzPOxaZnFteGEfooLba+ju3FYIbOrS+rQd68=
