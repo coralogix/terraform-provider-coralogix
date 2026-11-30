@@ -9,19 +9,20 @@ import (
 )
 
 type DashboardModel struct {
-	TimeFrame    *DashboardTimeFrameModel `tfsdk:"time_frame"`
-	Annotations  types.List               `tfsdk:"annotations"`
-	Description  types.String             `tfsdk:"description"`
-	AutoRefresh  types.Object             `tfsdk:"auto_refresh"`
-	Filters      types.List               `tfsdk:"filters"`
-	Folder       *DashboardFolderModel    `tfsdk:"folder"`
-	Id           types.String             `tfsdk:"id"`
-	Layout       *LayoutModel             `tfsdk:"layout"`
-	Name         types.String             `tfsdk:"name"`
-	Variables    types.List               `tfsdk:"variables"`
-	VariablesV2  types.List               `tfsdk:"variables_v2"`
-	AccessPolicy types.String             `tfsdk:"access_policy"`
-	ContentJson  types.String             `tfsdk:"content_json"`
+	TimeFrame      *DashboardTimeFrameModel `tfsdk:"time_frame"`
+	Annotations    types.List               `tfsdk:"annotations"`
+	ColorOverrides types.Map                `tfsdk:"color_overrides"`
+	Description    types.String             `tfsdk:"description"`
+	AutoRefresh    types.Object             `tfsdk:"auto_refresh"`
+	Filters        types.List               `tfsdk:"filters"`
+	Folder         *DashboardFolderModel    `tfsdk:"folder"`
+	Id             types.String             `tfsdk:"id"`
+	Layout         *LayoutModel             `tfsdk:"layout"`
+	Name           types.String             `tfsdk:"name"`
+	Variables      types.List               `tfsdk:"variables"`
+	VariablesV2    types.List               `tfsdk:"variables_v2"`
+	AccessPolicy   types.String             `tfsdk:"access_policy"`
+	ContentJson    types.String             `tfsdk:"content_json"`
 }
 
 type TimeFrameModel struct {
@@ -238,6 +239,10 @@ type AnnotationModel struct {
 	Name        types.String                `tfsdk:"name"`
 	Scope       *AnnotationWidgetScopeModel `tfsdk:"scope"`
 	Source      *AnnotationSourceModel      `tfsdk:"source"`
+}
+
+type SeriesColorOverrideModel struct {
+	Preset types.String `tfsdk:"preset"`
 }
 
 type DashboardAutoRefreshModel struct {
@@ -498,6 +503,7 @@ type XAxisModel struct {
 
 type BarChartModel struct {
 	BarValueDisplay   types.String                  `tfsdk:"bar_value_display"`
+	ColorOverrides    types.Map                     `tfsdk:"color_overrides"`
 	ColorScheme       types.String                  `tfsdk:"color_scheme"`
 	ColorsBy          types.String                  `tfsdk:"colors_by"`
 	CustomUnit        types.String                  `tfsdk:"custom_unit"`
@@ -788,6 +794,7 @@ type HexagonBinsModel struct {
 type HorizontalBarsModel struct {
 	AllowAbbreviation types.Bool             `tfsdk:"allow_abbreviation"`
 	CategoryFields    types.List             `tfsdk:"category_fields"`
+	ColorOverrides    types.Map              `tfsdk:"color_overrides"`
 	ColorScheme       types.String           `tfsdk:"color_scheme"`
 	ColorsBy          types.String           `tfsdk:"colors_by"`
 	CustomUnit        types.String           `tfsdk:"custom_unit"`
@@ -832,6 +839,7 @@ type VisualizationSortOrderModel struct {
 type HorizontalBarsMultiModel struct {
 	AllowAbbreviation  types.Bool                   `tfsdk:"allow_abbreviation"`
 	CategoryFields     types.List                   `tfsdk:"category_fields"`
+	ColorOverrides     types.Map                    `tfsdk:"color_overrides"`
 	ColorScheme        types.String                 `tfsdk:"color_scheme"`
 	ColorsBy           types.String                 `tfsdk:"colors_by"`
 	CustomUnit         types.String                 `tfsdk:"custom_unit"`
@@ -861,6 +869,7 @@ type VisualizationPieChartLabelDefinitionModel struct {
 type VisualizationPieChartModel struct {
 	AllowAbbreviation  types.Bool                                 `tfsdk:"allow_abbreviation"`
 	CategoryFields     types.List                                 `tfsdk:"category_fields"`
+	ColorOverrides     types.Map                                  `tfsdk:"color_overrides"`
 	ColorScheme        types.String                               `tfsdk:"color_scheme"`
 	CustomUnit         types.String                               `tfsdk:"custom_unit"`
 	DecimalPrecision   types.Int64                                `tfsdk:"decimal_precision"`
@@ -1063,6 +1072,7 @@ type TimeSeriesBarsModel struct {
 	AllowAbbreviation  types.Bool              `tfsdk:"allow_abbreviation"`
 	BarValueDisplay    types.String            `tfsdk:"bar_value_display"`
 	CategoryFields     types.List              `tfsdk:"category_fields"`
+	ColorOverrides     types.Map               `tfsdk:"color_overrides"`
 	ColorScheme        types.String            `tfsdk:"color_scheme"`
 	CustomUnit         types.String            `tfsdk:"custom_unit"`
 	DecimalPrecision   types.Int64             `tfsdk:"decimal_precision"`
@@ -1084,6 +1094,7 @@ type TimeSeriesBarsModel struct {
 type TimeSeriesLinesModel struct {
 	AllowAbbreviation  types.Bool              `tfsdk:"allow_abbreviation"`
 	CategoryFields     types.List              `tfsdk:"category_fields"`
+	ColorOverrides     types.Map               `tfsdk:"color_overrides"`
 	ColorScheme        types.String            `tfsdk:"color_scheme"`
 	ConnectNulls       types.Bool              `tfsdk:"connect_nulls"`
 	CustomUnit         types.String            `tfsdk:"custom_unit"`
@@ -1107,6 +1118,7 @@ type TimeSeriesLinesModel struct {
 type QueryDisplaySettingsModel struct {
 	AllowAbbreviation  types.Bool             `tfsdk:"allow_abbreviation"`
 	CategoryFields     types.List             `tfsdk:"category_fields"`
+	ColorOverrides     types.Map              `tfsdk:"color_overrides"`
 	ColorScheme        types.String           `tfsdk:"color_scheme"`
 	CustomUnit         types.String           `tfsdk:"custom_unit"`
 	DecimalPrecision   types.Int64            `tfsdk:"decimal_precision"`
@@ -1136,6 +1148,7 @@ type VerticalBarsModel struct {
 	AllowAbbreviation types.Bool             `tfsdk:"allow_abbreviation"`
 	BarValueDisplay   types.String           `tfsdk:"bar_value_display"`
 	CategoryFields    types.List             `tfsdk:"category_fields"`
+	ColorOverrides    types.Map              `tfsdk:"color_overrides"`
 	ColorScheme       types.String           `tfsdk:"color_scheme"`
 	ColorsBy          types.String           `tfsdk:"colors_by"`
 	CustomUnit        types.String           `tfsdk:"custom_unit"`
@@ -1164,6 +1177,7 @@ type VerticalBarsMultiModel struct {
 	AllowAbbreviation  types.Bool                   `tfsdk:"allow_abbreviation"`
 	BarValueDisplay    types.String                 `tfsdk:"bar_value_display"`
 	CategoryFields     types.List                   `tfsdk:"category_fields"`
+	ColorOverrides     types.Map                    `tfsdk:"color_overrides"`
 	ColorScheme        types.String                 `tfsdk:"color_scheme"`
 	ColorsBy           types.String                 `tfsdk:"colors_by"`
 	CustomUnit         types.String                 `tfsdk:"custom_unit"`
@@ -1403,6 +1417,7 @@ type HorizontalBarChartStackDefinitionModel struct {
 }
 
 type HorizontalBarChartModel struct {
+	ColorOverrides    types.Map                               `tfsdk:"color_overrides"`
 	ColorScheme       types.String                            `tfsdk:"color_scheme"`
 	ColorsBy          types.String                            `tfsdk:"colors_by"`
 	CustomUnit        types.String                            `tfsdk:"custom_unit"`
@@ -1476,6 +1491,7 @@ type LineChartResolutionModel struct {
 }
 
 type LineChartQueryDefinitionModel struct {
+	ColorOverrides     types.Map                 `tfsdk:"color_overrides"`
 	ColorScheme        types.String              `tfsdk:"color_scheme"`
 	CustomUnit         types.String              `tfsdk:"custom_unit"`
 	DataModeType       types.String              `tfsdk:"data_mode_type"`
@@ -1584,6 +1600,7 @@ type PieChartStackDefinitionModel struct {
 }
 
 type WidgetsPieChartModel struct {
+	ColorOverrides     types.Map                            `tfsdk:"color_overrides"`
 	ColorScheme        types.String                         `tfsdk:"color_scheme"`
 	CustomUnit         types.String                         `tfsdk:"custom_unit"`
 	DataModeType       types.String                         `tfsdk:"data_mode_type"`

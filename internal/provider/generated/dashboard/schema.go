@@ -937,6 +937,18 @@ func Schema() schema.Schema {
 				},
 				MarkdownDescription: "A list of annotations that can be used within the dashboard's visualizations",
 			},
+			"color_overrides": schema.MapNestedAttribute{
+				Optional: true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"preset": schema.StringAttribute{
+							Optional:            true,
+							MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+						},
+					},
+				},
+				MarkdownDescription: "Per-series color overrides shared by widgets on the dashboard. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A widget-specific preset for the same key takes precedence.",
+			},
 			"description": schema.StringAttribute{
 				Optional:            true,
 				MarkdownDescription: "A brief description or summary of the dashboard's purpose or content",
@@ -1363,6 +1375,18 @@ func Schema() schema.Schema {
 																				stringplanmodifier.UseNonNullStateForUnknown(),
 																			},
 																			MarkdownDescription: "Specifies where to display the bar value Valid values: [\"both\" \"inside\" \"top\" \"unspecified\"].",
+																		},
+																		"color_overrides": schema.MapNestedAttribute{
+																			Optional: true,
+																			NestedObject: schema.NestedAttributeObject{
+																				Attributes: map[string]schema.Attribute{
+																					"preset": schema.StringAttribute{
+																						Optional:            true,
+																						MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																					},
+																				},
+																			},
+																			MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																		},
 																		"color_scheme": schema.StringAttribute{
 																			Optional: true,
@@ -4907,6 +4931,18 @@ func Schema() schema.Schema {
 																							},
 																							MarkdownDescription: "The category fields.",
 																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
 																							MarkdownDescription: "Applied color scheme, one of the predefined values",
@@ -5130,6 +5166,18 @@ func Schema() schema.Schema {
 																								},
 																							},
 																							MarkdownDescription: "The category fields.",
+																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
@@ -5369,6 +5417,18 @@ func Schema() schema.Schema {
 																								},
 																							},
 																							MarkdownDescription: "The category fields.",
+																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
@@ -6673,6 +6733,18 @@ func Schema() schema.Schema {
 																							},
 																							MarkdownDescription: "The category fields.",
 																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
 																							MarkdownDescription: "Applied color scheme for this query, one of the predefined values",
@@ -6888,6 +6960,18 @@ func Schema() schema.Schema {
 																								},
 																							},
 																							MarkdownDescription: "The category fields.",
+																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
@@ -7158,6 +7242,18 @@ func Schema() schema.Schema {
 																										},
 																										MarkdownDescription: "A list of category fields for grouping the query results",
 																									},
+																									"color_overrides": schema.MapNestedAttribute{
+																										Optional: true,
+																										NestedObject: schema.NestedAttributeObject{
+																											Attributes: map[string]schema.Attribute{
+																												"preset": schema.StringAttribute{
+																													Optional:            true,
+																													MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																												},
+																											},
+																										},
+																										MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																									},
 																									"color_scheme": schema.StringAttribute{
 																										Optional:            true,
 																										MarkdownDescription: "Applied color scheme for this query, one of the predefined values",
@@ -7352,6 +7448,18 @@ func Schema() schema.Schema {
 																								},
 																							},
 																							MarkdownDescription: "The category fields.",
+																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
@@ -7572,6 +7680,18 @@ func Schema() schema.Schema {
 																								},
 																							},
 																							MarkdownDescription: "The category fields.",
+																						},
+																						"color_overrides": schema.MapNestedAttribute{
+																							Optional: true,
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"preset": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
 																						},
 																						"color_scheme": schema.StringAttribute{
 																							Optional:            true,
@@ -9654,6 +9774,18 @@ func Schema() schema.Schema {
 																		objectvalidator.AlsoRequires(path.MatchRelative().AtParent().AtParent().AtName("title")),
 																	},
 																	Attributes: map[string]schema.Attribute{
+																		"color_overrides": schema.MapNestedAttribute{
+																			Optional: true,
+																			NestedObject: schema.NestedAttributeObject{
+																				Attributes: map[string]schema.Attribute{
+																					"preset": schema.StringAttribute{
+																						Optional:            true,
+																						MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																					},
+																				},
+																			},
+																			MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																		},
 																		"color_scheme": schema.StringAttribute{
 																			Optional: true,
 																			Validators: []validator.String{
@@ -10747,6 +10879,18 @@ func Schema() schema.Schema {
 																			Required: true,
 																			NestedObject: schema.NestedAttributeObject{
 																				Attributes: map[string]schema.Attribute{
+																					"color_overrides": schema.MapNestedAttribute{
+																						Optional: true,
+																						NestedObject: schema.NestedAttributeObject{
+																							Attributes: map[string]schema.Attribute{
+																								"preset": schema.StringAttribute{
+																									Optional:            true,
+																									MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																								},
+																							},
+																						},
+																						MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																					},
 																					"color_scheme": schema.StringAttribute{
 																						Optional: true,
 																						Validators: []validator.String{
@@ -11779,6 +11923,18 @@ func Schema() schema.Schema {
 																"pie_chart": schema.SingleNestedAttribute{
 																	Optional: true,
 																	Attributes: map[string]schema.Attribute{
+																		"color_overrides": schema.MapNestedAttribute{
+																			Optional: true,
+																			NestedObject: schema.NestedAttributeObject{
+																				Attributes: map[string]schema.Attribute{
+																					"preset": schema.StringAttribute{
+																						Optional:            true,
+																						MarkdownDescription: "A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.",
+																					},
+																				},
+																			},
+																			MarkdownDescription: "Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring.",
+																		},
 																		"color_scheme": schema.StringAttribute{
 																			Optional: true,
 																			Validators: []validator.String{

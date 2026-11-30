@@ -1070,6 +1070,7 @@ var createFields = []struct {
 }{
 	{attr: "time_frame", serverDefault: false},
 	{attr: "annotations", serverDefault: false},
+	{attr: "color_overrides", serverDefault: false},
 	{attr: "description", serverDefault: false},
 	{attr: "auto_refresh", serverDefault: false},
 	{attr: "filters", serverDefault: false},
@@ -3165,6 +3166,13 @@ func expandDashboardCreate(ctx context.Context, p path.Path, m *DashboardModel, 
 			out.Annotations = append(out.Annotations, *expandAnnotation(ctx, p.AtName("annotations").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.Description = expandString(m.Description)
 	if v := m.AutoRefresh; !v.IsNull() && !v.IsUnknown() {
 		var nested DashboardAutoRefreshModel
@@ -4345,6 +4353,30 @@ func spansSourceStrategyRangeAttrTypes() map[string]attr.Type {
 	}
 }
 
+func expandSeriesColorOverride(ctx context.Context, p path.Path, m *SeriesColorOverrideModel, diags *diag.Diagnostics) *dashboard_service.SeriesColorOverride {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.SeriesColorOverride{}
+	out.Preset = expandEnum[dashboard_service.SeriesColor](m.Preset)
+	return out
+}
+
+func flattenSeriesColorOverride(ctx context.Context, p path.Path, v *dashboard_service.SeriesColorOverride, diags *diag.Diagnostics) *SeriesColorOverrideModel {
+	if v == nil {
+		return nil
+	}
+	out := &SeriesColorOverrideModel{}
+	out.Preset = flattenEnum(v.Preset, "SERIES_COLOR_UNSPECIFIED")
+	return out
+}
+
+func seriesColorOverrideAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"preset": types.StringType,
+	}
+}
+
 // expandDashboardCreateAutoRefresh sets the arm that the type attribute names in out, the API object that holds the
 // arms of the group.
 func expandDashboardCreateAutoRefresh(ctx context.Context, p path.Path, m *DashboardAutoRefreshModel, out *dashboard_service.Dashboard, diags *diag.Diagnostics) {
@@ -5397,6 +5429,13 @@ func expandBarChart(ctx context.Context, p path.Path, m *BarChartModel, diags *d
 	}
 	out := &dashboard_service.BarChart{}
 	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, widgetsBarValueDisplayToAPI, diags)
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	if v := m.ColorsBy; !v.IsNull() && !v.IsUnknown() {
 		// The text names the arm. Each arm is an object without fields.
@@ -5447,6 +5486,16 @@ func flattenBarChart(ctx context.Context, p path.Path, v *dashboard_service.BarC
 	} else {
 		out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, widgetsBarValueDisplayFromAPI, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -5496,6 +5545,7 @@ func flattenBarChart(ctx context.Context, p path.Path, v *dashboard_service.BarC
 func barChartAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"bar_value_display":   types.StringType,
+		"color_overrides":     types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":        types.StringType,
 		"colors_by":           types.StringType,
 		"custom_unit":         types.StringType,
@@ -8207,6 +8257,13 @@ func expandHorizontalBars(ctx context.Context, p path.Path, m *HorizontalBarsMod
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	if v := m.ColorsBy; !v.IsNull() && !v.IsUnknown() {
 		// The text names the arm. Each arm is an object without fields.
@@ -8266,6 +8323,16 @@ func flattenHorizontalBars(ctx context.Context, p path.Path, v *dashboard_servic
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -8319,6 +8386,7 @@ func horizontalBarsAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"allow_abbreviation":  types.BoolType,
 		"category_fields":     types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":     types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":        types.StringType,
 		"colors_by":           types.StringType,
 		"custom_unit":         types.StringType,
@@ -8351,6 +8419,13 @@ func expandHorizontalBarsMulti(ctx context.Context, p path.Path, m *HorizontalBa
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
+		}
+	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
 		}
 	}
 	out.ColorScheme = expandString(m.ColorScheme)
@@ -8409,6 +8484,16 @@ func flattenHorizontalBarsMulti(ctx context.Context, p path.Path, v *dashboard_s
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -8459,6 +8544,7 @@ func horizontalBarsMultiAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"allow_abbreviation":   types.BoolType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"colors_by":            types.StringType,
 		"custom_unit":          types.StringType,
@@ -8607,6 +8693,13 @@ func expandVisualizationPieChart(ctx context.Context, p path.Path, m *Visualizat
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
@@ -8644,6 +8737,16 @@ func flattenVisualizationPieChart(ctx context.Context, p path.Path, v *dashboard
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
@@ -8673,6 +8776,7 @@ func visualizationPieChartAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"allow_abbreviation":   types.BoolType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"custom_unit":          types.StringType,
 		"decimal_precision":    types.Int64Type,
@@ -9848,6 +9952,13 @@ func expandTimeSeriesBars(ctx context.Context, p path.Path, m *TimeSeriesBarsMod
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
@@ -9887,6 +9998,16 @@ func flattenTimeSeriesBars(ctx context.Context, p path.Path, v *dashboard_servic
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
@@ -9924,6 +10045,7 @@ func timeSeriesBarsAttrTypes() map[string]attr.Type {
 		"allow_abbreviation":   types.BoolType,
 		"bar_value_display":    types.StringType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"custom_unit":          types.StringType,
 		"decimal_precision":    types.Int64Type,
@@ -9982,6 +10104,13 @@ func expandTimeSeriesLines(ctx context.Context, p path.Path, m *TimeSeriesLinesM
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.ConnectNulls = expandBool(m.ConnectNulls)
 	out.CustomUnit = expandString(m.CustomUnit)
@@ -10022,6 +10151,16 @@ func flattenTimeSeriesLines(ctx context.Context, p path.Path, v *dashboard_servi
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ConnectNulls = types.BoolPointerValue(v.ConnectNulls)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
@@ -10060,6 +10199,7 @@ func timeSeriesLinesAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"allow_abbreviation":   types.BoolType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"connect_nulls":        types.BoolType,
 		"custom_unit":          types.StringType,
@@ -10156,6 +10296,13 @@ func expandQueryDisplaySettings(ctx context.Context, p path.Path, m *QueryDispla
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
@@ -10191,6 +10338,16 @@ func flattenQueryDisplaySettings(ctx context.Context, p path.Path, v *dashboard_
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
@@ -10224,6 +10381,7 @@ func queryDisplaySettingsAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"allow_abbreviation":   types.BoolType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"custom_unit":          types.StringType,
 		"decimal_precision":    types.Int64Type,
@@ -10251,6 +10409,13 @@ func expandVerticalBars(ctx context.Context, p path.Path, m *VerticalBarsModel, 
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
+		}
+	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
 		}
 	}
 	out.ColorScheme = expandString(m.ColorScheme)
@@ -10311,6 +10476,16 @@ func flattenVerticalBars(ctx context.Context, p path.Path, v *dashboard_service.
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -10363,6 +10538,7 @@ func verticalBarsAttrTypes() map[string]attr.Type {
 		"allow_abbreviation":  types.BoolType,
 		"bar_value_display":   types.StringType,
 		"category_fields":     types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":     types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":        types.StringType,
 		"colors_by":           types.StringType,
 		"custom_unit":         types.StringType,
@@ -10394,6 +10570,13 @@ func expandVerticalBarsMulti(ctx context.Context, p path.Path, m *VerticalBarsMu
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
 			out.CategoryFields = append(out.CategoryFields, *expandObservationField(ctx, p.AtName("category_fields").AtListIndex(i), &items[i], diags))
+		}
+	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
 		}
 	}
 	out.ColorScheme = expandString(m.ColorScheme)
@@ -10451,6 +10634,16 @@ func flattenVerticalBarsMulti(ctx context.Context, p path.Path, v *dashboard_ser
 		}
 		out.CategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -10500,6 +10693,7 @@ func verticalBarsMultiAttrTypes() map[string]attr.Type {
 		"allow_abbreviation":   types.BoolType,
 		"bar_value_display":    types.StringType,
 		"category_fields":      types.ListType{ElemType: types.ObjectType{AttrTypes: observationFieldAttrTypes()}},
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"colors_by":            types.StringType,
 		"custom_unit":          types.StringType,
@@ -11442,6 +11636,13 @@ func expandHorizontalBarChart(ctx context.Context, p path.Path, m *HorizontalBar
 		return nil
 	}
 	out := &dashboard_service.HorizontalBarChart{}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	if v := m.ColorsBy; !v.IsNull() && !v.IsUnknown() {
 		// The text names the arm. Each arm is an object without fields.
@@ -11499,6 +11700,16 @@ func flattenHorizontalBarChart(ctx context.Context, p path.Path, v *dashboard_se
 		return nil
 	}
 	out := &HorizontalBarChartModel{}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.ColorsBy = types.StringNull()
 	if fold := v.ColorsBy; fold != nil {
@@ -11551,6 +11762,7 @@ func flattenHorizontalBarChart(ctx context.Context, p path.Path, v *dashboard_se
 
 func horizontalBarChartAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"color_overrides":     types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":        types.StringType,
 		"colors_by":           types.StringType,
 		"custom_unit":         types.StringType,
@@ -12042,6 +12254,13 @@ func expandLineChartQueryDefinition(ctx context.Context, p path.Path, m *LineCha
 		return nil
 	}
 	out := &dashboard_service.LineChartQueryDefinition{}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
@@ -12068,6 +12287,16 @@ func flattenLineChartQueryDefinition(ctx context.Context, p path.Path, v *dashbo
 		return nil
 	}
 	out := &LineChartQueryDefinitionModel{}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
@@ -12101,6 +12330,7 @@ func flattenLineChartQueryDefinition(ctx context.Context, p path.Path, v *dashbo
 
 func lineChartQueryDefinitionAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"custom_unit":          types.StringType,
 		"data_mode_type":       types.StringType,
@@ -12573,6 +12803,13 @@ func expandWidgetsPieChart(ctx context.Context, p path.Path, m *WidgetsPieChartM
 		return nil
 	}
 	out := &dashboard_service.WidgetsPieChart{}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
@@ -12597,6 +12834,16 @@ func flattenWidgetsPieChart(ctx context.Context, p path.Path, v *dashboard_servi
 		return nil
 	}
 	out := &WidgetsPieChartModel{}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
+	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
@@ -12618,6 +12865,7 @@ func flattenWidgetsPieChart(ctx context.Context, p path.Path, v *dashboard_servi
 
 func widgetsPieChartAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"color_overrides":      types.MapType{ElemType: types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}},
 		"color_scheme":         types.StringType,
 		"custom_unit":          types.StringType,
 		"data_mode_type":       types.StringType,
@@ -15515,6 +15763,13 @@ func expandDashboardUpdate(ctx context.Context, p path.Path, m *DashboardModel, 
 			out.Annotations = append(out.Annotations, *expandAnnotation(ctx, p.AtName("annotations").AtListIndex(i), &items[i], diags))
 		}
 	}
+	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
+		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
+		for k := range items {
+			item := items[k]
+			out.ColorOverrides[k] = *expandSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+	}
 	out.Description = expandString(m.Description)
 	if v := m.AutoRefresh; !v.IsNull() && !v.IsUnknown() {
 		var nested DashboardAutoRefreshModel
@@ -15617,6 +15872,16 @@ func flattenDashboard(ctx context.Context, p path.Path, v *dashboard_service.Das
 			items = append(items, *flattenAnnotation(ctx, p.AtName("annotations").AtListIndex(i), &v.Annotations[i], diags))
 		}
 		out.Annotations = flattenList(ctx, types.ObjectType{AttrTypes: annotationAttrTypes()}, items, diags)
+	}
+	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	if len(v.ColorOverrides) != 0 {
+		items := make(map[string]SeriesColorOverrideModel, len(v.ColorOverrides))
+		for k := range v.ColorOverrides {
+			item := v.ColorOverrides[k]
+			items[k] = *flattenSeriesColorOverride(ctx, p.AtName("color_overrides").AtMapKey(k), &item, diags)
+		}
+		out.ColorOverrides = flattenMap(ctx, types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()}, items, diags)
 	}
 	out.Description = types.StringPointerValue(v.Description)
 	out.AutoRefresh = types.ObjectNull(dashboardAutoRefreshAttrTypes())
@@ -16451,6 +16716,28 @@ func flattenList[T any](ctx context.Context, elem attr.Type, items []T, diags *d
 	l, d := types.ListValueFrom(ctx, elem, items)
 	diags.Append(d...)
 	return l
+}
+
+// expandMap returns the values of v. It returns nil for a null value, and a
+// non-nil map for an empty value.
+func expandMap[T any](ctx context.Context, p path.Path, v types.Map, diags *diag.Diagnostics) map[string]T {
+	if v.IsNull() || v.IsUnknown() {
+		return nil
+	}
+	out := map[string]T{}
+	for _, d := range v.ElementsAs(ctx, &out, false) {
+		diags.Append(diag.WithPath(p, d))
+	}
+	if out == nil {
+		out = map[string]T{}
+	}
+	return out
+}
+
+func flattenMap[T any](ctx context.Context, elem attr.Type, items map[string]T, diags *diag.Diagnostics) types.Map {
+	m, d := types.MapValueFrom(ctx, elem, items)
+	diags.Append(d...)
+	return m
 }
 
 func expandFloat32(v types.Float32) *float32 {
