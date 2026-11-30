@@ -87,25 +87,38 @@ generate() {
   (cd "$work/$side-tree" && "$binary" generate --resource "$resource" --out "internal/provider/generated/$out") \
     >"$work/$side-out/resources/$out.generate.txt" 2>&1 || echo "exit $?" >>"$work/$side-out/resources/$out.generate.txt"
 }
-while read -r resource out; do
-  generate old "$old" "$resource" "$out"
-  generate new "$new" "$resource" "$out"
-done < <("$scripts/codegen-list.sh")
+# generate writes shared files (the registry and versions.yaml), so the resources of one side run in a
+# row. The two sides have trees of their own, so they run at the same time.
+"$scripts/codegen-list.sh" >"$work/resources"
+generate_all() {
+  local side=$1 binary=$2 resource out
+  while read -r resource out; do
+    generate "$side" "$binary" "$resource" "$out"
+  done <"$work/resources"
+}
+generate_all old "$old" &
+generate_old=$!
+generate_all new "$new" &
+generate_new=$!
+wait "$generate_old" "$generate_new"
 
 check() {
   local side=$1 binary=$2 file=$3
   shift 3
   "$binary" check "$@" >"$file" 2>&1 || echo "exit $?" >>"$file"
 }
+# A check only reads, and writes a file of its own, so the checks run at the same time.
+check_resource() {
+  local dir=$1 resource=$2
+  local overrides=internal/provider/generated/$dir/behavior-overrides.yaml
+  check old "$old" "$work/old-out/resources/$dir.check.txt" --resource "$resource" --openapi "$spec" --overrides "$overrides"
+  check new "$new" "$work/new-out/resources/$dir.check.txt" --resource "$resource" --openapi "$spec" --overrides "$overrides"
+}
+export -f check check_resource
+export old new spec work
 for overrides in internal/provider/generated/*/behavior-overrides.yaml; do
-  dir=$(basename "$(dirname "$overrides")")
-  resource=$(awk '/^resource:/ { print $2; exit }' "$overrides")
-  for side in old new; do
-    binary=$old
-    [[ $side == new ]] && binary=$new
-    check "$side" "$binary" "$work/$side-out/resources/$dir.check.txt" --resource "$resource" --openapi "$spec" --overrides "$overrides"
-  done
-done
+  printf '%s %s\n' "$(basename "$(dirname "$overrides")")" "$(awk '/^resource:/ { print $2; exit }' "$overrides")"
+done | xargs -P 4 -L1 bash -c 'check_resource "$0" "$1"'
 
 components() {
   awk '
@@ -133,8 +146,11 @@ check_components() {
     check "$side" "$binary" "$work/$side-out/components/$file" --resource "$name" --openapi "$spec"
   ' _ {}
 }
-check_components old "$old"
-check_components new "$new"
+check_components old "$old" &
+components_old=$!
+check_components new "$new" &
+components_new=$!
+wait "$components_old" "$components_new"
 
 # tfgen writes into internal and examples. A diff that cannot compare also counts as a difference.
 differences=""
