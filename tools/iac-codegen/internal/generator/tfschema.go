@@ -52,8 +52,11 @@ type tfResource struct {
 	// attributes that hold values that the server sets. They use
 	// requestReplaceModifier instead of RequiresReplace.
 	RequestReplaceKinds []string
-	PlanModifierPkgs    []string // lower-case Terraform value kinds with standard plan modifiers
-	DefaultPkgs         []string // lower-case Terraform value kinds with static defaults
+	// ReplaceDefaults: an immutable value holds a nested attribute with a server default, so
+	// requestValue also reads a value equal to the default as null (see requestReplaceModifier).
+	ReplaceDefaults  bool
+	PlanModifierPkgs []string // lower-case Terraform value kinds with standard plan modifiers
+	DefaultPkgs      []string // lower-case Terraform value kinds with static defaults
 	// ComputedPaths are the paths of the computed attributes, with list and map
 	// steps left out, as in Conv.OneOfArms.
 	ComputedPaths []string
@@ -148,7 +151,10 @@ type tfAttr struct {
 	// of a list or set, or "".
 	EnumSchema string
 	Modifiers  []string // plan modifiers, Go expressions
-	Attributes []*tfAttr
+	// ServerDefault: a nested attribute that the contract gives a server default. It is optional
+	// and computed. requestValue reads its unknown plan value as null, so a replace check ignores it.
+	ServerDefault bool
+	Attributes    []*tfAttr
 	// Component and Property name the API field of the attribute: the OpenAPI component
 	// of its parent object, and the property. The behavior-overrides file uses them.
 	Component, Property string
@@ -284,6 +290,7 @@ func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*
 	out.ConfigValidators = b.validators
 	out.Models = b.models
 	out.RequestReplaceKinds = b.replaceKinds
+	out.ReplaceDefaults = b.replaceDefaults
 	out.DefaultPaths = b.defaultPaths
 	out.SetServerDefaults = b.setDefaults
 	out.SetItemState = b.setItemState
@@ -1339,23 +1346,24 @@ func fieldAttrs(f *model.ResourceField) model.Attrs {
 }
 
 type tfBuilder struct {
-	models       []*tfModel
-	seen         map[string]bool // model structs already added
-	sent         sentSet         // component fields that a request sends in some place
-	objectValues objectValueSet  // object fields that every place of a component holds as a types.Object
-	validators   []string        // resource config validators
-	replaceKinds []string        // RequestReplaceKinds
-	defaultKinds []string        // ServerDefaultKinds of nested attributes
-	defaultPaths []defaultPath   // DefaultPaths
-	setDefaults  bool            // SetServerDefaults
-	setItemState bool            // SetItemState
-	file         *overrides.File
-	policy       model.Policy      // names the attributes that a name line renames
-	replace      bool              // Update is a full replace, so a group can hold nested fields
-	owners       map[string]string // model struct name to what makes it: the resource, a component, or a group
-	grouped      map[string]bool   // components whose types.<Type>.groups the builder applied
-	places       map[string]bool   // the places of types.<Type>.at lines that the builder found
-	itemModified map[string]bool   // components whose items carry types.<Type>.useStateForUnknown
+	models          []*tfModel
+	seen            map[string]bool // model structs already added
+	sent            sentSet         // component fields that a request sends in some place
+	objectValues    objectValueSet  // object fields that every place of a component holds as a types.Object
+	validators      []string        // resource config validators
+	replaceKinds    []string        // RequestReplaceKinds
+	replaceDefaults bool            // ReplaceDefaults
+	defaultKinds    []string        // ServerDefaultKinds of nested attributes
+	defaultPaths    []defaultPath   // DefaultPaths
+	setDefaults     bool            // SetServerDefaults
+	setItemState    bool            // SetItemState
+	file            *overrides.File
+	policy          model.Policy      // names the attributes that a name line renames
+	replace         bool              // Update is a full replace, so a group can hold nested fields
+	owners          map[string]string // model struct name to what makes it: the resource, a component, or a group
+	grouped         map[string]bool   // components whose types.<Type>.groups the builder applied
+	places          map[string]bool   // the places of types.<Type>.at lines that the builder found
+	itemModified    map[string]bool   // components whose items carry types.<Type>.useStateForUnknown
 	// carried are the siblings that a carrySiblings arm holds, with the component whose lines they
 	// take. flags are the fold flags that an arm holds.
 	carried map[*model.Field]string
@@ -1926,7 +1934,7 @@ func (b *tfBuilder) checkCarryField(t *model.Type, carry *model.Field) error {
 			return fmt.Errorf("%s: carrySiblings on %s and %s: an object shows one oneOf as its arms", t.Schema, carry.Name, f.Name)
 		}
 	}
-	if carry.Type.Kind != model.OneOf || len(t.Groups) != 0 {
+	if !armsOnlyOneOf(carry.Type) || len(t.Groups) != 0 {
 		return fmt.Errorf("%s.%s: carrySiblings needs a oneOf field in an object without other oneOf groups", t.Schema, carry.Name)
 	}
 	if carry.Behavior != model.Normal {
@@ -2130,6 +2138,7 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 		return fmt.Errorf("server default: %w", err)
 	}
 	a.Computed = true
+	a.ServerDefault = true
 	if countSetItems(p) > 1 {
 		// No modifier can address the item of a set within a set. The attribute is Optional and
 		// Computed: the request leaves an unknown value out, so the server stores its default
@@ -2276,22 +2285,33 @@ func modelFieldDifference(first, other []tfModelField) string {
 // the resource changes, Terraform plans the attributes that the server sets as
 // unknown, so a value that holds them would replace the resource on every
 // change. requestReplaceModifier compares the values without them.
+//
+// The same holds for a nested attribute with a server default, for example a field that an API
+// change adds to an immutable message. It is optional and computed. The plan modifier of the
+// immutable value runs before the one of the attribute, so it sees an omitted attribute as unknown,
+// while the state holds the default (or null, in a state from before the field existed). The
+// request values read both as null (ReplaceDefaults), so the new field replaces nothing. A value
+// that the user sets or removes still differs from the default and replaces the resource. The
+// attribute keeps its prior value afterwards (serverDefaultModifier), so the second plan, Update and
+// import show no change.
 func (b *tfBuilder) requiresReplace(a *tfAttr, at string) {
-	if !hasServerValue(a.Attributes) {
+	if !hasServerValue(a.Attributes) && !holdsServerDefault(a.Attributes) {
 		a.Modifiers = append(a.Modifiers, strings.ToLower(a.ValueKind)+"planmodifier.RequiresReplace()")
 		return
 	}
 	a.Modifiers = append(a.Modifiers, fmt.Sprintf("requestReplaceModifier{at: %q}", at))
+	b.replaceDefaults = b.replaceDefaults || holdsServerDefault(a.Attributes)
 	if !containsString(b.replaceKinds, a.ValueKind) {
 		b.replaceKinds = append(b.replaceKinds, a.ValueKind)
 	}
 }
 
 // checkImmutableValues rejects an immutable value that holds an optional and
-// computed attribute. Only a behavior-overrides line makes a nested attribute
-// optional and computed. When the user leaves it out and the resource
+// computed attribute that has no server default. Only a behavior-overrides line
+// makes a nested attribute so. When the user leaves it out and the resource
 // changes, Terraform plans it as unknown. The replace check cannot tell that
-// from a change of the user, so the resource would be replaced.
+// from a change of the user, so the resource would be replaced. An attribute with a
+// server default is fine: requestReplaceModifier reads its unknown and its default value as null.
 func checkImmutableValues(attrs []*tfAttr, parent string) error {
 	for _, a := range attrs {
 		at := a.Name
@@ -2400,7 +2420,7 @@ func replaces(a *tfAttr) bool {
 func optionalComputed(attrs []*tfAttr, parent string) string {
 	for _, a := range attrs {
 		at := parent + "." + a.Name
-		if a.Optional && a.Computed {
+		if a.Optional && a.Computed && !a.ServerDefault {
 			return at
 		}
 		if child := optionalComputed(a.Attributes, at); child != "" {
@@ -2408,6 +2428,17 @@ func optionalComputed(attrs []*tfAttr, parent string) string {
 		}
 	}
 	return ""
+}
+
+// holdsServerDefault reports whether attrs or their descendants have a nested attribute with a
+// server default.
+func holdsServerDefault(attrs []*tfAttr) bool {
+	for _, a := range attrs {
+		if a.ServerDefault || holdsServerDefault(a.Attributes) {
+			return true
+		}
+	}
+	return false
 }
 
 // hasServerValue reports whether attrs or their descendants have a
@@ -3234,10 +3265,23 @@ func splitArms(file *overrides.File, component, field string) bool {
 	return file != nil && file.Types[component].Fields[field].SplitArms
 }
 
+// armsOnlyOneOf reports whether the type is a oneOf that its arms show (splitArms, carrySiblings): a oneOf, or an object whose
+// fields are the arms of its one oneOf group. The API can add a field next to the arms. The generator
+// skips that field (skipSplitItemGaps), so the object has the arms only.
+func armsOnlyOneOf(t *model.Type) bool {
+	switch t.Kind {
+	case model.OneOf:
+		return true
+	case model.Object:
+		return len(t.Groups) == 1 && len(t.Fields) == len(t.Groups[0].Arms) && !slices.ContainsFunc(t.Fields, func(f *model.Field) bool { return !slices.Contains(t.Groups[0].Arms, f.Name) })
+	}
+	return false
+}
+
 // checkSplitField rejects a splitArms line on a field whose items the arm collections cannot hold.
 func checkSplitField(r *model.Resource, f *model.ResourceField, file *overrides.File) error {
 	t := f.Type
-	if (t.Kind != model.List && t.Kind != model.Set) || t.Elem == nil || t.Elem.Kind != model.OneOf {
+	if (t.Kind != model.List && t.Kind != model.Set) || t.Elem == nil || !armsOnlyOneOf(t.Elem) {
 		return errors.New("splitArms needs a list or set whose items are a oneOf")
 	}
 	if f.Behavior != model.Normal || file.GroupOf(f.Name) != "" {

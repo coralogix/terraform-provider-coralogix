@@ -23,6 +23,7 @@ import (
 	"example.com/iac-test-sdk/go/openapi/gen/overwrite_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/parse_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/rename_things_service"
+	"example.com/iac-test-sdk/go/openapi/gen/request_id_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/retag_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/rulebook_service"
 	"example.com/iac-test-sdk/go/openapi/gen/settings_service"
@@ -41,6 +42,7 @@ type ClientSet struct {
 	Overwrite        *overwrite_things_service.OverwriteThingsServiceAPIService
 	ActionThing      *action_things_service.ActionThingsServiceAPIService
 	Folder           *folder_things_service.FolderThingsServiceAPIService
+	RequestIDClient  *request_id_things_service.RequestIdThingsServiceAPIService
 	Flat             *flat_things_service.FlatThingsServiceAPIService
 	Box              *box_things_service.BoxThingsServiceAPIService
 	WrappedID        *wrapped_things_service.WrappedThingsServiceAPIService
@@ -132,6 +134,10 @@ func (c *ClientSet) Storage() *storage_service.StorageServiceAPIService {
 
 func (c *ClientSet) FolderThings() *folder_things_service.FolderThingsServiceAPIService {
 	return c.Folder
+}
+
+func (c *ClientSet) RequestIdThings() *request_id_things_service.RequestIdThingsServiceAPIService {
+	return c.RequestIDClient
 }
 
 func (c *ClientSet) BoxThings() *box_things_service.BoxThingsServiceAPIService { return c.Box }

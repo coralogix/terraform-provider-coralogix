@@ -1,0 +1,16 @@
+# A released resource whose Create sends an idempotency key. The contract names it requestId, and no
+# line here mentions it.
+resource: RequestIdThing
+mode: existing
+typeName: request_id_thing
+
+validators:
+  inferred: false
+
+types:
+  RequestIdThing:
+    fields:
+      id:
+        markdownDescription: "Thing ID."
+      name:
+        markdownDescription: "Thing name."

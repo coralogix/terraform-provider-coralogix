@@ -931,6 +931,11 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	for _, a := range typedFirst(attrs) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
+		if !s.perPath && a.OneOfGroup != "" && !a.Required && armTaken[a.OneOfGroup] {
+			// The released resource requires another arm of the group, so no config sets this one: the
+			// API takes one arm. A new arm of such a group is out of reach in the same way.
+			s.excuse(attrKey)
+		}
 		need, isForced := forced[a]
 		a, ok := s.included(a, attrKey, arm, mode, top)
 		forcedIn := s.forcedIn(a, attrKey, isForced)

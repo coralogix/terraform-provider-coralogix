@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info: {title: asstring extras, version: "1"}
+paths: {}
+components:
+  schemas:
+    Holder:
+      type: object
+      properties:
+        window: {$ref: '#/components/schemas/Window'}
+        mode: {$ref: '#/components/schemas/Mode'}
+        clean: {$ref: '#/components/schemas/CleanWindow'}
+    # The message of an asString line: an enum arm and a string arm. The API added a field beside the
+    # arms (before them in the property order), and a third arm of each kind at the end of the oneOf.
+    Window:
+      type: object
+      oneOf:
+        - {required: [fixedValue], type: object}
+        - {required: [customValue], type: object}
+        - {required: [extraObject], type: object}
+        - {required: [extraText], type: object}
+        - {required: [extraChoice], type: object}
+        - type: object
+          not:
+            anyOf:
+              - {required: [fixedValue], type: object}
+              - {required: [customValue], type: object}
+              - {required: [extraObject], type: object}
+              - {required: [extraText], type: object}
+              - {required: [extraChoice], type: object}
+      required: [aaaScalar]
+      properties:
+        aaaScalar: {type: string}
+        aaaList: {type: array, items: {type: string}}
+        aaaMap: {type: object, additionalProperties: {type: string}}
+        aaaMessage: {$ref: '#/components/schemas/Thing'}
+        aaaFlag: {type: boolean, x-coralogix-presence: true}
+        aaaCount: {type: integer, format: int32}
+        customValue: {type: string, x-coralogix-presence: true}
+        extraChoice: {allOf: [{$ref: '#/components/schemas/Choice'}]}
+        extraObject: {$ref: '#/components/schemas/Thing'}
+        extraText: {type: string, x-coralogix-presence: true}
+        fixedValue: {allOf: [{$ref: '#/components/schemas/Choice'}]}
+    # The message of an asString line that holds arms without fields. The API added a field beside the
+    # arms, an arm with a field, and an arm without fields.
+    Mode:
+      type: object
+      oneOf:
+        - {required: [fast], type: object}
+        - {required: [slow], type: object}
+        - {required: [richArm], type: object}
+        - {required: [lazy], type: object}
+        - type: object
+          not:
+            anyOf:
+              - {required: [fast], type: object}
+              - {required: [slow], type: object}
+              - {required: [richArm], type: object}
+              - {required: [lazy], type: object}
+      properties:
+        fast: {$ref: '#/components/schemas/Empty'}
+        slow: {$ref: '#/components/schemas/Empty'}
+        lazy: {$ref: '#/components/schemas/Empty'}
+        note: {type: string}
+        richArm: {$ref: '#/components/schemas/Thing'}
+    # A message that has only the arms that the string shows: nothing is dropped.
+    CleanWindow:
+      type: object
+      oneOf:
+        - {required: [fixedValue], type: object}
+        - {required: [customValue], type: object}
+        - type: object
+          not:
+            anyOf:
+              - {required: [fixedValue], type: object}
+              - {required: [customValue], type: object}
+      properties:
+        customValue: {type: string, x-coralogix-presence: true}
+        fixedValue: {allOf: [{$ref: '#/components/schemas/Choice'}]}
+    Choice:
+      type: string
+      enum: [CHOICE_ONE_OR_UNSPECIFIED, CHOICE_TWO]
+    Empty: {type: object, additionalProperties: false}
+    Thing: {type: object, properties: {x: {type: string}}}

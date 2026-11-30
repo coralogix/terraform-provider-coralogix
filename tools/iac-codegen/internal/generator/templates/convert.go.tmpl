@@ -152,6 +152,12 @@ var defaultObjects = map[string]bool{
 // sets. When the resource changes, Terraform plans these attributes as
 // unknown. A request does not send them, so a change check and an
 // unknown-value check must not see them.
+{{- if $.ReplaceDefaults}}
+// An attribute with a server default is null too when it holds the default. An immutable value
+// holds such an attribute: the plan modifier of the immutable value runs before the one of the
+// attribute, so it sees an omitted attribute as unknown, and the state holds the default. Both are
+// the same request.
+{{- end}}
 func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diagnostics) attr.Value {
 	if v == nil || v.IsNull() || v.IsUnknown() {
 		return v
@@ -161,7 +167,7 @@ func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diag
 		attrTypes := v.AttributeTypes(ctx)
 		out := make(map[string]attr.Value, len(attrTypes))
 		for name, child := range v.Attributes() {
-			if serverAttrs[at+"."+name]{{if $.DefaultPaths}} || defaultAttrs[at+"."+name] != nil && child.IsUnknown(){{end}} {
+			if serverAttrs[at+"."+name]{{if $.DefaultPaths}} || defaultAttrs[at+"."+name] != nil && {{if $.ReplaceDefaults}}(child.IsUnknown() || child.Equal(defaultAttrs[at+"."+name])){{else}}child.IsUnknown(){{end}}{{end}} {
 				out[name] = nullValue(ctx, attrTypes[name], diags)
 			} else {
 				out[name] = requestValue(ctx, at+"."+name, child, diags)

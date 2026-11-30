@@ -2550,7 +2550,7 @@ func (b *convBuilder) collectionConv(cf *convField, t *model.Type) (string, erro
 		cf.Conv, cf.SDKType, cf.ElemType = convScalars, goType, elem
 		return "[]" + goType, nil
 	case model.Object, model.OneOf:
-		if t.Elem.Kind == model.OneOf && cf.SplitArms {
+		if cf.SplitArms && armsOnlyOneOf(t.Elem) {
 			return b.splitArmsConv(cf, t)
 		}
 		if len(t.Elem.Fields) == 0 {
