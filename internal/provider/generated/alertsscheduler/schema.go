@@ -133,11 +133,8 @@ func Schema() schema.Schema {
 										MarkdownDescription: "Start time in ISO8601 format (e.g. `2026-02-17T08:00:00.000` or `2026-02-17T08:00:00.000Z`).",
 									},
 									"time_zone": schema.StringAttribute{
-										Required: true,
-										Validators: []validator.String{
-											stringvalidator.OneOf("UTC", "UTC+0", "UTC+1", "UTC+2", "UTC+3", "UTC+4", "UTC+5", "UTC+6", "UTC+7", "UTC+8", "UTC+9", "UTC+10", "UTC+11", "UTC+12", "UTC+13", "UTC+14", "UTC-1", "UTC-2", "UTC-3", "UTC-4", "UTC-5", "UTC-6", "UTC-7", "UTC-8", "UTC-9", "UTC-10", "UTC-11"),
-										},
-										MarkdownDescription: "Timezone (e.g. `UTC`, `UTC+0`, `UTC+2`). Both `UTC` and `UTC+0` are accepted for zero offset.",
+										Required:            true,
+										MarkdownDescription: "Timezone. Use a fixed offset such as `UTC`, `UTC+0`, or `UTC+2`, or an IANA time zone name such as `Asia/Jerusalem`. An IANA name follows daylight saving time. Both `UTC` and `UTC+0` are accepted for zero offset.",
 									},
 								},
 								MarkdownDescription: "Timeframe.",
@@ -239,11 +236,8 @@ func Schema() schema.Schema {
 												MarkdownDescription: "Start time in ISO8601 format (e.g. `2026-02-17T08:00:00.000` or `2026-02-17T08:00:00.000Z`).",
 											},
 											"time_zone": schema.StringAttribute{
-												Required: true,
-												Validators: []validator.String{
-													stringvalidator.OneOf("UTC", "UTC+0", "UTC+1", "UTC+2", "UTC+3", "UTC+4", "UTC+5", "UTC+6", "UTC+7", "UTC+8", "UTC+9", "UTC+10", "UTC+11", "UTC+12", "UTC+13", "UTC+14", "UTC-1", "UTC-2", "UTC-3", "UTC-4", "UTC-5", "UTC-6", "UTC-7", "UTC-8", "UTC-9", "UTC-10", "UTC-11"),
-												},
-												MarkdownDescription: "Timezone (e.g. `UTC`, `UTC+0`, `UTC+2`). Both `UTC` and `UTC+0` are accepted for zero offset.",
+												Required:            true,
+												MarkdownDescription: "Timezone. Use a fixed offset such as `UTC`, `UTC+0`, or `UTC+2`, or an IANA time zone name such as `Asia/Jerusalem`. An IANA name follows daylight saving time. Both `UTC` and `UTC+0` are accepted for zero offset.",
 											},
 										},
 										MarkdownDescription: "Timeframe.",
