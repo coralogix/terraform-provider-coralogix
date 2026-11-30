@@ -157,92 +157,96 @@ var apiFields = map[string]string{
 	"annotations.source.spans.strategy.range.start_timestamp_field":                "SpansSource.Strategy.Range.startTimestampField",
 	"annotations.source.spans.strategy.range.start_timestamp_field.keypath":        "ObservationField.keypath",
 	"annotations.source.spans.strategy.range.start_timestamp_field.scope":          "ObservationField.scope",
-	"description":                    "Dashboard.description",
-	"filters":                        "Dashboard.filters",
-	"filters.collapsed":              "filters.Filter.collapsed",
-	"filters.display_name":           "filters.Filter.displayName",
-	"filters.enabled":                "filters.Filter.enabled",
-	"filters.id":                     "filters.Filter.id",
-	"filters.scope":                  "filters.Filter.scope",
-	"filters.scope.all_widgets":      "Filter.WidgetScope.allWidgets",
-	"filters.scope.specific_widgets": "Filter.WidgetScope.specificWidgets",
-	"filters.scope.specific_widgets.widget_ids": "Filter.WidgetScope.SpecificWidgets.widgetIds",
-	"filters.source":                                                                        "filters.Filter.source",
-	"filters.source.logs":                                                                   "Filter.Source.logs",
-	"filters.source.logs.field":                                                             "Filter.LogsFilter.field",
-	"filters.source.logs.observation_field":                                                 "Filter.LogsFilter.observationField",
-	"filters.source.logs.observation_field.keypath":                                         "ObservationField.keypath",
-	"filters.source.logs.observation_field.scope":                                           "ObservationField.scope",
-	"filters.source.logs.operator":                                                          "Filter.LogsFilter.operator",
-	"filters.source.logs.operator.selected_values":                                          "Equals.Selection.ListSelection.values",
-	"filters.source.logs.operator.selection_type":                                           "Equals.Selection.selection_type",
-	"filters.source.logs.operator.type":                                                     "Filter.Operator.type",
-	"filters.source.metrics":                                                                "Filter.Source.metrics",
-	"filters.source.metrics.label":                                                          "MetricsFilter.label",
-	"filters.source.metrics.metric_name":                                                    "MetricsFilter.metric",
-	"filters.source.metrics.operator":                                                       "MetricsFilter.operator",
-	"filters.source.metrics.operator.selected_values":                                       "Equals.Selection.ListSelection.values",
-	"filters.source.metrics.operator.selection_type":                                        "Equals.Selection.selection_type",
-	"filters.source.metrics.operator.type":                                                  "Filter.Operator.type",
-	"filters.source.spans":                                                                  "Filter.Source.spans",
-	"filters.source.spans.field":                                                            "SpansFilter.field",
-	"filters.source.spans.field.type":                                                       "SpanField.type",
-	"filters.source.spans.field.value":                                                      "SpanField.metadataField",
-	"filters.source.spans.observation_field":                                                "SpansFilter.observationField",
-	"filters.source.spans.observation_field.keypath":                                        "SpanObservationField.keypath",
-	"filters.source.spans.observation_field.relation_type":                                  "SpanObservationField.relationType",
-	"filters.source.spans.observation_field.scope":                                          "SpanObservationField.scope",
-	"filters.source.spans.operator":                                                         "SpansFilter.operator",
-	"filters.source.spans.operator.selected_values":                                         "Equals.Selection.ListSelection.values",
-	"filters.source.spans.operator.selection_type":                                          "Equals.Selection.selection_type",
-	"filters.source.spans.operator.type":                                                    "Filter.Operator.type",
-	"folder.id":                                                                             "Dashboard.folderId",
-	"folder.path":                                                                           "Dashboard.folderPath",
-	"id":                                                                                    "Dashboard.id",
-	"layout":                                                                                "Dashboard.layout",
-	"layout.sections":                                                                       "Layout.sections",
-	"layout.sections.id":                                                                    "Section.id",
-	"layout.sections.options":                                                               "Section.options",
-	"layout.sections.options.collapsed":                                                     "SectionOptions.collapsed",
-	"layout.sections.options.color":                                                         "SectionOptions.color",
-	"layout.sections.options.description":                                                   "SectionOptions.description",
-	"layout.sections.options.internal":                                                      "SectionOptions.internal",
-	"layout.sections.options.name":                                                          "SectionOptions.name",
-	"layout.sections.options.repetitive_var":                                                "SectionOptions.repetitiveVar",
-	"layout.sections.options.repetitive_var.name":                                           "RepetitiveVar.name",
-	"layout.sections.rows":                                                                  "Section.rows",
-	"layout.sections.rows.height":                                                           "Row.height",
-	"layout.sections.rows.id":                                                               "Row.id",
-	"layout.sections.rows.widgets":                                                          "Row.widgets",
-	"layout.sections.rows.widgets.custom_actions":                                           "Dashboard.actions",
-	"layout.sections.rows.widgets.custom_actions.data_source":                               "DashboardAction.dataSource",
-	"layout.sections.rows.widgets.custom_actions.id":                                        "DashboardAction.id",
-	"layout.sections.rows.widgets.custom_actions.name":                                      "DashboardAction.name",
-	"layout.sections.rows.widgets.custom_actions.query_id":                                  "DashboardAction.queryId",
-	"layout.sections.rows.widgets.custom_actions.should_open_in_new_window":                 "DashboardAction.shouldOpenInNewWindow",
-	"layout.sections.rows.widgets.custom_actions.url":                                       "DashboardAction.url",
-	"layout.sections.rows.widgets.definition":                                               "Widget.definition",
-	"layout.sections.rows.widgets.definition.bar_chart":                                     "Widget.Definition.barChart",
-	"layout.sections.rows.widgets.definition.bar_chart.bar_value_display":                   "BarChart.barValueDisplay",
-	"layout.sections.rows.widgets.definition.bar_chart.color_scheme":                        "BarChart.colorScheme",
-	"layout.sections.rows.widgets.definition.bar_chart.colors_by":                           "BarChart.colorsBy",
-	"layout.sections.rows.widgets.definition.bar_chart.custom_unit":                         "BarChart.customUnit",
-	"layout.sections.rows.widgets.definition.bar_chart.data_mode_type":                      "BarChart.dataModeType",
-	"layout.sections.rows.widgets.definition.bar_chart.decimal":                             "BarChart.decimal",
-	"layout.sections.rows.widgets.definition.bar_chart.decimal_precision":                   "BarChart.decimalPrecision",
-	"layout.sections.rows.widgets.definition.bar_chart.group_name_template":                 "BarChart.groupNameTemplate",
-	"layout.sections.rows.widgets.definition.bar_chart.hash_colors":                         "BarChart.hashColors",
-	"layout.sections.rows.widgets.definition.bar_chart.legend":                              "BarChart.legend",
-	"layout.sections.rows.widgets.definition.bar_chart.legend.columns":                      "Legend.columns",
-	"layout.sections.rows.widgets.definition.bar_chart.legend.group_by_query":               "Legend.groupByQuery",
-	"layout.sections.rows.widgets.definition.bar_chart.legend.is_visible":                   "Legend.isVisible",
-	"layout.sections.rows.widgets.definition.bar_chart.legend.placement":                    "Legend.placement",
-	"layout.sections.rows.widgets.definition.bar_chart.max_bars_per_chart":                  "BarChart.maxBarsPerChart",
-	"layout.sections.rows.widgets.definition.bar_chart.query":                               "BarChart.query",
-	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime":                    "BarChart.Query.dataprime",
-	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters":            "BarChart.DataprimeQuery.filters",
-	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs":       "Filter.Source.logs",
-	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs.field": "Filter.LogsFilter.field",
+	"color_overrides":                                         "Dashboard.colorOverrides",
+	"color_overrides.preset":                                  "SeriesColorOverride.preset",
+	"description":                                             "Dashboard.description",
+	"filters":                                                 "Dashboard.filters",
+	"filters.collapsed":                                       "filters.Filter.collapsed",
+	"filters.display_name":                                    "filters.Filter.displayName",
+	"filters.enabled":                                         "filters.Filter.enabled",
+	"filters.id":                                              "filters.Filter.id",
+	"filters.scope":                                           "filters.Filter.scope",
+	"filters.scope.all_widgets":                               "Filter.WidgetScope.allWidgets",
+	"filters.scope.specific_widgets":                          "Filter.WidgetScope.specificWidgets",
+	"filters.scope.specific_widgets.widget_ids":               "Filter.WidgetScope.SpecificWidgets.widgetIds",
+	"filters.source":                                          "filters.Filter.source",
+	"filters.source.logs":                                     "Filter.Source.logs",
+	"filters.source.logs.field":                               "Filter.LogsFilter.field",
+	"filters.source.logs.observation_field":                   "Filter.LogsFilter.observationField",
+	"filters.source.logs.observation_field.keypath":           "ObservationField.keypath",
+	"filters.source.logs.observation_field.scope":             "ObservationField.scope",
+	"filters.source.logs.operator":                            "Filter.LogsFilter.operator",
+	"filters.source.logs.operator.selected_values":            "Equals.Selection.ListSelection.values",
+	"filters.source.logs.operator.selection_type":             "Equals.Selection.selection_type",
+	"filters.source.logs.operator.type":                       "Filter.Operator.type",
+	"filters.source.metrics":                                  "Filter.Source.metrics",
+	"filters.source.metrics.label":                            "MetricsFilter.label",
+	"filters.source.metrics.metric_name":                      "MetricsFilter.metric",
+	"filters.source.metrics.operator":                         "MetricsFilter.operator",
+	"filters.source.metrics.operator.selected_values":         "Equals.Selection.ListSelection.values",
+	"filters.source.metrics.operator.selection_type":          "Equals.Selection.selection_type",
+	"filters.source.metrics.operator.type":                    "Filter.Operator.type",
+	"filters.source.spans":                                    "Filter.Source.spans",
+	"filters.source.spans.field":                              "SpansFilter.field",
+	"filters.source.spans.field.type":                         "SpanField.type",
+	"filters.source.spans.field.value":                        "SpanField.metadataField",
+	"filters.source.spans.observation_field":                  "SpansFilter.observationField",
+	"filters.source.spans.observation_field.keypath":          "SpanObservationField.keypath",
+	"filters.source.spans.observation_field.relation_type":    "SpanObservationField.relationType",
+	"filters.source.spans.observation_field.scope":            "SpanObservationField.scope",
+	"filters.source.spans.operator":                           "SpansFilter.operator",
+	"filters.source.spans.operator.selected_values":           "Equals.Selection.ListSelection.values",
+	"filters.source.spans.operator.selection_type":            "Equals.Selection.selection_type",
+	"filters.source.spans.operator.type":                      "Filter.Operator.type",
+	"folder.id":                                               "Dashboard.folderId",
+	"folder.path":                                             "Dashboard.folderPath",
+	"id":                                                      "Dashboard.id",
+	"layout":                                                  "Dashboard.layout",
+	"layout.sections":                                         "Layout.sections",
+	"layout.sections.id":                                      "Section.id",
+	"layout.sections.options":                                 "Section.options",
+	"layout.sections.options.collapsed":                       "SectionOptions.collapsed",
+	"layout.sections.options.color":                           "SectionOptions.color",
+	"layout.sections.options.description":                     "SectionOptions.description",
+	"layout.sections.options.internal":                        "SectionOptions.internal",
+	"layout.sections.options.name":                            "SectionOptions.name",
+	"layout.sections.options.repetitive_var":                  "SectionOptions.repetitiveVar",
+	"layout.sections.options.repetitive_var.name":             "RepetitiveVar.name",
+	"layout.sections.rows":                                    "Section.rows",
+	"layout.sections.rows.height":                             "Row.height",
+	"layout.sections.rows.id":                                 "Row.id",
+	"layout.sections.rows.widgets":                            "Row.widgets",
+	"layout.sections.rows.widgets.custom_actions":             "Dashboard.actions",
+	"layout.sections.rows.widgets.custom_actions.data_source": "DashboardAction.dataSource",
+	"layout.sections.rows.widgets.custom_actions.id":          "DashboardAction.id",
+	"layout.sections.rows.widgets.custom_actions.name":        "DashboardAction.name",
+	"layout.sections.rows.widgets.custom_actions.query_id":    "DashboardAction.queryId",
+	"layout.sections.rows.widgets.custom_actions.should_open_in_new_window":                                                                  "DashboardAction.shouldOpenInNewWindow",
+	"layout.sections.rows.widgets.custom_actions.url":                                                                                        "DashboardAction.url",
+	"layout.sections.rows.widgets.definition":                                                                                                "Widget.definition",
+	"layout.sections.rows.widgets.definition.bar_chart":                                                                                      "Widget.Definition.barChart",
+	"layout.sections.rows.widgets.definition.bar_chart.bar_value_display":                                                                    "BarChart.barValueDisplay",
+	"layout.sections.rows.widgets.definition.bar_chart.color_overrides":                                                                      "BarChart.colorOverrides",
+	"layout.sections.rows.widgets.definition.bar_chart.color_overrides.preset":                                                               "SeriesColorOverride.preset",
+	"layout.sections.rows.widgets.definition.bar_chart.color_scheme":                                                                         "BarChart.colorScheme",
+	"layout.sections.rows.widgets.definition.bar_chart.colors_by":                                                                            "BarChart.colorsBy",
+	"layout.sections.rows.widgets.definition.bar_chart.custom_unit":                                                                          "BarChart.customUnit",
+	"layout.sections.rows.widgets.definition.bar_chart.data_mode_type":                                                                       "BarChart.dataModeType",
+	"layout.sections.rows.widgets.definition.bar_chart.decimal":                                                                              "BarChart.decimal",
+	"layout.sections.rows.widgets.definition.bar_chart.decimal_precision":                                                                    "BarChart.decimalPrecision",
+	"layout.sections.rows.widgets.definition.bar_chart.group_name_template":                                                                  "BarChart.groupNameTemplate",
+	"layout.sections.rows.widgets.definition.bar_chart.hash_colors":                                                                          "BarChart.hashColors",
+	"layout.sections.rows.widgets.definition.bar_chart.legend":                                                                               "BarChart.legend",
+	"layout.sections.rows.widgets.definition.bar_chart.legend.columns":                                                                       "Legend.columns",
+	"layout.sections.rows.widgets.definition.bar_chart.legend.group_by_query":                                                                "Legend.groupByQuery",
+	"layout.sections.rows.widgets.definition.bar_chart.legend.is_visible":                                                                    "Legend.isVisible",
+	"layout.sections.rows.widgets.definition.bar_chart.legend.placement":                                                                     "Legend.placement",
+	"layout.sections.rows.widgets.definition.bar_chart.max_bars_per_chart":                                                                   "BarChart.maxBarsPerChart",
+	"layout.sections.rows.widgets.definition.bar_chart.query":                                                                                "BarChart.query",
+	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime":                                                                     "BarChart.Query.dataprime",
+	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters":                                                             "BarChart.DataprimeQuery.filters",
+	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs":                                                        "Filter.Source.logs",
+	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs.field":                                                  "Filter.LogsFilter.field",
 	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs.observation_field":                                      "Filter.LogsFilter.observationField",
 	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs.observation_field.keypath":                              "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.bar_chart.query.data_prime.filters.logs.observation_field.scope":                                "ObservationField.scope",
@@ -731,6 +735,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.category_fields":                                          "HorizontalBars.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.category_fields.keypath":                                  "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.category_fields.scope":                                    "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.color_overrides":                                          "HorizontalBars.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.color_overrides.preset":                                   "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.color_scheme":                                             "HorizontalBars.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.colors_by":                                                "HorizontalBars.colorsBy",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.custom_unit":                                              "HorizontalBars.customUnit",
@@ -763,6 +769,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.category_fields":                                    "HorizontalBarsMulti.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.category_fields.keypath":                            "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.category_fields.scope":                              "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.color_overrides":                                    "HorizontalBarsMulti.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.preset":                             "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.color_scheme":                                       "HorizontalBarsMulti.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.colors_by":                                          "HorizontalBarsMulti.colorsBy",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.custom_unit":                                        "HorizontalBarsMulti.customUnit",
@@ -798,6 +806,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.category_fields":                                                "Visualization.PieChart.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.category_fields.keypath":                                        "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.category_fields.scope":                                          "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.color_overrides":                                                "Visualization.PieChart.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.color_overrides.preset":                                         "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.color_scheme":                                                   "Visualization.PieChart.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.custom_unit":                                                    "Visualization.PieChart.customUnit",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.decimal_precision":                                              "Visualization.PieChart.decimalPrecision",
@@ -987,6 +997,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.category_fields":                                         "TimeSeriesBars.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.category_fields.keypath":                                 "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.category_fields.scope":                                   "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.color_overrides":                                         "TimeSeriesBars.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.color_overrides.preset":                                  "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.color_scheme":                                            "TimeSeriesBars.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.custom_unit":                                             "TimeSeriesBars.customUnit",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.decimal_precision":                                       "TimeSeriesBars.decimalPrecision",
@@ -1018,6 +1030,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.category_fields":                                        "TimeSeriesLines.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.category_fields.keypath":                                "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.category_fields.scope":                                  "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.color_overrides":                                        "TimeSeriesLines.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.color_overrides.preset":                                 "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.color_scheme":                                           "TimeSeriesLines.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.connect_nulls":                                          "TimeSeriesLines.connectNulls",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.custom_unit":                                            "TimeSeriesLines.customUnit",
@@ -1058,6 +1072,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.category_fields":           "QueryDisplaySettings.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.category_fields.keypath":   "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.category_fields.scope":     "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.color_overrides":           "QueryDisplaySettings.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.color_overrides.preset":    "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.color_scheme":              "QueryDisplaySettings.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.custom_unit":               "QueryDisplaySettings.customUnit",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.decimal_precision":         "QueryDisplaySettings.decimalPrecision",
@@ -1087,6 +1103,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.category_fields":                                            "VerticalBars.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.category_fields.keypath":                                    "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.category_fields.scope":                                      "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.color_overrides":                                            "VerticalBars.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.color_overrides.preset":                                     "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.color_scheme":                                               "VerticalBars.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.colors_by":                                                  "VerticalBars.colorsBy",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.custom_unit":                                                "VerticalBars.customUnit",
@@ -1118,6 +1136,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.category_fields":                                      "VerticalBarsMulti.categoryFields",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.category_fields.keypath":                              "ObservationField.keypath",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.category_fields.scope":                                "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.color_overrides":                                      "VerticalBarsMulti.colorOverrides",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.color_overrides.preset":                               "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.color_scheme":                                         "VerticalBarsMulti.colorScheme",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.colors_by":                                            "VerticalBarsMulti.colorsBy",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.custom_unit":                                          "VerticalBarsMulti.customUnit",
@@ -1413,6 +1433,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.hexagon.thresholds.label":                                                                       "common.ThresholdAtHexagonThresholds.label",
 	"layout.sections.rows.widgets.definition.hexagon.unit":                                                                                   "Hexagon.unit",
 	"layout.sections.rows.widgets.definition.horizontal_bar_chart":                                                                           "Widget.Definition.horizontalBarChart",
+	"layout.sections.rows.widgets.definition.horizontal_bar_chart.color_overrides":                                                           "HorizontalBarChart.colorOverrides",
+	"layout.sections.rows.widgets.definition.horizontal_bar_chart.color_overrides.preset":                                                    "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.horizontal_bar_chart.color_scheme":                                                              "HorizontalBarChart.colorScheme",
 	"layout.sections.rows.widgets.definition.horizontal_bar_chart.colors_by":                                                                 "HorizontalBarChart.colorsBy",
 	"layout.sections.rows.widgets.definition.horizontal_bar_chart.custom_unit":                                                               "HorizontalBarChart.customUnit",
@@ -1571,6 +1593,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.line_chart.legend.is_visible":                                                                   "Legend.isVisible",
 	"layout.sections.rows.widgets.definition.line_chart.legend.placement":                                                                    "Legend.placement",
 	"layout.sections.rows.widgets.definition.line_chart.query_definitions":                                                                   "LineChart.queryDefinitions",
+	"layout.sections.rows.widgets.definition.line_chart.query_definitions.color_overrides":                                                   "LineChart.QueryDefinition.colorOverrides",
+	"layout.sections.rows.widgets.definition.line_chart.query_definitions.color_overrides.preset":                                            "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.line_chart.query_definitions.color_scheme":                                                      "LineChart.QueryDefinition.colorScheme",
 	"layout.sections.rows.widgets.definition.line_chart.query_definitions.custom_unit":                                                       "LineChart.QueryDefinition.customUnit",
 	"layout.sections.rows.widgets.definition.line_chart.query_definitions.data_mode_type":                                                    "LineChart.QueryDefinition.dataModeType",
@@ -1718,6 +1742,8 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.markdown.markdown_text":                                                                         "Markdown.markdownText",
 	"layout.sections.rows.widgets.definition.markdown.tooltip_text":                                                                          "Markdown.tooltipText",
 	"layout.sections.rows.widgets.definition.pie_chart":                                                                                      "Widget.Definition.pieChart",
+	"layout.sections.rows.widgets.definition.pie_chart.color_overrides":                                                                      "widgets.PieChart.colorOverrides",
+	"layout.sections.rows.widgets.definition.pie_chart.color_overrides.preset":                                                               "SeriesColorOverride.preset",
 	"layout.sections.rows.widgets.definition.pie_chart.color_scheme":                                                                         "widgets.PieChart.colorScheme",
 	"layout.sections.rows.widgets.definition.pie_chart.custom_unit":                                                                          "widgets.PieChart.customUnit",
 	"layout.sections.rows.widgets.definition.pie_chart.data_mode_type":                                                                       "widgets.PieChart.dataModeType",
@@ -2154,6 +2180,9 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -2205,6 +2234,9 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -2373,6 +2405,9 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_BLUE_500"
+  } }
   description = "@{run}-description-updated"
   auto_refresh = {
     type = "off"
@@ -2424,6 +2459,9 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_BLUE_500"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-updated"
@@ -2560,6 +2598,9 @@ const minimalConfig = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -2671,6 +2712,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "color_overrides.key.preset", resourceAddress, "color_overrides.key.preset"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "auto_refresh.type", resourceAddress, "auto_refresh.type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "filters.#", resourceAddress, "filters.#"),
@@ -2694,6 +2736,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.#", resourceAddress, "layout.sections.0.rows.0.widgets.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.width", resourceAddress, "layout.sections.0.rows.0.widgets.0.width"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit"),
@@ -2782,6 +2825,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -2805,6 +2849,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -2893,6 +2938,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_BLUE_500"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -2916,6 +2962,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_BLUE_500"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-updated")),
@@ -2988,6 +3035,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -3617,6 +3665,9 @@ const variant1Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "two_minutes"
@@ -4348,6 +4399,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "five_minutes"
@@ -5085,6 +5139,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "one_minute"
@@ -5692,6 +5749,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.11.source.logs.strategy.range.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.11.source.logs.strategy.range.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.11.source.logs.strategy.range.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "two_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "9"),
@@ -6012,6 +6070,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.11.source.manual.strategy.instant.custom_unit", render(run, "@{run}-custom_unit-12")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.11.source.manual.strategy.instant.unit", "usd_cents"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.11.source.manual.strategy.instant.value", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "five_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -6339,6 +6398,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.10.source.event_recurrence.recurrence.weekly.days_of_week.0", "sunday"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.10.source.event_recurrence.strategy.duration.duration", "60s"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.10.source.event_recurrence.strategy.duration.start_time_hour", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "one_minute"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -6593,6 +6653,9 @@ const variant2Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "fifteen_minutes"
@@ -7260,6 +7323,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -7770,6 +7836,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-4"
                         colors_by = "aggregation"
                         custom_unit = "@{run}-custom_unit-4"
@@ -7856,6 +7925,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-5"
                         colors_by = "aggregation"
                         custom_unit = "@{run}-custom_unit-5"
@@ -7920,6 +7992,9 @@ resource "coralogix_dashboard" "test_2" {
                     }
                     query_definitions = [
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit"
                         data_mode_type = "archive"
@@ -7978,6 +8053,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "classic"
                         custom_unit = "@{run}-custom_unit-2"
                         data_mode_type = "archive"
@@ -8145,6 +8223,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -8273,6 +8354,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -8351,6 +8435,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -8767,6 +8854,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "top"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "classic"
                     colors_by = "category"
                     custom_unit = "@{run}-custom_unit-8"
@@ -8960,6 +9050,9 @@ resource "coralogix_dashboard" "test_3" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-10"
                         colors_by = "aggregation"
                         custom_unit = "@{run}-custom_unit-10"
@@ -9042,6 +9135,9 @@ resource "coralogix_dashboard" "test_3" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-11"
                         colors_by = "category"
                         custom_unit = "@{run}-custom_unit-11"
@@ -9101,6 +9197,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "classic"
                     colors_by = "category"
                     custom_unit = "@{run}-custom_unit-12"
@@ -9240,6 +9339,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "fifteen_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -9540,6 +9640,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -9777,6 +9878,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -9826,6 +9928,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -9866,6 +9969,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.legend.is_visible", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.legend.placement", "auto"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.data_mode_type", "archive"),
@@ -9896,6 +10000,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.series_name_template", render(run, "@{run}-series_name_template")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.0.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.1.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.1.color_scheme", "classic"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.1.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.line_chart.query_definitions.1.data_mode_type", "archive"),
@@ -9977,6 +10082,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -10035,6 +10141,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -10082,6 +10189,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -10307,6 +10415,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.bar_value_display", "top"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.color_scheme", "classic"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
@@ -10414,6 +10523,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit-10")),
@@ -10464,6 +10574,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -10499,6 +10610,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_scheme", "classic"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -10606,6 +10718,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -10656,6 +10771,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "classic"
                     custom_unit = "@{run}-custom_unit"
                     data_mode_type = "archive"
@@ -10934,6 +11052,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "inside"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "cold"
                     colors_by = "group_by"
                     custom_unit = "@{run}-custom_unit-5"
@@ -11086,6 +11207,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-6"
                         custom_unit = "@{run}-custom_unit-6"
                         decimal_precision = 1
@@ -11168,6 +11292,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-7"
                         connect_nulls = true
                         custom_unit = "@{run}-custom_unit-7"
@@ -11224,6 +11351,9 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "cold"
                     colors_by = "group_by"
                     custom_unit = "@{run}-custom_unit-8"
@@ -11431,6 +11561,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -11490,6 +11623,9 @@ resource "coralogix_dashboard" "test_2" {
                     }
                     query_definitions = [
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "cold"
                         custom_unit = "@{run}-custom_unit"
                         data_mode_type = "archive"
@@ -11586,6 +11722,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "green"
                         custom_unit = "@{run}-custom_unit-2"
                         data_mode_type = "archive"
@@ -11663,6 +11802,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "negative"
                         custom_unit = "@{run}-custom_unit-3"
                         data_mode_type = "archive"
@@ -11723,6 +11865,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "red"
                         custom_unit = "@{run}-custom_unit-4"
                         data_mode_type = "archive"
@@ -11774,6 +11919,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "severity"
                         custom_unit = "@{run}-custom_unit-5"
                         data_mode_type = "archive"
@@ -11850,6 +11998,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-6"
                         data_mode_type = "archive"
@@ -11913,6 +12064,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-7"
                         data_mode_type = "archive"
@@ -11963,6 +12117,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-8"
                         data_mode_type = "archive"
@@ -12022,6 +12179,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-9"
                         data_mode_type = "archive"
@@ -12077,6 +12237,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-10"
                         data_mode_type = "archive"
@@ -12129,6 +12292,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-11"
                         data_mode_type = "archive"
@@ -12205,6 +12371,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-12"
                         data_mode_type = "archive"
@@ -12394,6 +12563,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -12444,6 +12616,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "cold"
                     custom_unit = "@{run}-custom_unit"
                     data_mode_type = "archive"
@@ -12751,6 +12926,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -12773,6 +12949,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "8"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.pie_chart.color_scheme", "classic"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.pie_chart.data_mode_type", "archive"),
@@ -12925,6 +13102,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.bar_chart.bar_value_display", "inside"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.bar_chart.color_scheme", "cold"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.bar_chart.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -13008,6 +13186,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.color_scheme", render(run, "@{run}-color_scheme-6")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.time_series_bars.decimal_precision", "1"),
@@ -13056,6 +13235,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.color_scheme", render(run, "@{run}-color_scheme-7")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.connect_nulls", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.time_series_lines.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -13093,6 +13273,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.horizontal_bar_chart.color_scheme", "cold"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.horizontal_bar_chart.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
@@ -13201,6 +13382,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -13230,6 +13412,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.legend.is_visible", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.legend.placement", "auto"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.#", "12"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.color_scheme", "cold"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.data_mode_type", "archive"),
@@ -13282,6 +13465,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.series_name_template", render(run, "@{run}-series_name_template")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.color_scheme", "green"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.data_mode_type", "archive"),
@@ -13327,6 +13511,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.series_name_template", render(run, "@{run}-series_name_template-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.color_scheme", "negative"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.data_mode_type", "archive"),
@@ -13361,6 +13546,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.series_name_template", render(run, "@{run}-series_name_template-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.color_scheme", "red"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.custom_unit", render(run, "@{run}-custom_unit-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.data_mode_type", "archive"),
@@ -13387,6 +13573,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.series_name_template", render(run, "@{run}-series_name_template-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.color_scheme", "severity"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.custom_unit", render(run, "@{run}-custom_unit-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.data_mode_type", "archive"),
@@ -13430,6 +13617,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.series_name_template", render(run, "@{run}-series_name_template-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.data_mode_type", "archive"),
@@ -13465,6 +13653,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.series_name_template", render(run, "@{run}-series_name_template-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.custom_unit", render(run, "@{run}-custom_unit-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.data_mode_type", "archive"),
@@ -13492,6 +13681,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.series_name_template", render(run, "@{run}-series_name_template-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.data_mode_type", "archive"),
@@ -13524,6 +13714,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.series_name_template", render(run, "@{run}-series_name_template-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.custom_unit", render(run, "@{run}-custom_unit-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.data_mode_type", "archive"),
@@ -13554,6 +13745,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.series_name_template", render(run, "@{run}-series_name_template-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.custom_unit", render(run, "@{run}-custom_unit-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.data_mode_type", "archive"),
@@ -13582,6 +13774,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.series_name_template", render(run, "@{run}-series_name_template-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.custom_unit", render(run, "@{run}-custom_unit-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.data_mode_type", "archive"),
@@ -13624,6 +13817,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.series_name_template", render(run, "@{run}-series_name_template-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.custom_unit", render(run, "@{run}-custom_unit-12")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.data_mode_type", "archive"),
@@ -13719,6 +13913,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -13741,6 +13936,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.pie_chart.color_scheme", "cold"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.pie_chart.data_mode_type", "archive"),
@@ -13945,6 +14141,9 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -14311,6 +14510,9 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-3"
                         colors_by = "aggregation"
                         custom_unit = "@{run}-custom_unit-3"
@@ -14449,6 +14651,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -14500,6 +14705,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "green"
                     colors_by = "query"
                     custom_unit = "@{run}-custom_unit"
@@ -14606,6 +14814,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "green"
                     colors_by = "query"
                     custom_unit = "@{run}-custom_unit-2"
@@ -14704,6 +14915,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "green"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -15239,6 +15453,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-8"
                         custom_unit = "@{run}-custom_unit-8"
                         decimal_precision = 1
@@ -15381,6 +15598,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -15432,6 +15652,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "negative"
                     colors_by = "stack"
                     custom_unit = "@{run}-custom_unit"
@@ -15521,6 +15744,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "negative"
                     colors_by = "stack"
                     custom_unit = "@{run}-custom_unit-2"
@@ -15602,6 +15828,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "negative"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -16029,6 +16258,9 @@ resource "coralogix_dashboard" "test_3" {
                                 scope = "label"
                               },
                             ]
+                            color_overrides = { key = {
+                              preset = "SERIES_COLOR_RED_600"
+                            } }
                             color_scheme = "@{run}-color_scheme"
                             custom_unit = "@{run}-custom_unit"
                             decimal_precision = 1
@@ -16082,6 +16314,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "red"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-9"
@@ -16161,6 +16396,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "red"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-10"
@@ -16232,6 +16470,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "red"
                     custom_unit = "@{run}-custom_unit-11"
                     data_mode_type = "archive"
@@ -16446,6 +16687,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -16634,6 +16876,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-3")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -16706,6 +16949,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -16729,6 +16973,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.#", "8"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "green"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -16792,6 +17037,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_scheme", "green"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -16854,6 +17100,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_scheme", "green"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -17153,6 +17400,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.color_scheme", render(run, "@{run}-color_scheme-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.pie_chart.decimal_precision", "1"),
@@ -17229,6 +17477,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -17252,6 +17501,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "negative"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -17305,6 +17555,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_scheme", "negative"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -17357,6 +17608,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_scheme", "negative"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -17606,6 +17858,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.color_scheme", render(run, "@{run}-color_scheme")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.decimal_precision", "1"),
@@ -17639,6 +17892,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.color_scheme", "red"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
@@ -17683,6 +17937,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.color_scheme", "red"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-10")),
@@ -17726,6 +17981,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.color_scheme", "red"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.data_mode_type", "archive"),
@@ -17877,6 +18133,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -18021,6 +18280,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-2"
                         colors_by = "category"
                         custom_unit = "@{run}-custom_unit-2"
@@ -18135,6 +18397,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "severity"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-4"
@@ -18244,6 +18509,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "severity"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-5"
@@ -18345,6 +18613,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "severity"
                     custom_unit = "@{run}-custom_unit-6"
                     data_mode_type = "archive"
@@ -18810,6 +19081,9 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-11"
@@ -19071,6 +19345,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -19121,6 +19398,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -19205,6 +19485,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-2"
                     data_mode_type = "archive"
@@ -19517,6 +19800,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-6"
@@ -19781,6 +20067,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-9"
@@ -19852,6 +20141,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-10"
                     data_mode_type = "archive"
@@ -20132,6 +20424,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -20287,6 +20582,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-3"
@@ -20611,6 +20909,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-7"
@@ -20690,6 +20991,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-8"
                     data_mode_type = "archive"
@@ -20924,6 +21228,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-11"
@@ -21151,6 +21458,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -21219,6 +21527,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -21280,6 +21589,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_scheme", "severity"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -21343,6 +21653,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.color_scheme", "severity"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -21405,6 +21716,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_scheme", "severity"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.data_mode_type", "archive"),
@@ -21674,6 +21986,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -21812,6 +22125,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -21834,6 +22148,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -21886,6 +22201,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.data_mode_type", "archive"),
@@ -22061,6 +22377,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
@@ -22209,6 +22526,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
@@ -22254,6 +22572,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.data_mode_type", "archive"),
@@ -22401,6 +22720,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -22485,6 +22805,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -22673,6 +22994,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -22722,6 +23044,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.data_mode_type", "archive"),
@@ -22859,6 +23182,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -23014,6 +23338,9 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -23538,6 +23865,9 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-7"
@@ -23613,6 +23943,9 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-8"
                     data_mode_type = "archive"
@@ -23900,6 +24233,9 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-12"
@@ -24066,6 +24402,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -24144,6 +24483,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme"
                         colors_by = "category"
                         custom_unit = "@{run}-custom_unit"
@@ -24198,6 +24540,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -24270,6 +24615,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -24433,6 +24781,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-5"
                         colors_by = "group_by"
                         custom_unit = "@{run}-custom_unit-5"
@@ -24515,6 +24866,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-6"
                         colors_by = "query"
                         custom_unit = "@{run}-custom_unit-6"
@@ -24597,6 +24951,9 @@ resource "coralogix_dashboard" "test_2" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-7"
                         colors_by = "stack"
                         custom_unit = "@{run}-custom_unit-7"
@@ -25191,6 +25548,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -25242,6 +25602,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -25352,6 +25715,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -25462,6 +25828,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-3"
@@ -25572,6 +25941,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-4"
@@ -25709,6 +26081,9 @@ resource "coralogix_dashboard" "test_3" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-5"
                         colors_by = "group_by"
                         custom_unit = "@{run}-custom_unit-5"
@@ -25794,6 +26169,9 @@ resource "coralogix_dashboard" "test_3" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-6"
                         colors_by = "query"
                         custom_unit = "@{run}-custom_unit-6"
@@ -25879,6 +26257,9 @@ resource "coralogix_dashboard" "test_3" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-7"
                         colors_by = "stack"
                         custom_unit = "@{run}-custom_unit-7"
@@ -26260,6 +26641,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-12"
@@ -26427,6 +26811,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -26725,6 +27110,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -26772,6 +27158,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.pie_chart.data_mode_type", "archive"),
@@ -26936,6 +27323,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -27019,6 +27407,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -27054,6 +27443,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit")),
@@ -27091,6 +27481,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -27136,6 +27527,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -27228,6 +27620,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -27278,6 +27671,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit-6")),
@@ -27328,6 +27722,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -27664,6 +28059,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -27687,6 +28083,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -27750,6 +28147,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -27813,6 +28211,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -27876,6 +28275,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -27951,6 +28351,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -27999,6 +28400,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-6")),
@@ -28047,6 +28449,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -28266,6 +28669,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -28390,6 +28794,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -28440,6 +28847,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -28541,6 +28951,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -28642,6 +29055,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-3"
@@ -28743,6 +29159,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-4"
                     data_mode_type = "archive"
@@ -28847,6 +29266,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-5"
                     data_mode_type = "archive"
@@ -28951,6 +29373,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-6"
                     data_mode_type = "archive"
@@ -29055,6 +29480,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-7"
                     data_mode_type = "archive"
@@ -29244,6 +29672,9 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-9"
                         custom_unit = "@{run}-custom_unit-9"
                         decimal_precision = 1
@@ -29913,6 +30344,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -29972,6 +30406,9 @@ resource "coralogix_dashboard" "test_2" {
                     }
                     query_definitions = [
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit"
                         data_mode_type = "archive"
@@ -30048,6 +30485,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-2"
                         data_mode_type = "archive"
@@ -30124,6 +30564,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-3"
                         data_mode_type = "archive"
@@ -30182,6 +30625,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-4"
                         data_mode_type = "archive"
@@ -30240,6 +30686,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-5"
                         data_mode_type = "archive"
@@ -30298,6 +30747,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-6"
                         data_mode_type = "archive"
@@ -30356,6 +30808,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-7"
                         data_mode_type = "archive"
@@ -30421,6 +30876,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-8"
                         data_mode_type = "archive"
@@ -30486,6 +30944,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-9"
                         data_mode_type = "archive"
@@ -30551,6 +31012,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-10"
                         data_mode_type = "archive"
@@ -30617,6 +31081,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-11"
                         data_mode_type = "archive"
@@ -30682,6 +31149,9 @@ resource "coralogix_dashboard" "test_2" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-12"
                         data_mode_type = "archive"
@@ -30786,6 +31256,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -30873,6 +31346,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-3"
@@ -30960,6 +31436,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-4"
@@ -31047,6 +31526,9 @@ resource "coralogix_dashboard" "test_2" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-5"
@@ -31629,6 +32111,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -31895,6 +32380,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-4"
@@ -31973,6 +32461,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-5"
@@ -32051,6 +32542,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-6"
@@ -32129,6 +32623,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-7"
@@ -32207,6 +32704,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-8"
                     data_mode_type = "archive"
@@ -32288,6 +32788,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-9"
                     data_mode_type = "archive"
@@ -32369,6 +32872,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-10"
                     data_mode_type = "archive"
@@ -32450,6 +32956,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-11"
                     data_mode_type = "archive"
@@ -32532,6 +33041,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-12"
@@ -32692,6 +33204,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -32714,6 +33227,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -32775,6 +33289,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -32836,6 +33351,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -32897,6 +33413,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.pie_chart.data_mode_type", "archive"),
@@ -32961,6 +33478,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.pie_chart.data_mode_type", "archive"),
@@ -33025,6 +33543,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.pie_chart.data_mode_type", "archive"),
@@ -33089,6 +33608,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-7")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.pie_chart.data_mode_type", "archive"),
@@ -33195,6 +33715,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.color_scheme", render(run, "@{run}-color_scheme-9")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.pie_chart.decimal_precision", "1"),
@@ -33561,6 +34082,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -33590,6 +34112,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.legend.is_visible", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.legend.placement", "auto"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.#", "12"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.data_mode_type", "archive"),
@@ -33632,6 +34155,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.series_name_template", render(run, "@{run}-series_name_template")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.0.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.data_mode_type", "archive"),
@@ -33674,6 +34198,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.series_name_template", render(run, "@{run}-series_name_template-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.1.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.data_mode_type", "archive"),
@@ -33704,6 +34229,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.series_name_template", render(run, "@{run}-series_name_template-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.2.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.custom_unit", render(run, "@{run}-custom_unit-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.data_mode_type", "archive"),
@@ -33734,6 +34260,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.series_name_template", render(run, "@{run}-series_name_template-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.3.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.custom_unit", render(run, "@{run}-custom_unit-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.data_mode_type", "archive"),
@@ -33764,6 +34291,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.series_name_template", render(run, "@{run}-series_name_template-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.4.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.data_mode_type", "archive"),
@@ -33794,6 +34322,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.series_name_template", render(run, "@{run}-series_name_template-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.5.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.custom_unit", render(run, "@{run}-custom_unit-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.data_mode_type", "archive"),
@@ -33831,6 +34360,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.series_name_template", render(run, "@{run}-series_name_template-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.6.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.data_mode_type", "archive"),
@@ -33868,6 +34398,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.series_name_template", render(run, "@{run}-series_name_template-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.7.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.custom_unit", render(run, "@{run}-custom_unit-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.data_mode_type", "archive"),
@@ -33905,6 +34436,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.series_name_template", render(run, "@{run}-series_name_template-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.8.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.custom_unit", render(run, "@{run}-custom_unit-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.data_mode_type", "archive"),
@@ -33943,6 +34475,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.series_name_template", render(run, "@{run}-series_name_template-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.9.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.custom_unit", render(run, "@{run}-custom_unit-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.data_mode_type", "archive"),
@@ -33980,6 +34513,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.series_name_template", render(run, "@{run}-series_name_template-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.10.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.custom_unit", render(run, "@{run}-custom_unit-12")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.line_chart.query_definitions.11.data_mode_type", "archive"),
@@ -34039,6 +34573,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -34088,6 +34623,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -34137,6 +34673,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -34186,6 +34723,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -34505,6 +35043,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -34635,6 +35174,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -34682,6 +35222,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
@@ -34729,6 +35270,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
@@ -34776,6 +35318,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -34823,6 +35366,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.pie_chart.data_mode_type", "archive"),
@@ -34873,6 +35417,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.pie_chart.data_mode_type", "archive"),
@@ -34923,6 +35468,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.pie_chart.data_mode_type", "archive"),
@@ -34973,6 +35519,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.pie_chart.data_mode_type", "archive"),
@@ -35024,6 +35571,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -35142,6 +35690,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -35193,6 +35744,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -35288,6 +35842,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-2"
@@ -35383,6 +35940,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-3"
@@ -35479,6 +36039,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-4"
@@ -35854,6 +36417,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-9"
                         colors_by = "category"
                         custom_unit = "@{run}-custom_unit-9"
@@ -35935,6 +36501,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-10"
                         colors_by = "group_by"
                         custom_unit = "@{run}-custom_unit-10"
@@ -36016,6 +36585,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-11"
                         colors_by = "query"
                         custom_unit = "@{run}-custom_unit-11"
@@ -36097,6 +36669,9 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-12"
                         colors_by = "stack"
                         custom_unit = "@{run}-custom_unit-12"
@@ -36235,6 +36810,9 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-2"
   auto_refresh = {
     type = "off"
@@ -36891,6 +37469,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-9"
@@ -36977,6 +37558,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-10"
@@ -37063,6 +37647,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-11"
@@ -37149,6 +37736,9 @@ resource "coralogix_dashboard" "test_2" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-12"
@@ -37322,6 +37912,9 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description-3"
   auto_refresh = {
     type = "off"
@@ -37372,6 +37965,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -37458,6 +38054,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-2"
                     data_mode_type = "archive"
@@ -37547,6 +38146,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -37636,6 +38238,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-4"
                     data_mode_type = "archive"
@@ -37725,6 +38330,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-5"
                     data_mode_type = "archive"
@@ -37815,6 +38423,9 @@ resource "coralogix_dashboard" "test_3" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-6"
                     data_mode_type = "archive"
@@ -37905,6 +38516,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-7"
@@ -38015,6 +38629,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-8"
@@ -38125,6 +38742,9 @@ resource "coralogix_dashboard" "test_3" {
                 definition = {
                   bar_chart = {
                     bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-9"
@@ -38561,6 +39181,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -38584,6 +39205,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -38640,6 +39262,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -38696,6 +39319,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -38753,6 +39377,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -38946,6 +39571,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-9")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.colors_by", "category"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-9")),
@@ -38995,6 +39621,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-10")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-10")),
@@ -39044,6 +39671,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-11")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -39093,6 +39721,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -39165,6 +39794,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.#", "1"),
@@ -39523,6 +40153,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
@@ -39577,6 +40208,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.8.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-10")),
@@ -39631,6 +40263,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -39685,6 +40318,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -39777,6 +40411,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.#", "1"),
@@ -39799,6 +40434,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.#", "12"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -39853,6 +40489,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.pie_chart.data_mode_type", "archive"),
@@ -39910,6 +40547,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -39967,6 +40605,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.definition.pie_chart.data_mode_type", "archive"),
@@ -40024,6 +40663,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.pie_chart.data_mode_type", "archive"),
@@ -40082,6 +40722,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.pie_chart.data_mode_type", "archive"),
@@ -40140,6 +40781,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-7")),
@@ -40203,6 +40845,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-8")),
@@ -40266,6 +40909,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.8.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-9")),
@@ -40526,6 +41170,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
   description = "@{run}-description"
   auto_refresh = {
     type = "off"
@@ -40692,6 +41339,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-2"
                         colors_by = "group_by"
                         custom_unit = "@{run}-custom_unit-2"
@@ -40776,6 +41426,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-3"
                         colors_by = "query"
                         custom_unit = "@{run}-custom_unit-3"
@@ -40860,6 +41513,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                             scope = "label"
                           },
                         ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "@{run}-color_scheme-4"
                         colors_by = "stack"
                         custom_unit = "@{run}-custom_unit-4"
@@ -41470,6 +42126,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-11"
@@ -41571,6 +42230,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit-12"
@@ -41677,6 +42339,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     colors_by = "aggregation"
                     custom_unit = "@{run}-custom_unit"
@@ -41787,6 +42452,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                     }
                     query_definitions = [
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit"
                         data_mode_type = "archive"
@@ -41863,6 +42531,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                         y_axis_min = 1
                       },
                       {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
                         color_scheme = "blue"
                         custom_unit = "@{run}-custom_unit-2"
                         data_mode_type = "archive"
@@ -41966,6 +42637,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-3"
                     data_mode_type = "archive"
@@ -42070,6 +42744,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-4"
                     data_mode_type = "archive"
@@ -42174,6 +42851,9 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 width = 1
                 definition = {
                   pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
                     color_scheme = "blue"
                     custom_unit = "@{run}-custom_unit-5"
                     data_mode_type = "archive"
@@ -42344,6 +43024,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.dataprime.strategy.duration.start_timestamp_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
 		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
@@ -42425,6 +43106,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.colors_by", "group_by"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit-2")),
@@ -42472,6 +43154,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme-3")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.colors_by", "query"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit-3")),
@@ -42519,6 +43202,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme-4")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.colors_by", "stack"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit-4")),
@@ -42864,6 +43548,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-11")),
@@ -42925,6 +43610,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
@@ -42988,6 +43674,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.height", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.#", "5"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.horizontal_bar_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.horizontal_bar_chart.colors_by", "aggregation"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit")),
@@ -43056,6 +43743,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.legend.is_visible", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.legend.placement", "auto"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.custom_unit", render(run, "@{run}-custom_unit")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.data_mode_type", "archive"),
@@ -43098,6 +43786,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.series_count_limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.series_name_template", render(run, "@{run}-series_name_template")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.0.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.1.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.1.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.1.custom_unit", render(run, "@{run}-custom_unit-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.line_chart.query_definitions.1.data_mode_type", "archive"),
@@ -43156,6 +43845,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-3")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.pie_chart.data_mode_type", "archive"),
@@ -43220,6 +43910,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.pie_chart.data_mode_type", "archive"),
@@ -43284,6 +43975,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.pie_chart.color_scheme", "blue"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.pie_chart.data_mode_type", "archive"),

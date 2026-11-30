@@ -27,6 +27,7 @@ var updateFields = []struct {
 }{
 	{attr: "time_frame", serverDefault: false},
 	{attr: "annotations", serverDefault: false},
+	{attr: "color_overrides", serverDefault: false},
 	{attr: "description", serverDefault: false},
 	{attr: "auto_refresh", serverDefault: false},
 	{attr: "filters", serverDefault: false},

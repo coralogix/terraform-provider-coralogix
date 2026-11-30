@@ -1357,6 +1357,7 @@ resource "coralogix_dashboard" "dashboard_from_json_with_folder" {
 - `access_policy` (String) JSON-encoded access policy for this dashboard.
 - `annotations` (Attributes List) A list of annotations that can be used within the dashboard's visualizations (see [below for nested schema](#nestedatt--annotations))
 - `auto_refresh` (Attributes) (see [below for nested schema](#nestedatt--auto_refresh))
+- `color_overrides` (Attributes Map) Per-series color overrides shared by widgets on the dashboard. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A widget-specific preset for the same key takes precedence. (see [below for nested schema](#nestedatt--color_overrides))
 - `content_json` (String) An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.
 - `description` (String) A brief description or summary of the dashboard's purpose or content
 - `filters` (Attributes List) A list of filters that can be applied to the dashboard's data (see [below for nested schema](#nestedatt--filters))
@@ -1904,6 +1905,14 @@ Optional:
 - `type` (String) Which arm of the oneOf the object holds. One of "off", "two_minutes", "five_minutes", "one_minute", "fifteen_minutes". The default is "off".
 
 
+<a id="nestedatt--color_overrides"></a>
+### Nested Schema for `color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
+
+
 <a id="nestedatt--filters"></a>
 ### Nested Schema for `filters`
 
@@ -2173,6 +2182,7 @@ Optional:
 Optional:
 
 - `bar_value_display` (String) Specifies where to display the bar value Valid values: ["both" "inside" "top" "unspecified"].
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -2192,6 +2202,14 @@ Optional:
 - `xaxis` (Attributes) Specifies how to organize the x axis of the chart (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--xaxis))
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--bar_chart--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.bar_chart.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
+
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--bar_chart--legend"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.bar_chart.legend`
@@ -4042,6 +4060,7 @@ Optional:
 
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -4069,6 +4088,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--legend"></a>
@@ -4108,6 +4135,7 @@ Optional:
 
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -4132,6 +4160,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.horizontal_bars_multi.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--legend"></a>
@@ -4201,6 +4237,7 @@ Optional:
 
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `custom_unit` (String) Custom unit (requires the unit field to be set to custom to take effect)
 - `decimal_precision` (Number) Number indicating the decimal precision of the numeric values, within range 0-15
@@ -4224,6 +4261,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.pie_chart.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--label_definition"></a>
@@ -4770,6 +4815,7 @@ Optional:
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `bar_value_display` (String) Specifies where to display the bar value Valid values: ["both" "inside" "top" "unspecified"].
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--color_overrides))
 - `color_scheme` (String) Applied color scheme for this query, one of the predefined values
 - `custom_unit` (String) Custom unit (requires to have unit field as 'custom' to take effect)
 - `decimal_precision` (Number) Number indicating the decimal precision of the numeric values, within range 0-15
@@ -4794,6 +4840,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--legend"></a>
@@ -4842,6 +4896,7 @@ Optional:
 
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--color_overrides))
 - `color_scheme` (String) Applied color scheme for this query, one of the predefined values
 - `connect_nulls` (Boolean) Whether the line should remain connected instead of producing scattered points when null values are present in between
 - `custom_unit` (String) Custom unit (requires to have unit field as 'custom' to take effect)
@@ -4868,6 +4923,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--legend"></a>
@@ -4944,6 +5007,7 @@ Optional:
 
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `category_fields` (Attributes List) A list of category fields for grouping the query results (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--color_overrides))
 - `color_scheme` (String) Applied color scheme for this query, one of the predefined values
 - `custom_unit` (String) Custom unit (requires to have unit field as 'custom' to take effect)
 - `decimal_precision` (Number) Number indicating the decimal precision of the numeric values, within range 0-15
@@ -4964,6 +5028,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--temporal_field"></a>
@@ -5003,6 +5075,7 @@ Optional:
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `bar_value_display` (String) Specifies where to display the bar value Valid values: ["both" "inside" "top" "unspecified"].
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -5028,6 +5101,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--legend"></a>
@@ -5068,6 +5149,7 @@ Optional:
 - `allow_abbreviation` (Boolean) Whether to render numeric value with abbreviation
 - `bar_value_display` (String) Specifies where to display the bar value Valid values: ["both" "inside" "top" "unspecified"].
 - `category_fields` (Attributes List) The category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--category_fields))
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -5090,6 +5172,14 @@ Required:
 
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.vertical_bars_multi.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--legend"></a>
@@ -6185,6 +6275,7 @@ Optional:
 
 Optional:
 
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `colors_by` (String) How the bar colors should be organized Valid values: ["aggregation" "category" "group_by" "query" "stack"].
 - `custom_unit` (String) Custom unit (requires to have unit field set to custom to take effect)
@@ -6204,6 +6295,14 @@ Optional:
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
 - `y_axis_view_by` (String) Specifies how to organize the y-axis view Valid values: ["category" "value"].
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.horizontal_bar_chart.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
+
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--legend"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.horizontal_bar_chart.legend`
@@ -6755,6 +6854,7 @@ Required:
 
 Optional:
 
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--line_chart--query_definitions--color_overrides))
 - `color_scheme` (String) Applied color scheme for this query, one of the predefined values
 - `custom_unit` (String) Custom unit (requires to have unit field as 'custom' to take effect)
 - `data_mode_type` (String) Data mode type, either high or archive Valid values: ["archive" "unspecified"].
@@ -7235,6 +7335,14 @@ Required:
 
 
 
+<a id="nestedatt--layout--sections--rows--widgets--definition--line_chart--query_definitions--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.line_chart.query_definitions.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
+
+
 <a id="nestedatt--layout--sections--rows--widgets--definition--line_chart--query_definitions--interval_resolution"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.line_chart.query_definitions.interval_resolution`
 
@@ -7317,6 +7425,7 @@ Required:
 
 Optional:
 
+- `color_overrides` (Attributes Map) Per-series color overrides for this widget or query. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A matching preset here takes precedence over the dashboard-level preset. If neither level sets a matching preset, the widget uses its automatic coloring. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--pie_chart--color_overrides))
 - `color_scheme` (String) Applied color scheme, one of the predefined values
 - `custom_unit` (String) Custom unit (requires the unit field to be set to custom to take effect)
 - `data_mode_type` (String) Data mode type, either high or archive Valid values: ["archive" "unspecified"].
@@ -7846,6 +7955,14 @@ Required:
 
 
 
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--pie_chart--color_overrides"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.pie_chart.color_overrides`
+
+Optional:
+
+- `preset` (String) A color from the visualization palette. SERIES_COLOR_UNSPECIFIED counts as no color set.
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--pie_chart--legend"></a>
