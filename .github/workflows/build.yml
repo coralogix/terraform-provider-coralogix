@@ -53,8 +53,38 @@ jobs:
       - name: Run unit tests
         run: make test
 
-  iac-codegen:
-    name: IaC generator
+  # The IaC generator checks run as parallel jobs. Together they replace one job that took 16 minutes.
+  # The `IaC generator` job at the end reports their result under the old name.
+  iac-scope:
+    name: IaC generator scope
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    outputs:
+      slow: ${{ steps.scope.outputs.slow }}
+    steps:
+      - uses: actions/checkout@v3
+      - name: Choose the slow jobs
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo slow=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A failed API call stops the job here, so an error can never skip the slow jobs.
+          # A renamed file lists its old path in previous_filename. Check both.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
+          bash .github/scripts/detect-iac-scope.sh < "$RUNNER_TEMP/changed-files.txt" >> "$GITHUB_OUTPUT"
+
+  # The cheap checks run for every pull request.
+  iac-checks:
+    name: IaC generator checks
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -67,21 +97,10 @@ jobs:
         with:
           go-version: 1.26.x
       - name: Download Go modules
-        # A generator test renders a released resource from the pinned SDK contract.
-        # The SDK check loads internal/clientset with GOPROXY=off, so every module
-        # of the root go.mod must be in the module cache first.
+        # The checks build tfgen and read the pinned SDK, so the modules must be in the cache.
         run: go mod download
-      - name: Setup Terraform
-        # A runtime semantics test runs a generated resource with real Terraform. Without a CLI on
-        # the runner, terraform-plugin-testing downloads one and fails on an expired signing key.
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_wrapper: false
-      - name: Test generator
-        working-directory: tools/iac-codegen
-        run: |
-          go test ./...
-          go vet ./...
+      - name: Test scope detection
+        run: bash .github/scripts/detect-iac-scope_test.sh
       - name: Test generator version check
         run: bash tools/iac-codegen/scripts/check-version-change_test.sh
       - name: Test changelog entries of a new resource
@@ -107,6 +126,82 @@ jobs:
       - name: Require existing tests unchanged
         if: github.event_name == 'pull_request'
         run: bash tools/iac-codegen/scripts/check-tests-unchanged.sh '${{ github.event.pull_request.base.sha }}'
+
+  # The generator tests run in two parts. tools/iac-codegen/scripts/test-shard.sh splits them.
+  iac-tests:
+    name: IaC generator tests (${{ matrix.shard }})
+    needs: iac-scope
+    if: ${{ needs.iac-scope.outputs.slow == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ 1/2, 2/2 ]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Go
+        uses: actions/setup-go@37335c7bb261b353407cff977110895fa0b4f7d8
+        with:
+          go-version: 1.26.x
+      - name: Download Go modules
+        # A generator test renders a released resource from the pinned SDK contract.
+        # The SDK check loads internal/clientset with GOPROXY=off, so every module
+        # of the root go.mod must be in the module cache first.
+        run: go mod download
+      - name: Setup Terraform
+        # A runtime semantics test runs a generated resource with real Terraform. Without a CLI on
+        # the runner, terraform-plugin-testing downloads one and fails on an expired signing key.
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - name: Test generator
+        run: bash tools/iac-codegen/scripts/test-shard.sh '${{ matrix.shard }}'
+
+  # The dashboard takes as long as all other resources together, so its changes run in three jobs, and
+  # the other resources in two. tools/iac-codegen/scripts/check-future-changes.sh explains PROBE_SHARD.
+  iac-probe:
+    name: IaC future-change probe (${{ matrix.shard }})
+    needs: iac-scope
+    if: ${{ github.event_name == 'pull_request' && needs.iac-scope.outputs.slow == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [ "dashboard:1/3", "dashboard:2/3", "dashboard:3/3", 1/2, 2/2 ]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Go
+        uses: actions/setup-go@37335c7bb261b353407cff977110895fa0b4f7d8
+        with:
+          go-version: 1.26.x
+      - name: Download Go modules
+        run: go mod download
       - name: Require generated resources to take future API changes
-        if: github.event_name == 'pull_request'
+        env:
+          PROBE_SHARD: ${{ matrix.shard }}
         run: bash tools/iac-codegen/scripts/check-future-changes.sh
+
+  # Reports the result of the jobs above under the name that this check had as one job. A skipped
+  # slow job is a pass: the scope job found that the pull request changes nothing that it reads.
+  iac-codegen:
+    name: IaC generator
+    needs: [ iac-scope, iac-checks, iac-tests, iac-probe ]
+    if: ${{ always() }}
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every IaC generator job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          printf 'Job results: %s\n' "$RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ] && [ "$result" != skipped ]; then
+              exit 1
+            fi
+          done

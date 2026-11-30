@@ -81,6 +81,8 @@ type ProbeOptions struct {
 	// Parallel is the number of checks that run at once. A changed dashboard needs up to 4 GB for a
 	// check, so the default is 1. A value below 1 is the default.
 	Parallel int
+	// Part and Parts select the changes that ProbeAll tries: part Part of Parts. Both 0 is every change.
+	Part, Parts int
 }
 
 // ProbeResult is the outcome of one change.
@@ -100,9 +102,25 @@ func Probe(options ProbeOptions) ([]ProbeResult, error) {
 	return probeChanges(options, ProbeChanges)
 }
 
-// ProbeAll is Probe with the changes of ProbeShapeChanges after those of ProbeChanges.
+// ProbeAll is Probe with the changes of ProbeShapeChanges after those of ProbeChanges. With Parts above
+// 1, it tries only part Part of the changes: CI runs the parts of a large resource on several runners.
 func ProbeAll(options ProbeOptions) ([]ProbeResult, error) {
-	return probeChanges(options, slices.Concat(ProbeChanges, ProbeShapeChanges))
+	return probeChanges(options, probePart(slices.Concat(ProbeChanges, ProbeShapeChanges), options.Part, options.Parts))
+}
+
+// probePart returns the changes whose position has the remainder part-1 when divided by parts. Part
+// 1 of 1, or no part, is every change.
+func probePart(changes []string, part, parts int) []string {
+	if parts <= 1 {
+		return changes
+	}
+	var out []string
+	for i, change := range changes {
+		if i%parts == part-1 {
+			out = append(out, change)
+		}
+	}
+	return out
 }
 
 func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error) {

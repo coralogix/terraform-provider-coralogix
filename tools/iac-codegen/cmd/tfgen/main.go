@@ -167,6 +167,7 @@ func runProbe(args []string) int {
 	overridesFile := set.String("overrides", "", "behavior-overrides file of a resource that users already have")
 	acceptanceFile := set.String("acceptance", "", "acceptance file")
 	parallel := set.Int("parallel", 0, "checks that run at once (default 1): a changed dashboard needs up to 4 GB for one check")
+	part := set.String("part", "", `try only part K of N of the changes, as "K/N": CI runs the parts of a large resource on several runners`)
 	operations := addOperationFlags(set)
 	if err := set.Parse(args); err != nil {
 		return 2
@@ -175,8 +176,15 @@ func runProbe(args []string) int {
 		fmt.Fprintf(os.Stderr, "tfgen: unexpected arguments: %v\n", set.Args())
 		return 2
 	}
+	partNumber, parts, err := parseProbePart(*part)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "tfgen: %s\n", err)
+		return 2
+	}
 	results, err := generator.ProbeAll(generator.ProbeOptions{
 		Parallel:       *parallel,
+		Part:           partNumber,
+		Parts:          parts,
 		Resource:       *resource,
 		OpenAPIPath:    *openAPI,
 		OperationIDs:   operations.ids(),
@@ -202,6 +210,17 @@ func runProbe(args []string) int {
 	return 0
 }
 
+// parseProbePart reads "K/N". An empty value is no part: both numbers are 0.
+func parseProbePart(value string) (part, parts int, err error) {
+	if value == "" {
+		return 0, 0, nil
+	}
+	if _, scanErr := fmt.Sscanf(value, "%d/%d", &part, &parts); scanErr != nil || fmt.Sprintf("%d/%d", part, parts) != value || part < 1 || part > parts {
+		return 0, 0, fmt.Errorf("--part must be K/N with 1 <= K <= N, not %q", value)
+	}
+	return part, parts, nil
+}
+
 func addOperationFlags(set *flag.FlagSet) operationFlags {
 	return operationFlags{
 		create: set.String("create-operation", "", "exact Create operationId when discovery is ambiguous"),
@@ -219,6 +238,6 @@ func printUsage() {
 	fmt.Fprintln(os.Stderr, "usage: tfgen generate --resource <resource_name> --out <generated_output_directory> [--sdk-dir <local_sdk_root>] [--overrides <file>] [--acceptance <file>]")
 	fmt.Fprintln(os.Stderr, "       tfgen check --resource <resource_name> --openapi <candidate_openapi_file> [--overrides <file>]")
 	fmt.Fprintln(os.Stderr, "       tfgen check --all --openapi <candidate_openapi_file> --out-dir <directory>")
-	fmt.Fprintln(os.Stderr, "       tfgen probe --resource <resource_name> --openapi <openapi_file> [--overrides <file>] [--acceptance <file>]")
+	fmt.Fprintln(os.Stderr, "       tfgen probe --resource <resource_name> --openapi <openapi_file> [--overrides <file>] [--acceptance <file>] [--part K/N]")
 	fmt.Fprintln(os.Stderr, "       tfgen --version")
 }

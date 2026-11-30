@@ -19,6 +19,11 @@
 # the number of resources that run at once (default 3), and PARALLEL the number of checks that run at
 # once inside one resource (default 1). A changed dashboard needs up to 4 GB for one check: more at
 # once ran a CI runner out of memory.
+# PROBE_SHARD splits the work over several CI jobs. `dashboard` runs the dashboard alone, because it
+# takes as long as all other resources together. `dashboard:K/N` runs the K-th of N parts of the
+# changes that the probe tries on the dashboard. `K/N` runs the K-th of N parts of the other
+# resources. A shard compares only its own resources, and its own changes, with the baseline. With
+# no PROBE_SHARD, the check runs every resource.
 set -euo pipefail
 
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -26,8 +31,23 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 
 baseline=tools/iac-codegen/probe-baseline.txt
+heavy=dashboard
+shard=${PROBE_SHARD:-}
+part=
+if [[ $shard == "$heavy":* ]]; then
+  part=${shard#"$heavy":}
+  shard=$heavy
+  if [[ ! $part =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || (( BASH_REMATCH[1] > BASH_REMATCH[2] )); then
+    printf 'PROBE_SHARD "%s:%s" needs a part "K/N" with K up to N.\n' "$heavy" "$part" >&2
+    exit 2
+  fi
+fi
 update=false
 [[ ${1:-} == --update-baseline ]] && update=true
+if $update && [[ -n ${PROBE_SHARD:-} ]]; then
+  printf '%s\n' '--update-baseline writes the whole baseline: run it without PROBE_SHARD.' >&2
+  exit 2
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -48,6 +68,7 @@ mkdir -p "$work/out"
 probe_one() {
   local resource=$1 out=$2 dir=internal/provider/generated/$2
   local args=(--resource "$resource" --openapi "$spec" --parallel "${PARALLEL:-1}")
+  [[ -n ${PROBE_PART:-} ]] && args+=(--part "$PROBE_PART")
   [[ -f $dir/behavior-overrides.yaml ]] && args+=(--overrides "$dir/behavior-overrides.yaml")
   [[ -f $dir/acceptance.yaml ]] && args+=(--acceptance "$dir/acceptance.yaml")
   local result
@@ -57,14 +78,32 @@ probe_one() {
     return
   fi
   awk -F'\t' -v out="$out" '$2 == "FAIL" { print out "\t" $1 "\t" $3 }' <<<"$result" >"$work/out/$out.txt"
+  awk -F'\t' -v out="$out" '{ print out "\t" $1 }' <<<"$result" >"$work/out/$out.ran"
   # The first check of the probe warns about an attribute that no config of a released resource sets.
   awk -v out="$out" '/no config sets [0-9]+ attributes/ { on = 1; next }
     on && /^  / { sub(/^  /, ""); print out "\tuntested\t" $0; next } { on = 0 }' "$work/out/$out.err" >>"$work/out/$out.txt"
 }
 export -f probe_one
 export binary spec work
+export PROBE_PART=$part
 
-"$scripts/codegen-list.sh" | xargs -P "${JOBS:-3}" -L1 bash -c 'probe_one "$0" "$1"'
+# select_shard keeps the "<RESOURCE> <OUT>" lines of the shard.
+select_shard() {
+  case $shard in
+    '') cat ;;
+    "$heavy") awk -v heavy="$heavy" '$2 == heavy' ;;
+    [1-9]*/[1-9]*) awk -v heavy="$heavy" -v part="${shard%/*}" -v parts="${shard#*/}" \
+      '$2 != heavy { if (count++ % parts == part - 1) print }' ;;
+    *) printf 'PROBE_SHARD must be "%s" or "K/N", not "%s".\n' "$heavy" "$shard" >&2; exit 2 ;;
+  esac
+}
+"$scripts/codegen-list.sh" | select_shard >"$work/resources"
+if [[ ! -s "$work/resources" ]]; then
+  printf 'PROBE_SHARD "%s" selects no resource.\n' "$shard" >&2
+  exit 2
+fi
+
+xargs -P "${JOBS:-3}" -L1 bash -c 'probe_one "$0" "$1"' <"$work/resources"
 cat "$work"/out/*.txt | sort -u >"$work/current"
 
 if $update; then
@@ -78,6 +117,17 @@ if $update; then
 fi
 
 { grep -v '^#' "$baseline" || true; } | sort -u >"$work/known"
+if [[ -n $shard ]]; then
+  # A shard knows only the gaps of its own resources, and of its own changes. An untested attribute
+  # comes from the check before any change, which every part runs.
+  awk '{ print $2 }' "$work/resources" >"$work/outs"
+  { cat "$work"/out/*.ran 2>/dev/null || true; } >"$work/ran"
+  awk -F'\t' -v part="$part" 'FILENAME == ARGV[1] { mine[$1] = 1; next }
+    FILENAME == ARGV[2] { ran[$1 "\t" $2] = 1; next }
+    ($1 in mine) && (length(part) == 0 || $2 == "untested" || ($1 "\t" $2) in ran)' \
+    "$work/outs" "$work/ran" "$work/known" >"$work/known.shard"
+  mv "$work/known.shard" "$work/known"
+fi
 new=$(comm -13 "$work/known" "$work/current" || true)
 fixed=$(comm -23 "$work/known" "$work/current" || true)
 if [[ -n "$new" ]]; then
