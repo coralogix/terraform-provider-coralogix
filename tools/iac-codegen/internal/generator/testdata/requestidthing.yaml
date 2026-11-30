@@ -1,0 +1,80 @@
+# A released resource whose Create body has an idempotency key that Update does not have. The key is
+# an optional string named requestId. It is no field of the resource, so the generated Create sends a
+# new value with each call and the schema has no attribute for it.
+openapi: 3.1.0
+info: {title: request id, version: 1.0.0}
+paths:
+  /request-id/v1/things:
+    post:
+      tags: [Request Id Things Service]
+      operationId: RequestIdThingsService_CreateRequestIdThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: CreateRequestIdThingBody
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1}
+                requestId:
+                  type: string
+                  minLength: 36
+                  maxLength: 36
+                  pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+                  x-coralogix-presence: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestIdThing'}
+  /request-id/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Request Id Things Service]
+      operationId: RequestIdThingsService_GetRequestIdThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestIdThing'}
+    put:
+      tags: [Request Id Things Service]
+      operationId: RequestIdThingsService_UpdateRequestIdThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: UpdateRequestIdThingBody
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestIdThing'}
+    delete:
+      tags: [Request Id Things Service]
+      operationId: RequestIdThingsService_DeleteRequestIdThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object}
+components:
+  schemas:
+    RequestIdThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, readOnly: true}
+        name: {type: string, minLength: 1}

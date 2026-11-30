@@ -54,6 +54,9 @@ const (
 	ProbeConstrainedField = "constrained-field"
 	// ProbeScalarList adds a list of enum values and a list of int64 with a minimum size.
 	ProbeScalarList = "scalar-list"
+	// ProbeRequestID adds an optional string requestId to the Create body, the idempotency key of
+	// the API guidelines. The key is no field of the resource, so no acceptance config sets it.
+	ProbeRequestID = "request-id"
 )
 
 // defaultProbeParallel is the number of checks that run at once when the options do not say.
@@ -63,7 +66,7 @@ const defaultProbeParallel = 1
 // oneOf arm, a server default, a list and a map, and a oneOf inside a new object. ProbeAll tries them after
 // ProbeChanges.
 var ProbeShapeChanges = []string{ProbeObjectField, ProbeOneOfArm, ProbeDefaultField, ProbeCollectionField, ProbeNestedOneOf,
-	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeScalarList}
+	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeRequestID, ProbeScalarList}
 
 // ProbeChanges are the changes that Probe tries.
 var ProbeChanges = []string{ProbeStringField, ProbeBoolField, ProbeIntegerField, ProbeEnumValue}
@@ -158,6 +161,9 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 		groups := fieldGroups
 		if change == ProbeEnumValue {
 			groups = enums
+		}
+		if change == ProbeRequestID {
+			groups = probeRequestIDTargets(validated.resource)
 		}
 		wg.Add(1)
 		go func() {
@@ -289,6 +295,9 @@ func (c *probeCollector) walk(t *model.Type) {
 			c.walk(field.Type)
 		}
 	case model.OneOf:
+		// A message whose one oneOf group covers all of its fields has this kind. The typedArms lines of a
+		// resource drive such messages, so they are probe targets too.
+		c.addGroup(t.Schema, t.CreateSchema, t.UpdateSchema)
 		for _, arm := range t.Fields {
 			c.walk(arm.Type)
 		}
@@ -315,6 +324,13 @@ func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) 
 	schemas := mapValue(mapValue(root.Content[0], "components"), "schemas")
 	if schemas == nil {
 		return nil, errors.New("the contract has no components.schemas")
+	}
+	if change == ProbeRequestID {
+		for _, group := range groups {
+			probeAddRequestID(root.Content[0], schemas, group[0])
+		}
+		clearFlowStyle(&root)
+		return yaml.Marshal(&root)
 	}
 	for index, group := range groups {
 		for _, name := range group {
@@ -568,4 +584,58 @@ func probeAddKindFields(schemas, component *yaml.Node, index int, change string,
 			properties.Content = append(properties.Content, probeScalar(fmt.Sprintf("%s%d", field.name, index)), value)
 		}
 	}
+}
+
+// probeRequestIDTargets returns the Create operation of the resource, as a group of one name, when
+// the Create body can take an idempotency key that Update does not have. The key is the same
+// property in both bodies when they are one component or one call, and then it is a field of the resource.
+func probeRequestIDTargets(resource *model.Resource) [][]string {
+	create, update := resource.Create, resource.Update
+	if resource.Singleton || update.Method == "" || update.OperationID == "" {
+		return nil // a singleton is set by one call, which is its Create and its Update
+	}
+	if create.Method == "" || create.OperationID == "" || create.Body == "" || create.BodyItems {
+		return nil
+	}
+	if (create.Path == update.Path && create.Method == update.Method) || create.OperationID == update.OperationID || (create.Body != "inline" && create.Body == update.Body) {
+		return nil // one call writes the resource, so a property of its body is a field
+	}
+	return [][]string{{create.OperationID}}
+}
+
+// probeAddRequestID adds an optional string requestId to the Create body of the operation. The body
+// is the component that the operation refers to, or the inline schema. A body that has the
+// property already stays as it is.
+func probeAddRequestID(root, schemas *yaml.Node, operationID string) {
+	body := probeCreateBody(root, schemas, operationID)
+	properties := mapValue(body, "properties")
+	if properties == nil || properties.Kind != yaml.MappingNode || mapValue(properties, "requestId") != nil {
+		return
+	}
+	if value := probeNode("{type: string, x-coralogix-presence: true}"); value != nil {
+		properties.Content = append(properties.Content, probeScalar("requestId"), value)
+	}
+}
+
+// probeCreateBody returns the schema node of the request body of an operation, or nil.
+func probeCreateBody(root, schemas *yaml.Node, operationID string) *yaml.Node {
+	paths := mapValue(root, "paths")
+	if paths == nil {
+		return nil
+	}
+	for i := 1; i < len(paths.Content); i += 2 {
+		item := paths.Content[i]
+		for j := 1; j < len(item.Content); j += 2 {
+			operation := item.Content[j]
+			if id := mapValue(operation, "operationId"); id == nil || id.Value != operationID {
+				continue
+			}
+			schema := mapValue(mapValue(mapValue(mapValue(operation, "requestBody"), "content"), "application/json"), "schema")
+			if ref := mapValue(schema, "$ref"); ref != nil {
+				return mapValue(schemas, strings.TrimPrefix(ref.Value, "#/components/schemas/"))
+			}
+			return schema
+		}
+	}
+	return nil
 }

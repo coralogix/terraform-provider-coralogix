@@ -912,7 +912,8 @@ func (s *accSynth) minimalBelow(key string) bool {
 func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top bool) (string, []accCheck, error) {
 	var lines []string
 	var checks []accCheck
-	armTaken := s.requiredArms(attrs, key, mode, top) // the oneOf groups that already have an arm
+	requiredGroups := s.requiredArms(attrs, key, mode, top) // the oneOf groups that have a required arm
+	armTaken := maps.Clone(requiredGroups)                  // the oneOf groups that already have an arm: takeArm adds to it
 	picks := s.armPicks(attrs, key, mode, top)
 	fold := s.chooseFold(attrs, key, mode)                        // the twin of a carrySiblings fold that this object sets
 	var arm *typedArmSet                                          // the arm of a typedArms object that the type names
@@ -931,6 +932,11 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	for _, a := range typedFirst(attrs) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
+		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
+			// The released resource requires another arm of the group, so no config sets this one: the
+			// API takes one arm. A new arm of such a group is out of reach in the same way.
+			s.excuse(attrKey)
+		}
 		need, isForced := forced[a]
 		a, ok := s.included(a, attrKey, arm, mode, top)
 		forcedIn := s.forcedIn(a, attrKey, isForced)

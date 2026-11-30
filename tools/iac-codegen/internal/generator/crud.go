@@ -193,6 +193,9 @@ type crudOp struct {
 	FromList bool
 	Method   string
 	Body     string // request builder method that sets the body; "" when there is no body
+	// RequestID is the SDK field of the idempotency key in the Create body, and StatusCode the cxsdk
+	// function that reads the HTTP status of an error. Both are "" when the Create body has no key.
+	RequestID, StatusCode string
 	// DeleteBodyType is the SDK type of the Delete request body, when the remove sends one
 	// (api.delete.ids). "" when Delete has no body.
 	DeleteBodyType string
@@ -338,10 +341,30 @@ func buildCRUDWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 			return nil, err
 		}
 	}
+	if err := createRequestID(ix, r, out); err != nil {
+		return nil, err
+	}
 	if err := out.checkReadAfterWrite(); err != nil {
 		return nil, err
 	}
 	return out, nil
+}
+
+// createRequestID sets the SDK names that the Create call needs to send its idempotency key.
+func createRequestID(ix *refIndex, r *model.Resource, out *crudData) error {
+	if r.CreateRequestID == "" {
+		return nil
+	}
+	field, err := ix.fieldRef("create.body." + r.CreateRequestID)
+	if err != nil {
+		return err
+	}
+	status, err := ix.funcRef("cxsdk.errors", "Code")
+	if err != nil {
+		return err
+	}
+	out.Create.RequestID, out.Create.StatusCode = field.Name, status.Name
+	return nil
 }
 
 // singletonID is the Go expression of the fixed id of a singleton: singletonID.fixed of the

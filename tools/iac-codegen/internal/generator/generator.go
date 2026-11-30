@@ -388,10 +388,21 @@ func loadContract(data []byte) (*contract, error) {
 
 func validateContract(c *contract, resourceName string, operationIDs model.OperationIDs, sdkModule, providerModule string, file *overrides.File) (*validatedResource, error) {
 	doc := c.doc
-	var err error
 	spec := c.data // the contract that doc reads
 	data := c.data
 	skipListArmFields(doc, file)
+	skipSplitItemGaps(doc, file)
+	rewritten, err := dropStringArmExtras(doc, data, file)
+	if err != nil {
+		return nil, eligibilityIssue("OPENAPI_INVALID", "openapi", err, "Correct the source OpenAPI document.")
+	}
+	if rewritten != nil {
+		// The message of an asString line stays a oneOf of the arms that the string shows.
+		data, spec = rewritten, rewritten
+		if doc, err = model.Load(rewritten); err != nil {
+			return nil, fmt.Errorf("read the contract without the properties that a string cannot show: %w", err)
+		}
+	}
 	policy, report := filledPolicy(doc, file)
 	if len(report) != 0 {
 		return nil, &EligibilityError{Report: report}

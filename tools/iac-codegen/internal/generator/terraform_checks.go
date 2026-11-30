@@ -24,7 +24,7 @@ const terraformInt64SafeDecimalDigits int64 = 18
 // Terraform needs, and returns one sorted report. The Terraform checks read the type that the
 // contract checks survey, so both see the same resource.
 func terraformContractIssues(doc *v3.Document, component string, ids model.OperationIDs, p model.Policy, file *overrides.File) issue.Report {
-	report := wholeFieldMaskIssues(omittedMaskIssues(model.ValidateWithPolicy(doc, component, ids, p), file), file)
+	report := wholeFieldMaskIssues(omittedMaskIssues(waiveSkippedSplitArms(model.ValidateWithPolicy(doc, component, ids, p), doc, file), file), file)
 	if t, _ := model.SurveyWithPolicy(doc, component, p); t != nil {
 		report = append(report, terraformNameCollisions(p, "components.schemas."+component, t, file)...)
 		report = append(report, uint64RangeIssues(p, component, t)...)
