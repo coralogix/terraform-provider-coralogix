@@ -2952,7 +2952,10 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	out.{{.Model}} = flattenUint64Map(ctx, {{$p}}, {{.Src}}, diags)
 {{- else if eq .Conv "objectmap"}}
 	out.{{.Model}} = types.MapNull(types.ObjectType{AttrTypes: {{.Object.AttrTypesFunc}}()})
-	if {{.Src}} != nil {
+	{{- if .ReadEmptyAsNull}}
+	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
+	{{- end}}
+	if {{if .ReadEmptyAsNull}}len({{.Src}}) != 0{{else}}{{.Src}} != nil{{end}} {
 		items := make(map[string]{{.Object.Model}}, len({{.Src}}))
 		for k := range {{.Src}} {
 			item := {{.Src}}[k]
