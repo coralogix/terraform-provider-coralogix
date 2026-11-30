@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.31.0
+
 #### resource/coralogix_alerts_scheduler
 
 - FEAT: `time_zone` now accepts IANA time zone names, such as `Asia/Jerusalem`, next to the fixed offsets (`UTC`, `UTC+2`, `UTC-5`). An IANA name follows daylight saving time. Existing configurations stay valid.
