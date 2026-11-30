@@ -1,5 +1,9 @@
 # Unreleased
 
+#### resource/coralogix_alerts_scheduler
+
+- FEAT: `time_zone` now accepts IANA time zone names, such as `Asia/Jerusalem`, next to the fixed offsets (`UTC`, `UTC+2`, `UTC-5`). An IANA name follows daylight saving time. Existing configurations stay valid.
+
 #### resource/coralogix_archive_metrics
 - FEAT: Add a `gcs` block with `bucket` to archive metrics into Google Cloud Storage. Set exactly one of `s3`, `ibm` or `gcs`. A tenant that already archives into GCS no longer fails to read. Before, a refresh returned "unsupported storage backend". The API models only the bucket for GCS, so the resource has no region or credentials attribute. Only GCP environments (US3) accept `gcs`, and they do not accept `s3`.
 
