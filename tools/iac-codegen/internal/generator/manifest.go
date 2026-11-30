@@ -140,6 +140,12 @@ var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SD
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
 	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "RequestValueBy", "Carried", "refPath", "Zero"}
 
+// convObjectRead and convObjectNeutral classify the fields of convObject as tfAttrRead does. The rest
+// regroups fields, or reports an unsupported arm on a read, which a manifest cannot say.
+var convObjectRead = []string{"Func", "Model", "SDK", "Fields", "Expand", "Flatten", "AttrTypes", "AttrTypesFunc"}
+
+var convObjectNeutral = []string{"NeedsPrior", "Same", "SameChecks", "ExtraFlatten", "DefaultArms", "Parents"}
+
 // unclassified returns the names of the fields of v (a struct or a pointer to one) that are set and
 // that read and neutral do not list.
 func unclassified(v any, read, neutral []string) []string {
@@ -162,6 +168,7 @@ func (b *manifestBuilder) build(readHooks []string) *manifest.Manifest {
 		b.problem("the resource has no read conversion")
 		return nil
 	}
+	b.checkObject("the resource", root)
 	arms := armNames(b.r.Groups)
 	for _, f := range b.r.Fields {
 		b.field(placeOf{prefix: "", target: "", component: b.r.Name, attrs: b.data.Attributes, conv: root, arms: arms}, f.Name, f.Type, 0)
@@ -232,6 +239,26 @@ func (b *manifestBuilder) extraAttributes(attrs []*tfAttr, parent string) {
 		}
 		b.extraAttributes(a.Attributes, at)
 	}
+}
+
+// checkObject refuses an object whose conversion does more than read its fields: it regroups them,
+// or it makes the read fail for an arm that the provider does not support. A renderer that followed
+// the manifest would drop the arm in silence, where the provider reports an error.
+func (b *manifestBuilder) checkObject(where string, o *convObject) {
+	if len(o.Unsupported) != 0 {
+		b.problem("%s: the provider refuses the oneOf arms %s on a read (unsupportedArms)", where, unsupportedNames(o.Unsupported))
+	}
+	if extra := unclassified(o, convObjectRead, convObjectNeutral); len(extra) != 0 {
+		b.problem("%s: the read conversion of the object has %s, which the manifest does not describe", where, strings.Join(extra, ", "))
+	}
+}
+
+func unsupportedNames(arms []unsupportedArm) string {
+	names := make([]string, 0, len(arms))
+	for _, a := range arms {
+		names = append(names, a.SDK)
+	}
+	return strings.Join(names, ", ")
 }
 
 func armNames(groups []model.OneOfGroup) map[string]bool {
@@ -376,6 +403,7 @@ func (b *manifestBuilder) below(p placeOf, entry manifest.Field, t *model.Type, 
 		b.problem("%s: the read conversion has no object", entry.Path)
 		return
 	}
+	b.checkObject(entry.Path, cf.Object)
 	arms := armNames(item.Groups)
 	if item.Kind == model.OneOf {
 		for _, f := range item.Fields {

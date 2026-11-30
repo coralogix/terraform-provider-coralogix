@@ -138,7 +138,8 @@ func numberOf(cf *convField) (string, bool) {
 }
 
 // enumFacts maps each API value of the enum to the Terraform value that a read shows, from the same
-// map that the generated flatten uses. A value that the flatten refuses is in the refused map. In a
+// map that the generated flatten uses. A value that the flatten refuses, or that a read shows but a
+// configuration does not accept (a rejected value that reads back), is in the refused map. In a
 // list, set, or map, the zero value is refused: an element has no null.
 func enumFacts(cf *convField, vt *model.Type, inCollection bool) (map[string]*string, map[string]string) {
 	enum := map[string]*string{}
@@ -147,9 +148,6 @@ func enumFacts(cf *convField, vt *model.Type, inCollection bool) (map[string]*st
 	case m != nil:
 		for _, v := range m.Values {
 			spell(v.API, v.FromTF())
-		}
-		for _, v := range m.Read {
-			spell(v.API, v.TF)
 		}
 		for _, api := range m.NullAPIValues() {
 			enum[api] = nil
@@ -163,8 +161,15 @@ func enumFacts(cf *convField, vt *model.Type, inCollection bool) (map[string]*st
 		}
 	}
 	refused := map[string]string{}
+	if cf.EnumMap != nil {
+		// A rejected value still reads back, but a configuration does not accept it: Terraform
+		// would reject the text that a renderer wrote for it.
+		for _, v := range cf.EnumMap.Read {
+			refused[v.API] = "The provider reads this value, but a configuration does not accept it."
+		}
+	}
 	for _, api := range append(slices.Clone(vt.Values), vt.EnumZero) {
-		if _, ok := enum[api]; !ok && api != "" {
+		if _, ok := enum[api]; !ok && api != "" && refused[api] == "" {
 			refused[api] = "The provider does not accept this value."
 		}
 	}

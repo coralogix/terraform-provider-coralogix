@@ -101,6 +101,7 @@ func TestManifestRefusesWhatItCannotDescribe(t *testing.T) {
 		{"an unwrap line", "Preset", "preset", nil, "unwrap"},
 		{"a time", "View", "view", nil, "rfc3339"},
 		{"inline arms", "v2.Target", "archivelogs", nil, "inline"},
+		{"unsupported arms of a nested object", "AiEvaluation", "aievaluation", nil, "unsupportedArms"},
 		{"a hook that changes a read", "QuotaAllocationEntityTypeRuleSet", "quotaallocationruleset", []string{"BeforeFlatten"}, "BeforeFlatten"},
 		{"a resource that the format holds", "QuotaAllocationEntityTypeRuleSet", "quotaallocationruleset", nil, ""},
 		{"a resource with an optional extra attribute", "OutRuleGroupSet", "recordingrulesgroupsset", nil, ""},
@@ -136,6 +137,9 @@ func TestManifestClassifiesEveryConversionField(t *testing.T) {
 		{"tfAttr", reflect.TypeOf(tfAttr{}), tfAttrRead, tfAttrNeutral,
 			[]string{"StructDefault", "WriteOnly", "TrueOnly", "KeyedObject", "FoldEnum", "FoldArms", "TypedArm", "Typed",
 				"FoldSide", "FoldFlag", "Extra"}},
+		{"convObject", reflect.TypeOf(convObject{}), convObjectRead, convObjectNeutral,
+			[]string{"Group", "RequireOne", "OptionalGroup", "KeepPriorArm", "Local", "FlattenParents", "Carry", "Typed",
+				"Lists", "Unsupported"}},
 		{"convField", reflect.TypeOf(convField{}), convFieldRead, convFieldNeutral,
 			[]string{"ValueNames", "ReadZeroAsNull", "Projection", "EmptyError", "EmptyDefault", "SplitArms", "ShowInverted",
 				"RequestPosition", "StringFold", "ListFold", "Dist", "ItemID", "Join", "FoldModel", "Keyed", "Wrap", "Fold",
@@ -198,5 +202,25 @@ func TestManifestClassifiesEveryFieldKey(t *testing.T) {
 		if !slices.Contains(manifestReadKeys, key) && !slices.Contains(manifestNeutralKeys, key) && !slices.Contains(refused, key) {
 			t.Errorf("the key %s of a field line is not classified for the manifest: add it to manifestReadKeys, manifestNeutralKeys, or the refused list of this test", key)
 		}
+	}
+}
+
+// A rejected enum value that still reads back is refused for a configuration: a read shows it, but
+// Terraform rejects the text that a renderer would write for it.
+func TestEnumFactsRefuseARejectedValueThatReadsBack(t *testing.T) {
+	vt := &model.Type{Kind: model.Enum, Values: []string{"T_PROMPT", "T_CONVERSATION"}, EnumZero: "T_UNSPECIFIED"}
+	cf := &convField{Conv: convEnum, EnumMap: &enumMap{
+		Values: []enumMapValue{{TF: "prompt", API: "T_PROMPT"}},
+		Read:   []enumMapValue{{TF: "conversation", API: "T_CONVERSATION"}},
+	}}
+	enum, refused := enumFacts(cf, vt, false)
+	if _, ok := enum["T_CONVERSATION"]; ok {
+		t.Errorf("the rejected value is in the enum map: %v", enum)
+	}
+	if refused["T_CONVERSATION"] == "" || refused["T_UNSPECIFIED"] == "" {
+		t.Errorf("the rejected value and the zero value must be refused, got %v", refused)
+	}
+	if got := enum["T_PROMPT"]; got == nil || *got != "prompt" {
+		t.Errorf("the accepted value must keep its spelling, got %v", got)
 	}
 }
