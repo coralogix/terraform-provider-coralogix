@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "component": "DropThing",
+  "target": {"type":"resource","name":"coralogix_drop_thing"},
+  "fields": [
+    {"path":"id","omit":"identity"},
+    {"path":"items","target":"items","collection":"set","absent":"zero"},
+    {"path":"items[].managed","omit":"filter","dropItemWhen":true},
+    {"path":"items[].mode","target":"items[].mode","default":"fast","enum":{"DROP_MODE_FAST":"fast","DROP_MODE_SLOW":"slow","DROP_MODE_UNSPECIFIED":"fast"}},
+    {"path":"items[].name","target":"items[].name"},
+    {"path":"title","target":"title"}
+  ]
+}

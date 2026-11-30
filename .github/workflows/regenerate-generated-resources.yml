@@ -45,6 +45,7 @@ env:
     internal/provider/testdata
     docs
     examples
+    manifests
 
 jobs:
   build:

@@ -5,3 +5,35 @@ tools/iac-codegen/internal/generator/echoed_test.go	"readOnly on a server flag o
 tools/iac-codegen/internal/generator/typedthing_test.go	want: "the fields of an object with a typedArms line are arms in TypedSpanValue, but TypedSpanValue has other fields",
 tools/iac-codegen/internal/generator/gadget_test.go	// requires the field and so always returns the stored value. In a list it works.
 tools/iac-codegen/internal/generator/gadget_test.go	{name: "set", set: true, wantErr: true},
+# The quota allocation rule set hooks became generator keys (dropItemWhen, readZeroAs, readNullAs).
+# These tests called the removed hooks. quota_allocation_rule_set_read_test.go has the same cases.
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	"context"
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	quotaRules "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/quota_allocation_rule_set_service"
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	func TestDropCxManagedQuotaAllocationRules(t *testing.T) {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	managed, notManaged := true, false
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	ruleSet := &quotaRules.QuotaAllocationEntityTypeRuleSet{Rules: []quotaRules.QuotaAllocationEntityTypeRule{
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	{EntityType: "alerts", CxManaged: &managed},
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	{EntityType: "logs"},
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	{EntityType: "metrics", CxManaged: &notManaged},
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	}}
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	if diags := dropCxManagedQuotaAllocationRules(context.Background(), ruleSet); diags.HasError() {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	t.Fatalf("unexpected diagnostics: %v", diags)
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	}
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	if len(ruleSet.Rules) != 2 || ruleSet.Rules[0].EntityType != "logs" || ruleSet.Rules[1].EntityType != "metrics" {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	t.Fatalf("expected the customer rules, got %v", ruleSet.Rules)
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	func TestDropCxManagedQuotaAllocationRulesKeepsEmptyRulesEmpty(t *testing.T) {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	ruleSet := &quotaRules.QuotaAllocationEntityTypeRuleSet{}
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	dropCxManagedQuotaAllocationRules(context.Background(), ruleSet)
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	if ruleSet.Rules == nil || len(ruleSet.Rules) != 0 {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	t.Fatalf("expected an empty list, got %#v", ruleSet.Rules)
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	func TestDropCxManagedQuotaAllocationRulesReadsUnspecifiedAsPercentage(t *testing.T) {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	unspecified := quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_UNSPECIFIED
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	locked := quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_LOCKED_UNITS
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	{EntityType: "metrics", AllocationType: &unspecified},
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	{EntityType: "spans", AllocationType: &locked},
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	got := []quotaRules.QuotaAllocationType{ruleSet.Rules[0].GetAllocationType(), ruleSet.Rules[1].GetAllocationType(), ruleSet.Rules[2].GetAllocationType()}
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	want := []quotaRules.QuotaAllocationType{quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_PERCENTAGE, quotaRules.QUOTAALLOCATIONTYPE_QUOTA_ALLOCATION_TYPE_PERCENTAGE, locked}
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	for i := range want {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	if got[i] != want[i] {
+internal/provider/dataplans/resource_coralogix_quota_allocation_rule_set_test.go	t.Fatalf("rule %d: got %v, want %v", i, got[i], want[i])

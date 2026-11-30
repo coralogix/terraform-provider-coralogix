@@ -22,6 +22,8 @@ const registryFileName = "registry.go"
 // providerFile is a file that the generator writes outside the output directory.
 type providerFile struct {
 	path string
+	// data is the content. nil means that the run deletes the file, which an earlier run wrote and
+	// which has no content now.
 	data []byte
 }
 
@@ -222,6 +224,9 @@ func publishAll(output string, files map[string][]byte, extras []providerFile) (
 		}
 	}()
 	for _, extra := range extras {
+		if extra.data == nil {
+			continue
+		}
 		dirs, err := createDirs(filepath.Dir(extra.path))
 		created = append(created, dirs...)
 		if err != nil {
@@ -236,10 +241,18 @@ func publishAll(output string, files map[string][]byte, extras []providerFile) (
 	if err := publish(output, files); err != nil {
 		return err
 	}
-	for i, extra := range extras {
-		if err := renamePath(staged[i], extra.path); err != nil {
+	next := 0
+	for _, extra := range extras {
+		if extra.data == nil {
+			if err := os.Remove(extra.path); err != nil && !errors.Is(err, os.ErrNotExist) {
+				return fmt.Errorf("remove %s: %w", extra.path, err)
+			}
+			continue
+		}
+		if err := renamePath(staged[next], extra.path); err != nil {
 			return fmt.Errorf("publish %s: %w", extra.path, err)
 		}
+		next++
 	}
 	return nil
 }

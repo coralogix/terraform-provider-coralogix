@@ -1,0 +1,8 @@
+{
+  "formatVersion": 1,
+  "component": "ProductAnalyticsSettings",
+  "target": {"type":"resource","name":"coralogix_product_analytics_settings"},
+  "fields": [
+    {"path":"enabled","target":"enabled","absent":"zero"}
+  ]
+}

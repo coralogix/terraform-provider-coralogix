@@ -22,8 +22,8 @@ import (
 
 // NewQuotaAllocationRuleSetDataSource returns coralogix_quota_allocation_rule_set, the generated
 // data source of the resource. It keeps the rules that Coralogix manages (cx_managed), which the
-// resource drops from its state, and reads an unspecified allocation type as percentage, as the
-// released data source did.
+// resource drops from its state. The generated read shows an unspecified allocation type as
+// percentage, as the released data source did.
 func NewQuotaAllocationRuleSetDataSource() datasource.DataSource {
-	return quotaallocationruleset.NewDataSource(quotaallocationruleset.Hooks{BeforeFlatten: normalizeQuotaAllocationTypes})
+	return quotaallocationruleset.NewDataSource(quotaallocationruleset.Hooks{})
 }

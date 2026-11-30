@@ -1,0 +1,102 @@
+# A resource that users already have, whose list holds items that the API manages. The released
+# resource keeps those items out of its state, and reads an unspecified or a missing mode as the
+# mode that the API stores for it.
+openapi: 3.1.0
+info: {title: drop, version: 1.0.0}
+paths:
+  /drop/v1/things:
+    post:
+      tags: [Drop Things Service]
+      operationId: DropThingsService_CreateDropThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Drop Thing Request
+              type: object
+              required: []
+              properties:
+                title: {type: string, x-coralogix-presence: true}
+                items:
+                  type: array
+                  x-coralogix-collection: set
+                  items: {$ref: '#/components/schemas/DropItem'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DropThing'}
+  /drop/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Drop Things Service]
+      operationId: DropThingsService_GetDropThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DropThing'}
+    put:
+      tags: [Drop Things Service]
+      operationId: DropThingsService_ReplaceDropThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Replace Drop Thing Request
+              type: object
+              required: []
+              properties:
+                title: {type: string, x-coralogix-presence: true}
+                items:
+                  type: array
+                  x-coralogix-collection: set
+                  items: {$ref: '#/components/schemas/DropItem'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DropThing'}
+    delete:
+      tags: [Drop Things Service]
+      operationId: DropThingsService_DeleteDropThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteDropThingResponse'}
+components:
+  schemas:
+    DeleteDropThingResponse:
+      type: object
+      required: []
+    DropThing:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, readOnly: true}
+        title: {type: string, x-coralogix-presence: true}
+        items:
+          type: array
+          x-coralogix-collection: set
+          items: {$ref: '#/components/schemas/DropItem'}
+    DropItem:
+      type: object
+      required: []
+      properties:
+        name: {type: string, x-coralogix-presence: true}
+        managed: {type: boolean, x-coralogix-presence: true}
+        mode:
+          allOf:
+            - $ref: '#/components/schemas/DropMode'
+          x-coralogix-presence: true
+    DropMode:
+      type: string
+      enum: [DROP_MODE_UNSPECIFIED, DROP_MODE_FAST, DROP_MODE_SLOW]

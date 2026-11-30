@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"regexp"
 	"slices"
 	"sort"
@@ -904,6 +905,11 @@ type Field struct {
 	// requires an arm and reads an empty one as "all", for example alertUniqueIds: {}. The arm
 	// must be a list of strings in wrapper objects with readEmptyAs: "null".
 	DefaultArm bool `yaml:"defaultArm"`
+	// DropItemWhen, on a skipped field of an object that a list or set holds, drops the item when
+	// the field has this value (a bool or a string), as a released resource kept the items that
+	// the API manages out of its state. Flatten of the resource leaves the item out. The data
+	// source shows the field with a show line, and then keeps the item.
+	DropItemWhen any `yaml:"dropItemWhen"`
 	// Description and MarkdownDescription are the released texts of the docs. An empty
 	// string means that the released field had no description.
 	Description         *string `yaml:"description"`
@@ -1335,6 +1341,10 @@ type Enum struct {
 	// ZeroNull: the released resource reads the zero value as null and does not accept it, as a new
 	// resource does. It excludes Zero.
 	ZeroNull bool `yaml:"zeroNull"`
+	// ReadZeroAs: flatten reads the zero value, and a missing value, as this Terraform value, for a
+	// released resource that read what the API stores for an unspecified value. The value is an
+	// accepted value of the enum. Expand still accepts the Zero value, so the write map is the same.
+	ReadZeroAs string `yaml:"readZeroAs"`
 	// Values are the enum values that the resource accepts: the values of the contract, without
 	// the zero value and without Rejected, in the order of the contract. The generator fills
 	// them (FillEnum), so a value that the API adds is accepted at once. The Terraform value is
@@ -1662,6 +1672,9 @@ func (f *File) checkEnumKeys() error {
 		if e.ZeroNull && e.Zero != "" {
 			return fmt.Errorf("enums.%s: zeroNull reads the zero value as null, so it has no Terraform value: remove zero", name)
 		}
+		if e.ReadZeroAs != "" && (e.ZeroNull || e.Zero == "") {
+			return fmt.Errorf("enums.%s: readZeroAs needs zero, and excludes zeroNull: it is the Terraform value that the zero value reads as", name)
+		}
 		if e.ReadRejected == ReadRejectedLower && e.Verbatim {
 			return fmt.Errorf("enums.%s: readRejected: lower excludes verbatim", name)
 		}
@@ -1837,6 +1850,9 @@ func checkEnum(name string, e Enum) error {
 	if err := e.checkAliases(name); err != nil {
 		return err
 	}
+	if e.ReadZeroAs != "" && !slices.ContainsFunc(e.Values, func(v string) bool { return e.TFValue(v) == e.ReadZeroAs }) {
+		return fmt.Errorf("enums.%s.readZeroAs: %q is not the Terraform value of an accepted value of the enum", name, e.ReadZeroAs)
+	}
 	if e.ReadRejected.On() {
 		// A rejected value reads back as its read spelling, so no accepted value can have it.
 		for _, v := range e.Rejected {
@@ -1920,6 +1936,7 @@ func (l Field) keys() []string {
 	add(l.ClientID != "", "clientID")
 	add(l.DistributeTo != nil, "distributeTo")
 	add(l.Inline, "inline")
+	add(l.DropItemWhen != nil, "dropItemWhen")
 	return keys
 }
 
@@ -2135,7 +2152,7 @@ func (l Field) empty() bool {
 
 func (l Field) emptyMode() bool {
 	return !l.Skip && !l.ReadOnly && l.Description == nil && l.MarkdownDescription == nil && l.DescriptionSuffix == nil && !l.Required && !l.Optional && !l.SchemaOptional && l.Name == "" && len(l.ValueNames) == 0 && !l.hasTypeKey() && !l.DefaultArm && l.Deprecation == "" && !l.Sensitive &&
-		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits
+		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits && l.DropItemWhen == nil
 }
 
 func (l Field) emptyValue() bool {
@@ -2286,6 +2303,20 @@ func (l Field) checkConflicts() error {
 	}
 	if l.Skip && l.Fixed() {
 		return errors.New("requestValue sends the field, so skip cannot be set")
+	}
+	if l.DropItemWhen != nil {
+		if !l.Skip {
+			return errors.New("dropItemWhen needs skip: true: the field only filters the items, and it is no attribute")
+		}
+		switch v := l.DropItemWhen.(type) {
+		case bool:
+		case string:
+			if v == "" {
+				return errors.New("dropItemWhen is a bool or a non-empty string")
+			}
+		default:
+			return fmt.Errorf("dropItemWhen is a bool or a non-empty string, not %T", l.DropItemWhen)
+		}
 	}
 	if err := l.checkReleasedKeys(); err != nil {
 		return err
@@ -2738,6 +2769,52 @@ func (f *File) Lines() []Line {
 		}
 		for _, group := range sortedKeys(t.Groups) {
 			out = append(out, Line{Kind: KindGroup, Component: name, Field: group, GroupFields: t.Groups[group].Fields})
+		}
+	}
+	return out
+}
+
+// FieldKeys returns every key that a field line can set, in the names of the file. A tool that
+// classifies the keys (the manifest writer) uses it to find a key that it does not know.
+func FieldKeys() []string {
+	var out []string
+	var walk func(t reflect.Type)
+	walk = func(t reflect.Type) {
+		for i := 0; i < t.NumField(); i++ {
+			field := t.Field(i)
+			tag := field.Tag.Get("yaml")
+			name, options, _ := strings.Cut(tag, ",")
+			switch {
+			case options == "inline":
+				walk(field.Type)
+			case name != "" && name != "-":
+				out = append(out, name)
+			}
+		}
+	}
+	walk(reflect.TypeOf(Field{}))
+	slices.Sort(out)
+	return out
+}
+
+// DropLine is a dropItemWhen line: the items of a list or set of Component objects are dropped when
+// Field has Value (a bool or a string).
+type DropLine struct {
+	Component, Field string
+	Value            any
+}
+
+// DropLines returns the dropItemWhen lines, sorted by component and field.
+func (f *File) DropLines() []DropLine {
+	if f == nil {
+		return nil
+	}
+	var out []DropLine
+	for _, name := range sortedKeys(f.Types) {
+		for _, field := range sortedKeys(f.Types[name].Fields) {
+			if v := f.Types[name].Fields[field].DropItemWhen; v != nil {
+				out = append(out, DropLine{Component: name, Field: field, Value: v})
+			}
 		}
 	}
 	return out

@@ -32,7 +32,7 @@ var quotaAllocationTypeToAPI = map[string]quota_allocation_rule_set_service.Quot
 
 // quotaAllocationTypeFromAPI maps the API values of the enum to its Terraform values.
 var quotaAllocationTypeFromAPI = map[quota_allocation_rule_set_service.QuotaAllocationType]string{
-	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_UNSPECIFIED"):  "unspecified",
+	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_UNSPECIFIED"):  "percentage",
 	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_PERCENTAGE"):   "percentage",
 	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_LOCKED_UNITS"): "locked_units",
 }
@@ -373,7 +373,11 @@ func flattenQuotaAllocationEntityTypeRule(ctx context.Context, p path.Path, v *q
 	}
 	out := &QuotaAllocationEntityTypeRuleModel{}
 	out.Allocation = flattenFloat32(&v.Allocation)
-	out.AllocationType = flattenEnumMapped(p.AtName("allocation_type"), v.AllocationType, quotaAllocationTypeFromAPI, diags)
+	if v.AllocationType == nil {
+		out.AllocationType = types.StringValue("percentage")
+	} else {
+		out.AllocationType = flattenEnumMapped(p.AtName("allocation_type"), v.AllocationType, quotaAllocationTypeFromAPI, diags)
+	}
 	out.CanOverflow = types.BoolPointerValue(&v.CanOverflow)
 	out.Enabled = types.BoolPointerValue(&v.Enabled)
 	out.EntityType = types.StringPointerValue(&v.EntityType)
@@ -411,9 +415,15 @@ func flattenQuotaAllocationEntityTypeRuleSet(ctx context.Context, p path.Path, v
 	out := &QuotaAllocationEntityTypeRuleSetModel{}
 	out.Id = types.StringPointerValue(v.Id)
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: quotaAllocationEntityTypeRuleAttrTypes()})
+	if v.Rules == nil {
+		out.Rules = types.SetValueMust(types.ObjectType{AttrTypes: quotaAllocationEntityTypeRuleAttrTypes()}, []attr.Value{})
+	}
 	if v.Rules != nil {
 		items := make([]QuotaAllocationEntityTypeRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
+			if v.Rules[i].CxManaged != nil && *v.Rules[i].CxManaged {
+				continue // dropItemWhen: the resource keeps this item out of its state
+			}
 			items = append(items, *flattenQuotaAllocationEntityTypeRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
 		}
 		out.Rules = flattenSet(ctx, types.ObjectType{AttrTypes: quotaAllocationEntityTypeRuleAttrTypes()}, items, diags)

@@ -1,0 +1,9 @@
+{
+  "formatVersion": 1,
+  "component": "ViewFolder",
+  "target": {"type":"resource","name":"coralogix_view_folder"},
+  "fields": [
+    {"path":"id","omit":"identity"},
+    {"path":"name","target":"name","absent":"zero"}
+  ]
+}

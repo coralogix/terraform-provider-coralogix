@@ -59,7 +59,7 @@ while read -r resource out; do
   (cd "$work/regenerated" && "$binary" generate --resource "$resource" --out "internal/provider/generated/$out")
 done <"$work/resources"
 
-for path in internal/provider/generated examples; do
+for path in internal/provider/generated examples manifests; do
   if ! diff -r --brief "$work/pristine/$path" "$work/regenerated/$path"; then
     printf 'Generated files are stale. Run go generate ./internal/provider/ and commit the output.\n' >&2
     exit 1
