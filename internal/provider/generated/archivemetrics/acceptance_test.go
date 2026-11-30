@@ -29,6 +29,8 @@ var sensitiveFields = []string{}
 // apiFields name the API field of each attribute, by its Terraform path without list positions.
 // ErrorCheck shows the field in the line of a failure.
 var apiFields = map[string]string{
+	"gcs":              "TenantConfigV2.gcs",
+	"gcs.bucket":       "GcsConfig.bucket",
 	"ibm":              "TenantConfigV2.ibm",
 	"ibm.crn":          "IbmConfigV2.crn",
 	"ibm.endpoint":     "IbmConfigV2.endpoint",

@@ -44,7 +44,7 @@ func Schema() schema.Schema {
 			},
 			"bucket": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: "The bucket name to store the archived logs in.",
+				MarkdownDescription: "The bucket name to store the archived logs in. In a GCP environment (US3) this is a Google Cloud Storage bucket.",
 			},
 			"region": schema.StringAttribute{
 				Optional: true,
@@ -52,10 +52,10 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-				MarkdownDescription: "The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions",
+				MarkdownDescription: "The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions. In a GCP environment (US3) the API checks it against the environment's region (`us-central1`): leave it out or set exactly that value, because any other value is rejected.",
 			},
 		},
-		MarkdownDescription: "Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.",
+		MarkdownDescription: "Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket: set `bucket`, leave `region` out or set it to the environment's region (`us-central1` on US3), and grant Storage Object Admin on the bucket to the Coralogix archive service account; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.",
 	}
 }
 
