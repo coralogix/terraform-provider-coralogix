@@ -101,8 +101,6 @@ jobs:
         run: go mod download
       - name: Test scope detection
         run: bash .github/scripts/detect-iac-scope_test.sh
-      - name: Test generator version check
-        run: bash tools/iac-codegen/scripts/check-version-change_test.sh
       - name: Test changelog entries of a new resource
         run: bash tools/iac-codegen/scripts/changelog-new-resource_test.sh
       - name: Test generated resources check
@@ -117,15 +115,36 @@ jobs:
         run: bash tools/iac-codegen/scripts/resolve-sdk-ref_test.sh
       - name: Test schema change classification
         run: bash tools/iac-codegen/scripts/schema-changes_test.sh
-      - name: Require generator version change
-        if: github.event_name == 'pull_request'
-        run: tools/iac-codegen/scripts/check-version-change.sh '${{ github.event.pull_request.base.sha }}'
       - name: Require current generated resources
         if: github.event_name == 'pull_request'
         run: bash tools/iac-codegen/scripts/check-generated-resources.sh
       - name: Require existing tests unchanged
         if: github.event_name == 'pull_request'
         run: bash tools/iac-codegen/scripts/check-tests-unchanged.sh '${{ github.event.pull_request.base.sha }}'
+
+  # The version check builds the generator at the base commit and at HEAD and compares their output.
+  # It is the slowest of the cheap checks, so it has its own job. It does nothing when the pull request
+  # changes no generator code.
+  iac-version:
+    name: IaC generator version
+    if: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - name: Install Go
+        uses: actions/setup-go@37335c7bb261b353407cff977110895fa0b4f7d8
+        with:
+          go-version: 1.26.x
+      - name: Download Go modules
+        run: go mod download
+      - name: Test generator version check
+        run: bash tools/iac-codegen/scripts/check-version-change_test.sh
+      - name: Require generator version change
+        run: tools/iac-codegen/scripts/check-version-change.sh '${{ github.event.pull_request.base.sha }}'
 
   # The generator tests run in three parts. tools/iac-codegen/scripts/test-shard.sh splits them.
   iac-tests:
@@ -189,7 +208,7 @@ jobs:
   # slow job is a pass: the scope job found that the pull request changes nothing that it reads.
   iac-codegen:
     name: IaC generator
-    needs: [ iac-scope, iac-checks, iac-tests, iac-probe ]
+    needs: [ iac-scope, iac-checks, iac-version, iac-tests, iac-probe ]
     if: ${{ always() }}
     permissions: {}
     runs-on: ubuntu-latest
