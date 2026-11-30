@@ -173,7 +173,7 @@ const updatedConfig = `resource "coralogix_alerts_scheduler" "test" {
           frequency = "days"
         }
         start_time = "2030-01-01T00:00:00.000"
-        time_zone = "UTC+0"
+        time_zone = "Asia/Jerusalem"
       }
     }
     operation = "mute"
@@ -293,7 +293,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.for_over", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.frequency", "days"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "Asia/Jerusalem"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
 	)
 }
