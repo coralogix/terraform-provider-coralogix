@@ -35,17 +35,32 @@ type NoDataPolicyModel struct {
 	State             types.String `tfsdk:"state"`
 }
 
-type AnalyticsImmediateTypeModel struct {
+type AnalyticsResultCountRuleConditionModel struct {
+	CountThreshold types.Int64  `tfsdk:"count_threshold"`
+	Expression     types.String `tfsdk:"expression"`
+}
+
+type AlertDefOverrideModel struct {
+	Priority types.String `tfsdk:"priority"`
+}
+
+type AnalyticsResultCountRuleModel struct {
+	Condition *AnalyticsResultCountRuleConditionModel `tfsdk:"condition"`
+	Override  *AlertDefOverrideModel                  `tfsdk:"override"`
+}
+
+type AnalyticsResultCountTypeModel struct {
 	DataprimeQuery          *DataprimeAlertQueryModel `tfsdk:"dataprime_query"`
 	EvaluationDelayMs       types.Int32               `tfsdk:"custom_evaluation_delay"`
 	EvaluationPeriodMinutes types.Int32               `tfsdk:"evaluation_period_minutes"`
 	NoDataPolicy            types.Object              `tfsdk:"no_data_policy"`
+	Operator                types.String              `tfsdk:"operator"`
+	Rules                   types.List                `tfsdk:"rules"`
 	TimeframeMinutes        types.Int32               `tfsdk:"timeframe_minutes"`
-	UseRowsAsPermutations   types.Bool                `tfsdk:"use_rows_as_permutations"`
 }
 
 type AlertDefTypeDefinitionModel struct {
-	AnalyticsImmediate        *AnalyticsImmediateTypeModel        `tfsdk:"analytics_immediate"`
+	AnalyticsResultCount      *AnalyticsResultCountTypeModel      `tfsdk:"analytics_result_count"`
 	AnalyticsThreshold        *AnalyticsThresholdTypeModel        `tfsdk:"analytics_threshold"`
 	Flow                      *FlowTypeModel                      `tfsdk:"flow"`
 	LogsAnomaly               *LogsAnomalyTypeModel               `tfsdk:"logs_anomaly"`
@@ -66,10 +81,6 @@ type AnalyticsThresholdRuleConditionModel struct {
 	Threshold types.Float64 `tfsdk:"threshold"`
 }
 
-type AlertDefOverrideModel struct {
-	Priority types.String `tfsdk:"priority"`
-}
-
 type AnalyticsThresholdRuleModel struct {
 	Condition *AnalyticsThresholdRuleConditionModel `tfsdk:"condition"`
 	Override  *AlertDefOverrideModel                `tfsdk:"override"`
@@ -87,10 +98,16 @@ type AnalyticsThresholdTypeModel struct {
 	UseRowsAsPermutations   types.Bool                `tfsdk:"use_rows_as_permutations"`
 }
 
+type V3ConnectorConfigFieldModel struct {
+	FieldName types.String `tfsdk:"field_name"`
+	Template  types.String `tfsdk:"template"`
+}
+
 type AlertDefCaseDestinationModel struct {
-	Condition   types.String `tfsdk:"condition"`
-	ConnectorId types.String `tfsdk:"connector_id"`
-	PresetId    types.String `tfsdk:"preset_id"`
+	Condition                types.String `tfsdk:"condition"`
+	ConnectorConfigOverrides types.List   `tfsdk:"connector_config_overrides"`
+	ConnectorId              types.String `tfsdk:"connector_id"`
+	PresetId                 types.String `tfsdk:"preset_id"`
 }
 
 type AlertDefCaseEnrichmentQueryModel struct {
@@ -98,10 +115,38 @@ type AlertDefCaseEnrichmentQueryModel struct {
 	Type  types.String `tfsdk:"type"`
 }
 
+type AlertDefCaseKpiThresholdModel struct {
+	Enabled   types.Bool   `tfsdk:"enabled"`
+	Priority  types.String `tfsdk:"priority"`
+	Threshold types.String `tfsdk:"threshold"`
+	Type      types.String `tfsdk:"type"`
+}
+
+type AlertDefCaseKpisModel struct {
+	Thresholds types.List `tfsdk:"thresholds"`
+}
+
+type AlertDefCasePriorityEscalationRuleModel struct {
+	FromPriority types.String `tfsdk:"from_priority"`
+	Period       types.String `tfsdk:"period"`
+	ToPriority   types.String `tfsdk:"to_priority"`
+}
+
+type AlertDefCasePriorityEscalationModel struct {
+	Enabled types.Bool `tfsdk:"enabled"`
+	Rules   types.List `tfsdk:"rules"`
+}
+
+type AlertDefCaseSettingsOverridesModel struct {
+	Kpi                *AlertDefCaseKpisModel               `tfsdk:"kpi"`
+	PriorityEscalation *AlertDefCasePriorityEscalationModel `tfsdk:"priority_escalation"`
+}
+
 type AlertDefCaseSettingsModel struct {
-	AutoResolveMode   types.String `tfsdk:"auto_resolve_mode"`
-	Destinations      types.List   `tfsdk:"destinations"`
-	EnrichmentQueries types.List   `tfsdk:"enrichment_queries"`
+	AutoResolveMode   types.String                        `tfsdk:"auto_resolve_mode"`
+	Destinations      types.List                          `tfsdk:"destinations"`
+	EnrichmentQueries types.List                          `tfsdk:"enrichment_queries"`
+	Overrides         *AlertDefCaseSettingsOverridesModel `tfsdk:"overrides"`
 }
 
 type AlertDefDataSourceModel struct {
@@ -331,11 +376,6 @@ type MetricThresholdTypeModel struct {
 	NoDataPolicy               types.Object              `tfsdk:"no_data_policy"`
 	Rules                      types.Set                 `tfsdk:"rules"`
 	UndetectedValuesManagement types.Object              `tfsdk:"undetected_values_management"`
-}
-
-type V3ConnectorConfigFieldModel struct {
-	FieldName types.String `tfsdk:"field_name"`
-	Template  types.String `tfsdk:"template"`
 }
 
 type V3MessageConfigFieldModel struct {

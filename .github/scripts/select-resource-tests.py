@@ -39,7 +39,9 @@ EXTRA_ROOT_TESTS = {
 }
 SERIAL_OUTS = {
     "archivelogs", "archivemetrics", "archiveretentions", "globalrouter",
-    "ipaccess", "parsingrules", "quotaallocationruleset", "recordingrulesgroupsset",
+    "ipaccess", "parsingrules", "productanalyticsfunnels", "productanalyticsheatmaps",
+    "productanalyticspathways", "productanalyticssettings", "quotaallocationruleset",
+    "recordingrulesgroupsset",
     "tcopolicieslogs", "tcopoliciesrum", "tcopoliciestraces",
 }
 MIGRATION_GATES = {
@@ -66,12 +68,18 @@ ROOT_TEST_INPUTS = {
         "SLACK_INTEGRATION_ID", "SLACK_INTEGRATION_CHANNEL", "SLACK_INTEGRATION_CHANNEL_UPDATED"),
     "TestAccCoralogixResourceAlert_destinations_deletion": (
         "SLACK_INTEGRATION_ID", "SLACK_INTEGRATION_CHANNEL"),
-    "TestAccCoralogixResourceAlert_analytics_immediate": ("CORALOGIX_ALERTS_DATAPRIME_ENABLED",),
-    "TestAccCoralogixResourceAlert_analytics_immediate_noDataPolicy": (
+    "TestAccCoralogixResourceAlert_analytics_result_count": ("CORALOGIX_ALERTS_DATAPRIME_ENABLED",),
+    "TestAccCoralogixResourceAlert_analytics_result_count_noDataPolicy": (
         "CORALOGIX_ALERTS_DATAPRIME_ENABLED",),
     "TestAccCoralogixResourceAlert_analytics_threshold": ("CORALOGIX_ALERTS_DATAPRIME_ENABLED",),
+    "TestAccCoralogixResourceAlert_analytics_threshold_inferred_group_by": (
+        "CORALOGIX_ALERTS_DATAPRIME_ENABLED",),
     "TestAccCoralogixResourceDataEnrichmentsParitySurface": (
         "CORALOGIX_AWS_ENRICHMENT_RESOURCE_TYPE",),
+    "TestAccCoralogixResourceTCOPoliciesLogsCreate": ("TCO_ARCHIVE_RETENTION_ID",),
+    "TestAccCoralogixResourceTCOPoliciesTracesCreate": ("TCO_ARCHIVE_RETENTION_ID",),
+    "TestAccCoralogixDataSourceTCOPoliciesLogs_basic": ("TCO_ARCHIVE_RETENTION_ID",),
+    "TestAccCoralogixDataSourceTCOPoliciesTraces_basic": ("TCO_ARCHIVE_RETENTION_ID",),
 }
 
 

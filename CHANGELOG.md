@@ -1,5 +1,158 @@
 # Unreleased
 
+# Release 3.30.0
+
+#### resource/coralogix_webhook
+
+- FEAT: Add `url_wo` and `url_wo_version` to the `custom`, `slack`, `microsoft_teams`, `opsgenie`, and `demisto` blocks. Use `url_wo` when the URL holds a credential: Terraform sends it to Coralogix and never writes it to state. In `opsgenie` and `demisto`, `url` is now optional, and exactly one of `url` and `url_wo` is required. Existing configurations stay valid.
+
+#### resource/coralogix_integration
+
+- FEAT: Add `parameters_wo` and `parameters_wo_versions`. Use `parameters_wo` for a parameter that holds a credential, such as an API key: Terraform sends it to Coralogix as a string parameter and never writes it to state. A key is in `parameters` or in `parameters_wo`, not in both.
+
+#### resource/coralogix_connector
+
+- FEAT: Add `config_overrides_templates_wo` and `config_overrides_templates_wo_versions`. Use `config_overrides_templates_wo` when a config override template holds a credential. The key is `<entity_type>.<field_name>`. Terraform sends the template to Coralogix and never writes it to state.
+
+#### resource/coralogix_alert
+
+- FIX: `analytics_threshold.use_rows_as_permutations` is no longer sent to the API. The Coralogix API derives it from the DataPrime query and overrides a value that disagrees. A configured value stays in state as before.
+
+#### provider
+
+- DOCS: The guide "Keeping Secrets Out of Terraform State" lists the new write-only attributes.
+
+# Release 3.29.1
+
+#### resource/coralogix_alert
+
+- FIX: `analytics_threshold.use_rows_as_permutations` set in the configuration no longer fails the apply with "Provider produced inconsistent result after apply" when the API derives another value from the DataPrime query. The state keeps the configured value and ignores the derived one; an omitted value still takes the API value. The attribute stays deprecated.
+
+# Release 3.29.0
+
+#### resource/coralogix_alert
+
+- FIX: `analytics_threshold` plans `group_by` as computed when the configuration leaves it out. The Coralogix API now infers the keys from the group-by keys of the DataPrime query on every save, so an update plans them as `(known after apply)` and sends none; an alert that does not change keeps them. Before, an apply of a grouped query without `group_by` failed with "Provider produced inconsistent result after apply". Upgrade the provider before you apply such an alert, because older versions fail with that error.
+- DEPRECATION: `analytics_threshold.use_rows_as_permutations` is deprecated and now Optional and Computed. The Coralogix API derives it from the query: true when the query has group-by keys. When it is left out, every update derives it again. A configured value that disagrees with the query is rejected by the API.
+
+#### resource/coralogix_user
+
+- FIX: The create accepts only the batch result that echoes the requested `user_name`, as the released resource insisted: a response whose result belongs to another user fails with `create returned no result for` the requested `user_name` instead of adopting a stranger's id.
+
+#### provider
+- DOCS: A new guide, "Keeping Secrets Out of Terraform State", explains the difference between a `sensitive` and an `ephemeral` variable. It shows how to pass a secret to a write-only attribute of `coralogix_connector` and `coralogix_webhook`. The examples of both resources use an ephemeral variable for the secret.
+
+# Release 3.28.0
+
+#### data-source/coralogix_product_analytics_settings
+- FEAT: Add `data.coralogix_product_analytics_settings`, generated from the API contract.
+
+#### resource/coralogix_product_analytics_settings
+- FEAT: Add `coralogix_product_analytics_settings`, generated from the API contract.
+
+#### data-source/coralogix_saved_heatmap
+- FEAT: Add `data.coralogix_saved_heatmap`, generated from the API contract.
+
+#### resource/coralogix_saved_heatmap
+- FEAT: Add `coralogix_saved_heatmap`, generated from the API contract.
+
+#### data-source/coralogix_saved_pathway
+- FEAT: Add `data.coralogix_saved_pathway`, generated from the API contract.
+
+#### resource/coralogix_saved_pathway
+- FEAT: Add `coralogix_saved_pathway`, generated from the API contract.
+
+#### data-source/coralogix_saved_funnel
+- FEAT: Add `data.coralogix_saved_funnel`, generated from the API contract.
+
+#### resource/coralogix_saved_funnel
+- FEAT: Add `coralogix_saved_funnel`, generated from the API contract.
+
+#### provider
+- FIX: A generated resource that has a set of oneOf items keeps an explicit empty set inside a chosen arm, such as an empty `filters` list in a condition, instead of failing with an inconsistent-result error.
+
+#### data-source/coralogix_alert
+- FEAT: Add `case_settings.overrides`, `case_settings.overrides.kpi`, `case_settings.overrides.kpi.thresholds`, `case_settings.overrides.kpi.thresholds.enabled`, `case_settings.overrides.kpi.thresholds.priority`, `case_settings.overrides.kpi.thresholds.threshold`, `case_settings.overrides.kpi.thresholds.type`, `case_settings.overrides.priority_escalation`, `case_settings.overrides.priority_escalation.enabled`, `case_settings.overrides.priority_escalation.rules`, `case_settings.overrides.priority_escalation.rules.from_priority`, `case_settings.overrides.priority_escalation.rules.period`, `case_settings.overrides.priority_escalation.rules.to_priority` from the API contract of Management SDK `v1.9.4-0.20261123163026-0c61264a7f60`.
+
+#### resource/coralogix_alert
+- FIX: Importing an alert with empty case settings lists no longer plans an update to add empty lists.
+- FEAT: Add `case_settings.overrides`, `case_settings.overrides.kpi`, `case_settings.overrides.kpi.thresholds`, `case_settings.overrides.kpi.thresholds.enabled`, `case_settings.overrides.kpi.thresholds.priority`, `case_settings.overrides.kpi.thresholds.threshold`, `case_settings.overrides.kpi.thresholds.type`, `case_settings.overrides.priority_escalation`, `case_settings.overrides.priority_escalation.enabled`, `case_settings.overrides.priority_escalation.rules`, `case_settings.overrides.priority_escalation.rules.from_priority`, `case_settings.overrides.priority_escalation.rules.period`, `case_settings.overrides.priority_escalation.rules.to_priority` from the API contract of Management SDK `v1.9.4-0.20261123163026-0c61264a7f60`.
+
+#### resource/coralogix_user
+
+- FEAT: `coralogix_user` is generated from the Users API contract. The schema is the released one: `id`, `user_name`, `name` (`given_name`, `family_name`), `active`, and `groups`, with `allowed_login_mode` added — the login modes the released resource kept in private state and echoed on every update now sit in state, so a configuration can manage them. The state keeps the order and the repetitions of the configuration: the backend answers the modes in its own order, and the read matches the configuration against that answer, so a configuration that lists the modes the other way round plans no change. The read pages the Search with the page size of 100, and stops when the page token stops moving forward.
+- NOTE: `emails` stays the read-only set it was: exactly one primary work email whose value is the `user_name`, derived because the Users API has no email collection; the state upgrade keeps it.
+- NOTE: `name` keeps the form of the released resource: a read without a prior state (an import, a data source) writes an empty string — not null — for the one component the API does not hold, and a configuration whose component is explicitly empty keeps its own form.
+- FEAT: `access_type` is configurable: a configuration can set `permanent_access`, or `temporary_access` with an `expire_at`, as the API stores it. The released resource kept the access type in private state and sent it unchanged; a configuration that leaves it out keeps the access the user has.
+- NOTE: Importing by `user_name` (an email) resolves the name through the Search `username` filter to the user id, and the generated import reads by that id; an id-shaped import passes through unchanged. The resolution is a handwritten wrapper, because the generated import cannot express a filter lookup (the V6 generator follow-up).
+- FIX: A refresh of a user renamed outside Terraform keeps the resource in state and reports the name drift, as the released read did: the filtered Search that misses is retried without the filter before the user is removed. Before, the user was removed from state and the next plan proposed a create that fails with "already exists".
+- FIX: An update of a user the API no longer has fails with "Resource no longer exists" instead of the generated "Missing Resource State After Update".
+- FIX: Destroy deactivates the user through the status operation of the API (`PATCH /aaa/users/v2:updateStatuses`) instead of echoing the user's values in a PUT.
+- FIX: The errors of a failed create keep the wording of the released resource: a create the API refused names the refusing status (`CREATE_USER_STATUS_…`), an account that already exists says to import it, an invitation that was never accepted says the user has no id, and the message the API sends follows the status.
+
+#### data-source/coralogix_user
+
+- FEAT: `data.coralogix_user` is generated from the Users API contract, and reads by `id` or by `user_name`, exactly one of the two set, as the released data source did. The lookup sends the configured name as the server-side `username` filter of the Search and matches the answer case-insensitively; the state keeps the case of the configuration. The resolution is a handwritten wrapper, because the generated data source cannot express a filter lookup (the V6 generator follow-up).
+- FEAT: `data.coralogix_user` shows `access_type` and `allowed_login_mode`, the login modes and access configuration the Users API holds and the released data source did not show.
+- NOTE: `emails` stays the read-only set it was, as on the resource: exactly one primary work email whose value is the `user_name`.
+
+# Release 3.27.0
+
+#### resource/coralogix_alert
+- FIX: `type_definition.analytics_result_count` can set a count threshold: `rules` (up to 5, each with `override.priority` and a `condition` of an optional `count_threshold` of at least 1 and an optional `expression`; `condition = {}` counts every row) and `operator`. Without them, the alert fires on any result row. `operator` is required when `rules` is set. Without rules, leave it out: it defaults to `MORE_THAN`, the value the API stores, so alerts created with 3.26.1 plan no change.
+- FIX: The deprecation warning on `priority` shows for `analytics_result_count` only when it sets `rules`. Without rules, the alert fires at `priority`.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261123072503-75a7da38cc8f`.
+
+#### data-source/coralogix_alert
+- FIX: Read `rules` and `operator` of `type_definition.analytics_result_count`, the same attributes as on the resource.
+
+#### resource/coralogix_slo_v2
+- FEAT: Add `sli_definition`, the SLI definition of the API: request-based or window-based, from custom metric queries or from APM. It replaces the deprecated `sli`. Exactly one of `sli` or `sli_definition` must be set.
+- CHORE: `sli` is optional and computed. The API fills it from `sli_definition` when the SLI can be expressed with it, and fills `sli_definition` from `sli` for every SLO. A configuration that sets `sli` plans no change.
+
+#### data-source/coralogix_slo_v2
+- FEAT: Add `sli_definition`, the same attribute as on the resource.
+
+#### tools/iac-codegen
+- FIX: The server default of an enum that the overrides map to Terraform values is in the Terraform spelling. The plan modifier compares it with the state, which holds that spelling, so before this change the API spelling never matched, and every plan proposed an update for an attribute that left the value out.
+- FEAT: `keepUnsetComputedState: true` makes the generated `ModifyPlan` plan no change when the plan differs from the state only in unknown values that the configuration does not set. It is for an API that fills a field from another field. An attribute with a server default is skipped, so a dropped value still plans a change, and the key refuses a server default inside a set of objects.
+- FEAT: An exclusive numeric bound is read as the inclusive bound that accepts the same values, when the values are the multiples of a step (`multipleOf`, or 1 for an integer). `exclusiveMinimum: 0` with `multipleOf: 0.001` is read as `minimum: 0.001`, and an integer `exclusiveMaximum: 11` as `maximum: 10`. Before, the generator rejected every exclusive bound with `NUMERIC_EXCLUSIVE_BOUND_UNSUPPORTED`. A number with no `multipleOf` is still rejected. Generator version `v0.1.0-beta.92`.
+
+# Release 3.26.1
+
+#### resource/coralogix_alert
+- BREAKING: `type_definition.analytics_immediate` (preview) is now `type_definition.analytics_result_count`. The alert counts the rows that the DataPrime query returns. Rename the block in your configuration. The field numbers of the API are unchanged: only the name changes.
+- BREAKING: `type_definition.analytics_result_count.use_rows_as_permutations` (preview) is removed. `type_definition.analytics_threshold.use_rows_as_permutations` is unchanged.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261119102756-8205440d2722`.
+
+#### data-source/coralogix_alert
+- BREAKING: Same rename and removal as the resource: `type_definition.analytics_immediate` is `type_definition.analytics_result_count`, and `use_rows_as_permutations` is removed from it.
+
+#### resource/coralogix_slo_v2
+- FEAT: `window.slo_time_frame` accepts `calendar_month`.
+- DEPRECATION: `sli.apm_sli`, `sli.request_based_metric_sli`, and `sli.window_based_metric_sli` carry the deprecation warning of the API. They still work.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261119102756-8205440d2722`. The API's new `sliDefinition` is not an attribute yet.
+
+#### data-source/coralogix_slo_v2
+- FEAT: `window.slo_time_frame` can read `calendar_month`.
+
+#### tools/iac-codegen
+- FEAT: The generated `minimal-lifecycle` acceptance test has a plan-only import step. It fails when an import reads an empty list or object (`[]`, `{}`) where the minimal config has none, which an import with `ImportStateVerify` cannot show. Generator version `v0.1.0-beta.91`.
+
+#### resource/coralogix_tco_policies_traces
+- FIX: An import plans no change for a policy without `tags`. Since 3.24.0, the read returned `tags = {}` for the empty list of the API. It now returns null, as the handwritten resource did.
+
+#### resource/coralogix_dashboard
+- FIX: An imported dashboard plans no change again for an empty `keypath` of a table column or a table rule scope, an empty `value_display_options` of a `variables_v2` query, and an empty `multi_string.list.values`. Since 3.26.0, the read returned `keypath = []`, `value_display_options = {}`, and a null `values`, so a configuration that 3.25.0 imported without a diff planned an update. The read now returns null, null, and `[]`, as 3.25.0 did.
+
+# Release 3.26.0
+
+#### data-source/coralogix_parsing_rules
+- DOC: The same `order` description as `coralogix_parsing_rules`.
+
+#### data-source/coralogix_alert
+- FEAT: Add `case_settings.destinations.connector_config_overrides`, `case_settings.destinations.connector_config_overrides.field_name`, `case_settings.destinations.connector_config_overrides.template` from the API contract of Management SDK `v1.9.4-0.20261118150732-288a531562ab`.
+
 #### tools/iac-codegen
 - FEAT: `readAfterWrite: true` in `behavior-overrides.yaml` (with `getHooks: true`) makes Create and Update read the resource with Get after a write whose response holds the resource, so `AfterGet` runs after a write too and the state after a write equals the state after a Read. A write that already reads back, or a line without `getHooks`, is an error.
 - FIX: A `behavior-overrides.yaml` field line on a component that the Get response does not reach, such as an item that only a request sends, fails with `OVERRIDE_UNUSED`. Before, the generator accepted it and ignored it.
@@ -38,11 +191,13 @@
 - CHORE: API errors read `Unable to create ai_custom_evaluation`, `Unable to update ai_custom_evaluation`, and so on. A missing custom evaluation on refresh reads `Resource disappeared during read`, and an update of a missing one reads `Resource no longer exists`.
 
 #### resource/coralogix_alert
+- FEAT: Plan shows a warning when `evaluation_period_minutes` of `type_definition.analytics_immediate` or `type_definition.analytics_threshold` is longer than its `timeframe_minutes`. The API accepts such an alert, but data between two evaluations is not evaluated.
 - FIX: The state after create or update holds the `access_policy` that Coralogix writes for an alert created without one, as a read or an import does. Before, an alert created without `access_policy` had a null value in state until the next refresh, and an import of the same alert showed the policy. Create and update read the alert once more to get it. A policy that lists only some permissions is no longer reported as changed when Coralogix stores the others as `deny`. A configured `access_policy = ""` stays in state after create and update.
 - FIX: Validation of an alert config is faster: 0.4 s against 32 s in 3.25.0 for 221 configs, offline. Plan time is the same.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261116113014-362e16dcfafe`.
 - FIX: `type_definition.logs_ratio_threshold.group_by_for = "Both"` no longer needs `group_by`. `"Numerator Only"` and `"Denominator Only"` still need a non-empty `group_by`, because the API stores `"Both"` for an alert without group-by keys.
 - FIX: An alert with a webhook in `notification_group.webhooks_settings` that sets only `integration_id` or `recipients` no longer shows a perpetual in-place update that sets `notify_on` and `retriggering_period` to `(known after apply)`.
+- FEAT: Add `case_settings.destinations.connector_config_overrides`, `case_settings.destinations.connector_config_overrides.field_name`, `case_settings.destinations.connector_config_overrides.template` from the API contract of Management SDK `v1.9.4-0.20261118150732-288a531562ab`.
 
 #### resource/coralogix_dashboard
 - FEAT: Show a deprecation warning for attributes that the API deprecates: `highlighted` of a widget, `show_inner_arc` and `show_outer_arc` of a gauge, `value_field` of the gauge of a dynamic widget, `resolution` of a line chart query definition, and `value` of a spans field value in a variable query.
@@ -96,6 +251,13 @@
 #### tools/iac-codegen
 - FEAT: `collection: set` supports a map-of-objects Get response with list-of-objects write requests, preserving each API operation's wire shape while exposing one Terraform set.
 - CHORE: Bump the generator to `v0.1.0-beta.85`; its map-to-set generation is covered by a golden fixture.
+
+#### resource/coralogix_parsing_rules
+- DOC: `order` starts with the text of the API contract (the service renumbers it when a rule-group is deleted or the rule-groups are reordered in the UI, and groups can share one), so a change of the contract reaches the docs, and adds the Terraform advice after it: leave it out unless a fixed position is needed, because a configured value can drift. The example no longer sets it.
+
+#### resource/coralogix_rules_group
+- DOC: The same `order` description and example change as `coralogix_parsing_rules`.
+
 # Release 3.25.0
 
 #### provider

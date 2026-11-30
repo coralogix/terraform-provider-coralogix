@@ -17,10 +17,13 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+
+	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/alert"
 )
 
 // Plan-time behavior — defaults, plan modifiers and unknown marking — never calls
@@ -121,15 +124,11 @@ func planAlertResourceChange(ctx context.Context, t *testing.T, object tftypes.O
 		}
 		return &dv
 	}
-	// Terraform core's proposed new state takes the config value wherever the config
-	// sets one and the prior value for a Computed attribute the config leaves null.
-	// Every Computed attribute these fixtures leave null is also null in the prior
-	// state, so the proposed new state is the config itself.
 	resp, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
 		TypeName:         "coralogix_alert",
 		PriorState:       encode(prior),
 		Config:           encode(config),
-		ProposedNewState: encode(config),
+		ProposedNewState: encode(proposedNewState(ctx, t, prior, config)),
 	})
 	if err != nil {
 		t.Fatalf("PlanResourceChange: %s", err)
@@ -146,12 +145,42 @@ func planAlertResourceChange(ctx context.Context, t *testing.T, object tftypes.O
 	return planned
 }
 
+// proposedNewState is the proposed new state of Terraform core: the config value wherever the config sets
+// one, and the prior value for a Computed attribute that the config leaves null. The framework compares it
+// with the prior state, and marks every unconfigured Computed value unknown when they differ, so a config
+// passed as the proposed new state would plan an update of an alert that does not change.
+func proposedNewState(ctx context.Context, t *testing.T, prior, config tftypes.Value) tftypes.Value {
+	t.Helper()
+	if prior.IsNull() {
+		return config
+	}
+	s := alert.Schema()
+	proposed, err := tftypes.Transform(config, func(p *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
+		if !v.IsNull() || len(p.Steps()) == 0 {
+			return v, nil
+		}
+		attribute, err := s.AttributeAtTerraformPath(ctx, p)
+		if err != nil || !attribute.IsComputed() {
+			return v, nil
+		}
+		priorValue, _, err := tftypes.WalkAttributePath(prior, p)
+		if err != nil {
+			return v, nil
+		}
+		return priorValue.(tftypes.Value), nil
+	})
+	if err != nil {
+		t.Fatalf("proposed new state: %s", err)
+	}
+	return proposed
+}
+
 // TestPlanAnalyticsMinimalConfigIsStable checks that a config with only the required
 // fields set and every optional leaf unset re-plans with no diff against the state a
 // previous apply wrote. A plain Optional leaf that flattened an absent value to a
 // zero value, or a no_data_policy flattened to an object of null attributes, would
-// fail here. It also pins that the analytics arms take the plain group_by path —
-// planning group_by as null rather than unknown.
+// fail here. It also pins that an unchanged alert plans group_by and
+// use_rows_as_permutations as in the state (null) rather than unknown.
 func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 	ctx := context.Background()
 	object := alertResourceObjectType(ctx, t)
@@ -161,18 +190,17 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 		config string
 	}{
 		{
-			name: "analytics_immediate",
+			name: "analytics_result_count",
 			config: `{
 				"id": "an-alert-id",
-				"name": "analytics immediate alert",
+				"name": "analytics result count alert",
 				"enabled": true,
 				"priority": "P3",
 				"phantom_mode": false,
 				"type_definition": {
-					"analytics_immediate": {
+					"analytics_result_count": {
 						"dataprime_query": {"query": "source logs | count"},
 						"no_data_policy": null,
-						"use_rows_as_permutations": null,
 						"timeframe_minutes": 10,
 						"custom_evaluation_delay": null
 					}
@@ -189,7 +217,7 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 				"phantom_mode": false,
 				"type_definition": {
 					"analytics_threshold": {
-						"dataprime_query": {"query": "source logs | count as c"},
+						"dataprime_query": {"query": "source logs | count into c"},
 						"rules": [
 							{"condition": {"threshold": 10}, "override": {"priority": "P4"}},
 							{"condition": {"threshold": 20}, "override": {"priority": "P3"}}
@@ -210,7 +238,12 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			config := alertValueFromJSON(t, object, tc.config, nil)
 			// The prior state is the same config plus what a previous apply filled in.
-			prior := alertValueFromJSON(t, object, tc.config, map[string]string{
+			// The default of a result count operator is in the state a previous apply wrote.
+			priorJSON := strings.Replace(tc.config, `"timeframe_minutes": 10,`, `"timeframe_minutes": 10, "operator": "MORE_THAN",`, 1)
+			if tc.name != "analytics_result_count" {
+				priorJSON = tc.config
+			}
+			prior := alertValueFromJSON(t, object, priorJSON, map[string]string{
 				"deleted":            "false",
 				"notification_group": alertNotificationGroupDefault,
 			})
@@ -233,33 +266,32 @@ func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 
 	prior := alertValueFromJSON(t, object, `{
 		"id": "an-alert-id",
-		"name": "analytics immediate alert",
+		"name": "analytics result count alert",
 		"enabled": true,
 		"priority": "P3",
 		"phantom_mode": false,
 		"deleted": false,
 		"type_definition": {
-			"analytics_immediate": {
+			"analytics_result_count": {
 				"dataprime_query": {"query": "source logs | count"},
 				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
-				"use_rows_as_permutations": true,
 				"timeframe_minutes": 10,
-				"custom_evaluation_delay": 120000
+				"custom_evaluation_delay": 120000,
+				"operator": "MORE_THAN"
 			}
 		}
 	}`, map[string]string{"notification_group": alertNotificationGroupDefault})
 
 	config := alertValueFromJSON(t, object, `{
 		"id": "an-alert-id",
-		"name": "analytics immediate alert",
+		"name": "analytics result count alert",
 		"enabled": true,
 		"priority": "P3",
 		"phantom_mode": false,
 		"type_definition": {
-			"analytics_immediate": {
+			"analytics_result_count": {
 				"dataprime_query": {"query": "source logs | count"},
 				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
-				"use_rows_as_permutations": null,
 				"timeframe_minutes": 10,
 				"custom_evaluation_delay": null
 			}
@@ -268,18 +300,18 @@ func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 
 	want := alertValueFromJSON(t, object, `{
 		"id": "an-alert-id",
-		"name": "analytics immediate alert",
+		"name": "analytics result count alert",
 		"enabled": true,
 		"priority": "P3",
 		"phantom_mode": false,
 		"deleted": false,
 		"type_definition": {
-			"analytics_immediate": {
+			"analytics_result_count": {
 				"dataprime_query": {"query": "source logs | count"},
 				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
-				"use_rows_as_permutations": null,
 				"timeframe_minutes": 10,
-				"custom_evaluation_delay": null
+				"custom_evaluation_delay": null,
+				"operator": "MORE_THAN"
 			}
 		}
 	}`, map[string]string{"notification_group": alertNotificationGroupDefault})

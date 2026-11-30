@@ -128,6 +128,16 @@ var defaultAttrs = map[string]attr.Value{
 {{- end}}
 }
 {{- end}}
+{{- if $.OmittedSetDefaults}}
+
+// omittedSetDefaults are the nested attributes of set items whose server default a response can
+// leave out, by path.
+var omittedSetDefaults = map[string]attr.Value{
+{{- range $.OmittedSetDefaults}}
+	{{printf "%q" .Path}}: {{.Value}},
+{{- end}}
+}
+{{- end}}
 {{- if $.DefaultObjects}}
 
 // defaultObjects are the objects that hold an attribute with a server default, by path.
@@ -402,6 +412,10 @@ func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Dia
 		if prior, ok := p.(types.Map); ok {
 			return priorEmptyMap(ctx, at, v, prior, diags)
 		}
+	case types.Set:
+		if prior, ok := p.(types.Set); ok {
+			return priorEmptySet(ctx, at, v, prior, diags)
+		}
 	}
 	return v
 }
@@ -456,6 +470,141 @@ func priorEmptyMap(ctx context.Context, at string, v, prior types.Map, diags *di
 	value, d := types.MapValue(v.ElementType(ctx), out)
 	diags.Append(d...)
 	return value
+}
+
+// priorEmptySet pairs each element of the API with the prior element that it equals once every
+// empty value is null. The element then takes the form of the prior one. A set has no index, so the
+// pairing is by value, and a prior element serves one element. An element without a twin stays as
+// the API has it.
+func priorEmptySet(ctx context.Context, at string, v, prior types.Set, diags *diag.Diagnostics) attr.Value {
+	elems := v.Elements()
+	priorElems := slices.Clone(prior.Elements())
+	out := make([]attr.Value, len(elems))
+	for i, child := range elems {
+		out[i] = child
+		for j, twin := range priorElems {
+			if twin != nil && {{if $.OmittedSetDefaults}}matchesPrior(at, child, twin){{else}}emptyNormal(at, child).Equal(emptyNormal(at, twin)){{end}} {
+				out[i] = priorEmpty(ctx, at, child, twin, diags)
+				priorElems[j] = nil
+				break
+			}
+		}
+	}
+	value, d := types.SetValue(v.ElementType(ctx), out)
+	if d.HasError() {
+		return v
+	}
+	return value
+}
+
+{{if $.OmittedSetDefaults -}}
+// matchesPrior reports whether the API element v is the prior element p. They match when they are
+// equal in the normal form of emptyNormal. Two more values match: a value that is unknown in p matches
+// any value of v, because after Create or Update the prior is the plan, and the plan leaves the values
+// that the server fills in unknown; and the declared server default of a set item matches a missing
+// value, because a response can leave it out.
+func matchesPrior(at string, v, p attr.Value) bool {
+	if p.IsUnknown() {
+		return true
+	}
+	if d := omittedSetDefaults[at]; d != nil && (v.IsNull() && p.Equal(d) || p.IsNull() && v.Equal(d)) {
+		return true
+	}
+	if v.IsNull() || v.IsUnknown() || p.IsNull() {
+		return emptyNormal(at, v).Equal(emptyNormal(at, p))
+	}
+	switch v := v.(type) {
+	case types.Object:
+		if p, ok := p.(types.Object); ok {
+			priorAttrs := p.Attributes()
+			for name, child := range v.Attributes() {
+				if other, ok := priorAttrs[name]; !ok || !matchesPrior(at+"."+name, child, other) {
+					return false
+				}
+			}
+			return true
+		}
+	case types.List:
+		if p, ok := p.(types.List); ok && len(v.Elements()) == len(p.Elements()) {
+			for i, child := range v.Elements() {
+				if !matchesPrior(at, child, p.Elements()[i]) {
+					return false
+				}
+			}
+			return true
+		}
+	case types.Map:
+		if p, ok := p.(types.Map); ok && len(v.Elements()) == len(p.Elements()) {
+			for key, child := range v.Elements() {
+				if other, ok := p.Elements()[key]; !ok || !matchesPrior(at, child, other) {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return emptyNormal(at, v).Equal(emptyNormal(at, p))
+}
+
+{{end -}}
+// emptyNormal returns v with every empty value as null, at any depth, so that two values that differ
+// only in the form of an empty value are equal.
+func emptyNormal(at string, v attr.Value) attr.Value {
+	if v == nil || v.IsNull() || v.IsUnknown() {
+		return v
+	}
+	ctx := context.Background()
+	switch v := v.(type) {
+	case types.Object:
+		if emptyValue(at, v) {
+			return types.ObjectNull(v.AttributeTypes(ctx))
+		}
+		// A oneOf arm is never empty (emptyValue keeps it), so it stays present. Its descendants
+		// still take the normal form, or an empty set inside a chosen arm would not match the null
+		// that the API returns.
+		attrs := v.Attributes()
+		out := make(map[string]attr.Value, len(attrs))
+		for name, child := range attrs {
+			out[name] = emptyNormal(at+"."+name, child)
+		}
+		if value, d := types.ObjectValue(v.AttributeTypes(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.List:
+		if len(v.Elements()) == 0 {
+			return types.ListNull(v.ElementType(ctx))
+		}
+		out := make([]attr.Value, 0, len(v.Elements()))
+		for _, child := range v.Elements() {
+			out = append(out, emptyNormal(at, child))
+		}
+		if value, d := types.ListValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.Set:
+		if len(v.Elements()) == 0 {
+			return types.SetNull(v.ElementType(ctx))
+		}
+		out := make([]attr.Value, 0, len(v.Elements()))
+		for _, child := range v.Elements() {
+			out = append(out, emptyNormal(at, child))
+		}
+		if value, d := types.SetValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.Map:
+		if len(v.Elements()) == 0 {
+			return types.MapNull(v.ElementType(ctx))
+		}
+		out := make(map[string]attr.Value, len(v.Elements()))
+		for key, child := range v.Elements() {
+			out[key] = emptyNormal(at, child)
+		}
+		if value, d := types.MapValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	}
+	return v
 }
 
 // emptyValue reports whether v is null, an empty list, set, or map, or an
@@ -2607,6 +2756,11 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	{{- template "readZeroAsNull" .}}
 {{- else if eq .Conv "scalars"}}
 	out.{{.Model}} = flattenScalars{{.Collection}}(ctx, {{.ElemType}}, {{if eq .SDKType "float32"}}widenFloat32s({{.Src}}){{else}}{{.Src}}{{end}}, diags)
+	{{- if .ReadEmptyAsNull}}
+	if len({{.Src}}) == 0 {
+		out.{{.Model}} = types.{{.Collection}}Null({{.ElemType}})
+	}
+	{{- end}}
 {{- else if eq .Conv "namedints"}}
 	out.{{.Model}} = flattenNamedInts{{.Collection}}(ctx, {{$p}}, {{.Src}}, map[{{.SDKType}}]string{ {{- range .ValueNames}}{{.Number}}: {{printf "%q" .Name}}, {{end -}} }, diags)
 {{- else if eq .Conv "scalarmap"}}
@@ -2623,6 +2777,11 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	out.{{.Model}} = flattenRFC3339({{$v}})
 {{- else if eq .Conv "times"}}
 	out.{{.Model}} = flattenTimes{{.Collection}}(ctx, {{.Src}}, diags)
+	{{- if .ReadEmptyAsNull}}
+	if len({{.Src}}) == 0 {
+		out.{{.Model}} = types.{{.Collection}}Null(timetypes.RFC3339Type{})
+	}
+	{{- end}}
 {{- else if and (eq .Conv "enum") .EnumMap .EnumMap.NullAPIValues}}
 	if api := {{$v}}; api != nil && ({{range $i, $n := .EnumMap.NullAPIValues}}{{if $i}} || {{end}}*api == {{printf "%q" $n}}{{end}}) {
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
@@ -2956,12 +3115,35 @@ func expand{{.Func}}(ctx context.Context, p path.Path, m *{{.Model}}, diags *dia
 {{- end}}
 		oneOf := &{{$carry.Pkg}}.{{$carry.Field.Object.SDK}}{}
 {{- range .Folds}}
+{{- $fold := .}}
 		if flag := m.{{.Flag}}; !flag.IsNull() && !flag.IsUnknown() && !flag.ValueBool() {
 			// false selects the arm that Terraform shows in this one.
 			kept := expand{{$arm.Object.Func}}(ctx, p, m, diags)
 			oneOf.{{.SDK}} = &{{.SDKType}}{ {{- range $i, $f := .Fields}}{{if $i}}, {{end}}{{$f}}: kept.{{$f}}{{end -}} }
+{{- if .FoldedOnly}}
+			{
+				// The fields that only the folded arm has.
+				out := oneOf.{{.SDK}}
+				_ = out
+{{- range .FoldedOnly}}
+{{- template "expandField" .}}
+{{- end}}
+			}
+{{- end}}
+{{- range .TargetOnly}}
+			if {{.SetIn "m"}} {
+				diags.AddAttributeError(p.AtName({{printf "%q" .TFName}}), "Attribute does not fit the flag", {{printf "%q" (printf "%s applies only when %s is true." .TFName $fold.FlagTF)}})
+			}
+{{- end}}
 		} else {
 			oneOf.{{$arm.SDK}} = expand{{$arm.Object.Func}}(ctx, p, m, diags)
+{{- range .FoldedOnly}}
+{{- if .Shown}}
+			if {{.SetIn "m"}} {
+				diags.AddAttributeError(p.AtName({{printf "%q" .TFName}}), "Attribute does not fit the flag", {{printf "%q" (printf "%s applies only when %s is false." .TFName $fold.FlagTF)}})
+			}
+{{- end}}
+{{- end}}
 		}
 {{- else}}
 		oneOf.{{.SDK}} = expand{{.Object.Func}}(ctx, p, m, diags)
@@ -3016,6 +3198,12 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$carry.Pkg}}.{{.SDK
 			kept := &{{$carry.Pkg}}.{{$arm.Object.SDK}}{ {{- range $i, $f := .Fields}}{{if $i}}, {{end}}{{$f}}: oneOf.{{$fold.SDK}}.{{$f}}{{end -}} }
 			arm = flatten{{$arm.Object.Func}}(ctx, p.AtName({{printf "%q" $arm.TFName}}), kept, {{if $arm.Object.NeedsPrior}}priorArm, {{end}}diags)
 			arm.{{.Flag}} = types.BoolValue(false)
+{{- range .TargetOnly}}
+{{- if .ZeroWhenAbsent}}
+			// The folded arm lacks this field: a value held by the SDK is no read value, so it is null.
+			reflect.ValueOf(&arm.{{.Model}}).Elem().SetZero()
+{{- end}}
+{{- end}}
 		}
 {{- end}}
 		if oneOf.{{.SDK}} != nil {
@@ -3024,6 +3212,35 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$carry.Pkg}}.{{.SDK
 			arm.{{.Flag}} = types.BoolValue(true)
 {{- end}}
 		}
+{{- range .Folds}}
+{{- if .FoldedOnly}}
+		if arm != nil {
+			// The fields that only the folded arm has. Another arm reads them from an empty struct: null.
+			v := oneOf.{{.SDK}}
+			if v == nil {
+				v = &{{.SDKType}}{}
+			}
+			out := arm
+			p := p.AtName({{printf "%q" $arm.TFName}})
+			_, _ = out, p
+{{- if $obj.NeedsPrior}}
+			prior := priorArm
+			_ = prior
+{{- end}}
+{{- range .FoldedOnly}}
+{{- template "flattenField" .}}
+{{- end}}
+			if oneOf.{{.SDK}} == nil {
+{{- range .FoldedOnly}}
+{{- if .ZeroWhenAbsent}}
+				// The folded arm is absent: a value held by the SDK is no read value, so it is null.
+				reflect.ValueOf(&out.{{.Model}}).Elem().SetZero()
+{{- end}}
+{{- end}}
+			}
+		}
+{{- end}}
+{{- end}}
 		if arm != nil {
 			out := arm
 {{- if $obj.NeedsPrior}}
@@ -3063,6 +3280,9 @@ func expand{{.Func}}(ctx context.Context, p path.Path, m *{{.Model}}, diags *dia
 {{- range .Parents}}
 	out.{{.SDK}} = &{{.Type}}{} // an inlined object: its arms are the arms of this object
 {{- end}}
+{{- range $typed.Siblings}}
+{{- template "expandField" .}}
+{{- end}}
 	kind := m.{{$type.Model}}.ValueString()
 {{- if $typed.Infer}}
 	if m.{{$type.Model}}.IsNull() || m.{{$type.Model}}.IsUnknown() {
@@ -3089,6 +3309,9 @@ func expand{{.Func}}(ctx context.Context, p path.Path, m *{{.Model}}, diags *dia
 				{{.Arm}}: m.{{.Merged}},
 {{- end}}
 			},
+{{- range .OuterPairs}}
+			{{.Arm}}: m.{{.Merged}},
+{{- end}}
 		}, diags)
 {{- else if .Object}}
 		out.{{.SDK}} = expand{{.Object.Func}}(ctx, p, &{{.Object.Model}}{
@@ -3136,6 +3359,9 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 {{- end}}
 	out := &{{.Model}}{}
 {{- $obj := .}}
+{{- range $typed.Siblings}}
+{{- template "flattenField" .}}
+{{- end}}
 {{- range $typed.Arms}}
 {{- range .Inits}}
 	// A field that the selected arm does not have reads as an absent value.
@@ -3143,6 +3369,15 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 {{- range .Fields}}
 		out.{{.Merged}} = empty.{{.Arm}}
 {{- end}}
+	}
+{{- end}}
+{{- range .InnerScalars}}
+	{
+		v := &{{$typed.Pkg}}.{{.SDK}}{}
+{{- range .Parents}}
+		v.{{.SDK}} = &{{.Type}}{}
+{{- end}}
+{{- template "flattenField" .Scalar}}
 	}
 {{- end}}
 {{- if .InitScalar}}
@@ -3171,14 +3406,30 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 					{{.Arm}}: prior.{{.Merged}},
 {{- end}}
 				},
+{{- range .OuterPairs}}
+				{{.Arm}}: prior.{{.Merged}},
+{{- end}}
 			}
 		}
 {{- end}}
+{{- if .OuterPairs}}
+		if arm := flatten{{.Object.Func}}(ctx, p, v.{{.SDK}}, {{if .Object.NeedsPrior}}{{if $obj.NeedsPrior}}priorArm{{else}}nil{{end}}, {{end}}diags); arm != nil {
+			if arm.{{.Inline.Model}} != nil {
+{{- range .Pairs}}
+				out.{{.Merged}} = arm.{{$arm.Inline.Model}}.{{.Arm}}
+{{- end}}
+			}
+{{- range .OuterPairs}}
+			out.{{.Merged}} = arm.{{.Arm}}
+{{- end}}
+		}
+{{- else}}
 		if arm := flatten{{.Object.Func}}(ctx, p, v.{{.SDK}}, {{if .Object.NeedsPrior}}{{if $obj.NeedsPrior}}priorArm{{else}}nil{{end}}, {{end}}diags); arm != nil && arm.{{.Inline.Model}} != nil {
 {{- range .Pairs}}
 			out.{{.Merged}} = arm.{{$arm.Inline.Model}}.{{.Arm}}
 {{- end}}
 		}
+{{- end}}
 {{- else if .Object}}
 {{- if and $obj.NeedsPrior .Object.NeedsPrior}}
 		// The prior of the arm is the prior object, when it had this type.

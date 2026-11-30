@@ -25,16 +25,33 @@ type accCheck struct {
 	// attribute of Elem with its value. The position of a set element is not known, so the check
 	// finds the element by its values.
 	Elem map[string]string
+	// Set makes the check one that the attribute has a value, which the test does not know: a value
+	// that only the server sets.
+	Set bool
+	// Copy is the number of the copy of the resource that holds the attribute, from 2: a step of the
+	// sweep can hold copies, named test_2, test_3. 0 and 1 are the resource itself.
+	Copy int
+}
+
+// address is the Go expression of the address of the resource that the check reads.
+func (c accCheck) address() string {
+	if c.Copy < 2 {
+		return "resourceAddress"
+	}
+	return "resourceAddress + " + strconv.Quote("_"+strconv.Itoa(c.Copy))
 }
 
 // Call is the Go call of the check.
 func (c accCheck) Call() string {
+	if c.Set {
+		return "resource.TestCheckResourceAttrSet(" + c.address() + ", " + strconv.Quote(c.Path) + ")"
+	}
 	if c.Elem == nil {
-		return "resource.TestCheckResourceAttr(resourceAddress, " + strconv.Quote(c.Path) + ", " + c.Expr() + ")"
+		return "resource.TestCheckResourceAttr(" + c.address() + ", " + strconv.Quote(c.Path) + ", " + c.Expr() + ")"
 	}
 	keys := slices.Sorted(maps.Keys(c.Elem))
 	var b strings.Builder
-	b.WriteString("resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, " + strconv.Quote(c.Path) + ", map[string]string{")
+	b.WriteString("resource.TestCheckTypeSetElemNestedAttrs(" + c.address() + ", " + strconv.Quote(c.Path) + ", map[string]string{")
 	for _, k := range keys {
 		b.WriteString("\n\t\t\t" + strconv.Quote(k) + ": " + accCheck{Value: c.Elem[k]}.Expr() + ",")
 	}
@@ -87,6 +104,14 @@ type acceptanceData struct {
 	Address                string // address of the resource in the config
 	TypeName               string // the Terraform type, such as coralogix_alert
 	FailPathsImport        string // import path of the package that checks the failure paths
+	// FailReportImport is the package that turns an error of a step into one line with a failure code.
+	FailReportImport string
+	// APIFields name the API field of each attribute, by its Terraform path without list positions:
+	// "search.text" is "IacSearch.text". The failure line shows the field.
+	APIFields []apiFieldPair
+	// SensitiveFields are the API names of the fields that the schema marks sensitive or write-only. The
+	// recorder redacts them in every request and response.
+	SensitiveFields []string
 	// FailSingleton and FailNoDelete tell the failure path test what the API has: one resource of the
 	// kind (a singleton, or a list that one write replaces), and no delete.
 	FailSingleton, FailNoDelete bool
@@ -104,6 +129,10 @@ type acceptanceData struct {
 	Variants []*accStep
 	// SplitSteps: each variant is a subtest of its own, values-and-choices-N.
 	SplitSteps bool
+	// EndWithFull: the last subtest applies the full config once more at its end: values-and-choices,
+	// or minimal-lifecycle when there are no variants. The resource always exists, so it keeps the
+	// last applied state after the test.
+	EndWithFull bool
 	// UpgradeMinimal is the minimal config plus the fields that the released provider needs.
 	UpgradeMinimal *accStep
 	// UpgradeFull is the full config without the attributes that the released provider does not
@@ -207,15 +236,36 @@ type accSynth struct {
 	cov map[string]bool
 	// sweeping: the walk sets what cov does not have yet (acceptance_sweep.go).
 	sweeping bool
+	// perPath: cov records each enum value at each path of the schema, not once per enum. A new
+	// resource sets it. An existing resource keeps the enum coverage of its committed tests.
+	perPath bool
+	// perPathArms: cov records each oneOf arm at each path. Every resource sets it.
+	perPathArms bool
+	// setPaths are the attribute paths that some config sets, and excused the paths that no config
+	// has to set. They back checkAllSet. trial counts the open trial builds, which set nothing.
+	setPaths, excused map[string]bool
+	trial             int
 	// element is the number of the element of a list or set that a sweep step makes, from 0. A
 	// made-up string of an element after the first has the number at its end, so that the elements
 	// differ where the API wants them to.
 	element int
 	// extra is the number of elements after the first that the step has added to its lists.
 	extra int
+	// noExamples: the updated config makes up its values, and uses no example. It is set when the
+	// updated config with the examples would equal the full config.
+	noExamples bool
 	// armBuilds records, for each oneOf arm that the sweep considered, the error of the trial that
 	// made a value for it, or nil.
 	armBuilds map[string]error
+	// usedFixedArm: the copy of a sweep step that is being made sets an arm with the arm_fixed knob.
+	usedFixedArm bool
+	// prevFixed are the copies of the last sweep step that set such an arm, by copy index. stepNo is
+	// the number of the sweep step being made, from 1.
+	prevFixed map[int]bool
+	stepNo    int
+	// folds are the sides that the configs set in objects with a carrySiblings fold, by the path of
+	// the object (acceptance_fold.go).
+	folds map[string]*foldChoice
 }
 
 var quoted = regexp.MustCompile(`"([^"]*)"`)
@@ -224,7 +274,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 // prior is the upgrade attributes file of the last run, or nil.
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
-	s := &accSynth{file: file, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}}
+	s := &accSynth{file: file, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
 	out := &acceptanceData{
 		Package:          res.Package,
 		VersionHeader:    version.Header,
@@ -233,9 +283,12 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		Address:          "coralogix_" + typeName + ".test",
 		TypeName:         "coralogix_" + typeName,
 		FailSingleton:    res.CRUD.Singleton || res.CRUD.Overwrite,
-		FailNoDelete:     res.CRUD.Upsert,
+		FailNoDelete:     res.CRUD.NoDelete,
 		FailReadFromList: res.CRUD.Get.FromList,
 		FailPathsImport:  providerModule + "/internal/acctest/failpaths",
+		FailReportImport: providerModule + "/internal/acctest/failreport",
+		APIFields:        apiFieldPairs(res.Attributes),
+		SensitiveFields:  sensitiveFieldNames(res.Attributes),
 		IDAttr:           res.CRUD.IDAttr,
 		IDCustom:         res.CRUD.IDAttr != "id",
 		Env:              file.Env,
@@ -248,23 +301,14 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		out.LeftoversImport = providerModule + "/" + dir
 		out.LeftoversCall = filepath.Base(dir) + "." + file.LeftoversFunc()
 	}
-	var full map[string]bool // what the full config sets: the sweep of values-and-choices starts there
-	for _, step := range []struct {
-		mode accMode
-		into **accStep
-	}{{accFull, &out.Full}, {accUpdated, &out.Updated}, {accMinimal, &out.Minimal}} {
-		if step.mode == accFull {
-			s.cov = map[string]bool{} // the full config sets the first value and the first arm
-		}
-		body, checks, err := s.attrs(res.Attributes, "", "", step.mode, true)
-		if err != nil {
-			return nil, fmt.Errorf("acceptance test: %w", err)
-		}
-		*step.into = &accStep{Config: resourceBlock("coralogix_"+typeName, body), Checks: checks}
-		if step.mode == accFull {
-			full = s.cov
-			s.cov = nil // the other configs record nothing
-		}
+	full, err := s.makeConfigs(res, out)
+	if err != nil {
+		return nil, err
+	}
+	if !res.CRUD.Existing {
+		returned := returnedChecks(res.Attributes, res.CRUD.IDAttr)
+		out.Full.Checks = append(out.Full.Checks, returned...)
+		out.Updated.Checks = append(out.Updated.Checks, returned...)
 	}
 	s.cov = full
 	variants, err := s.sweepSteps(res)
@@ -274,6 +318,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	}
 	out.Variants = variants
 	out.SplitSteps = file.StepCopies > 0
+	out.EndWithFull = res.CRUD.AlwaysExists
 	out.Minimal.Absent = s.absent(res.Attributes)
 	defaults, kept := s.removed(res.Attributes, out.Full.Checks)
 	out.Minimal.Checks = append(out.Minimal.Checks, defaults...)
@@ -286,10 +331,11 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	if err := s.checkFile(); err != nil {
 		return nil, err
 	}
-	for _, path := range file.DataSourceSkip {
-		if !slices.ContainsFunc(out.Full.Checks, func(c accCheck) bool { return c.Path == path }) {
-			return nil, fmt.Errorf("acceptance test: dataSourceSkip %q matches no check of the full config", path)
-		}
+	if err := s.checkAllSet(res); err != nil {
+		return nil, err
+	}
+	if err := checkDataSourceSkip(out, file); err != nil {
+		return nil, err
 	}
 	if res.DataSource != nil {
 		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, file.DataSourceSkip)
@@ -298,6 +344,70 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		return nil, err
 	}
 	return out, nil
+}
+
+// checkDataSourceSkip requires that each dataSourceSkip path names a check of the full config.
+func checkDataSourceSkip(out *acceptanceData, file *acceptance.File) error {
+	for _, path := range file.DataSourceSkip {
+		if !slices.ContainsFunc(out.Full.Checks, func(c accCheck) bool { return c.Path == path }) {
+			return fmt.Errorf("acceptance test: dataSourceSkip %q matches no check of the full config", path)
+		}
+	}
+	return nil
+}
+
+// makeConfigs makes the full, the updated, and the minimal config of the resource into out. It
+// returns what the full config sets: the sweep of values-and-choices starts there.
+func (s *accSynth) makeConfigs(res *tfResource, out *acceptanceData) (map[string]bool, error) {
+	typeName := res.CRUD.TypeName
+	var full map[string]bool
+	for _, step := range []struct {
+		mode accMode
+		into **accStep
+	}{{accFull, &out.Full}, {accUpdated, &out.Updated}, {accMinimal, &out.Minimal}} {
+		if step.mode == accFull {
+			s.cov = map[string]bool{} // the full config sets the first value and the first arm
+		}
+		s.usedFixedArm = false
+		body, checks, err := s.attrs(res.Attributes, "", "", step.mode, true)
+		if err != nil {
+			return nil, fmt.Errorf("acceptance test: %w", err)
+		}
+		if step.mode == accFull {
+			// The sweep applies its first step to the resource of the full config: an arm that an update
+			// cannot leave must not be there.
+			s.prevFixed = map[int]bool{0: s.usedFixedArm}
+		}
+		config := resourceBlock("coralogix_"+typeName, body)
+		if step.mode == accUpdated && config == out.Full.Config && hasExample(res.Attributes) {
+			// Every value that the updated config would change has an example, so the update would
+			// change nothing. The updated config makes up its values, as it does without examples.
+			s.noExamples = true
+			if body, checks, err = s.attrs(res.Attributes, "", "", step.mode, true); err != nil {
+				return nil, fmt.Errorf("acceptance test: %w", err)
+			}
+			config = resourceBlock("coralogix_"+typeName, body)
+		}
+		*step.into = &accStep{Config: config, Checks: checks}
+		if step.mode == accFull {
+			full = s.cov
+			s.cov = nil // the other configs record nothing
+		}
+	}
+	return full, nil
+}
+
+// returnedChecks checks that each top-level scalar that only the server sets, and that the resource
+// response always returns, has a value. The contract states "always" with the required list of the
+// response, so an attribute that the list leaves out stays unchecked. The id is checked by the import.
+func returnedChecks(attrs []*tfAttr, idAttr string) []accCheck {
+	var out []accCheck
+	for _, a := range attrs {
+		if a.AlwaysReturned && a.Name != idAttr && slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32", "Number"}, a.Kind) {
+			out = append(out, accCheck{Path: a.Name, Set: true})
+		}
+	}
+	return out
 }
 
 // checkSkipTests rejects stale or mistyped names, including tests that this resource does not emit.
@@ -757,10 +867,7 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 		return false // skipped, or the released provider does not have it
 	}
 	if a.Extra {
-		// extraAttributes are not API fields; a made-up map key is not valid. An optional one is in
-		// the minimal config only when `minimal` lists it, like any optional attribute.
-		_, ok := s.file.Values[key]
-		return ok && (a.Required || mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key))
+		return s.includeExtra(a, key, mode)
 	}
 	switch {
 	case !a.Required && !a.Optional:
@@ -772,7 +879,19 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 	case a.Required, a.OneOfRequired:
 		return true // a OneOfRequired group needs one arm; the walk takes the first that is included
 	}
-	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key)
+	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a)
+}
+
+// requiredByAPI says that the contract knob required_by_api is set: the API refuses a create without the field, so the
+// minimal config sets it too.
+func requiredByAPI(a *tfAttr) bool { return a.IaC != nil && a.IaC.RequiredByAPI }
+
+// includeExtra says whether the config of the mode sets an extra attribute. extraAttributes are not
+// API fields; a made-up map key is not valid. An optional one is in the minimal config only when
+// `minimal` lists it, like any optional attribute.
+func (s *accSynth) includeExtra(a *tfAttr, key string, mode accMode) bool {
+	_, _, ok := s.fileValue(key)
+	return ok && (a.Required || mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key))
 }
 
 // inRelease reports whether the released provider of the upgrade test has the attribute. Without
@@ -795,30 +914,72 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	var checks []accCheck
 	armTaken := s.requiredArms(attrs, key, mode, top) // the oneOf groups that already have an arm
 	picks := s.armPicks(attrs, key, mode, top)
-	var arm *typedArmSet // the arm of a typedArms object that the type names
+	fold := s.chooseFold(attrs, key, mode)                        // the twin of a carrySiblings fold that this object sets
+	var arm *typedArmSet                                          // the arm of a typedArms object that the type names
+	selected := s.emittedAttrs(attrs, key, mode, top, nil, picks) // what the config sets, before conflicts and requires
+	losers := s.conflictLosers(attrs, key, mode, top, selected)
+	if losers == nil {
+		losers = map[*tfAttr]bool{}
+	}
+	forced := s.forcedByRequires(attrs, key, mode, top, losers, picks)
+	if added := forcedConflicts(attrs, forced, losers); len(added) > 0 {
+		for _, a := range added {
+			s.excuse(joinPath(key, a.Name)) // a field that always loses to the field that another requires
+		}
+		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
+	}
 	for _, a := range typedFirst(attrs) {
 		attrKey := joinPath(key, a.Name)
-		s.known[attrKey] = true
-		s.settable[attrKey] = a.Required || a.Optional
-		s.required[attrKey] = a.Required
+		s.noteAttr(a, attrKey, top)
+		need, isForced := forced[a]
 		a, ok := s.included(a, attrKey, arm, mode, top)
-		if !ok {
+		forcedIn := s.forcedIn(a, attrKey, isForced)
+		if !forcedIn && (!ok || losers[a]) {
 			continue
 		}
-		if a.OneOfGroup != "" && !a.Required && !s.takeArm(a, armTaken, picks) {
+		if a.OneOfGroup != "" && !a.Required && !s.takeArm(a, attrKey, armTaken, picks) {
 			continue
 		}
-		value, c, err := s.value(a, joinPath(tfPath, a.Name), attrKey, mode)
+		s.noteFixedArm(a)
+		value, c, err := s.attrValue(a, joinPath(tfPath, a.Name), attrKey, mode, need, isForced, fold)
 		if err != nil {
 			return "", nil, fmt.Errorf("%s: %w", attrKey, err)
 		}
 		lines = append(lines, a.Name+" = "+value)
 		checks = append(checks, c...)
+		if s.trial == 0 && s.setPaths != nil {
+			s.setPaths[attrKey] = true
+		}
 		if a.Typed != nil {
-			arm = newTypedArmSet(a.Typed, value)
+			arm = newTypedArmSet(a.Typed, value, arm, a.TypedArm)
 		}
 	}
 	return strings.Join(lines, "\n"), checks, nil
+}
+
+// valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
+// equals value, takes that value, unless the acceptance file states one.
+func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
+	if forced {
+		if _, _, fixed := s.fileValue(key); !fixed {
+			if hcl, state, ok := forcedLiteral(a, need); ok {
+				s.noteValue(a, key, state) // a forced enum value counts as set by this config
+				return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
+			}
+		}
+	}
+	return s.value(a, tfPath, key, mode)
+}
+
+// noteAttr records what the schema says about the attribute: that it exists, whether a config can
+// set it, whether it is required, and whether no config can set it (excused).
+func (s *accSynth) noteAttr(a *tfAttr, attrKey string, top bool) {
+	s.known[attrKey] = true
+	s.settable[attrKey] = a.Required || a.Optional
+	s.required[attrKey] = a.Required
+	if s.excused != nil && (refused(a) || a.Extra || (top && a.Name == s.idAttr) || (a.OneOfGroup != "" && s.skippedArm(a))) {
+		s.excused[attrKey] = true // no config can set it, or the server makes it
+	}
 }
 
 // requiredArms returns the oneOf groups that have a required arm. A required arm is the arm of its
@@ -837,13 +998,17 @@ func (s *accSynth) requiredArms(attrs []*tfAttr, key string, mode accMode, top b
 // attribute of another arm of a typedArms object is left out, and one that the arm needs is kept
 // also in the minimal config, with the validators that run for the arm.
 func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode accMode, top bool) (*tfAttr, bool) {
+	if s.sideOff(a, attrKey) {
+		return a, false
+	}
 	force := false
 	if a.TypedArm && arm != nil {
-		if !arm.fields[a.Name] {
+		if !arm.allows(a.Name) {
 			return nil, false
 		}
-		force = slices.Contains(arm.info.Required[arm.value], a.Name) && !slices.Contains(s.file.Skip, attrKey)
-		a = withChecks(a, arm.info.Checked[arm.value][a.Name])
+		rule := arm.ruling(a.Name)
+		force = slices.Contains(rule.info.Required[rule.value], a.Name) && !slices.Contains(s.file.Skip, attrKey)
+		a = withChecks(a, rule.info.Checked[rule.value][a.Name])
 	}
 	return a, s.include(a, attrKey, mode, top) || force
 }
@@ -851,7 +1016,7 @@ func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode ac
 // takeArm says whether the arm of a oneOf group is the one that the config sets. A group takes one
 // arm: the first, or the one that a step of the sweep picks. An arm that the resource refuses is
 // never taken.
-func (s *accSynth) takeArm(a *tfAttr, armTaken map[string]bool, picks map[string]*tfAttr) bool {
+func (s *accSynth) takeArm(a *tfAttr, key string, armTaken map[string]bool, picks map[string]*tfAttr) bool {
 	if refused(a) || armTaken[a.OneOfGroup] {
 		return false
 	}
@@ -859,7 +1024,7 @@ func (s *accSynth) takeArm(a *tfAttr, armTaken map[string]bool, picks map[string
 		return false
 	}
 	armTaken[a.OneOfGroup] = true
-	s.noteArm(a)
+	s.noteArm(a, key)
 	return true
 }
 
@@ -869,20 +1034,42 @@ func refused(a *tfAttr) bool {
 	return slices.ContainsFunc(a.Validators, func(v string) bool { return strings.HasPrefix(v, "unsupported") })
 }
 
-// typedArmSet is the arm that the type of a typedArms object names, in a config.
+// typedArmSet is the arm that the type of a typedArms object names, in a config. An arm that holds
+// another typedArms object (an inlined one) has the attributes of both: outer is the set of the
+// object that holds this one. Each attribute follows the set that has its rules.
 type typedArmSet struct {
 	info   *typedInfo
 	value  string
 	fields map[string]bool
+	outer  *typedArmSet
 }
 
 // newTypedArmSet reads the type value from its HCL. It returns nil when the HCL is no plain string.
-func newTypedArmSet(info *typedInfo, hcl string) *typedArmSet {
+// outer is the set that holds this one, when nested says that the type is an attribute of it.
+func newTypedArmSet(info *typedInfo, hcl string, outer *typedArmSet, nested bool) *typedArmSet {
 	value, err := strconv.Unquote(hcl)
 	if err != nil {
 		return nil
 	}
-	return &typedArmSet{info: info, value: value, fields: info.fields(value)}
+	set := &typedArmSet{info: info, value: value, fields: info.fields(value)}
+	if nested {
+		set.outer = outer
+	}
+	return set
+}
+
+// ruling returns the set that has the rules of the attribute: this one when its object merged the
+// attribute, else the set that holds it.
+func (t *typedArmSet) ruling(name string) *typedArmSet {
+	if t.outer != nil && !slices.ContainsFunc(t.info.Attrs, func(a *tfAttr) bool { return a.Name == name }) {
+		return t.outer.ruling(name)
+	}
+	return t
+}
+
+// allows reports whether the arm has the attribute.
+func (t *typedArmSet) allows(name string) bool {
+	return t.ruling(name).fields[name]
 }
 
 // typedFirst puts the type attribute of a typedArms object first: the fields of the arm depend on its
@@ -1044,32 +1231,15 @@ func literalState(a *tfAttr, expr string) (string, bool) {
 }
 
 func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
-	if mode == accMinimal && slices.Contains(s.minimal, key) {
+	if mode == accMinimal && (slices.Contains(s.minimal, key) || requiredByAPI(a)) {
 		mode = accFull
 	}
 	if immutable(a) && mode == accUpdated {
 		mode = accFull // a changed immutable attribute replaces the resource
 	}
-	if v, ok := s.file.Values[key]; ok {
-		s.used[key] = true
-		if u, ok := s.file.UpdatedValues[key]; ok && mode == accUpdated {
-			if s.updated == nil {
-				s.updated = map[string]bool{}
-			}
-			s.updated[key] = true
-			v = u
-		}
-		var checks []accCheck
-		if a.WriteOnly {
-			checks = []accCheck{{Path: tfPath, Absent: true}}
-		} else if _, upgrade := s.file.UpgradeValues[key]; !upgrade {
-			// A line that upgradeValues replaces has another value in the upgrade test, which
-			// reuses the checks of the normal configs, so no check names its value.
-			if state, ok := literalState(a, v); ok {
-				checks = []accCheck{{Path: tfPath, Value: state}}
-			}
-		}
-		return strings.TrimSpace(v), checks, nil
+	if v, line, ok := s.fileValue(key); ok {
+		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
+		return v, checks, nil
 	}
 	switch a.Kind {
 	case "String", "Bool", "Int64", "Int32", "Float64", "Float32", "Number":
@@ -1077,15 +1247,45 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 	case "Map", "List", "Set":
 		return s.collectionValue(a, tfPath, key, mode)
 	case "SingleNested":
-		body, checks, err := s.attrs(a.Attributes, tfPath, key, mode, false)
-		if err != nil {
-			return "", nil, err
-		}
-		return objectHCL(body), checks, nil
+		return s.singleNestedValue(a, tfPath, key, mode)
 	case "ListNested", "SetNested":
 		return s.nestedCollection(a, tfPath, key, mode)
+	case "MapNested":
+		return s.mapNestedValue(a, tfPath, key, mode)
 	}
 	return "", nil, fmt.Errorf("the %s attribute kind is not supported: set the value in %s", a.Kind, acceptance.FileName)
+}
+
+// valueOfFile returns the value that the acceptance file writes for the attribute, and its checks.
+func (s *accSynth) valueOfFile(a *tfAttr, tfPath, key, v, line string, mode accMode) (string, []accCheck) {
+	s.used[line] = true
+	if u, ok := s.file.UpdatedValues[key]; ok && mode == accUpdated {
+		if s.updated == nil {
+			s.updated = map[string]bool{}
+		}
+		s.updated[key] = true
+		v = u
+	}
+	var checks []accCheck
+	if a.WriteOnly {
+		checks = []accCheck{{Path: tfPath, Absent: true}}
+	} else if _, upgrade := s.file.UpgradeValues[key]; !upgrade {
+		// A line that upgradeValues replaces has another value in the upgrade test, which
+		// reuses the checks of the normal configs, so no check names its value.
+		if state, ok := literalState(a, v); ok {
+			checks = []accCheck{{Path: tfPath, Value: state}}
+		}
+	}
+	return strings.TrimSpace(v), checks
+}
+
+// singleNestedValue makes the object of a single nested attribute.
+func (s *accSynth) singleNestedValue(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
+	body, checks, err := s.attrs(a.Attributes, tfPath, key, mode, false)
+	if err != nil {
+		return "", nil, err
+	}
+	return objectHCL(body), checks, nil
 }
 
 // scalarAttr makes the value of a scalar attribute. An enum takes the value that the sweep has not
@@ -1093,6 +1293,9 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 func (s *accSynth) scalarAttr(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
 	if tf, ok := s.sweepValue(a, key); ok && a.Kind == "String" {
 		return strconv.Quote(tf), []accCheck{{Path: tfPath, Value: tf}}, nil
+	}
+	if v, state, ok := s.exampleScalar(a, mode); ok {
+		return v, []accCheck{{Path: tfPath, Value: state}}, nil // an example is never numbered or changed
 	}
 	v, check, err := scalarValue(a, mode)
 	if err != nil {
@@ -1110,6 +1313,21 @@ func objectHCL(body string) string {
 		return "{}"
 	}
 	return "{\n" + indentLines(body) + "\n}"
+}
+
+// mapNestedValue makes a map of objects with one entry. The key is made up as the key of a map of
+// scalars is (key), and the value is an object made as a single nested one is. A path below the map
+// has no [] marker, as below a single nested object: color_overrides.preset.
+func (s *accSynth) mapNestedValue(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
+	if err := checkOneElement(a); err != nil {
+		return "", nil, err
+	}
+	mapKey, keyHCL := mapExampleKey(a, mode)
+	body, checks, err := s.attrs(a.Attributes, tfPath+"."+mapKey, key, mode, false)
+	if err != nil {
+		return "", nil, err
+	}
+	return "{ " + keyHCL + " = " + objectHCL(body) + " }", checks, nil
 }
 
 func (s *accSynth) nestedCollection(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
@@ -1401,6 +1619,11 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 	if !ok {
 		return "", nil, fmt.Errorf("elements of type %s are not supported: set the value in %s", a.ElementType, acceptance.FileName)
 	}
+	if a.Kind != "Map" {
+		if hcl, states, ok := s.exampleElements(a, elem, mode); ok {
+			return exampleCollection(a, tfPath, hcl, states)
+		}
+	}
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
 	}
@@ -1417,11 +1640,23 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 	}
 	switch a.Kind {
 	case "Map":
-		return "{ key = " + item + " }", []accCheck{{Path: tfPath + ".key", Value: state}}, nil
+		mapKey, keyHCL := mapExampleKey(a, mode)
+		return "{ " + keyHCL + " = " + item + " }", []accCheck{{Path: tfPath + "." + mapKey, Value: state}}, nil
 	case "List":
 		return "[" + item + "]", []accCheck{{Path: tfPath + ".#", Value: "1"}, {Path: tfPath + ".0", Value: state}}, nil
 	}
 	return "[" + item + "]", []accCheck{{Path: tfPath + ".#", Value: "1"}}, nil
+}
+
+// exampleCollection makes the list or set of the elements of an example, and its checks.
+func exampleCollection(a *tfAttr, tfPath string, hcl, states []string) (string, []accCheck, error) {
+	checks := []accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(hcl))}}
+	if a.Kind == "List" {
+		for i, state := range states {
+			checks = append(checks, accCheck{Path: tfPath + "." + strconv.Itoa(i), Value: state})
+		}
+	}
+	return "[" + strings.Join(hcl, ", ") + "]", checks, nil
 }
 
 // UsesNoReplace reports whether a step after an upgrade checks only that the plan does not replace.
@@ -1520,4 +1755,112 @@ func keepAcceptance(options Options, files map[string][]byte) error {
 	}
 	files[acceptance.FileName] = data
 	return nil
+}
+
+// checkAllSet fails when a new resource has an attribute that the user can set and that no generated
+// config sets. The full config sets every attribute that it includes, and the sweep sets every arm
+// of a oneOf and every enum value at its path, so a miss means that the file or the schema keeps the
+// attribute out of every config. Without the check, the attribute would ship untested. An existing
+// resource keeps the coverage of its committed tests, and is not checked.
+func (s *accSynth) checkAllSet(res *tfResource) error {
+	if s.released != nil {
+		return nil
+	}
+	var missing []string
+	for key, settable := range s.settable {
+		if settable && !s.setPaths[key] && !s.excused[key] && !slices.Contains(s.file.Skip, key) {
+			missing = append(missing, key)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	slices.Sort(missing)
+	message := fmt.Sprintf("acceptance test: no config sets %d attributes that a user can set, so they would ship untested:\n  %s", len(missing), strings.Join(missing, "\n  "))
+	if res.CRUD.Existing {
+		// A released resource has tests that a tenant validated. A change of the sweep can break them,
+		// so the generator names the gap and leaves the test as it is. A person lists a value in the
+		// acceptance file (values) for each attribute, and checks it against a tenant.
+		if s.file.OnUntested != nil {
+			s.file.OnUntested(missing)
+			return nil
+		}
+		fmt.Fprintf(os.Stderr, "tfgen: warning: %s: %s\n", res.CRUD.TypeName, message)
+		return nil
+	}
+	return errors.New(message)
+}
+
+// fileValue returns the HCL of the values line for the path, and the line that gave it. A line of the
+// exact path wins. Else a line that starts with "**." serves every path that ends with the rest of the
+// line, so a component that sits at many paths needs one line (**.time_frame.relative.duration).
+func (s *accSynth) fileValue(key string) (value, line string, ok bool) {
+	if v, found := s.file.Values[key]; found {
+		return v, key, true
+	}
+	// Of the lines that match, the first in sorted order wins. The walk calls this for every
+	// attribute, so it scans the map and keeps the smallest match, and does not sort the paths.
+	best := ""
+	for l := range s.file.Values {
+		if rest, wild := strings.CutPrefix(l, "**."); wild && (key == rest || strings.HasSuffix(key, "."+rest)) && (best == "" || l < best) {
+			best = l
+		}
+	}
+	if best == "" {
+		return "", "", false
+	}
+	return s.file.Values[best], best, true
+}
+
+// apiFieldPair is one line of the apiFields map of the generated test.
+type apiFieldPair struct{ Path, Field string }
+
+// apiFieldPairs lists the API field of every attribute that has one, sorted by path. The path has
+// no list positions, because the error of a step names the position of an item.
+func apiFieldPairs(attrs []*tfAttr) []apiFieldPair {
+	all := map[string]*tfAttr{}
+	schemaAttrs(all, "", attrs)
+	var out []apiFieldPair
+	for _, path := range sortedStringKeys(all) {
+		a := all[path]
+		if a.Extra || a.Component == "" || a.Property == "" {
+			continue
+		}
+		out = append(out, apiFieldPair{Path: strings.ReplaceAll(path, "[]", ""), Field: contractField(a, nil)})
+	}
+	return out
+}
+
+// sensitiveFieldNames lists the API names of the attributes that Terraform hides (sensitive) or never
+// stores (write-only), sorted and without duplicates.
+func sensitiveFieldNames(attrs []*tfAttr) []string {
+	all := map[string]*tfAttr{}
+	schemaAttrs(all, "", attrs)
+	names := map[string]bool{}
+	for _, a := range all {
+		if !a.Sensitive && !a.WriteOnly {
+			continue
+		}
+		// The body holds the API name. An extra attribute has no API name of its own, and the Terraform
+		// name is kept too, in case a hook or an override writes the value under it.
+		if a.Property != "" && !a.Extra {
+			names[a.Property] = true
+		}
+		// A hook sends an extra attribute under a name that the contract does not tell. By convention it is the
+		// Terraform name without "_wo", in camelCase (service_key_wo is serviceKey).
+		base := strings.TrimSuffix(a.Name, "_wo")
+		names[a.Name], names[base], names[lowerCamel(base)] = true, true, true
+	}
+	return sortedStringKeys(names)
+}
+
+// lowerCamel turns a snake_case name into camelCase: service_key is serviceKey.
+func lowerCamel(name string) string {
+	parts := strings.Split(name, "_")
+	for i := 1; i < len(parts); i++ {
+		if parts[i] != "" {
+			parts[i] = strings.ToUpper(parts[i][:1]) + parts[i][1:]
+		}
+	}
+	return strings.Join(parts, "")
 }

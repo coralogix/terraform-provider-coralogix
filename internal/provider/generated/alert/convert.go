@@ -9,6 +9,7 @@ import (
 	"math"
 	"math/big"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -603,6 +604,12 @@ var serverAttrs = map[string]bool{
 	"type_definition.tracing_threshold.rules.condition.condition_type": true,
 }
 
+// defaultAttrs are the nested attributes with a server default, by path. A
+// request does not send an unknown value of one, so the server stores the default.
+var defaultAttrs = map[string]attr.Value{
+	"case_settings.overrides.kpi.thresholds.enabled": types.BoolValue(false),
+}
+
 // requestValue returns v with a null value for each attribute that the server
 // sets. When the resource changes, Terraform plans these attributes as
 // unknown. A request does not send them, so a change check and an
@@ -616,7 +623,7 @@ func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diag
 		attrTypes := v.AttributeTypes(ctx)
 		out := make(map[string]attr.Value, len(attrTypes))
 		for name, child := range v.Attributes() {
-			if serverAttrs[at+"."+name] {
+			if serverAttrs[at+"."+name] || defaultAttrs[at+"."+name] != nil && child.IsUnknown() {
 				out[name] = nullValue(ctx, attrTypes[name], diags)
 			} else {
 				out[name] = requestValue(ctx, at+"."+name, child, diags)
@@ -717,7 +724,7 @@ var oneOfArms = map[string]bool{
 	"type_definition.logs_new_value":                                          true,
 	"type_definition.logs_unique_count":                                       true,
 	"type_definition.slo_threshold":                                           true,
-	"type_definition.analytics_immediate":                                     true,
+	"type_definition.analytics_result_count":                                  true,
 	"type_definition.analytics_threshold":                                     true,
 	"type_definition.metric_threshold.missing_values.min_non_null_values_pct": true,
 	"type_definition.metric_threshold.missing_values.replace_with_zero":       true,
@@ -732,11 +739,14 @@ var oneOfArms = map[string]bool{
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
-	"type_definition.analytics_immediate.no_data_policy":                                                              true,
-	"type_definition.analytics_immediate.no_data_policy.state":                                                        true,
+	"type_definition.analytics_result_count.no_data_policy":                                                           true,
+	"type_definition.analytics_result_count.no_data_policy.state":                                                     true,
+	"type_definition.analytics_result_count.operator":                                                                 true,
+	"type_definition.analytics_result_count.rules.override.priority":                                                  true,
 	"type_definition.analytics_threshold.no_data_policy":                                                              true,
 	"type_definition.analytics_threshold.no_data_policy.state":                                                        true,
 	"type_definition.analytics_threshold.rules.override.priority":                                                     true,
+	"type_definition.analytics_threshold.use_rows_as_permutations":                                                    true,
 	"type_definition.flow.enforce_suppression":                                                                        true,
 	"type_definition.flow.stages.flow_stages_groups.alert_defs.not":                                                   true,
 	"type_definition.flow.stages.timeframe_ms":                                                                        true,
@@ -829,20 +839,21 @@ var computedAttrs = map[string]bool{
 	"case_settings.destinations":                                                                                      true,
 	"case_settings.enrichment_queries":                                                                                true,
 	"case_settings.enrichment_queries.type":                                                                           true,
-	"deleted":                                                                                                         true,
-	"enabled":                                                                                                         true,
-	"group_by":                                                                                                        true,
-	"incidents_settings":                                                                                              true,
-	"notification_group":                                                                                              true,
-	"notification_group.destinations.notify_on":                                                                       true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides":                                  true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides":                                     true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides":                                 true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides":                                    true,
-	"notification_group.router.id":                                                                                    true,
-	"notification_group.router.notify_on":                                                                             true,
-	"notification_group.webhooks_settings.retriggering_period":                                                        true,
-	"notification_group.webhooks_settings.notify_on":                                                                  true,
+	"case_settings.overrides.kpi.thresholds.enabled":                                                                  true,
+	"deleted":            true,
+	"enabled":            true,
+	"group_by":           true,
+	"incidents_settings": true,
+	"notification_group": true,
+	"notification_group.destinations.notify_on":                                       true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides":  true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides":     true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides": true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides":    true,
+	"notification_group.router.id":                                                    true,
+	"notification_group.router.notify_on":                                             true,
+	"notification_group.webhooks_settings.retriggering_period":                        true,
+	"notification_group.webhooks_settings.notify_on":                                  true,
 	"phantom_mode":                  true,
 	"priority":                      true,
 	"id":                            true,
@@ -853,9 +864,11 @@ var computedAttrs = map[string]bool{
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
 var requiredAttrs = map[string]bool{
 	"type_definition": true,
-	"type_definition.analytics_immediate.dataprime_query":                                                         true,
-	"type_definition.analytics_immediate.dataprime_query.query":                                                   true,
-	"type_definition.analytics_immediate.timeframe_minutes":                                                       true,
+	"type_definition.analytics_result_count.dataprime_query":                                                      true,
+	"type_definition.analytics_result_count.dataprime_query.query":                                                true,
+	"type_definition.analytics_result_count.rules.condition":                                                      true,
+	"type_definition.analytics_result_count.rules.override":                                                       true,
+	"type_definition.analytics_result_count.timeframe_minutes":                                                    true,
 	"type_definition.analytics_threshold.dataprime_query":                                                         true,
 	"type_definition.analytics_threshold.dataprime_query.query":                                                   true,
 	"type_definition.analytics_threshold.operator":                                                                true,
@@ -979,27 +992,36 @@ var requiredAttrs = map[string]bool{
 	"type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.key":                      true,
 	"type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.values":                true,
 	"case_settings.destinations.condition":                                                                        true,
+	"case_settings.destinations.connector_config_overrides.field_name":                                            true,
+	"case_settings.destinations.connector_config_overrides.template":                                              true,
 	"case_settings.destinations.connector_id":                                                                     true,
 	"case_settings.enrichment_queries.query":                                                                      true,
-	"data_sources.data_set":                                                                                       true,
-	"data_sources.data_space":                                                                                     true,
-	"incidents_settings.retriggering_period":                                                                      true,
-	"incidents_settings.retriggering_period.minutes":                                                              true,
-	"incidents_settings.notify_on":                                                                                true,
-	"name":                                                                                                        true,
-	"notification_group.destinations.connector_id":                                                                true,
-	"notification_group.destinations.preset_id":                                                                   true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":                   true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":                     true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":                      true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":                        true,
-	"notification_group.destinations.resolved_routing_overrides.payload_type":                                     true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name":                  true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":                    true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":                     true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":                       true,
-	"notification_group.destinations.triggered_routing_overrides.payload_type":                                    true,
-	"notification_group.webhooks_settings.retriggering_period.minutes":                                            true,
+	"case_settings.overrides.kpi.thresholds.priority":                                                             true,
+	"case_settings.overrides.kpi.thresholds.threshold":                                                            true,
+	"case_settings.overrides.kpi.thresholds.type":                                                                 true,
+	"case_settings.overrides.priority_escalation.enabled":                                                         true,
+	"case_settings.overrides.priority_escalation.rules.from_priority":                                             true,
+	"case_settings.overrides.priority_escalation.rules.period":                                                    true,
+	"case_settings.overrides.priority_escalation.rules.to_priority":                                               true,
+	"data_sources.data_set":                          true,
+	"data_sources.data_space":                        true,
+	"incidents_settings.retriggering_period":         true,
+	"incidents_settings.retriggering_period.minutes": true,
+	"incidents_settings.notify_on":                   true,
+	"name":                                           true,
+	"notification_group.destinations.connector_id":   true,
+	"notification_group.destinations.preset_id":      true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":  true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":    true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":     true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":       true,
+	"notification_group.destinations.resolved_routing_overrides.payload_type":                    true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name": true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":   true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":    true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":      true,
+	"notification_group.destinations.triggered_routing_overrides.payload_type":                   true,
+	"notification_group.webhooks_settings.retriggering_period.minutes":                           true,
 	"schedule.active_on":              true,
 	"schedule.active_on.days_of_week": true,
 	"schedule.active_on.end_time":     true,
@@ -1037,6 +1059,10 @@ func keepPriorEmpty(ctx context.Context, prior tfData, state *tfsdk.State) diag.
 // returns v, with the same rule applied to the attributes of an object and to
 // the elements of a list or map.
 func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Diagnostics) attr.Value {
+	// A read can leave out a nested value that equals its declared server default.
+	if d := defaultAttrs[at]; d != nil && v.IsNull() && p != nil && p.Equal(d) {
+		return p
+	}
 	if keepAPIValue(at, v, p) {
 		return v
 	}
@@ -1058,6 +1084,10 @@ func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Dia
 	case types.Map:
 		if prior, ok := p.(types.Map); ok {
 			return priorEmptyMap(ctx, at, v, prior, diags)
+		}
+	case types.Set:
+		if prior, ok := p.(types.Set); ok {
+			return priorEmptySet(ctx, at, v, prior, diags)
 		}
 	}
 	return v
@@ -1113,6 +1143,91 @@ func priorEmptyMap(ctx context.Context, at string, v, prior types.Map, diags *di
 	value, d := types.MapValue(v.ElementType(ctx), out)
 	diags.Append(d...)
 	return value
+}
+
+// priorEmptySet pairs each element of the API with the prior element that it equals once every
+// empty value is null. The element then takes the form of the prior one. A set has no index, so the
+// pairing is by value, and a prior element serves one element. An element without a twin stays as
+// the API has it.
+func priorEmptySet(ctx context.Context, at string, v, prior types.Set, diags *diag.Diagnostics) attr.Value {
+	elems := v.Elements()
+	priorElems := slices.Clone(prior.Elements())
+	out := make([]attr.Value, len(elems))
+	for i, child := range elems {
+		out[i] = child
+		for j, twin := range priorElems {
+			if twin != nil && emptyNormal(at, child).Equal(emptyNormal(at, twin)) {
+				out[i] = priorEmpty(ctx, at, child, twin, diags)
+				priorElems[j] = nil
+				break
+			}
+		}
+	}
+	value, d := types.SetValue(v.ElementType(ctx), out)
+	if d.HasError() {
+		return v
+	}
+	return value
+}
+
+// emptyNormal returns v with every empty value as null, at any depth, so that two values that differ
+// only in the form of an empty value are equal.
+func emptyNormal(at string, v attr.Value) attr.Value {
+	if v == nil || v.IsNull() || v.IsUnknown() {
+		return v
+	}
+	ctx := context.Background()
+	switch v := v.(type) {
+	case types.Object:
+		if emptyValue(at, v) {
+			return types.ObjectNull(v.AttributeTypes(ctx))
+		}
+		// A oneOf arm is never empty (emptyValue keeps it), so it stays present. Its descendants
+		// still take the normal form, or an empty set inside a chosen arm would not match the null
+		// that the API returns.
+		attrs := v.Attributes()
+		out := make(map[string]attr.Value, len(attrs))
+		for name, child := range attrs {
+			out[name] = emptyNormal(at+"."+name, child)
+		}
+		if value, d := types.ObjectValue(v.AttributeTypes(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.List:
+		if len(v.Elements()) == 0 {
+			return types.ListNull(v.ElementType(ctx))
+		}
+		out := make([]attr.Value, 0, len(v.Elements()))
+		for _, child := range v.Elements() {
+			out = append(out, emptyNormal(at, child))
+		}
+		if value, d := types.ListValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.Set:
+		if len(v.Elements()) == 0 {
+			return types.SetNull(v.ElementType(ctx))
+		}
+		out := make([]attr.Value, 0, len(v.Elements()))
+		for _, child := range v.Elements() {
+			out = append(out, emptyNormal(at, child))
+		}
+		if value, d := types.SetValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	case types.Map:
+		if len(v.Elements()) == 0 {
+			return types.MapNull(v.ElementType(ctx))
+		}
+		out := make(map[string]attr.Value, len(v.Elements()))
+		for key, child := range v.Elements() {
+			out[key] = emptyNormal(at, child)
+		}
+		if value, d := types.MapValue(v.ElementType(ctx), out); !d.HasError() {
+			return value
+		}
+	}
+	return v
 }
 
 // emptyValue reports whether v is null, an empty list, set, or map, or an
@@ -1177,8 +1292,8 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
 	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
 	switch {
-	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsImmediate != nil:
-		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_IMMEDIATE")
+	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsResultCount != nil:
+		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT")
 		out.AlertDefProperties.Type = &fixed
 	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_THRESHOLD")
@@ -1226,11 +1341,11 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 	return out
 }
 
-func expandAnalyticsImmediateType(ctx context.Context, p path.Path, m *AnalyticsImmediateTypeModel, diags *diag.Diagnostics) *alert_definitions_service.AnalyticsImmediateType {
+func expandAnalyticsResultCountType(ctx context.Context, p path.Path, m *AnalyticsResultCountTypeModel, diags *diag.Diagnostics) *alert_definitions_service.AnalyticsResultCountType {
 	if m == nil {
 		return nil
 	}
-	out := &alert_definitions_service.AnalyticsImmediateType{}
+	out := &alert_definitions_service.AnalyticsResultCountType{}
 	out.DataprimeQuery = expandDataprimeAlertQuery(ctx, p.AtName("dataprime_query"), m.DataprimeQuery, diags)
 	out.EvaluationDelayMs = expandInt32(m.EvaluationDelayMs)
 	out.EvaluationPeriodMinutes = expandInt32(m.EvaluationPeriodMinutes)
@@ -1239,16 +1354,22 @@ func expandAnalyticsImmediateType(ctx context.Context, p path.Path, m *Analytics
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		out.NoDataPolicy = expandNoDataPolicy(ctx, p.AtName("no_data_policy"), &nested, diags)
 	}
+	out.Operator = expandEnumMapped(p.AtName("operator"), m.Operator, analyticsThresholdOperatorToAPI, diags)
+	if items := expandElements[AnalyticsResultCountRuleModel](ctx, p.AtName("rules"), m.Rules, diags); items != nil {
+		out.Rules = make([]alert_definitions_service.AnalyticsResultCountRule, 0, len(items))
+		for i := range items {
+			out.Rules = append(out.Rules, *expandAnalyticsResultCountRule(ctx, p.AtName("rules").AtListIndex(i), &items[i], diags))
+		}
+	}
 	out.TimeframeMinutes = expandInt32(m.TimeframeMinutes)
-	out.UseRowsAsPermutations = expandBool(m.UseRowsAsPermutations)
 	return out
 }
 
-func flattenAnalyticsImmediateType(ctx context.Context, p path.Path, v *alert_definitions_service.AnalyticsImmediateType, diags *diag.Diagnostics) *AnalyticsImmediateTypeModel {
+func flattenAnalyticsResultCountType(ctx context.Context, p path.Path, v *alert_definitions_service.AnalyticsResultCountType, diags *diag.Diagnostics) *AnalyticsResultCountTypeModel {
 	if v == nil {
 		return nil
 	}
-	out := &AnalyticsImmediateTypeModel{}
+	out := &AnalyticsResultCountTypeModel{}
 	out.DataprimeQuery = flattenDataprimeAlertQuery(ctx, p.AtName("dataprime_query"), v.DataprimeQuery, diags)
 	out.EvaluationDelayMs = types.Int32PointerValue(v.EvaluationDelayMs)
 	out.EvaluationPeriodMinutes = types.Int32PointerValue(v.EvaluationPeriodMinutes)
@@ -1258,8 +1379,16 @@ func flattenAnalyticsImmediateType(ctx context.Context, p path.Path, v *alert_de
 		diags.Append(valueDiags...)
 		out.NoDataPolicy = value
 	}
+	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, diags)
+	out.Rules = types.ListNull(types.ObjectType{AttrTypes: analyticsResultCountRuleAttrTypes()})
+	if len(v.Rules) != 0 {
+		items := make([]AnalyticsResultCountRuleModel, 0, len(v.Rules))
+		for i := range v.Rules {
+			items = append(items, *flattenAnalyticsResultCountRule(ctx, p.AtName("rules").AtListIndex(i), &v.Rules[i], diags))
+		}
+		out.Rules = flattenList(ctx, types.ObjectType{AttrTypes: analyticsResultCountRuleAttrTypes()}, items, diags)
+	}
 	out.TimeframeMinutes = types.Int32PointerValue(v.TimeframeMinutes)
-	out.UseRowsAsPermutations = types.BoolPointerValue(v.UseRowsAsPermutations)
 	return out
 }
 
@@ -1308,12 +1437,90 @@ func noDataPolicyAttrTypes() map[string]attr.Type {
 	}
 }
 
+func expandAnalyticsResultCountRule(ctx context.Context, p path.Path, m *AnalyticsResultCountRuleModel, diags *diag.Diagnostics) *alert_definitions_service.AnalyticsResultCountRule {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AnalyticsResultCountRule{}
+	out.Condition = expandAnalyticsResultCountRuleCondition(ctx, p.AtName("condition"), m.Condition, diags)
+	out.Override = valueOf(expandAlertDefOverride(ctx, p.AtName("override"), m.Override, diags))
+	return out
+}
+
+func flattenAnalyticsResultCountRule(ctx context.Context, p path.Path, v *alert_definitions_service.AnalyticsResultCountRule, diags *diag.Diagnostics) *AnalyticsResultCountRuleModel {
+	if v == nil {
+		return nil
+	}
+	out := &AnalyticsResultCountRuleModel{}
+	out.Condition = flattenAnalyticsResultCountRuleCondition(ctx, p.AtName("condition"), v.Condition, diags)
+	out.Override = flattenAlertDefOverride(ctx, p.AtName("override"), &v.Override, diags)
+	return out
+}
+
+func analyticsResultCountRuleAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"condition": types.ObjectType{AttrTypes: analyticsResultCountRuleConditionAttrTypes()},
+		"override":  types.ObjectType{AttrTypes: alertDefOverrideAttrTypes()},
+	}
+}
+
+func expandAnalyticsResultCountRuleCondition(ctx context.Context, p path.Path, m *AnalyticsResultCountRuleConditionModel, diags *diag.Diagnostics) *alert_definitions_service.AnalyticsResultCountRuleCondition {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AnalyticsResultCountRuleCondition{}
+	out.CountThreshold = expandInt64(m.CountThreshold)
+	out.Expression = expandString(m.Expression)
+	return out
+}
+
+func flattenAnalyticsResultCountRuleCondition(ctx context.Context, p path.Path, v *alert_definitions_service.AnalyticsResultCountRuleCondition, diags *diag.Diagnostics) *AnalyticsResultCountRuleConditionModel {
+	if v == nil {
+		return nil
+	}
+	out := &AnalyticsResultCountRuleConditionModel{}
+	out.CountThreshold = types.Int64PointerValue(v.CountThreshold)
+	out.Expression = types.StringPointerValue(v.Expression)
+	return out
+}
+
+func analyticsResultCountRuleConditionAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"count_threshold": types.Int64Type,
+		"expression":      types.StringType,
+	}
+}
+
+func expandAlertDefOverride(ctx context.Context, p path.Path, m *AlertDefOverrideModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefOverride {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefOverride{}
+	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
+	return out
+}
+
+func flattenAlertDefOverride(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefOverride, diags *diag.Diagnostics) *AlertDefOverrideModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefOverrideModel{}
+	out.Priority = flattenEnumMapped(p.AtName("priority"), v.Priority, alertDefPriorityFromAPI, diags)
+	return out
+}
+
+func alertDefOverrideAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"priority": types.StringType,
+	}
+}
+
 // expandCreateAlertDefinitionRequestTypeDefinition writes the fields of a group, which the API holds in the parent object, to out.
 func expandCreateAlertDefinitionRequestTypeDefinition(ctx context.Context, p path.Path, m *AlertDefTypeDefinitionModel, out *alert_definitions_service.CreateAlertDefinitionRequest, diags *diag.Diagnostics) {
 	if m == nil {
 		return
 	}
-	out.AlertDefProperties.AnalyticsImmediate = expandAnalyticsImmediateType(ctx, p.AtName("analytics_immediate"), m.AnalyticsImmediate, diags)
+	out.AlertDefProperties.AnalyticsResultCount = expandAnalyticsResultCountType(ctx, p.AtName("analytics_result_count"), m.AnalyticsResultCount, diags)
 	out.AlertDefProperties.AnalyticsThreshold = expandAnalyticsThresholdType(ctx, p.AtName("analytics_threshold"), m.AnalyticsThreshold, diags)
 	out.AlertDefProperties.Flow = expandFlowType(ctx, p.AtName("flow"), m.Flow, diags)
 	out.AlertDefProperties.LogsAnomaly = expandLogsAnomalyType(ctx, p.AtName("logs_anomaly"), m.LogsAnomaly, diags)
@@ -1372,7 +1579,7 @@ func flattenAnalyticsThresholdType(ctx context.Context, p path.Path, v *alert_de
 	}
 	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, diags)
 	out.Rules = types.ListNull(types.ObjectType{AttrTypes: analyticsThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]AnalyticsThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenAnalyticsThresholdRule(ctx, p.AtName("rules").AtListIndex(i), &v.Rules[i], diags))
@@ -1436,30 +1643,6 @@ func analyticsThresholdRuleConditionAttrTypes() map[string]attr.Type {
 	}
 }
 
-func expandAlertDefOverride(ctx context.Context, p path.Path, m *AlertDefOverrideModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefOverride {
-	if m == nil {
-		return nil
-	}
-	out := &alert_definitions_service.AlertDefOverride{}
-	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
-	return out
-}
-
-func flattenAlertDefOverride(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefOverride, diags *diag.Diagnostics) *AlertDefOverrideModel {
-	if v == nil {
-		return nil
-	}
-	out := &AlertDefOverrideModel{}
-	out.Priority = flattenEnumMapped(p.AtName("priority"), v.Priority, alertDefPriorityFromAPI, diags)
-	return out
-}
-
-func alertDefOverrideAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"priority": types.StringType,
-	}
-}
-
 func expandAlertDefCaseSettings(ctx context.Context, p path.Path, m *AlertDefCaseSettingsModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCaseSettings {
 	if m == nil {
 		return nil
@@ -1478,6 +1661,7 @@ func expandAlertDefCaseSettings(ctx context.Context, p path.Path, m *AlertDefCas
 			out.EnrichmentQueries = append(out.EnrichmentQueries, *expandAlertDefCaseEnrichmentQuery(ctx, p.AtName("enrichment_queries").AtListIndex(i), &items[i], diags))
 		}
 	}
+	out.Overrides = expandAlertDefCaseSettingsOverrides(ctx, p.AtName("overrides"), m.Overrides, diags)
 	return out
 }
 
@@ -1488,6 +1672,9 @@ func flattenAlertDefCaseSettings(ctx context.Context, p path.Path, v *alert_defi
 	out := &AlertDefCaseSettingsModel{}
 	out.AutoResolveMode = flattenEnumMapped(p.AtName("auto_resolve_mode"), v.AutoResolveMode, alertDefCaseAutoResolveModeFromAPI, diags)
 	out.Destinations = types.ListNull(types.ObjectType{AttrTypes: alertDefCaseDestinationAttrTypes()})
+	if v.Destinations == nil {
+		out.Destinations = types.ListValueMust(types.ObjectType{AttrTypes: alertDefCaseDestinationAttrTypes()}, []attr.Value{})
+	}
 	if v.Destinations != nil {
 		items := make([]AlertDefCaseDestinationModel, 0, len(v.Destinations))
 		for i := range v.Destinations {
@@ -1496,6 +1683,9 @@ func flattenAlertDefCaseSettings(ctx context.Context, p path.Path, v *alert_defi
 		out.Destinations = flattenList(ctx, types.ObjectType{AttrTypes: alertDefCaseDestinationAttrTypes()}, items, diags)
 	}
 	out.EnrichmentQueries = types.ListNull(types.ObjectType{AttrTypes: alertDefCaseEnrichmentQueryAttrTypes()})
+	if v.EnrichmentQueries == nil {
+		out.EnrichmentQueries = types.ListValueMust(types.ObjectType{AttrTypes: alertDefCaseEnrichmentQueryAttrTypes()}, []attr.Value{})
+	}
 	if v.EnrichmentQueries != nil {
 		items := make([]AlertDefCaseEnrichmentQueryModel, 0, len(v.EnrichmentQueries))
 		for i := range v.EnrichmentQueries {
@@ -1503,6 +1693,7 @@ func flattenAlertDefCaseSettings(ctx context.Context, p path.Path, v *alert_defi
 		}
 		out.EnrichmentQueries = flattenList(ctx, types.ObjectType{AttrTypes: alertDefCaseEnrichmentQueryAttrTypes()}, items, diags)
 	}
+	out.Overrides = flattenAlertDefCaseSettingsOverrides(ctx, p.AtName("overrides"), v.Overrides, diags)
 	return out
 }
 
@@ -1512,6 +1703,12 @@ func expandAlertDefCaseDestination(ctx context.Context, p path.Path, m *AlertDef
 	}
 	out := &alert_definitions_service.AlertDefCaseDestination{}
 	out.Condition = valueOf(expandString(m.Condition))
+	if items := expandElements[V3ConnectorConfigFieldModel](ctx, p.AtName("connector_config_overrides"), m.ConnectorConfigOverrides, diags); items != nil {
+		out.ConnectorConfigOverrides = make([]alert_definitions_service.V3ConnectorConfigField, 0, len(items))
+		for i := range items {
+			out.ConnectorConfigOverrides = append(out.ConnectorConfigOverrides, *expandV3ConnectorConfigField(ctx, p.AtName("connector_config_overrides").AtListIndex(i), &items[i], diags))
+		}
+	}
 	out.ConnectorId = valueOf(expandString(m.ConnectorId))
 	out.PresetId = expandString(m.PresetId)
 	return out
@@ -1523,6 +1720,14 @@ func flattenAlertDefCaseDestination(ctx context.Context, p path.Path, v *alert_d
 	}
 	out := &AlertDefCaseDestinationModel{}
 	out.Condition = types.StringPointerValue(&v.Condition)
+	out.ConnectorConfigOverrides = types.ListNull(types.ObjectType{AttrTypes: v3ConnectorConfigFieldAttrTypes()})
+	if len(v.ConnectorConfigOverrides) != 0 {
+		items := make([]V3ConnectorConfigFieldModel, 0, len(v.ConnectorConfigOverrides))
+		for i := range v.ConnectorConfigOverrides {
+			items = append(items, *flattenV3ConnectorConfigField(ctx, p.AtName("connector_config_overrides").AtListIndex(i), &v.ConnectorConfigOverrides[i], diags))
+		}
+		out.ConnectorConfigOverrides = flattenList(ctx, types.ObjectType{AttrTypes: v3ConnectorConfigFieldAttrTypes()}, items, diags)
+	}
 	out.ConnectorId = types.StringPointerValue(&v.ConnectorId)
 	out.PresetId = types.StringPointerValue(v.PresetId)
 	return out
@@ -1530,9 +1735,37 @@ func flattenAlertDefCaseDestination(ctx context.Context, p path.Path, v *alert_d
 
 func alertDefCaseDestinationAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"condition":    types.StringType,
-		"connector_id": types.StringType,
-		"preset_id":    types.StringType,
+		"condition":                  types.StringType,
+		"connector_config_overrides": types.ListType{ElemType: types.ObjectType{AttrTypes: v3ConnectorConfigFieldAttrTypes()}},
+		"connector_id":               types.StringType,
+		"preset_id":                  types.StringType,
+	}
+}
+
+func expandV3ConnectorConfigField(ctx context.Context, p path.Path, m *V3ConnectorConfigFieldModel, diags *diag.Diagnostics) *alert_definitions_service.V3ConnectorConfigField {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.V3ConnectorConfigField{}
+	out.FieldName = expandString(m.FieldName)
+	out.Template = expandString(m.Template)
+	return out
+}
+
+func flattenV3ConnectorConfigField(ctx context.Context, p path.Path, v *alert_definitions_service.V3ConnectorConfigField, diags *diag.Diagnostics) *V3ConnectorConfigFieldModel {
+	if v == nil {
+		return nil
+	}
+	out := &V3ConnectorConfigFieldModel{}
+	out.FieldName = types.StringPointerValue(v.FieldName)
+	out.Template = types.StringPointerValue(v.Template)
+	return out
+}
+
+func v3ConnectorConfigFieldAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"field_name": types.StringType,
+		"template":   types.StringType,
 	}
 }
 
@@ -1560,6 +1793,151 @@ func alertDefCaseEnrichmentQueryAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"query": types.StringType,
 		"type":  types.StringType,
+	}
+}
+
+func expandAlertDefCaseSettingsOverrides(ctx context.Context, p path.Path, m *AlertDefCaseSettingsOverridesModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCaseSettingsOverrides {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCaseSettingsOverrides{}
+	out.Kpi = expandAlertDefCaseKpis(ctx, p.AtName("kpi"), m.Kpi, diags)
+	out.PriorityEscalation = expandAlertDefCasePriorityEscalation(ctx, p.AtName("priority_escalation"), m.PriorityEscalation, diags)
+	return out
+}
+
+func flattenAlertDefCaseSettingsOverrides(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCaseSettingsOverrides, diags *diag.Diagnostics) *AlertDefCaseSettingsOverridesModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCaseSettingsOverridesModel{}
+	out.Kpi = flattenAlertDefCaseKpis(ctx, p.AtName("kpi"), v.Kpi, diags)
+	out.PriorityEscalation = flattenAlertDefCasePriorityEscalation(ctx, p.AtName("priority_escalation"), v.PriorityEscalation, diags)
+	return out
+}
+
+func expandAlertDefCaseKpis(ctx context.Context, p path.Path, m *AlertDefCaseKpisModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCaseKpis {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCaseKpis{}
+	if items := expandElements[AlertDefCaseKpiThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
+		out.Thresholds = make([]alert_definitions_service.AlertDefCaseKpiThreshold, 0, len(items))
+		for i := range items {
+			out.Thresholds = append(out.Thresholds, *expandAlertDefCaseKpiThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &items[i], diags))
+		}
+	}
+	return out
+}
+
+func flattenAlertDefCaseKpis(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCaseKpis, diags *diag.Diagnostics) *AlertDefCaseKpisModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCaseKpisModel{}
+	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: alertDefCaseKpiThresholdAttrTypes()})
+	if len(v.Thresholds) != 0 {
+		items := make([]AlertDefCaseKpiThresholdModel, 0, len(v.Thresholds))
+		for i := range v.Thresholds {
+			items = append(items, *flattenAlertDefCaseKpiThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &v.Thresholds[i], diags))
+		}
+		out.Thresholds = flattenList(ctx, types.ObjectType{AttrTypes: alertDefCaseKpiThresholdAttrTypes()}, items, diags)
+	}
+	return out
+}
+
+func expandAlertDefCaseKpiThreshold(ctx context.Context, p path.Path, m *AlertDefCaseKpiThresholdModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCaseKpiThreshold {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCaseKpiThreshold{}
+	out.Enabled = expandBool(m.Enabled)
+	out.Priority = valueOf(expandEnum[alert_definitions_service.AlertDefCasePriority](m.Priority))
+	out.Threshold = valueOf(expandString(m.Threshold))
+	out.Type = valueOf(expandEnum[alert_definitions_service.AlertDefCaseKpiType](m.Type))
+	return out
+}
+
+func flattenAlertDefCaseKpiThreshold(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCaseKpiThreshold, diags *diag.Diagnostics) *AlertDefCaseKpiThresholdModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCaseKpiThresholdModel{}
+	out.Enabled = types.BoolPointerValue(v.Enabled)
+	out.Priority = flattenEnum(&v.Priority, "ALERT_DEF_CASE_PRIORITY_UNSPECIFIED")
+	out.Threshold = types.StringPointerValue(&v.Threshold)
+	out.Type = flattenEnum(&v.Type, "ALERT_DEF_CASE_KPI_TYPE_UNSPECIFIED")
+	return out
+}
+
+func alertDefCaseKpiThresholdAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled":   types.BoolType,
+		"priority":  types.StringType,
+		"threshold": types.StringType,
+		"type":      types.StringType,
+	}
+}
+
+func expandAlertDefCasePriorityEscalation(ctx context.Context, p path.Path, m *AlertDefCasePriorityEscalationModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCasePriorityEscalation {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCasePriorityEscalation{}
+	out.Enabled = valueOf(expandBool(m.Enabled))
+	if items := expandElements[AlertDefCasePriorityEscalationRuleModel](ctx, p.AtName("rules"), m.Rules, diags); items != nil {
+		out.Rules = make([]alert_definitions_service.AlertDefCasePriorityEscalationRule, 0, len(items))
+		for i := range items {
+			out.Rules = append(out.Rules, *expandAlertDefCasePriorityEscalationRule(ctx, p.AtName("rules").AtListIndex(i), &items[i], diags))
+		}
+	}
+	return out
+}
+
+func flattenAlertDefCasePriorityEscalation(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCasePriorityEscalation, diags *diag.Diagnostics) *AlertDefCasePriorityEscalationModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCasePriorityEscalationModel{}
+	out.Enabled = types.BoolPointerValue(&v.Enabled)
+	out.Rules = types.ListNull(types.ObjectType{AttrTypes: alertDefCasePriorityEscalationRuleAttrTypes()})
+	if len(v.Rules) != 0 {
+		items := make([]AlertDefCasePriorityEscalationRuleModel, 0, len(v.Rules))
+		for i := range v.Rules {
+			items = append(items, *flattenAlertDefCasePriorityEscalationRule(ctx, p.AtName("rules").AtListIndex(i), &v.Rules[i], diags))
+		}
+		out.Rules = flattenList(ctx, types.ObjectType{AttrTypes: alertDefCasePriorityEscalationRuleAttrTypes()}, items, diags)
+	}
+	return out
+}
+
+func expandAlertDefCasePriorityEscalationRule(ctx context.Context, p path.Path, m *AlertDefCasePriorityEscalationRuleModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCasePriorityEscalationRule {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCasePriorityEscalationRule{}
+	out.FromPriority = valueOf(expandEnum[alert_definitions_service.AlertDefCasePriority](m.FromPriority))
+	out.Period = valueOf(expandString(m.Period))
+	out.ToPriority = valueOf(expandEnum[alert_definitions_service.AlertDefCasePriority](m.ToPriority))
+	return out
+}
+
+func flattenAlertDefCasePriorityEscalationRule(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCasePriorityEscalationRule, diags *diag.Diagnostics) *AlertDefCasePriorityEscalationRuleModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCasePriorityEscalationRuleModel{}
+	out.FromPriority = flattenEnum(&v.FromPriority, "ALERT_DEF_CASE_PRIORITY_UNSPECIFIED")
+	out.Period = types.StringPointerValue(&v.Period)
+	out.ToPriority = flattenEnum(&v.ToPriority, "ALERT_DEF_CASE_PRIORITY_UNSPECIFIED")
+	return out
+}
+
+func alertDefCasePriorityEscalationRuleAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"from_priority": types.StringType,
+		"period":        types.StringType,
+		"to_priority":   types.StringType,
 	}
 }
 
@@ -1612,7 +1990,7 @@ func flattenFlowType(ctx context.Context, p path.Path, v *alert_definitions_serv
 	out := &FlowTypeModel{}
 	out.EnforceSuppression = types.BoolPointerValue(v.EnforceSuppression)
 	out.Stages = types.ListNull(types.ObjectType{AttrTypes: flowStagesAttrTypes()})
-	if v.Stages != nil {
+	if len(v.Stages) != 0 {
 		items := make([]FlowStagesModel, 0, len(v.Stages))
 		for i := range v.Stages {
 			items = append(items, *flattenFlowStages(ctx, p.AtName("stages").AtListIndex(i), &v.Stages[i], diags))
@@ -1650,7 +2028,7 @@ func flattenFlowStages(ctx context.Context, p path.Path, v *alert_definitions_se
 	{
 		inner := unwrapFlowStagesGroups(v.FlowStagesGroups)
 		out.FlowStagesGroups = types.ListNull(types.ObjectType{AttrTypes: flowStagesGroupAttrTypes()})
-		if inner != nil {
+		if len(inner) != 0 {
 			items := make([]FlowStagesGroupModel, 0, len(inner))
 			for i := range inner {
 				items = append(items, *flattenFlowStagesGroup(ctx, p.AtName("flow_stages_groups").AtListIndex(i), &inner[i], diags))
@@ -1693,7 +2071,7 @@ func flattenFlowStagesGroup(ctx context.Context, p path.Path, v *alert_definitio
 	}
 	out := &FlowStagesGroupModel{}
 	out.AlertDefs = types.SetNull(types.ObjectType{AttrTypes: flowStagesGroupsAlertDefsAttrTypes()})
-	if v.AlertDefs != nil {
+	if len(v.AlertDefs) != 0 {
 		items := make([]FlowStagesGroupsAlertDefsModel, 0, len(v.AlertDefs))
 		for i := range v.AlertDefs {
 			items = append(items, *flattenFlowStagesGroupsAlertDefs(ctx, p.AtName("alert_defs"), &v.AlertDefs[i], diags))
@@ -1838,7 +2216,7 @@ func flattenLogsAnomalyType(ctx context.Context, p path.Path, v *alert_definitio
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsAnomalyRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsAnomalyRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsAnomalyRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2132,7 +2510,7 @@ func flattenLogsNewValueType(ctx context.Context, p path.Path, v *alert_definiti
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsNewValueRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsNewValueRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsNewValueRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2263,7 +2641,7 @@ func flattenLogsRatioThresholdType(ctx context.Context, p path.Path, v *alert_de
 	}
 	out.NumeratorAlias = types.StringPointerValue(v.NumeratorAlias)
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsRatioRulesAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsRatioRulesModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsRatioRules(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2425,7 +2803,7 @@ func flattenLogsThresholdType(ctx context.Context, p path.Path, v *alert_definit
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsThresholdRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2551,7 +2929,7 @@ func flattenLogsTimeRelativeThresholdType(ctx context.Context, p path.Path, v *a
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsTimeRelativeRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsTimeRelativeRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsTimeRelativeRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2664,7 +3042,7 @@ func flattenLogsUniqueCountType(ctx context.Context, p path.Path, v *alert_defin
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: logsUniqueCountRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]LogsUniqueCountRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenLogsUniqueCountRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2766,7 +3144,7 @@ func flattenMetricAnomalyType(ctx context.Context, p path.Path, v *alert_definit
 	out.EvaluationDelayMs = types.Int32PointerValue(v.EvaluationDelayMs)
 	out.MetricFilter = flattenMetricFilter(ctx, p.AtName("metric_filter"), v.MetricFilter, diags)
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: metricAnomalyRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]MetricAnomalyRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenMetricAnomalyRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -2916,7 +3294,7 @@ func flattenMetricThresholdType(ctx context.Context, p path.Path, v *alert_defin
 		out.NoDataPolicy = value
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: metricThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]MetricThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenMetricThresholdRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -3200,33 +3578,6 @@ func v3SourceOverridesAttrTypes() map[string]attr.Type {
 	}
 }
 
-func expandV3ConnectorConfigField(ctx context.Context, p path.Path, m *V3ConnectorConfigFieldModel, diags *diag.Diagnostics) *alert_definitions_service.V3ConnectorConfigField {
-	if m == nil {
-		return nil
-	}
-	out := &alert_definitions_service.V3ConnectorConfigField{}
-	out.FieldName = expandString(m.FieldName)
-	out.Template = expandString(m.Template)
-	return out
-}
-
-func flattenV3ConnectorConfigField(ctx context.Context, p path.Path, v *alert_definitions_service.V3ConnectorConfigField, diags *diag.Diagnostics) *V3ConnectorConfigFieldModel {
-	if v == nil {
-		return nil
-	}
-	out := &V3ConnectorConfigFieldModel{}
-	out.FieldName = types.StringPointerValue(v.FieldName)
-	out.Template = types.StringPointerValue(v.Template)
-	return out
-}
-
-func v3ConnectorConfigFieldAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"field_name": types.StringType,
-		"template":   types.StringType,
-	}
-}
-
 func expandV3MessageConfigField(ctx context.Context, p path.Path, m *V3MessageConfigFieldModel, diags *diag.Diagnostics) *alert_definitions_service.V3MessageConfigField {
 	if m == nil {
 		return nil
@@ -3320,6 +3671,10 @@ func flattenAlertDefWebhooksSettings(ctx context.Context, p path.Path, v *alert_
 	{
 		inner := unwrapRecipients(v.Integration.Recipients)
 		out.Recipients = flattenStringsSet(ctx, inner, diags)
+		// The API returns an empty list for a list that the request did not send.
+		if len(inner) == 0 {
+			out.Recipients = types.SetNull(types.StringType)
+		}
 	}
 	out.RetriggeringPeriod = types.ObjectNull(alertDefWebhooksSettingsRetriggeringPeriodAttrTypes())
 	if nested := flattenAlertDefWebhooksSettingsRetriggeringPeriod(ctx, p.AtName("retriggering_period"), v, diags); nested != nil {
@@ -3411,7 +3766,7 @@ func flattenBurnRateThreshold(ctx context.Context, p path.Path, v *alert_definit
 	out := &BurnRateThresholdModel{}
 	out.Dual = flattenBurnRateTypeDual(ctx, p.AtName("dual"), v.Dual, diags)
 	out.Rules = types.ListNull(types.ObjectType{AttrTypes: sloThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]SloThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenSloThresholdRule(ctx, p.AtName("rules").AtListIndex(i), &v.Rules[i], diags))
@@ -3549,7 +3904,7 @@ func flattenErrorBudgetThreshold(ctx context.Context, p path.Path, v *alert_defi
 	}
 	out := &ErrorBudgetThresholdModel{}
 	out.Rules = types.ListNull(types.ObjectType{AttrTypes: sloThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]SloThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenSloThresholdRule(ctx, p.AtName("rules").AtListIndex(i), &v.Rules[i], diags))
@@ -3731,6 +4086,10 @@ func flattenTracingFilterType(ctx context.Context, p path.Path, v *alert_definit
 	out := &TracingFilterTypeModel{}
 	out.Operation = flattenEnumMapped(p.AtName("operation"), v.Operation, tracingFilterOperationTypeFromAPI, diags)
 	out.Values = flattenStringsSet(ctx, v.Values, diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Values) == 0 {
+		out.Values = types.SetNull(types.StringType)
+	}
 	return out
 }
 
@@ -3799,7 +4158,7 @@ func flattenTracingThresholdType(ctx context.Context, p path.Path, v *alert_defi
 		out.NotificationPayloadFilter = types.SetNull(types.StringType)
 	}
 	out.Rules = types.SetNull(types.ObjectType{AttrTypes: tracingThresholdRuleAttrTypes()})
-	if v.Rules != nil {
+	if len(v.Rules) != 0 {
 		items := make([]TracingThresholdRuleModel, 0, len(v.Rules))
 		for i := range v.Rules {
 			items = append(items, *flattenTracingThresholdRule(ctx, p.AtName("rules"), &v.Rules[i], diags))
@@ -3905,8 +4264,8 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
 	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
 	switch {
-	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsImmediate != nil:
-		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_IMMEDIATE")
+	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsResultCount != nil:
+		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT")
 		out.AlertDefProperties.Type = &fixed
 	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_THRESHOLD")
@@ -3959,7 +4318,7 @@ func expandReplaceAlertDefinitionRequestTypeDefinition(ctx context.Context, p pa
 	if m == nil {
 		return
 	}
-	out.AlertDefProperties.AnalyticsImmediate = expandAnalyticsImmediateType(ctx, p.AtName("analytics_immediate"), m.AnalyticsImmediate, diags)
+	out.AlertDefProperties.AnalyticsResultCount = expandAnalyticsResultCountType(ctx, p.AtName("analytics_result_count"), m.AnalyticsResultCount, diags)
 	out.AlertDefProperties.AnalyticsThreshold = expandAnalyticsThresholdType(ctx, p.AtName("analytics_threshold"), m.AnalyticsThreshold, diags)
 	out.AlertDefProperties.Flow = expandFlowType(ctx, p.AtName("flow"), m.Flow, diags)
 	out.AlertDefProperties.LogsAnomaly = expandLogsAnomalyType(ctx, p.AtName("logs_anomaly"), m.LogsAnomaly, diags)
@@ -4028,7 +4387,7 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 		return nil
 	}
 	out := &AlertDefTypeDefinitionModel{}
-	out.AnalyticsImmediate = flattenAnalyticsImmediateType(ctx, p.AtName("analytics_immediate"), v.AlertDefProperties.AnalyticsImmediate, diags)
+	out.AnalyticsResultCount = flattenAnalyticsResultCountType(ctx, p.AtName("analytics_result_count"), v.AlertDefProperties.AnalyticsResultCount, diags)
 	out.AnalyticsThreshold = flattenAnalyticsThresholdType(ctx, p.AtName("analytics_threshold"), v.AlertDefProperties.AnalyticsThreshold, diags)
 	out.Flow = flattenFlowType(ctx, p.AtName("flow"), v.AlertDefProperties.Flow, diags)
 	out.LogsAnomaly = flattenLogsAnomalyType(ctx, p.AtName("logs_anomaly"), v.AlertDefProperties.LogsAnomaly, diags)
@@ -4044,7 +4403,7 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 	out.TracingImmediate = flattenTracingImmediateType(ctx, p.AtName("tracing_immediate"), v.AlertDefProperties.TracingImmediate, diags)
 	out.TracingThreshold = flattenTracingThresholdType(ctx, p.AtName("tracing_threshold"), v.AlertDefProperties.TracingThreshold, diags)
 	arms := 0
-	if v.AlertDefProperties.AnalyticsImmediate != nil {
+	if v.AlertDefProperties.AnalyticsResultCount != nil {
 		arms++
 	}
 	if v.AlertDefProperties.AnalyticsThreshold != nil {
@@ -4090,7 +4449,7 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 		arms++
 	}
 	if arms != 1 {
-		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of analytics_immediate, analytics_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, slo_threshold, tracing_immediate, tracing_threshold; it must have exactly one.", arms))
+		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of analytics_result_count, analytics_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, slo_threshold, tracing_immediate, tracing_threshold; it must have exactly one.", arms))
 	}
 	return out
 }

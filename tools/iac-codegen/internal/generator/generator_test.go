@@ -717,12 +717,6 @@ func TestContractGapsUseSharedFailClosedValidation(t *testing.T) {
 			spec: strings.Replace(base, "THING_KIND_UNSPECIFIED", "THING_KIND_NOT_SET", 1),
 			code: "ENUM_ZERO_INVALID",
 		},
-		"top-level mask for nested oneOf": {
-			spec: strings.Replace(base,
-				"pattern: '^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*(,[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*)*$'",
-				"pattern: '^[a-z][A-Za-z0-9]*(,[a-z][A-Za-z0-9]*)*$'", 1),
-			code: "UPDATE_MASK_NESTED_ONEOF_UNSUPPORTED",
-		},
 	}
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -3109,10 +3103,10 @@ func rule(entity string, allocation any) map[string]tftypes.Value {
 }
 
 func TestGenericChecks(t *testing.T) {
-	if d := configChecks(rulesConfig(t, rule("logs", 10), rule("spans", 0.5), rule("metrics", 99.2), rule("alerts", 0.1))); d.HasError() {
+	if d := configChecks(rulesConfig(t, rule("logs", 10), rule("spans", 0.5), rule("metrics", 99.2), rule("alerts", 0.1)).Raw); d.HasError() {
 		t.Fatalf("valid config: %v", d)
 	}
-	d := configChecks(rulesConfig(t, rule("logs", 10), rule("logs", 20)))
+	d := configChecks(rulesConfig(t, rule("logs", 10), rule("logs", 20)).Raw)
 	if !d.HasError() || !strings.Contains(d[0].Summary(), "Duplicate rules entity_type") {
 		t.Fatalf("duplicate entity_type: %v", d)
 	}
@@ -3121,10 +3115,10 @@ func TestGenericChecks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d := configChecks(rulesConfig(t, rule("logs", almostHalf))); !d.HasError() {
+	if d := configChecks(rulesConfig(t, rule("logs", almostHalf)).Raw); !d.HasError() {
 		t.Fatalf("a number just above 0.5 reads back as 0.5: %v", d)
 	}
-	d = configChecks(rulesConfig(t, rule("logs", 0.1234567891)))
+	d = configChecks(rulesConfig(t, rule("logs", 0.1234567891)).Raw)
 	if !d.HasError() || !strings.Contains(d[0].Detail(), "stores it as float32") {
 		t.Fatalf("float32 precision: %v", d)
 	}
@@ -3637,5 +3631,49 @@ func TestWrappedIDThingKeysAreChecked(t *testing.T) {
 				t.Fatalf("err = %v, want %q", err, test.want)
 			}
 		})
+	}
+}
+
+// The acceptance test of a resource with a map of objects (entries) makes one entry, with the key
+// `key`, and checks the value of the entry by its key. Only the acceptance test is compared.
+func TestGoldenAcceptanceEchoThingMapOfObjects(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "echoed.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, loadDir := syntheticInput(t)
+	input.OpenAPI = spec
+	out := filepath.Join(t.TempDir(), "echothing")
+	options := Options{
+		Resource:       "EchoThing",
+		OutputDir:      out,
+		OverridesPath:  filepath.Join("testdata", "echoed-overrides.yaml"),
+		AcceptancePath: filepath.Join("testdata", "echoed-acceptance.yaml"),
+	}
+	if err := generateFromInput(options, input, loadDir); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(out, "acceptance_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden := filepath.Join("testdata", "golden", "echothing-acceptance", "acceptance_test.go")
+	if *updateGolden {
+		if err := os.MkdirAll(filepath.Dir(golden), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(golden, got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(want) != string(got) {
+		t.Fatalf("golden acceptance test differs; run go test ./internal/generator -run TestGoldenAcceptanceEchoThingMapOfObjects -update")
+	}
+	if !strings.Contains(string(got), "entries = { key = {") {
+		t.Fatal("the config must hold one entry of the map of objects, with the key `key`")
 	}
 }

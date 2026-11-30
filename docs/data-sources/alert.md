@@ -27,7 +27,7 @@ Coralogix Alert. For more info check - https://coralogix.com/docs/getting-starte
 - `deleted` (Boolean) Whether the alert has been marked as deleted
 - `description` (String) A detailed description of what the alert monitors and when it triggers
 - `enabled` (Boolean) Alert enabled status. True by default.
-- `group_by` (List of String) Keys used to group and aggregate alert data
+- `group_by` (List of String) Keys used to group and aggregate alert data. For `analytics_threshold`, the Coralogix API infers the keys from the group-by keys of the DataPrime query when `use_rows_as_permutations` is true: leave `group_by` out and every update of the alert plans the keys again. A configured `group_by` must match the inferred keys.
 - `incidents_settings` (Attributes) Incident creation and management settings (see [below for nested schema](#nestedatt--incidents_settings))
 - `labels` (Map of String) Key-value labels on the alert definition. Use them to categorize the alert and to match Notification Center routers and alert-scheduler mute rules. Omit the attribute to clear all labels. An empty map is rejected.
 - `name` (String) The name of the alert definition
@@ -35,7 +35,7 @@ Coralogix Alert. For more info check - https://coralogix.com/docs/getting-starte
 - `phantom_mode` (Boolean) When `true`, the alert is evaluated but stays silent: it sends no notifications and opens no incident of its own. Use it for alerts that serve as building blocks of a flow alert, which then notifies and opens the incident. The Coralogix API rejects a phantom alert whose `notification_group` sets `group_by_keys`, `webhooks_settings`, `destinations` or `router`. Omit `notification_group` or leave it empty. Defaults to `false`.
 - `priority` (String) Alert priority. Valid values: ["P1" "P2" "P3" "P4" "P5"]. This field will be removed in the future in favor of the 'override' property where possible.
 - `schedule` (Attributes) Alert schedule. Will be activated all the time if not specified. (see [below for nested schema](#nestedatt--schedule))
-- `type_definition` (Attributes) Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, analytics_immediate (preview), analytics_threshold (preview). (see [below for nested schema](#nestedatt--type_definition))
+- `type_definition` (Attributes) Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, analytics_result_count (preview), analytics_threshold (preview). (see [below for nested schema](#nestedatt--type_definition))
 
 <a id="nestedatt--case_settings"></a>
 ### Nested Schema for `case_settings`
@@ -45,6 +45,7 @@ Read-Only:
 - `auto_resolve_mode` (String) Controls whether the associated case is automatically resolved when the alert resolves. Defaults to enabled when unspecified. Valid values: ["disabled" "enabled"].
 - `destinations` (Attributes List) Notification Center destinations notified about the cases opened by this alert. The API accepts at most 100 destinations and rejects two destinations with the same `connector_id`, `preset_id` and `condition`. (see [below for nested schema](#nestedatt--case_settings--destinations))
 - `enrichment_queries` (Attributes List) Queries that enrich the cases opened by this alert. The API accepts at most one query. (see [below for nested schema](#nestedatt--case_settings--enrichment_queries))
+- `overrides` (Attributes) Case settings that this alert sets for the cases that it creates. When omitted, the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides. (see [below for nested schema](#nestedatt--case_settings--overrides))
 
 <a id="nestedatt--case_settings--destinations"></a>
 ### Nested Schema for `case_settings.destinations`
@@ -52,8 +53,18 @@ Read-Only:
 Read-Only:
 
 - `condition` (String) Notification Center routing condition, rendered to true or false against the case notification context to decide whether this destination is notified. Use "true" to notify on every case notification; otherwise filter on caseMetadata.notificationReason (for example caseActivated, caseResolved, casePriorityChanged, caseUnacknowledged). The expression syntax is documented with Notification Center routing conditions.
+- `connector_config_overrides` (Attributes List) Per-destination overrides of the connector configuration. Each item names one connector config field and a template that replaces the connector's value for this destination only. Only fields that the connector's schema marks as rendered (templated) can be overridden, for example Slack `channel`, email `emailAddresses`, PagerDuty `integrationKey`, and generic HTTPS `url`, `additionalHeaders`, and `additionalBodyFields`; any other field, an unknown field, a value of the wrong type, or a template that does not render is rejected with 400. Templates are rendered against the case notification context. Each `fieldName` must be non-empty and may appear at most once per destination; an omitted `template` is treated as an empty template. Overrides are not part of a destination's identity: two destinations with the same `connectorId`, `presetId`, and `condition` are rejected as duplicates even when their overrides differ. An empty or omitted list means no overrides: the connector's own configuration is used. Replace is a full overwrite: omitting the list removes any previously configured overrides. Order is not significant: reads return the overrides sorted by `fieldName`, each template exactly as sent, and return an empty list when the destination has no overrides. (see [below for nested schema](#nestedatt--case_settings--destinations--connector_config_overrides))
 - `connector_id` (String) ID of the Notification Center connector to notify. The connector must support the CASES entity type; list compatible connectors with GET /notifications/notification-center/v1/connectors?supported_by_entity_type=CASES.
 - `preset_id` (String) Optional Notification Center preset ID used to render the notification. The preset must be defined for the CASES entity type and for the selected connector's type; list compatible presets with GET /notifications/notification-center/v1/presets:summariesList?entity_type=CASES&connector_type=<type>. When omitted, the connector type's default preset is used.
+
+<a id="nestedatt--case_settings--destinations--connector_config_overrides"></a>
+### Nested Schema for `case_settings.destinations.connector_config_overrides`
+
+Read-Only:
+
+- `field_name` (String) The name of the configuration field
+- `template` (String) The template for the configuration field
+
 
 
 <a id="nestedatt--case_settings--enrichment_queries"></a>
@@ -63,6 +74,53 @@ Read-Only:
 
 - `query` (String) The enrichment query string
 - `type` (String) The query language of the enrichment query. Defaults to DataPrime when omitted. Valid values: ["dataprime"].
+
+
+<a id="nestedatt--case_settings--overrides"></a>
+### Nested Schema for `case_settings.overrides`
+
+Read-Only:
+
+- `kpi` (Attributes) KPI thresholds for the cases that this alert creates. When omitted, the company KPI settings apply. When present, the value replaces the company KPI settings as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--kpi))
+- `priority_escalation` (Attributes) Priority escalation settings for the cases that this alert creates. When omitted, the company priority escalation settings apply. When present, the value replaces the company settings as a whole for these cases. enabled set to false turns off escalation for these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--priority_escalation))
+
+<a id="nestedatt--case_settings--overrides--kpi"></a>
+### Nested Schema for `case_settings.overrides.kpi`
+
+Read-Only:
+
+- `thresholds` (Attributes List) KPI thresholds. At most one entry for each type and priority. For each priority, the time to acknowledge must be less than or equal to the time to resolve. An empty or omitted list turns off all KPI timers of these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--kpi--thresholds))
+
+<a id="nestedatt--case_settings--overrides--kpi--thresholds"></a>
+### Nested Schema for `case_settings.overrides.kpi.thresholds`
+
+Read-Only:
+
+- `enabled` (Boolean) When false, this KPI timer does not run for cases of this priority. Defaults to false when omitted.
+- `priority` (String) Case priority to which this threshold applies. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `threshold` (String) Time after which the KPI is breached. Whole number of seconds greater than zero, for example 300s is 5 minutes.
+- `type` (String) KPI type to which this threshold applies. ALERT_DEF_CASE_KPI_TYPE_UNSPECIFIED is not accepted.
+
+
+
+<a id="nestedatt--case_settings--overrides--priority_escalation"></a>
+### Nested Schema for `case_settings.overrides.priority_escalation`
+
+Read-Only:
+
+- `enabled` (Boolean) Enable or disable priority escalation for these cases. When false, no rule is applied.
+- `rules` (Attributes List) Escalation rules. Each rule applies to cases at its fromPriority. At most one rule for each fromPriority. P1 cannot be a fromPriority, so the list has at most 4 rules. An empty or omitted list means that no rule applies, also when enabled is true. (see [below for nested schema](#nestedatt--case_settings--overrides--priority_escalation--rules))
+
+<a id="nestedatt--case_settings--overrides--priority_escalation--rules"></a>
+### Nested Schema for `case_settings.overrides.priority_escalation.rules`
+
+Read-Only:
+
+- `from_priority` (String) Priority that the case must have for this rule to apply. ALERT_DEF_CASE_PRIORITY_P1 is not accepted, because no priority is more severe. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `period` (String) Time that a case can stay unacknowledged at fromPriority before it is escalated. Whole number of seconds greater than zero, for example 36000s is 10 hours.
+- `to_priority` (String) Priority to which the case is raised. Must be more severe than fromPriority, for example ALERT_DEF_CASE_PRIORITY_P2 when fromPriority is ALERT_DEF_CASE_PRIORITY_P3. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.
+
+
 
 
 
@@ -224,7 +282,7 @@ Read-Only:
 
 Read-Only:
 
-- `analytics_immediate` (Attributes) Analytics immediate alert type definition (preview) — fires as soon as the DataPrime query returns a row. Per-row fan-out is expressed with `use_rows_as_permutations`. (see [below for nested schema](#nestedatt--type_definition--analytics_immediate))
+- `analytics_result_count` (Attributes) Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count))
 - `analytics_threshold` (Attributes) Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`. (see [below for nested schema](#nestedatt--type_definition--analytics_threshold))
 - `flow` (Attributes) Configuration for flow-based alerts (see [below for nested schema](#nestedatt--type_definition--flow))
 - `logs_anomaly` (Attributes) Configuration for log-based anomaly detection alerts (see [below for nested schema](#nestedatt--type_definition--logs_anomaly))
@@ -240,33 +298,60 @@ Read-Only:
 - `tracing_immediate` (Attributes) Configuration for immediate tracing-based alerts (see [below for nested schema](#nestedatt--type_definition--tracing_immediate))
 - `tracing_threshold` (Attributes) Configuration for tracing-based threshold alerts (see [below for nested schema](#nestedatt--type_definition--tracing_threshold))
 
-<a id="nestedatt--type_definition--analytics_immediate"></a>
-### Nested Schema for `type_definition.analytics_immediate`
+<a id="nestedatt--type_definition--analytics_result_count"></a>
+### Nested Schema for `type_definition.analytics_result_count`
 
 Read-Only:
 
 - `custom_evaluation_delay` (Number) Delay evaluation of the rules by n milliseconds. When omitted, the provider does not send a custom evaluation delay.
-- `dataprime_query` (Attributes) The DataPrime query to evaluate (see [below for nested schema](#nestedatt--type_definition--analytics_immediate--dataprime_query))
+- `dataprime_query` (Attributes) The DataPrime query to evaluate (see [below for nested schema](#nestedatt--type_definition--analytics_result_count--dataprime_query))
 - `evaluation_period_minutes` (Number) How often the alert is evaluated, in minutes. Optional: when omitted on create or replace, the value is min(10, timeframeMinutes). May exceed timeframeMinutes, in which case data between evaluations is not covered by any evaluation.
-- `no_data_policy` (Attributes) How to treat, and what state to give, an alert with no data. Once set, the policy persists; the Coralogix API does not clear it when the block is removed. (see [below for nested schema](#nestedatt--type_definition--analytics_immediate--no_data_policy))
+- `no_data_policy` (Attributes) How to treat, and what state to give, an alert with no data. Once set, the policy persists; the Coralogix API does not clear it when the block is removed. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count--no_data_policy))
+- `operator` (String) The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. Required when `rules` is set. Without rules, leave it out: it defaults to `MORE_THAN`, the only operator an alert without rules accepts.
+- `rules` (Attributes List) The per-priority trigger rules, between 1 and 5. Each rule compares the number of result rows meeting its condition to its count threshold; when several rules hold, the highest priority wins. When omitted, the alert has one rule at its own `priority` with a count threshold of 0. This is an ordered list: the API preserves the submitted order. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count--rules))
 - `timeframe_minutes` (Number) The evaluation window duration in minutes
-- `use_rows_as_permutations` (Boolean) Whether each result row is treated as a separate permutation. Defaults to false for immediate alerts to avoid high-cardinality alerts by mistake.
 
-<a id="nestedatt--type_definition--analytics_immediate--dataprime_query"></a>
-### Nested Schema for `type_definition.analytics_immediate.dataprime_query`
+<a id="nestedatt--type_definition--analytics_result_count--dataprime_query"></a>
+### Nested Schema for `type_definition.analytics_result_count.dataprime_query`
 
 Read-Only:
 
 - `query` (String) The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix.
 
 
-<a id="nestedatt--type_definition--analytics_immediate--no_data_policy"></a>
-### Nested Schema for `type_definition.analytics_immediate.no_data_policy`
+<a id="nestedatt--type_definition--analytics_result_count--no_data_policy"></a>
+### Nested Schema for `type_definition.analytics_result_count.no_data_policy`
 
 Read-Only:
 
 - `auto_retire_seconds` (Number) The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.
 - `state` (String) No-data policy state. Preferred values: ["OK" "ALERTING" "KEEP_LAST" "NO_DATA"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.
+
+
+<a id="nestedatt--type_definition--analytics_result_count--rules"></a>
+### Nested Schema for `type_definition.analytics_result_count.rules`
+
+Read-Only:
+
+- `condition` (Attributes) Which result rows the rule counts and the count it is compared against. `condition = {}` counts every row against a count threshold of 0. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count--rules--condition))
+- `override` (Attributes) The priority the alert triggers at when the rule holds. `override = {}` uses the alert's top-level `priority`, or P5 when that is not set either. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count--rules--override))
+
+<a id="nestedatt--type_definition--analytics_result_count--rules--condition"></a>
+### Nested Schema for `type_definition.analytics_result_count.rules.condition`
+
+Read-Only:
+
+- `count_threshold` (Number) The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.
+- `expression` (String) A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted, every result row counts.
+
+
+<a id="nestedatt--type_definition--analytics_result_count--rules--override"></a>
+### Nested Schema for `type_definition.analytics_result_count.rules.override`
+
+Read-Only:
+
+- `priority` (String) The priority of the alert definition Valid values: ["P1" "P2" "P3" "P4" "P5"].
+
 
 
 
@@ -283,7 +368,7 @@ Read-Only:
 - `rules` (Attributes List) The per-priority threshold rules, between 1 and 5. This is an ordered list: the API preserves and reads back the submitted order, and rules carry no server-side ID. (see [below for nested schema](#nestedatt--type_definition--analytics_threshold--rules))
 - `target_column` (String) The name of the numeric result column to compare
 - `timeframe_minutes` (Number) The evaluation window duration in minutes
-- `use_rows_as_permutations` (Boolean) Whether each result row is treated as a separate permutation. Defaults to true for threshold alerts as permutation count is easier to estimate.
+- `use_rows_as_permutations` (Boolean) Whether each result row is treated as a separate permutation. When omitted, the Coralogix API derives it from the DataPrime query: true when the query has group-by keys, and every update of the alert derives it again. A configured value is not sent to the API: it is kept in state and is not compared with the value that the API returns.
 
 <a id="nestedatt--type_definition--analytics_threshold--dataprime_query"></a>
 ### Nested Schema for `type_definition.analytics_threshold.dataprime_query`

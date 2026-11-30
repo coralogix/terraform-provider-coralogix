@@ -13,6 +13,8 @@ import (
 {{- end}}
 {{- if or .Float32Paths .EnumAliases}}
 	"strings"
+{{- else if and .CRUD.Create.Result .CRUD.Create.Result.Echo}}
+	"strings"
 {{- end}}
 {{- if .Float32Paths}}
 	"math/big"
@@ -77,7 +79,7 @@ type Resource struct {
 // so a resource that is used without the overlay package does not silently skip them.
 type Hooks struct {
 	// BeforeWrite mutates the expanded request body before the API call.
-	BeforeWrite func(context.Context, tfsdk.Config, any) diag.Diagnostics
+	BeforeWrite func(context.Context, tfsdk.Config, tfsdk.Plan, *tfsdk.State, any) diag.Diagnostics
 	// AfterRead mutates state after flatten. prior is the plan after Create or
 	// Update, or the state before Read.
 	AfterRead func(context.Context, *tfsdk.State, any) diag.Diagnostics
@@ -171,7 +173,7 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 {{- if or $.UniqueChecks $.Float32Paths}}
-	resp.Diagnostics.Append(configChecks(req.Config)...)
+	resp.Diagnostics.Append(configChecks(req.Config.Raw)...)
 {{- end}}
 	if r.hooks.ValidateConfig != nil {
 		resp.Diagnostics.Append(r.hooks.ValidateConfig(ctx, req.Config)...)
@@ -179,17 +181,19 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 }
 
 // beforeWrite checks the resolved configuration again, because a value that comes from another
-// resource is unknown while Terraform validates the configuration, and then runs the BeforeWrite hook.
-func (r *Resource) beforeWrite(ctx context.Context, config tfsdk.Config, body any) diag.Diagnostics {
+// resource is unknown while Terraform validates the configuration, and then runs the BeforeWrite hook
+// with the plan: the plan holds the resolved values, including the ones that the configuration omits
+// and the state carries (an Optional and Computed attribute keeps its state value in the plan).
+func (r *Resource) beforeWrite(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, state *tfsdk.State, body any) diag.Diagnostics {
 	var diags diag.Diagnostics
 {{- if or $.UniqueChecks $.Float32Paths}}
-	diags.Append(configChecks(config)...)
+	diags.Append(configChecks(plan.Raw)...)
 	if diags.HasError() {
 		return diags
 	}
 {{- end}}
 	if r.hooks.BeforeWrite != nil {
-		diags.Append(r.hooks.BeforeWrite(ctx, config, body)...)
+		diags.Append(r.hooks.BeforeWrite(ctx, config, plan, state, body)...)
 	}
 	return diags
 }
@@ -197,13 +201,13 @@ func (r *Resource) beforeWrite(ctx context.Context, config tfsdk.Config, body an
 
 // configChecks runs the checks that the behavior-overrides file asks for: the uniqueBy lines and
 // the float32 precision of the float attributes.
-func configChecks(config tfsdk.Config) diag.Diagnostics {
+func configChecks(raw tftypes.Value) diag.Diagnostics {
 	var diags diag.Diagnostics
 {{- range $.UniqueChecks}}
-	diags.Append(checkUnique(config.Raw, {{printf "%q" .Attr}}, {{printf "%q" .Key}})...)
+	diags.Append(checkUnique(raw, {{printf "%q" .Attr}}, {{printf "%q" .Key}})...)
 {{- end}}
 {{- if $.Float32Paths}}
-	diags.Append(checkFloat32Precision(config.Raw)...)
+	diags.Append(checkFloat32Precision(raw)...)
 {{- end}}
 	return diags
 }
@@ -321,6 +325,45 @@ func (r *Resource) ImportState(ctx context.Context, req resource.ImportStateRequ
 }
 
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
+{{- if .AlwaysExists}}
+	// The API has no Create call: the singleton exists. Create sets the configured fields with
+	// the Update call. It reads the singleton when the configuration sets none.
+	resp.Diagnostics.Append(validateCreate(ctx, req.Config, req.Plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	body, mask, diags := createRequest(ctx, req.Config, req.Plan)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	var v *{{$sdk}}.{{.Resource}}
+	var err error
+	if body == nil {
+		v, err = r.get(ctx, SingletonID)
+	} else {
+{{- if .MaskInBody}}
+		{{- if $.Conv.UpdateMaskPointer}}
+		body.{{$.Conv.UpdateMaskField}} = &mask
+		{{- else}}
+		body.{{$.Conv.UpdateMaskField}} = mask
+		{{- end}}
+{{- end}}
+		v, err = r.update(ctx, SingletonID, body{{if not .MaskInBody}}, mask{{end}})
+	}
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to create "+TypeName, err.Error())
+		return
+	}
+	diags = r.setState(ctx, v, req.Plan, &resp.State)
+	resp.Diagnostics.Append(diags...)
+	if diags.HasError() {
+		// The singleton exists, but the state is not complete. Keep the id, so
+		// Terraform marks the resource as tainted.
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), SingletonID)...)
+	}
+}
+{{- else}}
 {{- if .GetHooks}}
 	ctx, _ = withGetResult(ctx)
 {{- end}}
@@ -339,7 +382,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 {{- if .Existing}}
-	resp.Diagnostics.Append(r.beforeWrite(ctx, req.Config, body)...)
+	resp.Diagnostics.Append(r.beforeWrite(ctx, req.Config, req.Plan, nil, body)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -392,6 +435,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 {{- end}}
 }
+{{- end}}
 
 {{if .UpdateOnly -}}
 // updateOnlyFields are the attributes that Create cannot send. Create stores
@@ -453,7 +497,7 @@ func (r *Resource) applyUpdateOnly(ctx context.Context, config tfsdk.Config, pla
 	}
 {{- if .Existing}}
 	// The follow-up Update is a write like any other: the overlay completes its body.
-	diags.Append(r.beforeWrite(ctx, config, body)...)
+	diags.Append(r.beforeWrite(ctx, config, plan, nil, body)...)
 	if diags.HasError() {
 		return diags
 	}
@@ -469,7 +513,7 @@ func (r *Resource) applyUpdateOnly(ctx context.Context, config tfsdk.Config, pla
 	// Only the server sets the id, so no Update field sends it. The body names the resource by it.
 	body.{{.UpdateBodyID}} = {{if not .UpdateBodyIDValue}}&{{end}}id
 {{- end}}
-	v, err := r.update(ctx{{if or (not .UpdateIDInBody) .Update.Empty}}, id{{end}}, body{{if .UpdateMask}}, mask{{end}})
+	v, err := r.update(ctx{{if or (not .UpdateIDInBody) .Update.Empty .Update.UpdateItems}}, id{{end}}, body{{if .UpdateMask}}, mask{{end}})
 	if err != nil {
 		diags.AddError("Unable to update "+TypeName+" after create", err.Error())
 		return diags
@@ -530,7 +574,7 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 		return
 	}
 {{- if .Get.Items}}
-	if id == {{if eq .IDGoType "string"}}""{{else}}0{{end}} {
+if id == {{if eq .IDGoType "string"}}""{{else}}0{{end}} {
 		resp.Diagnostics.AddWarning("Resource has no id", "The state has no resource id. Terraform removed it from state so it can be recreated.")
 		resp.State.RemoveResource(ctx)
 		return
@@ -566,6 +610,9 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 {{- if .GetHooks}}
 	ctx, _ = withGetResult(ctx)
 {{- end}}
+	// The hook of a skipped field reads the prior value here: the plan holds only
+	// what the schema carries.
+	ctx = context.WithValue(ctx, writeStateKey{}, &req.State)
 	id, diags := stateID(ctx, req.State)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -586,7 +633,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	}
 {{- if .Existing}}
 	if body != nil {
-		resp.Diagnostics.Append(r.beforeWrite(ctx, req.Config, body)...)
+		resp.Diagnostics.Append(r.beforeWrite(ctx, req.Config, req.Plan, &req.State, body)...)
 		if resp.Diagnostics.HasError() {
 			return
 		}
@@ -608,7 +655,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		// Only the server sets the id, so no Update field sends it. The body names the resource by it.
 		body.{{.UpdateBodyID}} = {{if not .UpdateBodyIDValue}}&{{end}}id
 {{- end}}
-		v, err = r.update(ctx{{if or (not .UpdateIDInBody) .Update.Empty}}, id{{end}}, body{{if .UpdateMask}}, mask{{end}})
+		v, err = r.update(ctx{{if or (not .UpdateIDInBody) .Update.Empty .Update.UpdateItems}}, id{{end}}, body{{if .UpdateMask}}, mask{{end}})
 	}
 	if {{$cx}}.{{.APINotFound}}(err) {
 		// The framework does not allow Update to remove the resource from state.
@@ -624,7 +671,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	resp.Diagnostics.Append(r.setState(ctx, v, req.Plan, &resp.State)...)
 }
 
-{{if .Upsert -}}
+{{if .NoDelete -}}
 // Delete removes the resource from the state only. The API cannot remove it, so
 // it keeps the last configuration that Terraform set.
 func (r *Resource) Delete(_ context.Context, _ resource.DeleteRequest, resp *resource.DeleteResponse) {
@@ -662,6 +709,7 @@ func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp 
 
 // The API calls. Each returns the error with its HTTP status and body.
 
+{{if not .AlwaysExists -}}
 func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) (*{{$sdk}}.{{.Resource}}, error) {
 {{- if .Create.Copy}}
 	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
@@ -694,6 +742,71 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 		return &{{$sdk}}.{{.Resource}}{}, fmt.Errorf("set %s, but the API returned no resource", TypeName)
 	}
 	return v, nil
+}
+{{- else if .Create.Result}}
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}([]{{$sdk}}.{{$.Conv.CreateBody}}{*body}).Execute()
+	if err != nil {
+		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
+	}
+	// A batch Create answers with one result per request item, and the request has one item.
+	// The item is created only when the result status holds one of the created values, and the
+	// result then holds the resource. Otherwise the message, when the result has it, says why.
+	if out == nil || len(out.{{.Create.Result.Items}}) == 0 {
+		return nil, fmt.Errorf("the API returned no result for the new %s", TypeName)
+	}
+{{- if .Create.Result.Echo}}
+	// The result echoes the value the request sent: only the result that belongs
+	// to the one item this request sent counts, as the released resource insisted.
+	at := -1
+	for i := range out.{{.Create.Result.Items}} {
+		{{- if .Create.Result.EchoPtr}}
+		// A result without the echo is not the one the request sent.
+		if out.{{.Create.Result.Items}}[i].{{.Create.Result.Echo}} == nil {
+			continue
+		}
+		echo := *out.{{.Create.Result.Items}}[i].{{.Create.Result.Echo}}
+		{{- else}}
+		echo := out.{{.Create.Result.Items}}[i].{{.Create.Result.Echo}}
+		{{- end}}
+		if strings.EqualFold(echo, *({{.Create.Result.EchoFrom}})) {
+			at = i
+			break
+		}
+	}
+	if at < 0 {
+		return nil, fmt.Errorf("create returned no result for %q", *({{.Create.Result.EchoFrom}}))
+	}
+	result := out.{{.Create.Result.Items}}[at]
+{{- else}}
+	result := out.{{.Create.Result.Items}}[0]
+{{- end}}
+	if result.{{.Create.Result.Status}} == nil {
+		return nil, fmt.Errorf("the API returned no status for the new %s", TypeName)
+	}
+	created := false
+	switch *result.{{.Create.Result.Status}} {
+	{{- range .Create.Result.CreatedVals}}
+	case {{.}}:
+		created = true
+	{{- end}}
+	}
+	if !created {
+		// The released resource named the refusing status in the error: the
+		// message the result carries says why, the status says which refusal.
+		if result.{{.Create.Result.Message}} != nil && *result.{{.Create.Result.Message}} != "" {
+			return nil, fmt.Errorf("the API did not create the %s (status %v): %s", TypeName, *result.Status, *result.{{.Create.Result.Message}})
+		}
+		return nil, fmt.Errorf("the API did not create the %s (status %v)", TypeName, *result.Status)
+	}
+	if result.{{.Create.Result.Resource}} == nil {
+		return nil, fmt.Errorf("the API created the %s, but returned no resource", TypeName)
+	}
+	// The result holds the resource that the API created, with the id that the API gave it.
+{{- if .ReadAfterWrite}}
+	return r.readAfterWrite(ctx, result.{{.Create.Result.Resource}}), nil
+{{- else}}
+	return result.{{.Create.Result.Resource}}, nil
+{{- end}}
 }
 {{- else}}
 	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
@@ -743,6 +856,17 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 }
 {{- end}}
 {{- end}}
+{{- end}}
+
+// writeStateKey is the context key of the prior state of an Update: a hook reads the value of
+// a field that the schema skips from it.
+type writeStateKey struct{}
+
+// writeState returns the prior state of the running Update, or nil.
+func writeState(ctx context.Context) *tfsdk.State {
+	state, _ := ctx.Value(writeStateKey{}).(*tfsdk.State)
+	return state
+}
 
 {{- if .GetHooks}}
 // getResultKey is the key of the getResult that a CRUD method puts in its context.
@@ -787,11 +911,93 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 	}
 {{- end}}
 {{- if .Get.FromList}}
+	// The Get is the List of the collection (api.getFromList). It selects the item whose id is
+	// the id of the resource, and follows the next page token until the item is found or the
+	// pages end.
 	for i := range out.{{.Get.Response}} {
 		if got, ok := apiID(&out.{{.Get.Response}}[i]); ok && got == id {
 			return &out.{{.Get.Response}}[i], nil
 		}
 	}
+{{- if .GetNextPage}}
+	{{- $tokenType := .GetNextPageType}}{{if not .GetNextPageType}}{{$tokenType = "string"}}{{end}}
+	{{- if .GetHooks}}
+		pageRequest := func(token {{$tokenType}}) func() {{$sdk}}.{{.GetRequest}} {
+			return func() {{$sdk}}.{{.GetRequest}} {
+				return request().{{.GetNextPage}}(token)
+			}
+		}
+		pageExecute := func(token {{if .GetNextPageValue}}{{$tokenType}}{{else}}*{{$tokenType}}{{end}}) (*{{$sdk}}.{{.GetResponse}}, *http.Response, error) {
+			if r.hooks.Get != nil {
+				return r.hooks.Get(ctx, pageRequest({{if .GetNextPageValue}}token{{else}}*token{{end}}))
+			}
+			return pageRequest({{if .GetNextPageValue}}token{{else}}*token{{end}})().Execute()
+		}
+	{{- end}}
+	{{- if .GetNextPageValue}}
+	pageToken := out.{{.GetNextPageField}}
+{{- if .GetNextPageInt}}
+	// The token is an offset into the result set: a missing token, or one that does
+	// not move forward, means this was the last page.
+	prevPageToken := {{if .GetNextPageValue}}0{{else}}0{{end}}
+{{- end}}
+	for page := 1; {{if .GetNextPageInt}}pageToken != 0{{else}}pageToken != ""{{end}} && page < 100; page++ {
+		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}.{{.GetNextPage}}(pageToken).Execute(){{end}}
+	{{- if .GetNextPageInt}}
+		if pageToken <= prevPageToken && page > 1 {
+			// The pages stopped moving forward: the List ended, and the resource is
+			// not in it. Terraform treats the resource as removed.
+			return nil, nil
+		}
+		prevPageToken = pageToken
+	{{- end}}
+	{{- else}}
+	pageToken := out.{{.GetNextPageField}}
+{{- if .GetNextPageInt}}
+	var prevPageToken int64
+{{- end}}
+	for page := 1; pageToken != nil && *pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} && page < 100; page++ {
+		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}.{{.GetNextPage}}(*pageToken).Execute(){{end}}
+	{{- if .GetNextPageInt}}
+		if *pageToken <= prevPageToken && page > 1 {
+			// The token is an offset into the result set: one that does not move
+			// forward means the pages ended, and the resource is not in them.
+			return nil, nil
+		}
+		prevPageToken = *pageToken
+	{{- end}}
+	{{- end}}
+		if err != nil {
+			return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
+		}
+		if out == nil {
+			pageToken = {{if .GetNextPageValue}}{{if .GetNextPageInt}}0{{else}}""{{end}}{{else}}nil{{end}}
+			break
+		}
+		{{- if .GetHooks}}
+		if got, ok := ctx.Value(getResultKey{}).(*getResult); ok {
+			got.response = out
+		}
+		{{- end}}
+		for i := range out.{{.Get.Response}} {
+			if got, ok := apiID(&out.{{.Get.Response}}[i]); ok && got == id {
+				return &out.{{.Get.Response}}[i], nil
+			}
+		}
+		pageToken = out.{{.GetNextPageField}}
+	}
+{{- if .GetNextPageValue}}
+	if pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} {
+		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+	}
+{{- else}}
+	if pageToken != nil && *pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} {
+		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+	}
+{{- end}}
+{{- end}}
+	// The pages ended without the item, or the List is unpaged and its one page does not hold
+	// it: the resource does not exist.
 	return nil, nil
 {{- else if .Get.IDs}}
 	if len(out.{{.Get.Response}}) == 0 { return nil, nil }
@@ -824,7 +1030,7 @@ func (r *Resource) getWithQueryID(ctx context.Context, id *string) (*{{$sdk}}.{{
 }
 {{end}}
 
-func (r *Resource) update(ctx context.Context{{if or (not .UpdateIDInBody) .Update.Empty}}, id {{.IDGoType}}{{end}}, body *{{$sdk}}.{{$.Conv.UpdateBody}}{{if .UpdateMask}}, mask string{{end}}) (*{{$sdk}}.{{.Resource}}, error) {
+func (r *Resource) update(ctx context.Context{{if or (not .UpdateIDInBody) .Update.Empty .Update.UpdateItems}}, id {{.IDGoType}}{{end}}, body *{{$sdk}}.{{$.Conv.UpdateBody}}{{if .UpdateMask}}, mask string{{end}}) (*{{$sdk}}.{{.Resource}}, error) {
 {{- if .Update.Copy}}
 	out, httpResp, err := r.client.{{.Update.Method}}(ctx).{{.Update.Body}}(*body).Execute()
 	if err != nil {
@@ -836,7 +1042,7 @@ func (r *Resource) update(ctx context.Context{{if or (not .UpdateIDInBody) .Upda
 	// The write returns the list that it replaced.
 	return &{{$sdk}}.{{.Resource}}{ {{- range $i, $f := .Update.Copy}}{{if $i}}, {{end}}{{$f}}: out.{{$f}}{{end -}} }, nil
 {{- else if .Update.Empty}}
-	_, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}(*body){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}.Execute()
+	_, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}({{if $.Conv.UpdateSliceBody}}[]{{$sdk}}.{{$.Conv.UpdateBody}}{*body}{{else}}*body{{end}}){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -858,10 +1064,27 @@ func (r *Resource) update(ctx context.Context{{if or (not .UpdateIDInBody) .Upda
 {{- end}}
 	return v, nil
 {{- else}}
-	out, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}(*body){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}.Execute()
+	out, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}({{if $.Conv.UpdateSliceBody}}[]{{$sdk}}.{{$.Conv.UpdateBody}}{*body}{{else}}*body{{end}}){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
+{{- if .Update.UpdateItems}}
+	if out == nil || len(out.{{.Update.Response}}) == 0 {
+		return nil, nil
+	}
+	// The batch Update answers the users it wrote; the one whose id the request carried is the
+	// updated resource.
+	for i := range out.{{.Update.Response}} {
+		if got, ok := apiID(&out.{{.Update.Response}}[i]); ok && got == id {
+{{- if .ReadAfterWrite}}
+			return r.readAfterWrite(ctx, &out.{{.Update.Response}}[i]), nil
+{{- else}}
+			return &out.{{.Update.Response}}[i], nil
+{{- end}}
+		}
+	}
+	return nil, nil
+{{- else}}
 	if out == nil {
 		return nil, nil
 	}
@@ -869,6 +1092,7 @@ func (r *Resource) update(ctx context.Context{{if or (not .UpdateIDInBody) .Upda
 	return r.readAfterWrite(ctx, {{if .Update.Response}}{{if .Update.ResponseValue}}&{{end}}out.{{.Update.Response}}{{else}}out{{end}}), nil
 {{- else}}
 	return {{if .Update.Response}}{{if .Update.ResponseValue}}&{{end}}out.{{.Update.Response}}{{else}}out{{end}}, nil
+{{- end}}
 {{- end}}
 {{- end}}
 }
@@ -879,10 +1103,28 @@ func (r *Resource) delete(ctx context.Context, _ {{.IDGoType}}) error {
 	_, httpResp, err := r.client.{{.Delete.Method}}(ctx).{{.Delete.Body}}({{$sdk}}.{{$.Conv.CreateBody}}{}).Execute()
 	return {{$cx}}.{{.NewAPIError}}(httpResp, err)
 }
-{{- else if not .Upsert -}}
+{{- else if not .NoDelete -}}
 func (r *Resource) delete(ctx context.Context, id {{.IDGoType}}) error {
+{{- if .Delete.Body}}
+	// The remove sends the id in a batch body (api.delete.ids), beside the fixed values.
+	body := {{$sdk}}.{{.Delete.DeleteBodyType}}{}
+	body.{{.Delete.DeleteIDs}} = []string{id}
+	{{- range .Delete.DeleteValues}}
+	{{- if .Type}}
+	{
+		var value {{.Type}} = {{.Value}}
+		body.{{.Method}} = &value
+	}
+	{{- else}}
+	body.{{.Method}} = {{.Value}}
+	{{- end}}
+	{{- end}}
+	_, httpResp, err := r.client.{{.Delete.Method}}(ctx).{{.Delete.Body}}(body).Execute()
+	return {{$cx}}.{{.NewAPIError}}(httpResp, err)
+{{- else}}
 	_, httpResp, err := r.client.{{.Delete.Method}}(ctx{{if not .Singleton}}, id{{end}}).Execute()
 	return {{$cx}}.{{.NewAPIError}}(httpResp, err)
+{{- end}}
 }
 {{- end}}
 {{- if .Arms}}

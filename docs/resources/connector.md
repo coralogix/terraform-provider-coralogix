@@ -27,6 +27,29 @@ provider "coralogix" {
   #env = "<add the environment you want to work at or add env variable CORALOGIX_ENV>"
 }
 
+# A secret comes in through a variable that is both sensitive and ephemeral.
+# sensitive hides the value in the plan and apply output.
+# ephemeral keeps it out of the state and out of the saved plan file.
+# Terraform lets an ephemeral value feed a write-only attribute only, such as field_values_wo.
+# Set the value with the environment variable TF_VAR_<name>.
+variable "pagerduty_integration_key" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "opsgenie_api_key" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "service_now_password" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "coralogix_connector" "generic_https_example" {
   id          = "generic_https_example" //This field is optional, if not provided a random id will be generated
   type        = "generic_https"
@@ -79,15 +102,6 @@ resource "coralogix_connector" "generic_https_example" {
 EOF
         },
         {
-          field_name = "additionalHeaders"
-          template   = <<EOF
-                {
-                 "Authorization": "GenieKey some-key",
-                 "Content-Type": "application/json"
-              }
-EOF
-        },
-        {
           field_name : "additionalBodyFields"
           template : <<EOF
           {
@@ -98,6 +112,20 @@ EOF
       ]
     }
   ]
+  # The additionalHeaders template of the alerts override holds a credential, so it is set here
+  # rather than in config_overrides: Terraform sends it to Coralogix and never writes it to state.
+  # The key is <entity_type>.<field_name>. Declare the entity type in config_overrides too.
+  # Increment the matching version to send a rotated secret.
+  config_overrides_templates_wo = {
+    "alerts.additionalHeaders" = jsonencode(
+      {
+        "Authorization" : "GenieKey ${var.opsgenie_api_key}",
+        "Content-Type" : "application/json"
+    })
+  }
+  config_overrides_templates_wo_versions = {
+    "alerts.additionalHeaders" = 1
+  }
 }
 
 resource "coralogix_connector" "slack_example" {
@@ -146,12 +174,15 @@ resource "coralogix_connector" "pagerduty_example" {
   name        = "pagerduty connector"
   description = "pagerduty connector example"
   connector_config = {
-    fields = [
-      {
-        field_name = "integrationKey"
-        value      = "integrationKey-example"
-      }
-    ]
+    fields = []
+    # The integration key is a secret, so it is set here rather than in fields.
+    # Increment the matching version to send a rotated key.
+    field_values_wo = {
+      integrationKey = var.pagerduty_integration_key
+    }
+    field_values_wo_versions = {
+      integrationKey = 1
+    }
   }
   config_overrides = [
     {
@@ -219,12 +250,14 @@ resource "coralogix_connector" "service_now_example" {
       {
         field_name = "username"
         value      = "username-example"
-      },
-      {
-        field_name = "password"
-        value      = "password-example"
       }
     ]
+    field_values_wo = {
+      password = var.service_now_password
+    }
+    field_values_wo_versions = {
+      password = 1
+    }
   }
 }
 
@@ -302,6 +335,10 @@ resource "coralogix_connector" "incident_io_example" {
 ### Optional
 
 - `config_overrides` (Attributes List) The config overrides. Removing this block keeps the value until another attribute changes. Set `config_overrides = []` to clear it. (see [below for nested schema](#nestedatt--config_overrides))
+- `config_overrides_templates_wo` (Map of String) Templates of config overrides that hold a credential, keyed by `<entity_type>.<field_name>`, for example `alerts.body`. Use it when the template holds a credential. Terraform sends each template to the API and never writes it to state. Declare the entity type in `config_overrides` too, for example `{ entity_type = "alerts", fields = [] }`. A key here must not also appear in `config_overrides[].fields`. Each entry needs a matching entry in `config_overrides_templates_wo_versions`. Requires Terraform 1.11 or later.
+
+Importing is the one exception. An import has neither configuration nor prior state, so nothing identifies which template is a secret, and the API returns every template: the secret is written to state by the import itself. The following apply removes it again. Treat a secret that has been through an import as exposed, and rotate it. Reading the same connector through `data.coralogix_connector` also returns every template.
+- `config_overrides_templates_wo_versions` (Map of Number) Version of each `config_overrides_templates_wo` entry, keyed by the same `<entity_type>.<field_name>`. Increment a value to send a rotated secret: Terraform holds no copy of a write-only value, so it cannot notice that one changed. These versions are kept in state and are not secret.
 - `connector_config` (Attributes) Configuration for a specific output schema of a connector (see [below for nested schema](#nestedatt--connector_config))
 - `description` (String) Human-readable description. The API stores an omitted description as an empty string, so Terraform treats this field as Optional and Computed with a default of `""`. Removing the attribute clears it.
 - `id` (String) Connector ID. Can be set by the user or generated by Coralogix. Requires recreation in case of change.
@@ -320,7 +357,7 @@ Required:
 Required:
 
 - `field_name` (String) The field name.
-- `template` (String) Template.
+- `template` (String) Template. Use `config_overrides_templates_wo` when the template holds a credential.
 
 
 

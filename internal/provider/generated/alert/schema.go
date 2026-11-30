@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
@@ -41,10 +42,10 @@ func Schema() schema.Schema {
 			"type_definition": schema.SingleNestedAttribute{
 				Required: true,
 				Validators: []validator.Object{
-					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"analytics_immediate", "analytics_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
+					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"analytics_result_count", "analytics_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
 				},
 				Attributes: map[string]schema.Attribute{
-					"analytics_immediate": schema.SingleNestedAttribute{
+					"analytics_result_count": schema.SingleNestedAttribute{
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
 							"dataprime_query": schema.SingleNestedAttribute{
@@ -97,6 +98,60 @@ func Schema() schema.Schema {
 								},
 								MarkdownDescription: "How to treat, and what state to give, an alert with no data. Once set, the policy persists; the Coralogix API does not clear it when the block is removed.",
 							},
+							"operator": schema.StringAttribute{
+								Optional: true,
+								Computed: true,
+								Default:  stringdefault.StaticString("MORE_THAN"),
+								Validators: []validator.String{
+									stringvalidator.OneOf("EQUALS", "LESS_THAN", "LESS_THAN_OR_EQUALS", "MORE_THAN", "MORE_THAN_OR_EQUALS", "NOT_EQUALS"),
+								},
+								MarkdownDescription: "The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. Required when `rules` is set. Without rules, leave it out: it defaults to `MORE_THAN`, the only operator an alert without rules accepts.",
+							},
+							"rules": schema.ListNestedAttribute{
+								Optional: true,
+								Validators: []validator.List{
+									listvalidator.SizeAtLeast(1),
+								},
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"condition": schema.SingleNestedAttribute{
+											Required: true,
+											Attributes: map[string]schema.Attribute{
+												"count_threshold": schema.Int64Attribute{
+													Optional: true,
+													Validators: []validator.Int64{
+														int64validator.AtLeast(1),
+													},
+													MarkdownDescription: "The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.",
+												},
+												"expression": schema.StringAttribute{
+													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.RegexMatches(regexp.MustCompile(`^[^\s\v\p{Z}\x{85}\x{FEFF}](?:[\s\S]*[^\s\v\p{Z}\x{85}\x{FEFF}])?$`), "must not be empty or start or end with whitespace; leave it out to count every row"),
+													},
+													MarkdownDescription: "A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted, every result row counts.",
+												},
+											},
+											MarkdownDescription: "Which result rows the rule counts and the count it is compared against. `condition = {}` counts every row against a count threshold of 0.",
+										},
+										"override": schema.SingleNestedAttribute{
+											Required: true,
+											Attributes: map[string]schema.Attribute{
+												"priority": schema.StringAttribute{
+													Optional: true,
+													Computed: true,
+													Validators: []validator.String{
+														stringvalidator.OneOf("P1", "P2", "P3", "P4", "P5"),
+													},
+													MarkdownDescription: "The priority of the alert definition Valid values: [\"P1\" \"P2\" \"P3\" \"P4\" \"P5\"].",
+												},
+											},
+											MarkdownDescription: "The priority the alert triggers at when the rule holds. `override = {}` uses the alert's top-level `priority`, or P5 when that is not set either.",
+										},
+									},
+								},
+								MarkdownDescription: "The per-priority trigger rules, between 1 and 5. Each rule compares the number of result rows meeting its condition to its count threshold; when several rules hold, the highest priority wins. When omitted, the alert has one rule at its own `priority` with a count threshold of 0. This is an ordered list: the API preserves the submitted order.",
+							},
 							"timeframe_minutes": schema.Int32Attribute{
 								Required: true,
 								Validators: []validator.Int32{
@@ -104,12 +159,8 @@ func Schema() schema.Schema {
 								},
 								MarkdownDescription: "The evaluation window duration in minutes",
 							},
-							"use_rows_as_permutations": schema.BoolAttribute{
-								Optional:            true,
-								MarkdownDescription: "Whether each result row is treated as a separate permutation. Defaults to false for immediate alerts to avoid high-cardinality alerts by mistake.",
-							},
 						},
-						MarkdownDescription: "Analytics immediate alert type definition (preview) — fires as soon as the DataPrime query returns a row. Per-row fan-out is expressed with `use_rows_as_permutations`.",
+						MarkdownDescription: "Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns.",
 					},
 					"analytics_threshold": schema.SingleNestedAttribute{
 						Optional: true,
@@ -222,7 +273,9 @@ func Schema() schema.Schema {
 							},
 							"use_rows_as_permutations": schema.BoolAttribute{
 								Optional:            true,
-								MarkdownDescription: "Whether each result row is treated as a separate permutation. Defaults to true for threshold alerts as permutation count is easier to estimate.",
+								Computed:            true,
+								DeprecationMessage:  "The Coralogix API derives this value from the DataPrime query: true when the query groups its results (for example with groupby), false otherwise. Leave it out. The provider does not send a configured value: it keeps the value in state and ignores the value that the API returns.",
+								MarkdownDescription: "Whether each result row is treated as a separate permutation. When omitted, the Coralogix API derives it from the DataPrime query: true when the query has group-by keys, and every update of the alert derives it again. A configured value is not sent to the API: it is kept in state and is not compared with the value that the API returns.",
 							},
 						},
 						MarkdownDescription: "Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`.",
@@ -2149,7 +2202,7 @@ func Schema() schema.Schema {
 						MarkdownDescription: "Configuration for tracing-based threshold alerts",
 					},
 				},
-				MarkdownDescription: "Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, analytics_immediate (preview), analytics_threshold (preview).",
+				MarkdownDescription: "Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, analytics_result_count (preview), analytics_threshold (preview).",
 			},
 			"case_settings": schema.SingleNestedAttribute{
 				Optional: true,
@@ -2166,12 +2219,28 @@ func Schema() schema.Schema {
 					"destinations": schema.ListNestedAttribute{
 						Optional: true,
 						Computed: true,
-						Default:  listdefault.StaticValue(types.ListValueMust(types.ObjectType{AttrTypes: map[string]attr.Type{"condition": types.StringType, "connector_id": types.StringType, "preset_id": types.StringType}}, []attr.Value{})),
+						Default:  listdefault.StaticValue(types.ListValueMust(types.ObjectType{AttrTypes: map[string]attr.Type{"condition": types.StringType, "connector_config_overrides": types.ListType{ElemType: types.ObjectType{AttrTypes: map[string]attr.Type{"field_name": types.StringType, "template": types.StringType}}}, "connector_id": types.StringType, "preset_id": types.StringType}}, []attr.Value{})),
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"condition": schema.StringAttribute{
 									Required:            true,
 									MarkdownDescription: "Notification Center routing condition, rendered to true or false against the case notification context to decide whether this destination is notified. Use \"true\" to notify on every case notification; otherwise filter on caseMetadata.notificationReason (for example caseActivated, caseResolved, casePriorityChanged, caseUnacknowledged). The expression syntax is documented with Notification Center routing conditions.",
+								},
+								"connector_config_overrides": schema.ListNestedAttribute{
+									Optional: true,
+									NestedObject: schema.NestedAttributeObject{
+										Attributes: map[string]schema.Attribute{
+											"field_name": schema.StringAttribute{
+												Required:            true,
+												MarkdownDescription: "The name of the configuration field",
+											},
+											"template": schema.StringAttribute{
+												Required:            true,
+												MarkdownDescription: "The template for the configuration field",
+											},
+										},
+									},
+									MarkdownDescription: "Per-destination overrides of the connector configuration. Each item names one connector config field and a template that replaces the connector's value for this destination only. Only fields that the connector's schema marks as rendered (templated) can be overridden, for example Slack `channel`, email `emailAddresses`, PagerDuty `integrationKey`, and generic HTTPS `url`, `additionalHeaders`, and `additionalBodyFields`; any other field, an unknown field, a value of the wrong type, or a template that does not render is rejected with 400. Templates are rendered against the case notification context. Each `fieldName` must be non-empty and may appear at most once per destination; an omitted `template` is treated as an empty template. Overrides are not part of a destination's identity: two destinations with the same `connectorId`, `presetId`, and `condition` are rejected as duplicates even when their overrides differ. An empty or omitted list means no overrides: the connector's own configuration is used. Replace is a full overwrite: omitting the list removes any previously configured overrides. Order is not significant: reads return the overrides sorted by `fieldName`, each template exactly as sent, and return an empty list when the destination has no overrides.",
 								},
 								"connector_id": schema.StringAttribute{
 									Required:            true,
@@ -2207,6 +2276,76 @@ func Schema() schema.Schema {
 							},
 						},
 						MarkdownDescription: "Queries that enrich the cases opened by this alert. The API accepts at most one query.",
+					},
+					"overrides": schema.SingleNestedAttribute{
+						Optional: true,
+						Attributes: map[string]schema.Attribute{
+							"kpi": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"thresholds": schema.ListNestedAttribute{
+										Optional: true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"enabled": schema.BoolAttribute{
+													Optional: true,
+													Computed: true,
+													PlanModifiers: []planmodifier.Bool{
+														serverDefaultModifier{value: types.BoolValue(false)},
+													},
+													MarkdownDescription: "When false, this KPI timer does not run for cases of this priority. Defaults to false when omitted.",
+												},
+												"priority": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "Case priority to which this threshold applies. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.",
+												},
+												"threshold": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "Time after which the KPI is breached. Whole number of seconds greater than zero, for example 300s is 5 minutes.",
+												},
+												"type": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "KPI type to which this threshold applies. ALERT_DEF_CASE_KPI_TYPE_UNSPECIFIED is not accepted.",
+												},
+											},
+										},
+										MarkdownDescription: "KPI thresholds. At most one entry for each type and priority. For each priority, the time to acknowledge must be less than or equal to the time to resolve. An empty or omitted list turns off all KPI timers of these cases.",
+									},
+								},
+								MarkdownDescription: "KPI thresholds for the cases that this alert creates. When omitted, the company KPI settings apply. When present, the value replaces the company KPI settings as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases.",
+							},
+							"priority_escalation": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"enabled": schema.BoolAttribute{
+										Required:            true,
+										MarkdownDescription: "Enable or disable priority escalation for these cases. When false, no rule is applied.",
+									},
+									"rules": schema.ListNestedAttribute{
+										Optional: true,
+										NestedObject: schema.NestedAttributeObject{
+											Attributes: map[string]schema.Attribute{
+												"from_priority": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "Priority that the case must have for this rule to apply. ALERT_DEF_CASE_PRIORITY_P1 is not accepted, because no priority is more severe. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.",
+												},
+												"period": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "Time that a case can stay unacknowledged at fromPriority before it is escalated. Whole number of seconds greater than zero, for example 36000s is 10 hours.",
+												},
+												"to_priority": schema.StringAttribute{
+													Required:            true,
+													MarkdownDescription: "Priority to which the case is raised. Must be more severe than fromPriority, for example ALERT_DEF_CASE_PRIORITY_P2 when fromPriority is ALERT_DEF_CASE_PRIORITY_P3. ALERT_DEF_CASE_PRIORITY_UNSPECIFIED is not accepted.",
+												},
+											},
+										},
+										MarkdownDescription: "Escalation rules. Each rule applies to cases at its fromPriority. At most one rule for each fromPriority. P1 cannot be a fromPriority, so the list has at most 4 rules. An empty or omitted list means that no rule applies, also when enabled is true.",
+									},
+								},
+								MarkdownDescription: "Priority escalation settings for the cases that this alert creates. When omitted, the company priority escalation settings apply. When present, the value replaces the company settings as a whole for these cases. enabled set to false turns off escalation for these cases.",
+							},
+						},
+						MarkdownDescription: "Case settings that this alert sets for the cases that it creates. When omitted, the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides.",
 					},
 				},
 				MarkdownDescription: "Case settings for the alert (preview): whether cases auto-resolve, a query that enriches the case, and where case notifications are sent. Case destinations are independent of `notification_group.destinations`; both are delivered. Removing this block clears the case settings.",
@@ -2265,7 +2404,7 @@ func Schema() schema.Schema {
 				Optional:            true,
 				Computed:            true,
 				ElementType:         types.StringType,
-				MarkdownDescription: "Keys used to group and aggregate alert data",
+				MarkdownDescription: "Keys used to group and aggregate alert data. For `analytics_threshold`, the Coralogix API infers the keys from the group-by keys of the DataPrime query when `use_rows_as_permutations` is true: leave `group_by` out and every update of the alert plans the keys again. A configured `group_by` must match the inferred keys.",
 			},
 			"incidents_settings": schema.SingleNestedAttribute{
 				Optional: true,
@@ -2591,6 +2730,42 @@ func Schema() schema.Schema {
 // ConfigValidators are the resource validators.
 func ConfigValidators() []resource.ConfigValidator {
 	return []resource.ConfigValidator{}
+}
+
+// serverDefaultModifier distinguishes removal from a steady server default.
+// It never inserts the default into configuration or an API request. When a
+// user removes a different value, it makes the plan unknown. Update then sends
+// the field in the update mask without a body value, and the API resets it.
+type serverDefaultModifier struct{ value attr.Value }
+
+func (m serverDefaultModifier) Description(context.Context) string {
+	return "Resets a removed value to the server default."
+}
+
+func (m serverDefaultModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func serverDefaultPlan(config, state, declared attr.Value) (unknown, preserve bool) {
+	if config.IsUnknown() || !config.IsNull() || state.IsNull() || state.IsUnknown() {
+		return false, false
+	}
+	if state.Equal(declared) {
+		return false, true
+	}
+	return true, false
+}
+
+func (m serverDefaultModifier) PlanModifyBool(_ context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.BoolUnknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
 }
 
 // setItemConfig returns the configuration value of the attribute on the path p, which is inside a

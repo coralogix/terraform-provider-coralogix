@@ -5,6 +5,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
 	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/generator"
@@ -31,6 +33,8 @@ func run(args []string) int {
 		return runGenerate(args[1:])
 	case "check":
 		return runCheck(args[1:])
+	case "probe":
+		return runProbe(args[1:])
 	default:
 		printUsage()
 		return 2
@@ -80,6 +84,8 @@ func runCheck(args []string) int {
 	openAPI := set.String("openapi", "", "local candidate OpenAPI file")
 	overridesFile := set.String("overrides", "", "behavior-overrides file of a resource that users already have")
 	acceptanceFile := set.String("acceptance", "", "acceptance file; with it the check also builds the acceptance test")
+	all := set.Bool("all", false, "check every component of the OpenAPI file; needs --out-dir and no --resource")
+	outDir := set.String("out-dir", "", "with --all: the directory that gets one <component>.txt file of each result")
 	operations := addOperationFlags(set)
 	if err := set.Parse(args); err != nil {
 		return 2
@@ -87,6 +93,15 @@ func runCheck(args []string) int {
 	if set.NArg() != 0 {
 		fmt.Fprintf(os.Stderr, "tfgen: unexpected arguments: %v\n", set.Args())
 		return 2
+	}
+	if *all {
+		return runCheckAll(generator.CheckOptions{
+			OpenAPIPath:    *openAPI,
+			Resource:       *resource,
+			OperationIDs:   operations.ids(),
+			OverridesPath:  *overridesFile,
+			AcceptancePath: *acceptanceFile,
+		}, *outDir)
 	}
 	if err := generator.Check(generator.CheckOptions{
 		Resource:       *resource,
@@ -101,11 +116,90 @@ func runCheck(args []string) int {
 	return 0
 }
 
+// runCheckAll is `tfgen check` for every component of the OpenAPI file, in one process. A component
+// gets the file that `tfgen check --resource <component>` would print: empty when it passes, else
+// the error and the "exit 1" line. The name of the file is the component with "/" as "_".
+func runCheckAll(options generator.CheckOptions, outDir string) int {
+	if outDir == "" {
+		fmt.Fprintln(os.Stderr, "tfgen: --all needs --out-dir")
+		return 2
+	}
+	if err := os.MkdirAll(outDir, 0o755); err != nil {
+		fmt.Fprintf(os.Stderr, "tfgen: %s\n", err)
+		return 1
+	}
+	var writeErr error
+	err := generator.CheckEach(options, func(component string, err error) {
+		text := ""
+		if err != nil {
+			text = fmt.Sprintf("tfgen: %s\nexit 1\n", err)
+		}
+		name := strings.ReplaceAll(component, "/", "_") + ".txt"
+		if werr := os.WriteFile(filepath.Join(outDir, name), []byte(text), 0o644); werr != nil && writeErr == nil {
+			writeErr = werr
+		}
+	})
+	if err == nil {
+		err = writeErr
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "tfgen: %s\n", err)
+		return 1
+	}
+	return 0
+}
+
 type operationFlags struct {
 	create *string
 	get    *string
 	update *string
 	delete *string
+}
+
+// runProbe tries typical future changes of the contract on one resource. It prints one line for each
+// change: "<change>\tok", or "<change>\tFAIL\t<component>\t<first issue>". It exits 1 when a change
+// fails. See generator.Probe.
+func runProbe(args []string) int {
+	set := flag.NewFlagSet("tfgen probe", flag.ContinueOnError)
+	set.SetOutput(os.Stderr)
+	resource := set.String("resource", "", "OpenAPI component name of the complete resource")
+	openAPI := set.String("openapi", "", "local OpenAPI file")
+	overridesFile := set.String("overrides", "", "behavior-overrides file of a resource that users already have")
+	acceptanceFile := set.String("acceptance", "", "acceptance file")
+	parallel := set.Int("parallel", 0, "checks that run at once (default 1): a changed dashboard needs up to 4 GB for one check")
+	operations := addOperationFlags(set)
+	if err := set.Parse(args); err != nil {
+		return 2
+	}
+	if set.NArg() != 0 {
+		fmt.Fprintf(os.Stderr, "tfgen: unexpected arguments: %v\n", set.Args())
+		return 2
+	}
+	results, err := generator.ProbeAll(generator.ProbeOptions{
+		Parallel:       *parallel,
+		Resource:       *resource,
+		OpenAPIPath:    *openAPI,
+		OperationIDs:   operations.ids(),
+		OverridesPath:  *overridesFile,
+		AcceptancePath: *acceptanceFile,
+	})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "tfgen: %s\n", err)
+		return 1
+	}
+	failed := false
+	for _, result := range results {
+		if result.Passed {
+			fmt.Printf("%s\tok\n", result.Change)
+			continue
+		}
+		failed = true
+		fmt.Printf("%s\tFAIL\t%s\t%s\n", result.Change, result.Component, strings.ReplaceAll(result.Problem, "\n", " "))
+	}
+	if failed {
+		return 1
+	}
+	return 0
 }
 
 func addOperationFlags(set *flag.FlagSet) operationFlags {
@@ -124,5 +218,7 @@ func (f operationFlags) ids() model.OperationIDs {
 func printUsage() {
 	fmt.Fprintln(os.Stderr, "usage: tfgen generate --resource <resource_name> --out <generated_output_directory> [--sdk-dir <local_sdk_root>] [--overrides <file>] [--acceptance <file>]")
 	fmt.Fprintln(os.Stderr, "       tfgen check --resource <resource_name> --openapi <candidate_openapi_file> [--overrides <file>]")
+	fmt.Fprintln(os.Stderr, "       tfgen check --all --openapi <candidate_openapi_file> --out-dir <directory>")
+	fmt.Fprintln(os.Stderr, "       tfgen probe --resource <resource_name> --openapi <openapi_file> [--overrides <file>] [--acceptance <file>]")
 	fmt.Fprintln(os.Stderr, "       tfgen --version")
 }

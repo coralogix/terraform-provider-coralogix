@@ -59,6 +59,28 @@ func enumCoverKey(id, tf string) string { return "enum\x00" + id + "\x00" + tf }
 
 func armCoverKey(a *tfAttr) string { return "arm\x00" + a.Component + "\x00" + a.Property }
 
+// armKey is the key under which the sweep records that a config set the arm. Every resource covers
+// each arm at each path of the schema, because one component can sit at several paths and the arm
+// at one of them is a different attribute (the end time of a time frame in a one-time and in a
+// recurring schedule).
+func (s *accSynth) armKey(a *tfAttr, key string) string {
+	if s.perPathArms {
+		return "arm\x00" + key
+	}
+	return armCoverKey(a)
+}
+
+// enumKey is the key under which the sweep records that a config set the value of an enum
+// attribute. A new resource covers each value at each path, because the API can accept other values
+// at one of them (the fields of a funnel breakdown and of a funnel filter). An existing resource
+// keeps one key per enum, as its committed tests do.
+func (s *accSynth) enumKey(a *tfAttr, key, tf string) string {
+	if s.perPath {
+		return enumCoverKey(key, tf)
+	}
+	return enumCoverKey(enumID(a, key), tf)
+}
+
 func (s *accSynth) skippedValue(a *tfAttr, o enumOption) bool {
 	return a.EnumSchema != "" && slices.Contains(s.file.SkipValues[a.EnumSchema].Values, o.API)
 }
@@ -72,13 +94,12 @@ func (s *accSynth) skippedArm(a *tfAttr) bool {
 // has an enum value that no config sets. The type then names that arm again, so that its fields can
 // take their next value. A value that is not set yet goes first, so that this never starves an arm.
 func (s *accSynth) uncovered(a *tfAttr, key string) (enumOption, bool) {
-	id := enumID(a, key)
 	var again *enumOption
 	for _, o := range choices(a) {
 		if s.skippedValue(a, o) {
 			continue
 		}
-		if !s.cov[enumCoverKey(id, o.TF)] {
+		if !s.cov[s.enumKey(a, key, o.TF)] {
 			return o, true
 		}
 		if again == nil && s.armLeft(a, key, o.TF) {
@@ -136,53 +157,69 @@ func (s *accSynth) sweepValue(a *tfAttr, key string) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	s.cov[enumCoverKey(enumID(a, key), o.TF)] = true
+	s.cov[s.enumKey(a, key, o.TF)] = true
 	return o.TF, true
 }
 
 // noteValue records the value that a config set in an enum attribute.
 func (s *accSynth) noteValue(a *tfAttr, key, tf string) {
 	if s.cov != nil && len(choices(a)) != 0 {
-		s.cov[enumCoverKey(enumID(a, key), tf)] = true
+		s.cov[s.enumKey(a, key, tf)] = true
 	}
 }
 
 // noteArm records the arm that a config set.
-func (s *accSynth) noteArm(a *tfAttr) {
+func (s *accSynth) noteArm(a *tfAttr, key string) {
 	if s.cov != nil {
-		s.cov[armCoverKey(a)] = true
+		s.cov[s.armKey(a, key)] = true
 	}
 }
 
 // gain counts what the config sets new when it sets the attribute: the enum values below it that no
 // config has set, one per enum attribute. A fixed value of the acceptance file and a left out
-// attribute set nothing.
+// attribute set nothing. An arm that the file or the resource keeps out of the sweep, and an attribute
+// that no arm of a typedArms type has, are never set: what is below them gains nothing.
 func (s *accSynth) gain(a *tfAttr, key string) int {
 	if !s.include(a, key, accFull, false) {
 		return 0
 	}
-	if _, fixed := s.file.Values[key]; fixed {
+	if _, _, fixed := s.fileValue(key); fixed {
 		return 0
 	}
-	g := 0
-	if len(choices(a)) != 0 && (a.Kind == "String" || a.Kind == "List" || a.Kind == "Set") {
-		if _, ok := s.uncovered(a, key); ok {
-			g++
-		}
-	}
+	g := s.enumGain(a, key)
 	below := key
 	if a.Kind == "ListNested" || a.Kind == "SetNested" {
 		below = key + "[]"
 	}
 	taken := s.requiredArms(a.Attributes, below, accFull, false)
+	never := s.neverSetInArms(a.Attributes)
 	for _, c := range a.Attributes {
 		childKey := joinPath(below, c.Name)
+		if never[c.Name] || s.leftOutArm(c, taken) {
+			continue // no config sets it, so what is below it gains nothing
+		}
 		g += s.gain(c, childKey)
-		if !taken[c.OneOfGroup] && s.armToSweep(c, childKey) && !s.cov[armCoverKey(c)] {
+		if !taken[c.OneOfGroup] && s.armToSweep(c, childKey) && !s.cov[s.armKey(c, childKey)] {
 			g += sweepArmWeight // an arm below that no config has set outweighs the enum values
 		}
 	}
-	return g
+	return g + s.foldGain(a.Attributes, below)
+}
+
+// enumGain is 1 when the attribute holds enum values that no config has set, else 0.
+func (s *accSynth) enumGain(a *tfAttr, key string) int {
+	if len(choices(a)) != 0 && (a.Kind == "String" || a.Kind == "List" || a.Kind == "Set") {
+		if _, ok := s.uncovered(a, key); ok {
+			return 1
+		}
+	}
+	return 0
+}
+
+// leftOutArm reports whether a is an optional arm of a oneOf group that no config sets: another arm of
+// the group is required, the file skips it, or the resource refuses it.
+func (s *accSynth) leftOutArm(a *tfAttr, taken map[string]bool) bool {
+	return a.OneOfGroup != "" && !a.Required && (taken[a.OneOfGroup] || s.skippedArm(a) || refused(a))
 }
 
 // armToSweep reports whether the sweep sets the attribute as an arm of a oneOf group: it is an arm
@@ -207,7 +244,7 @@ func (s *accSynth) armPicks(attrs []*tfAttr, key string, mode accMode, top bool)
 			continue
 		}
 		g := s.gain(a, attrKey)
-		if !s.cov[armCoverKey(a)] {
+		if !s.cov[s.armKey(a, attrKey)] {
 			g += sweepArmWeight
 		}
 		if g > best[a.OneOfGroup] {
@@ -227,7 +264,9 @@ func (s *accSynth) canMake(a *tfAttr, key string, mode accMode) bool {
 	}
 	cov, extra := s.cov, s.extra
 	s.cov = maps.Clone(cov) // the trial sets nothing
+	s.trial++
 	_, _, err := s.makeValue(a, "trial", key, mode)
+	s.trial--
 	s.cov, s.extra = cov, extra
 	if s.armBuilds == nil {
 		s.armBuilds = map[string]error{}
@@ -245,7 +284,7 @@ const maxStepCopies = 10
 // sets a value or an arm that no config has set. A singleton has one copy, because the API holds
 // one resource of it. The copies differ in their top-level strings: the name ends with the number
 // of the copy.
-func (s *accSynth) sweepCopies(res *tfResource) (string, error) {
+func (s *accSynth) sweepCopies(res *tfResource) (string, []accCheck, error) {
 	limit := maxStepCopies
 	if s.file.StepCopies > 0 {
 		limit = min(limit, s.file.StepCopies)
@@ -254,24 +293,35 @@ func (s *accSynth) sweepCopies(res *tfResource) (string, error) {
 		limit = 1
 	}
 	var blocks []string
+	var checks []accCheck
+	s.stepNo++
+	fixedNow := map[int]bool{}
+	defer func() { s.prevFixed = fixedNow }()
 	for n := 0; n < limit; n++ {
 		before := len(s.cov)
 		s.extra, s.element = 0, n
-		body, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+		s.usedFixedArm = false
+		body, copyChecks, err := s.attrs(res.Attributes, "", "", accFull, true)
 		s.element = 0
 		if err != nil {
-			return "", fmt.Errorf("acceptance test: %w", err)
+			return "", nil, fmt.Errorf("acceptance test: %w", err)
 		}
 		if len(s.cov) == before {
 			break // this copy sets nothing new
 		}
+		fixedNow[n] = s.usedFixedArm
+		number := s.copyNumber(n, s.usedFixedArm)
 		name := "test"
-		if n > 0 {
-			name = "test_" + strconv.Itoa(n+1)
+		if number > 1 {
+			name = "test_" + strconv.Itoa(number)
 		}
 		blocks = append(blocks, namedResourceBlock("coralogix_"+res.CRUD.TypeName, name, body))
+		for _, c := range copyChecks {
+			c.Copy = number
+			checks = append(checks, c)
+		}
 	}
-	return strings.Join(blocks, "\n\n"), nil
+	return strings.Join(blocks, "\n\n"), checks, nil
 }
 
 // sweepSteps makes the configs that follow the full config in the values-and-choices subtest. The
@@ -285,7 +335,7 @@ func (s *accSynth) sweepSteps(res *tfResource) ([]*accStep, error) {
 	var steps []*accStep
 	for len(steps) < maxSweepSteps {
 		before := len(s.cov)
-		config, err := s.sweepCopies(res)
+		config, checks, err := s.sweepCopies(res)
 		if err != nil {
 			return nil, err
 		}
@@ -295,7 +345,7 @@ func (s *accSynth) sweepSteps(res *tfResource) ([]*accStep, error) {
 			}
 			return steps, s.leftOut(res.Attributes)
 		}
-		steps = append(steps, &accStep{N: len(steps) + 1, Config: config})
+		steps = append(steps, &accStep{N: len(steps) + 1, Config: config, Checks: checks})
 	}
 	return nil, fmt.Errorf("acceptance test: the values-and-choices sweep did not end after %d steps", maxSweepSteps)
 }
@@ -399,9 +449,13 @@ func (s *accSynth) leftOut(attrs []*tfAttr) error {
 func (s *accSynth) leftOutBelow(attrs []*tfAttr, key string) []string {
 	var lines []string
 	taken := s.requiredArms(attrs, key, accFull, false)
+	never := s.neverSetInArms(attrs)
 	for _, a := range attrs {
 		attrKey := joinPath(key, a.Name)
-		if _, fixed := s.file.Values[attrKey]; fixed || !s.include(a, attrKey, accFull, false) {
+		if never[a.Name] {
+			continue // no arm of the type sets it, so no config can set what is below it
+		}
+		if _, _, fixed := s.fileValue(attrKey); fixed || !s.include(a, attrKey, accFull, false) {
 			continue // the file writes the value and what is below it, or the config leaves it out
 		}
 		if s.outOfSweep(a, attrKey, taken) {
@@ -416,6 +470,31 @@ func (s *accSynth) leftOutBelow(attrs []*tfAttr, key string) []string {
 		lines = append(lines, s.leftOutInArms(a, attrKey)...)
 	}
 	return lines
+}
+
+// neverSetInArms returns the names of the merged attributes of a typedArms object that no arm of its
+// type sets in a config. A rule that wants exactly one of some attributes keeps the first, so the
+// others are in no config. What is below such an attribute is set by no config either, so it counts
+// for no gain: the sweep would pick the same arm for ever, hoping to reach it.
+func (s *accSynth) neverSetInArms(attrs []*tfAttr) map[string]bool {
+	i := slices.IndexFunc(attrs, func(a *tfAttr) bool { return a.Typed != nil })
+	if i < 0 {
+		return nil
+	}
+	typed := attrs[i]
+	reached := map[string]bool{}
+	for _, o := range choices(typed) {
+		if !s.skippedValue(typed, o) {
+			maps.Copy(reached, typed.Typed.fields(o.TF))
+		}
+	}
+	never := map[string]bool{}
+	for _, c := range typed.Typed.Attrs {
+		if !reached[c.Name] {
+			never[c.Name] = true
+		}
+	}
+	return never
 }
 
 // leftOutInArms describes what the sweep did not set in the arms of a typedArms attribute. The
@@ -446,13 +525,12 @@ func (s *accSynth) outOfSweep(a *tfAttr, attrKey string, taken map[string]bool) 
 // leftOutHere describes the arm and the enum values of one attribute that the sweep did not set.
 func (s *accSynth) leftOutHere(a *tfAttr, attrKey string) []string {
 	var lines []string
-	if a.OneOfGroup != "" && !a.Required && !s.cov[armCoverKey(a)] {
+	if a.OneOfGroup != "" && !a.Required && !s.cov[s.armKey(a, attrKey)] {
 		lines = append(lines, fmt.Sprintf("  the oneOf arm %s (component %s, arm %s)", attrKey, a.Component, a.Property))
 	}
 	if len(choices(a)) != 0 && slices.Contains([]string{"String", "List", "Set"}, a.Kind) {
-		id := enumID(a, attrKey)
 		for _, o := range choices(a) {
-			if !s.cov[enumCoverKey(id, o.TF)] && !s.skippedValue(a, o) {
+			if !s.cov[s.enumKey(a, attrKey, o.TF)] && !s.skippedValue(a, o) {
 				lines = append(lines, fmt.Sprintf("  the value %q of %s", o.TF, attrKey))
 			}
 		}
@@ -499,7 +577,7 @@ func (s *accSynth) sweepElements(a *tfAttr, tfPath, key string, mode accMode) (s
 		snapshot, extra := maps.Clone(s.cov), s.extra
 		path := tfPath + "." + strconv.Itoa(n)
 		if a.Kind == "SetNested" {
-			path = tfPath + ".*" // the position of a set element is not known: no element checks
+			path = tfPath + ".*" // the position of a set element is not known: the check finds it by its values
 		}
 		body, c, err := s.attrs(a.Attributes, path, key+"[]", mode, false)
 		if err != nil {
@@ -516,8 +594,12 @@ func (s *accSynth) sweepElements(a *tfAttr, tfPath, key string, mode accMode) (s
 			s.extra++
 		}
 		elements = append(elements, indentLines(objectHCL(body)+","))
-		if a.Kind != "SetNested" {
+		switch {
+		case a.Kind != "SetNested":
 			checks = append(checks, c...)
+		case s.perPath:
+			// A released resource keeps the checks of its committed tests.
+			checks = append(checks, setElementCheck(path, c)...)
 		}
 	}
 	checks = append([]accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(elements))}}, checks...)

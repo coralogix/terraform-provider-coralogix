@@ -14,10 +14,71 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 
 	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failpaths"
+	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failreport"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider"
 )
 
 const resourceAddress = "coralogix_thing.test"
+
+// sensitiveFields are the API names of the fields that the schema marks sensitive or write-only. The recorder
+// redacts them in every request and response that a failure line shows.
+var sensitiveFields = []string{}
+
+// apiFields name the API field of each attribute, by its Terraform path without list positions.
+// ErrorCheck shows the field in the line of a failure.
+var apiFields = map[string]string{
+	"config":                   "Thing.config",
+	"config.http":              "ThingConfig.http",
+	"config.http.endpoint":     "HttpThingConfig.endpoint",
+	"config.queue":             "ThingConfig.queue",
+	"config.queue.topic":       "QueueThingConfig.topic",
+	"create_time":              "Thing.createTime",
+	"description":              "Thing.description",
+	"destinations":             "Thing.destinations",
+	"details":                  "Thing.details",
+	"details.name":             "ThingDetail.name",
+	"details.options":          "ThingDetail.options",
+	"details.scores":           "ThingDetail.scores",
+	"details.starts":           "ThingDetail.starts",
+	"enabled":                  "Thing.enabled",
+	"expire_time":              "Thing.expireTime",
+	"id":                       "Thing.id",
+	"kind":                     "Thing.kind",
+	"label":                    "Thing.label",
+	"labels":                   "Thing.labels",
+	"limit":                    "Thing.limit",
+	"name":                     "Thing.name",
+	"paused":                   "Thing.paused",
+	"priority":                 "Thing.priority",
+	"retries":                  "Thing.retries",
+	"spec":                     "Thing.spec",
+	"spec.items":               "ThingSpec.items",
+	"spec.items.create_time":   "ThingItem.createTime",
+	"spec.items.id":            "ThingItem.id",
+	"spec.items.key":           "ThingItem.key",
+	"spec.items.name":          "ThingItem.name",
+	"spec.items.start_time":    "ThingItem.startTime",
+	"spec.mode":                "ThingSpec.mode",
+	"spec.region":              "ThingSpec.region",
+	"spec.revision":            "ThingSpec.revision",
+	"spec.source":              "ThingSpec.source",
+	"spec.source.origin":       "ThingSource.origin",
+	"spec.targets":             "ThingSpec.targets",
+	"spec.targets.id":          "ThingTarget.id",
+	"spec.targets.name":        "ThingTarget.name",
+	"spec.weight":              "ThingSpec.weight",
+	"status":                   "Thing.status",
+	"status.health":            "ThingStatus.health",
+	"status.items":             "ThingStatus.items",
+	"status.items.create_time": "ThingItem.createTime",
+	"status.items.id":          "ThingItem.id",
+	"status.items.key":         "ThingItem.key",
+	"status.items.name":        "ThingItem.name",
+	"status.items.start_time":  "ThingItem.startTime",
+	"tags":                     "Thing.tags",
+	"update_time":              "Thing.updateTime",
+	"windows":                  "Thing.windows",
+}
 
 // requiredEnv are the variables that the test config reads, besides the API key.
 var requiredEnv = []string{}
@@ -92,6 +153,9 @@ const fullConfig = `resource "coralogix_thing" "test" {
   details = [
     {
       name = "@{run}-name"
+      options = ["@{run}-options"]
+      scores = [1]
+      starts = ["2030-01-01T00:00:00Z"]
     },
   ]
   labels = { key = "@{run}-labels" }
@@ -136,6 +200,9 @@ const updatedConfig = `resource "coralogix_thing" "test" {
   details = [
     {
       name = "@{run}-name-updated"
+      options = ["@{run}-options-updated"]
+      scores = [2]
+      starts = ["2030-01-02T00:00:00Z"]
     },
   ]
   labels = { key = "@{run}-labels-updated" }
@@ -206,6 +273,8 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "priority", resourceAddress, "priority"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "limit", resourceAddress, "limit"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "label", resourceAddress, "label"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "create_time", resourceAddress, "create_time"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "update_time", resourceAddress, "update_time"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
@@ -234,6 +303,8 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "priority", resourceAddress, "priority"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "limit", resourceAddress, "limit"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "label", resourceAddress, "label"),
+		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "create_time", resourceAddress, "create_time"),
+		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "update_time", resourceAddress, "update_time"),
 	)
 }
 
@@ -258,7 +329,13 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "details.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "details.*", map[string]string{
-			"name": render(run, "@{run}-name"),
+			"name":      render(run, "@{run}-name"),
+			"options.#": "1",
+			"options.0": render(run, "@{run}-options"),
+			"scores.#":  "1",
+			"scores.0":  "1",
+			"starts.#":  "1",
+			"starts.0":  "2030-01-01T00:00:00Z",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "labels.key", render(run, "@{run}-labels")),
 		resource.TestCheckResourceAttr(resourceAddress, "expire_time", "2030-01-01T00:00:00Z"),
@@ -269,6 +346,8 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "THING_PRIORITY_LOW"),
 		resource.TestCheckResourceAttr(resourceAddress, "limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttrSet(resourceAddress, "create_time"),
+		resource.TestCheckResourceAttrSet(resourceAddress, "update_time"),
 	)
 }
 
@@ -293,7 +372,13 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "details.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "details.*", map[string]string{
-			"name": render(run, "@{run}-name-updated"),
+			"name":      render(run, "@{run}-name-updated"),
+			"options.#": "1",
+			"options.0": render(run, "@{run}-options-updated"),
+			"scores.#":  "1",
+			"scores.0":  "2",
+			"starts.#":  "1",
+			"starts.0":  "2030-01-02T00:00:00Z",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "labels.key", render(run, "@{run}-labels-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "expire_time", "2030-01-02T00:00:00Z"),
@@ -304,6 +389,8 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "THING_PRIORITY_LOW"),
 		resource.TestCheckResourceAttr(resourceAddress, "limit", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "label", render(run, "@{run}-label-updated")),
+		resource.TestCheckResourceAttrSet(resourceAddress, "create_time"),
+		resource.TestCheckResourceAttrSet(resourceAddress, "update_time"),
 	)
 }
 
@@ -332,40 +419,54 @@ var importStep = resource.TestStep{
 	ImportStateVerify: true,
 }
 
+// importPlanStep imports the resource with an import block, into a config that leaves every optional
+// attribute out, and fails when the plan is not a no-op. The import has no prior state, so the read
+// alone decides each empty value (null, [] or {}): a value that the API returns as [] or {} for an
+// attribute that the config leaves out shows up here as a change.
+var importPlanStep = resource.TestStep{
+	ResourceName:    resourceAddress,
+	ImportState:     true,
+	ImportStateKind: resource.ImportBlockWithID,
+}
+
 // TestAccCoralogixResourceThingGenerated runs one lifecycle per subtest, each on its own resource,
 // so that a failure in one does not hide the others. After every apply, the framework plans again and
 // fails when the plan is not empty.
 func TestAccCoralogixResourceThingGenerated(t *testing.T) {
+	failreport.Install(sensitiveFields...) // records the HTTP calls that ErrorCheck shows in the line of a failure
 	// full-lifecycle sets every attribute, imports, reads the data source, changes the attributes, and imports again.
 	t.Run("full-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				importStep,
 				{Config: config(run, fullConfig+"\n\n"+dataSourceConfig), Check: dataSourceChecks()},
 				{Config: config(run, updatedConfig), Check: updatedChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
-	// minimal-lifecycle creates the resource with only the required attributes, imports it, sets every
-	// attribute, and removes them again.
+	// minimal-lifecycle creates the resource with only the required attributes, imports it (also with
+	// a plan-only import that must show no change), sets every attribute, and removes them again.
 	t.Run("minimal-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
+				importPlanStep,
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
@@ -379,10 +480,11 @@ func TestAccCoralogixResourceThingGenerated(t *testing.T) {
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, variant1Config)},
-			},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
 		})
 	})
 }
@@ -459,6 +561,9 @@ const variant1Config = `resource "coralogix_thing" "test" {
   details = [
     {
       name = "@{run}-name"
+      options = ["@{run}-options"]
+      scores = [1]
+      starts = ["2030-01-01T00:00:00Z"]
     },
   ]
   labels = { key = "@{run}-labels" }
@@ -503,6 +608,9 @@ resource "coralogix_thing" "test_2" {
   details = [
     {
       name = "@{run}-name"
+      options = ["@{run}-options"]
+      scores = [1]
+      starts = ["2030-01-01T00:00:00Z"]
     },
   ]
   labels = { key = "@{run}-labels" }
@@ -514,3 +622,81 @@ resource "coralogix_thing" "test_2" {
   limit = 1
   label = "@{run}-label-2"
 }`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_ADVANCED"),
+		resource.TestCheckResourceAttr(resourceAddress, "config.queue.topic", render(run, "@{run}-topic")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.mode", render(run, "@{run}-mode")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.region", render(run, "@{run}-region")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.items.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.items.0.key", render(run, "@{run}-key")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.items.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.items.0.start_time", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.targets.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.targets.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "destinations.0", "https://a"),
+		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "details.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "details.*", map[string]string{
+			"name":      render(run, "@{run}-name"),
+			"options.#": "1",
+			"options.0": render(run, "@{run}-options"),
+			"scores.#":  "1",
+			"scores.0":  "1",
+			"starts.#":  "1",
+			"starts.0":  "2030-01-01T00:00:00Z",
+		}),
+		resource.TestCheckResourceAttr(resourceAddress, "labels.key", render(run, "@{run}-labels")),
+		resource.TestCheckResourceAttr(resourceAddress, "expire_time", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "windows.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "windows.0", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "paused", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "retries", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "priority", "THING_PRIORITY_HIGH"),
+		resource.TestCheckResourceAttr(resourceAddress, "limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "kind", "THING_KIND_P5_OR_UNSPECIFIED"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "config.http.endpoint", render(run, "@{run}-endpoint-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.mode", render(run, "@{run}-mode-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.region", render(run, "@{run}-region-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.weight", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.items.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.items.0.key", render(run, "@{run}-key")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.items.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.items.0.start_time", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.targets.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "spec.targets.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "destinations.0", "https://a"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "tags.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "details.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress+"_2", "details.*", map[string]string{
+			"name":      render(run, "@{run}-name"),
+			"options.#": "1",
+			"options.0": render(run, "@{run}-options"),
+			"scores.#":  "1",
+			"scores.0":  "1",
+			"starts.#":  "1",
+			"starts.0":  "2030-01-01T00:00:00Z",
+		}),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "labels.key", render(run, "@{run}-labels")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "expire_time", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "windows.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "windows.0", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "paused", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "retries", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "THING_PRIORITY_LOW"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "label", render(run, "@{run}-label-2")),
+	)
+}

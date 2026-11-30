@@ -27,6 +27,9 @@ type convData struct {
 	IDString bool   // a string id must also be non-empty
 	SDKPkg   string // import path of the SDK package
 	SDKName  string // package name
+	// AlwaysExists: the singleton has no Create call, so Create sends the Update call with a mask of
+	// every configured field (createRequest).
+	AlwaysExists bool
 	// The root objects: the Create body and the Update body (expand), and
 	// the resource (flatten).
 	Create, Update, Resource *convObject
@@ -55,6 +58,10 @@ type convData struct {
 	// CreateBody and UpdateBody are the SDK request body types. They are the SDK
 	// types of the roots, unless the body wraps the resource (CreateWrap, UpdateWrap).
 	CreateBody, UpdateBody string
+	// UpdateSliceBody: the Update request is an array of the body items (api batch writes).
+	// The generated call sends []body{*body}. Create hard-codes the same shape under
+	// .Create.Result, so it needs no flag.
+	UpdateSliceBody bool
 	// CreateWrap and UpdateWrap are set when the request body has one field that holds
 	// the resource. The roots are then the resource type, and expand wraps them.
 	CreateWrap, UpdateWrap *bodyWrap
@@ -279,7 +286,15 @@ type carryFold struct {
 	SDK     string   // Go field of the folded arm in the oneOf struct
 	SDKType string   // qualified SDK type of the folded arm
 	Flag    string   // Go field of the flag in the arm model
-	Fields  []string // Go fields of the two arm structs, which are the same
+	FlagTF  string   // Terraform attribute of the flag
+	Fields  []string // Go fields that both arm structs have; the fold copies them
+	// TargetOnly are the shown fields that only the shown arm has. Expand refuses one while the
+	// flag selects the folded arm.
+	TargetOnly []*convField
+	// FoldedOnly are the shown fields that only the folded arm has. The arm model holds them as
+	// carried fields. Expand writes them to the folded struct, and refuses one while the flag
+	// selects the shown arm. Flatten reads them from the folded struct.
+	FoldedOnly []*convField
 }
 
 // defaultArm is an arm that expand sends empty when no arm of its group is set.
@@ -867,8 +882,10 @@ func buildConvWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 	if err != nil {
 		return nil, err
 	}
-	b := &convBuilder{ix: ix, bySchema: map[string]*convObject{}, dists: map[string]*convDistribution{}, file: file, resource: r, sent: sentFields(r, file)}
-	out := &convData{SDKPkg: ix.pkg.Pkg, SDKName: ix.pkg.Name, AcceptUnknown: acceptUnknown(r, file)}
+	b := &convBuilder{ix: ix, bySchema: map[string]*convObject{}, dists: map[string]*convDistribution{}, file: file, resource: r, sent: sentFields(r, file), objectValues: objectValueFields(r, file)}
+	out := &convData{SDKPkg: ix.pkg.Pkg, SDKName: ix.pkg.Name, AcceptUnknown: acceptUnknown(r, file), AlwaysExists: r.AlwaysExists}
+	// A batch write sends the body item of one resource inside the array the API takes.
+	out.UpdateSliceBody = r.Update.BodyItems
 	if err := out.setBodyMask(ix, r); err != nil {
 		return nil, err
 	}
@@ -1034,6 +1051,19 @@ func carryArmPaths(p model.Policy, file *overrides.File, out []string, at string
 			if sibling != carry {
 				out = typeArmPaths(p, file, out, child+"."+terraformName(p, t.Schema, sibling.Name), sibling.Type, seen)
 			}
+		}
+		out = foldedOnlyArmPaths(p, file, out, child, carry, arm, line, seen)
+	}
+	return out
+}
+
+// foldedOnlyArmPaths adds the arm paths inside the fields that only a folded arm has: the attribute
+// of the arm that the fold folds into shows them.
+func foldedOnlyArmPaths(p model.Policy, file *overrides.File, out []string, at string, carry, arm *model.Field, line *overrides.Carry, seen map[*model.Type]bool) []string {
+	for _, name := range foldedArms(line, arm.Name) {
+		from := typeFieldNamed(carry.Type, name)
+		for _, f := range splitFold(arm.Type, from.Type).FoldedOnly {
+			out = typeArmPaths(p, file, out, at+"."+terraformName(p, model.ComponentOf(from.Type), f.Name), f.Type, seen)
 		}
 	}
 	return out
@@ -1318,6 +1348,23 @@ func checkEmptyError(cf *convField) error {
 	return nil
 }
 
+// nestedEmptyReadsNull reports whether a list or set below the root reads an empty response as null.
+// The API does not tell an empty list from a missing one (proto3), and a value that is null in the
+// plan must read back as null, or apply fails with "Provider produced inconsistent result". A list
+// that the configuration sets to [] keeps its form: keepPriorEmpty copies the empty form of the prior
+// value, also inside the elements of a set (priorEmptySet). The rule holds for every resource and every
+// field, so a field that a later API version adds needs no key.
+func (b *convBuilder) nestedEmptyReadsNull(cf *convField, component string) bool {
+	if component == b.resource.Name {
+		return false
+	}
+	switch cf.Conv {
+	case convObjects, convStrings, convScalars, convTimes:
+		return !cf.ReadEmptyAsNull && !cf.ReadNullAsEmpty && !cf.SendEmpty
+	}
+	return false
+}
+
 // checkReadEmptyAs rejects readEmptyAs where the renderer has no such normalization. The flag
 // works for an object that is a pointer, and for a list or set of objects. Elsewhere it would
 // do nothing, and the released normalization that the line states would be missing.
@@ -1332,10 +1379,10 @@ func checkReadEmptyAs(cf *convField) error {
 		return nil
 	}
 	if cf.Conv == convString || (cf.Conv == convObj && !cf.ObjectValue) || cf.Conv == convObjects || cf.Conv == convStrings ||
-		cf.Conv == convKeyedObjects || cf.Conv == convKeyedValues {
+		cf.Conv == convScalars || cf.Conv == convTimes || cf.Conv == convKeyedObjects || cf.Conv == convKeyedValues {
 		return nil
 	}
-	return fmt.Errorf("readEmptyAs: \"null\" is supported for a string, an object, a list or set of strings or objects, and a keyedBy map, not for the %s field %s", cf.Conv, cf.TFName)
+	return fmt.Errorf("readEmptyAs: \"null\" is supported for a string, an object, a list or set of strings, numbers, bools, times or objects, and a keyedBy map, not for the %s field %s", cf.Conv, cf.TFName)
 }
 
 // ValueKind is the Terraform value kind of a string or number field, for example "Int32".
@@ -1360,8 +1407,9 @@ func (f *convField) ValueKind() string {
 // markComputedObjectValue makes a directly nested computed field capable of
 // holding the unknown value that Terraform plans before Create.
 func (b *convBuilder) markComputedObjectValue(cf *convField, f *model.ResourceField, response bool) {
-	// An object of a computed line is optional and computed: every root holds it as a value.
-	line := b.resource.Policy.ComputedLine(b.resource.Name, f.Name)
+	// An object of a computed line is optional and computed: every root holds it as a value. So is
+	// an object that keeps the value of the API: its plan is unknown before Create.
+	line := b.resource.Policy.ComputedLine(b.resource.Name, f.Name) || keepsAPIValue(b.resource, f)
 	if !line && (!response || f.Behavior != model.Computed) {
 		return
 	}
@@ -1400,7 +1448,7 @@ func appendCheckField(fields []*maskField, r *model.Resource, f *model.ResourceF
 		}
 		return fields
 	}
-	return append(fields, &maskField{TFName: terraformName(r.Policy, r.Name, f.Name), ServerDefault: serverDefault(r, f)})
+	return append(fields, &maskField{TFName: terraformName(r.Policy, r.Name, f.Name), ServerDefault: serverDefault(r, f) || keepsAPIValue(r, f)})
 }
 
 // replaceFields sets the Update fields of a full replace. The body has all of
@@ -1470,7 +1518,7 @@ func buildMask(r *model.Resource, out *convData, fixed func(string) bool, omit b
 		if leaf {
 			mf = maskTree(r.Policy, r.Name, f.Name, f.Type.UpdateType())
 		}
-		mf.ServerDefault = serverDefault(r, f)
+		mf.ServerDefault = serverDefault(r, f) || keepsAPIValue(r, f)
 		if err := checkMaskPaths(mf, "", valid); err != nil {
 			return err
 		}
@@ -1560,12 +1608,26 @@ type convBuilder struct {
 	listed       []*convObject // objects that a list holds
 	file         *overrides.File
 	resource     *model.Resource
-	sent         sentSet // component fields that a request sends in some place
+	sent         sentSet        // component fields that a request sends in some place
+	objectValues objectValueSet // object fields that every place of a component holds as a types.Object
 	enumMaps     []*enumMap
 	wraps        []*wrapHelper
 	projections  []*itemProjection
 	keyedObjects []*keyedObject
 	dists        map[string]*convDistribution // by the name of the top-level list
+}
+
+// keepsAPIValue reports whether a field of a singleton that always exists is left out of the
+// configuration with the value that the API already holds: the plan keeps that value (an unknown
+// value from the state), and the request does not send the field. A singleton whose Update is a
+// full replace does not keep it: an omitted field resets.
+func keepsAPIValue(r *model.Resource, f *model.ResourceField) bool {
+	if slices.ContainsFunc(r.Groups, func(g model.OneOfGroup) bool { return slices.Contains(g.Arms, f.Name) }) {
+		// An arm of a top-level oneOf is the choice of the configuration. A kept arm would stay next to
+		// the arm that replaces it, and the request would hold two arms.
+		return false
+	}
+	return r.OmitKeepsValue() && f.Behavior == model.Normal && !hasServerDefault(f) && (f.Create == nil || !f.Create.Required)
 }
 
 // serverDefault reports whether removing the field resets it to a declared server default.
@@ -1964,6 +2026,10 @@ func (b *convBuilder) fieldAt(refPath, component, name string, t *model.Type, co
 			return nil, fmt.Errorf("%s: asBool needs an object without fields", cf.TFName)
 		}
 		cf.Conv, cf.Object = convEmptyBool, nil
+	}
+	// After the conversion is final: a value names line turns a list of numbers into another kind.
+	if b.nestedEmptyReadsNull(cf, component) {
+		cf.ReadEmptyAsNull = true
 	}
 	if err := b.applyReleasedKeys(cf); err != nil {
 		return nil, err
@@ -2691,17 +2757,50 @@ func (b *convBuilder) carryFolds(arm *carryArm, line *overrides.Carry, armName s
 		if from == nil || from.Object == nil {
 			return fmt.Errorf("the folded arm %s is no object", folded)
 		}
-		f := &carryFold{SDK: from.SDK, SDKType: b.qualify(from.Object.SDK), Flag: camelize(fold.Flag)}
-		for _, af := range arm.Object.Fields {
-			if !af.Carried {
-				f.Fields = append(f.Fields, af.SDK)
-			}
+		f := &carryFold{SDK: from.SDK, SDKType: b.qualify(from.Object.SDK), Flag: camelize(fold.Flag), FlagTF: fold.Flag}
+		f.splitFields(arm.Object, from.Object)
+		for _, only := range f.FoldedOnly {
+			addCarried(arm.Object, only)
 		}
 		addCarried(arm.Object, &convField{TFName: fold.Flag, Model: f.Flag, Conv: convBool})
 		arm.Folds = append(arm.Folds, f)
 	}
 	return nil
 }
+
+// splitFields sorts the fields of the shown arm and of the folded arm by the arms that have them,
+// as splitFold does for the schema: the SDK names of the fields tell which are common.
+func (f *carryFold) splitFields(shown, folded *convObject) {
+	for _, af := range shown.Fields {
+		if af.Carried {
+			continue
+		}
+		if foldedField(folded, af.SDK) != nil {
+			f.Fields = append(f.Fields, af.SDK)
+		} else if af.Shown() {
+			f.TargetOnly = append(f.TargetOnly, af)
+		}
+	}
+	for _, ff := range folded.Fields {
+		if !ff.Carried && !slices.ContainsFunc(shown.Fields, func(o *convField) bool { return !o.Carried && o.SDK == ff.SDK }) {
+			f.FoldedOnly = append(f.FoldedOnly, ff)
+		}
+	}
+}
+
+// foldedField returns the field of obj with the SDK name, or nil.
+func foldedField(obj *convObject, sdk string) *convField {
+	for _, f := range obj.Fields {
+		if !f.Carried && f.SDK == sdk {
+			return f
+		}
+	}
+	return nil
+}
+
+// Shown reports whether the user can set the field: it is no fixed value, and the response has it
+// too.
+func (f *convField) Shown() bool { return f.Conv != "fixed" && !f.FlattenOnly && !f.RequestPosition }
 
 // apiNames maps the fields of obj to the API names of the fields of t.
 func apiNames(obj *convObject, t *model.Type) map[*convField]string {
@@ -3243,9 +3342,11 @@ func markPriorFields(d *convData) error {
 	for _, obj := range d.Objects {
 		for _, f := range obj.Fields {
 			if f.Equality == overrides.EqualityCaseInsensitive {
-				// The elements of a list or set of strings keep the spelling of the prior elements.
-				if f.Conv != convStrings || f.Enum || f.Projection != nil || f.EnumMap != nil {
-					return fmt.Errorf("%s.%s: equality caseInsensitive needs a list or set of plain strings", obj.Model, f.TFName)
+				// The elements of a list or set of strings keep the spelling of the prior elements,
+				// and a scalar string keeps the spelling of the prior value, which the API echoes
+				// in another case.
+				if f.Conv != convStrings && f.Conv != convString || f.Enum || f.Projection != nil || f.EnumMap != nil {
+					return fmt.Errorf("%s.%s: equality caseInsensitive needs a string or a list or set of plain strings", obj.Model, f.TFName)
 				}
 				obj.NeedsPrior = true
 			} else if f.Equality != "" {
@@ -3511,7 +3612,12 @@ func (d *convData) UsesEquality(kind ...string) bool {
 func (d *convData) UsesFieldEquality(kind ...string) bool {
 	for _, obj := range d.Objects {
 		for _, f := range obj.Fields {
-			// A caseInsensitive line is a flatten step, with no document comparison or ModifyPlan.
+			// A caseInsensitive line on a list or set is a flatten step, with no document
+			// comparison or ModifyPlan. On a scalar string it keeps the prior spelling through
+			// the same helper, which lives in equality.go.
+			if f.Equality == overrides.EqualityCaseInsensitive && f.Conv == convString && (len(kind) == 0 || slices.Contains(kind, "caseInsensitive")) {
+				return true
+			}
 			if f.Equality != "" && f.Equality != overrides.EqualityCaseInsensitive && (len(kind) == 0 || slices.Contains(kind, f.Equality)) {
 				return true
 			}
@@ -3673,7 +3779,7 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 				return fmt.Errorf("%s: %w", f.Name, err)
 			}
 		}
-		if (f.Behavior == model.Computed || f.Attrs.Computed) && (f.Type.Kind == model.Object || f.Type.Kind == model.OneOf) {
+		if (f.Behavior == model.Computed || f.Attrs.Computed || b.objectValues.has(component, f.Name)) && (f.Type.Kind == model.Object || f.Type.Kind == model.OneOf) {
 			// The model holds a computed object as a types.Object, which can
 			// be unknown while its parent is known.
 			cf.ObjectValue = true

@@ -38,20 +38,28 @@ var formatGenerated = formatSource
 // render returns the generated files of the resource, by file name.
 // renderWith is render for a resource with a behavior-overrides file (nil for a new resource).
 func renderWith(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File) (map[string][]byte, error) {
-	return renderAll(r, refs, pkg, file, nil, nil, "", nil)
+	return renderAll(r, refs, pkg, file, nil, nil, "", nil, nil)
 }
 
 // renderAll is renderWith that also writes the acceptance test, when acc is not nil, and the upgrade
 // attributes file of its upgrade test. prior is that file of the last run, or nil. providerModule
 // is the module path of the provider; the test imports its provider package. deprecated are the API
-// fields that the contract marks deprecated (contractDeprecations): the schema warns about each. For a new resource,
+// fields that the contract marks deprecated (contractDeprecations): the schema warns about each. examples are
+// the examples of the contract (readExamples) that the acceptance test of a new resource uses. For a new resource,
 // it also writes the docs example and import command under exampleKey and importKey.
-func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File, acc *acceptance.File, prior *acceptance.UpgradeAttributes, providerModule string, deprecated map[string]bool) (map[string][]byte, error) {
+func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File, acc *acceptance.File, prior *acceptance.UpgradeAttributes, providerModule string, deprecated map[string]bool, examples map[string]*contractExample) (map[string][]byte, error) {
 	data, err := buildTFResourceWith(r, pkg, file)
 	if err != nil {
 		return nil, err
 	}
 	markDeprecations(data.Attributes, deprecated, file)
+	if file == nil {
+		markExamples(data.Attributes, examples)
+	} else if prior != nil && acc != nil && prior.From == acc.UpgradeFrom {
+		// A released resource keeps its tests. Only an attribute that the release lacks takes its example.
+		markNewExamples(data.Attributes, examples, prior, file)
+	}
+	markIaC(data.Attributes, findIaCHints(r), file)
 	if data.Conv, err = buildConvWith(r, refs, file); err != nil {
 		return nil, err
 	}
@@ -90,16 +98,19 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 
 // planEquality decides whether the package has equality.go, and whether its ModifyPlan applies.
 func planEquality(data *tfResource, files map[string]string) error {
-	data.EqualityFile = data.Conv.UsesEquality() || len(data.EnumAliases) != 0
-	data.EqualityPlan = data.Conv.UsesFieldEquality() || len(data.EnumAliases) != 0
+	data.EqualityFile = data.Conv.UsesEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState
+	data.EqualityPlan = data.Conv.UsesFieldEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState
 	if !data.EqualityFile {
 		return nil
 	}
-	if data.EqualityPlan && data.HasServerDefaults {
-		// ModifyPlan keeps the state in place of every unknown that the configuration does
-		// not set. A server default plans unknown on purpose, and would be lost.
-		return fmt.Errorf("equality or an enum alias and a server default in one resource are not supported; in existing mode, a default line in %s replaces the server default", overrides.FileName)
+	// An implicit zero default of a set item is read back as the zero value, so the step keeps the state
+	// for it as for any computed value. A declared default is refused: see the test of this refusal.
+	if data.PlanKeepsState && data.SetServerDefaults && data.DeclaredSetDefault() {
+		return fmt.Errorf("keepUnsetComputedState and the server default of an attribute inside a set of objects in one resource are not supported")
 	}
+	// ModifyPlan keeps the state in place of every unknown that the configuration does not set. A
+	// server default plans unknown on purpose, so onlyUnsetUnknowns skips the attributes with a
+	// server default (resetsToDefault) and the change that resets them stays.
 	files["equality.go"] = "equality.go.tmpl"
 	return nil
 }

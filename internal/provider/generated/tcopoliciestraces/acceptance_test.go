@@ -16,10 +16,48 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failpaths"
+	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failreport"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider"
 )
 
 const resourceAddress = "coralogix_tco_policies_traces.test"
+
+// sensitiveFields are the API names of the fields that the schema marks sensitive or write-only. The recorder
+// redacts them in every request and response that a failure line shows.
+var sensitiveFields = []string{}
+
+// apiFields name the API field of each attribute, by its Terraform path without list positions.
+// ErrorCheck shows the field in the line of a failure.
+var apiFields = map[string]string{
+	"policies":                                           "GetCompanyPoliciesResponse.policies",
+	"policies.actions":                                   "Policy.actionRule",
+	"policies.actions.names":                             "quota.v1.Rule.name",
+	"policies.actions.rule_type":                         "quota.v1.Rule.ruleTypeId",
+	"policies.applications":                              "Policy.applicationRule",
+	"policies.applications.names":                        "quota.v1.Rule.name",
+	"policies.applications.rule_type":                    "quota.v1.Rule.ruleTypeId",
+	"policies.archive_retention_id":                      "Policy.archiveRetention",
+	"policies.description":                               "Policy.description",
+	"policies.dpxl_expression":                           "Policy.dpxlExpression",
+	"policies.enabled":                                   "Policy.enabled",
+	"policies.id":                                        "Policy.id",
+	"policies.name":                                      "Policy.name",
+	"policies.order":                                     "Policy.order",
+	"policies.priority":                                  "Policy.priority",
+	"policies.quota_based_priority_override":             "Policy.priorityOverride",
+	"policies.quota_based_priority_override.usage_tiers": "QuotaBased.usageTiers",
+	"policies.quota_based_priority_override.usage_tiers.daily_quota_percentage": "UsageTier.dailyQuotaPercentage",
+	"policies.quota_based_priority_override.usage_tiers.priority":               "UsageTier.priority",
+	"policies.services":             "Policy.serviceRule",
+	"policies.services.names":       "quota.v1.Rule.name",
+	"policies.services.rule_type":   "quota.v1.Rule.ruleTypeId",
+	"policies.subsystems":           "Policy.subsystemRule",
+	"policies.subsystems.names":     "quota.v1.Rule.name",
+	"policies.subsystems.rule_type": "quota.v1.Rule.ruleTypeId",
+	"policies.tags":                 "Policy.tagRules",
+	"policies.tags.names":           "TagRule.tagValue",
+	"policies.tags.rule_type":       "TagRule.ruleTypeId",
+}
 
 // requiredEnv are the variables that the test config reads, besides the API key.
 var requiredEnv = []string{}
@@ -239,40 +277,54 @@ var importStep = resource.TestStep{
 	ImportStateVerify: true,
 }
 
+// importPlanStep imports the resource with an import block, into a config that leaves every optional
+// attribute out, and fails when the plan is not a no-op. The import has no prior state, so the read
+// alone decides each empty value (null, [] or {}): a value that the API returns as [] or {} for an
+// attribute that the config leaves out shows up here as a change.
+var importPlanStep = resource.TestStep{
+	ResourceName:    resourceAddress,
+	ImportState:     true,
+	ImportStateKind: resource.ImportBlockWithID,
+}
+
 // TestAccCoralogixResourceTcoPoliciesTracesGenerated runs one lifecycle per subtest, each on its own resource,
 // so that a failure in one does not hide the others. After every apply, the framework plans again and
 // fails when the plan is not empty.
 func TestAccCoralogixResourceTcoPoliciesTracesGenerated(t *testing.T) {
+	failreport.Install(sensitiveFields...) // records the HTTP calls that ErrorCheck shows in the line of a failure
 	// full-lifecycle sets every attribute, imports, reads the data source, changes the attributes, and imports again.
 	t.Run("full-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				importStep,
 				{Config: config(run, fullConfig+"\n\n"+dataSourceConfig), Check: dataSourceChecks()},
 				{Config: config(run, updatedConfig), Check: updatedChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
-	// minimal-lifecycle creates the resource with only the required attributes, imports it, sets every
-	// attribute, and removes them again.
+	// minimal-lifecycle creates the resource with only the required attributes, imports it (also with
+	// a plan-only import that must show no change), sets every attribute, and removes them again.
 	t.Run("minimal-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
+				importPlanStep,
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
@@ -286,10 +338,11 @@ func TestAccCoralogixResourceTcoPoliciesTracesGenerated(t *testing.T) {
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, variant1Config)},
-			},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
 		})
 	})
 }
@@ -460,3 +513,20 @@ const variant1Config = `resource "coralogix_tco_policies_traces" "test" {
     },
   ]
 }`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "policies.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.applications.rule_type", "is"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority", "high"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.actions.rule_type", "is_not"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.services.rule_type", "starts_with"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.subsystems.rule_type", "includes"),
+	)
+}

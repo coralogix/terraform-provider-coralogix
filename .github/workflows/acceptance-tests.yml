@@ -40,6 +40,10 @@ env:
   GENERATED_UPGRADE_ACC_PATTERN: &generated_upgrade_acc_pattern 'GeneratedUpgrade$'
   # These tests mutate the singleton IP access setting. Keep them in one serial shard.
   IP_ACCESS_ACC_PATTERN: &ip_access_acc_pattern '^Test(AccCoralogixDataSourceIpAccess|IpAccessResource|IpAccessGeneratedLiveAcceptance|AccCoralogixResourceIpAccessGenerated)$'
+  # The settings test switches Product Analytics on and off for the whole team, and the funnel,
+  # pathway and heatmap tests need it on. The product-analytics shard runs them one package at a
+  # time. The settings test ends with the switch on, so enable it once before the first run.
+  PRODUCT_ANALYTICS_ACC_PATTERN: &product_analytics_acc_pattern '^TestAccCoralogixResource(ProductAnalyticsSettings|SavedFunnel|SavedPathway|SavedHeatmap)Generated$'
   # The archive logs target, the metrics archive, and the retention tags are one per company each,
   # so their tests must not run at the same time. The archive-logs shard runs all of them
   # (handwritten, generated, and generated upgrade) with -p 1; every other job skips them.
@@ -85,7 +89,8 @@ env:
   # API is slow to make a dashboard, so the test has a subtest for each step of the sweep, and each
   # step runs in a job of its own, so that a job takes about 5 minutes. The generator splits the steps
   # (stepCopies in the acceptance file of the dashboard). The catch-all job skips the parent test. The
-  # last shard takes any step after the ninth: the coverage check fails when a step runs nowhere.
+  # Step 8 runs in its own shard. The last shard takes step 9 and any later step.
+  # The coverage check fails when a step runs nowhere.
   DASHBOARD_SHARD_GENERATED: &dashboard_shard_generated '^TestAccCoralogixResourceDashboardGenerated$'
   DASHBOARD_SHARD_GENERATED_LIFECYCLE: &dashboard_shard_generated_lifecycle '^TestAccCoralogixResourceDashboardGenerated$/^(full|minimal)-lifecycle$'
   DASHBOARD_SHARD_GENERATED_STEP_1: &dashboard_shard_generated_step_1 '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-1$'
@@ -95,7 +100,8 @@ env:
   DASHBOARD_SHARD_GENERATED_STEP_5: &dashboard_shard_generated_step_5 '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-5$'
   DASHBOARD_SHARD_GENERATED_STEP_6: &dashboard_shard_generated_step_6 '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-6$'
   DASHBOARD_SHARD_GENERATED_STEP_7: &dashboard_shard_generated_step_7 '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-7$'
-  DASHBOARD_SHARD_GENERATED_STEP_MORE: &dashboard_shard_generated_step_more '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-([89]|[1-9][0-9]+)$'
+  DASHBOARD_SHARD_GENERATED_STEP_8: &dashboard_shard_generated_step_8 '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-8$'
+  DASHBOARD_SHARD_GENERATED_STEP_MORE: &dashboard_shard_generated_step_more '^TestAccCoralogixResourceDashboardGenerated$/^values-and-choices-(9|[1-9][0-9]+)$'
   # Together these two match what the old alerts-and-integrations shard matched. A test that
   # matches both, such as TestAccCoralogixAlertWebhooksNotifyOnMandatory, is an alert test: the
   # notification-center shard skips the alerts pattern.
@@ -110,7 +116,7 @@ env:
   # in the catch-all. IP access has its own serial provider-migration shard.
   NON_DASHBOARD_SHARD_USER_GROUP_MEMBERSHIP: &non_dashboard_shard_user_group_membership '^TestAccCoralogixResourceUserGroupMembership$'
   NON_DASHBOARD_SHARD_USER_DATA_SOURCE: &non_dashboard_shard_user_data_source '^TestAccCoralogixDataSourceUser'
-  NON_DASHBOARD_SHARD_USER_RESOURCE: &non_dashboard_shard_user_resource '^TestAccCoralogixResourceUser(|CreateInactive|KeepsLoginModes|BackwardsCompatibility|OutOfBandDeactivation|DestroyWhenAlreadyInactive)$'
+  NON_DASHBOARD_SHARD_USER_RESOURCE: &non_dashboard_shard_user_resource '^TestAccCoralogixResourceUser(|CreateInactive|KeepsLoginModes|BackwardsCompatibility|OutOfBandDeactivation|DestroyWhenAlreadyInactive|LoginModesReversedAndCleared)$'
   NON_DASHBOARD_SHARD_ACCESS_CONTROL: &non_dashboard_shard_access_control '^Test(AccCoralogix(Resource|DataSource)(CustomRole|ApiKey|Group|Scope)|ApiKeyResource|CustomRole)'
   NON_DASHBOARD_SHARD_SLO_AI_VIEWS_AND_RECORDING_RULES: &non_dashboard_shard_slo_ai_views_and_recording_rules '^TestAccCoralogix((Resource|DataSource)(SLOV2|AI|AiEvaluation|AiCustomEvaluation|ViewFolder)|(DataSource)?RecordingRules)'
 
@@ -305,6 +311,9 @@ jobs:
           # The generated ai_evaluation test uses the last of the 20 AI applications of the prepared team.
           AI_EVALUATION_APPLICATION: ${{ secrets.CI_PREP_AI_APPLICATION_PREFIX }}-20
           AI_EVALUATION_SUBSYSTEM: ci-acceptance
+          # The CI team has analytics (DataPrime) alerts: the ungated analytics tests create them. This
+          # runs the gated ones in the alerts shard, the only shard that selects them.
+          CORALOGIX_ALERTS_DATAPRIME_ENABLED: ${{ matrix.shard == 'alerts-and-scheduler' && 'true' || '' }}
           RUN_PATTERN: ${{ matrix.pattern }}
           ACC_SKIP_PATTERN: ${{ matrix.skip }}
         run: &non_dashboard_shard_run |
@@ -389,7 +398,7 @@ jobs:
             "$NON_DASHBOARD_SHARD_ACCESS_CONTROL"
             "$NON_DASHBOARD_SHARD_SLO_AI_VIEWS_AND_RECORDING_RULES"
           )
-          skip_pattern="$DASHBOARD_ACC_PATTERN|$EVENTS2METRIC_MIGRATION_ACC_PATTERN|$USER_MIGRATION_ACC_PATTERN|$ARCHIVE_LOGS_ACC_PATTERN|$QUOTA_ACC_PATTERN|$RULE_GROUPS_ACC_PATTERN|$TCO_ACC_PATTERN|$TEAM_ACC_PATTERN|$IP_ACCESS_ACC_PATTERN"
+          skip_pattern="$DASHBOARD_ACC_PATTERN|$EVENTS2METRIC_MIGRATION_ACC_PATTERN|$USER_MIGRATION_ACC_PATTERN|$ARCHIVE_LOGS_ACC_PATTERN|$QUOTA_ACC_PATTERN|$RULE_GROUPS_ACC_PATTERN|$TCO_ACC_PATTERN|$TEAM_ACC_PATTERN|$IP_ACCESS_ACC_PATTERN|$PRODUCT_ANALYTICS_ACC_PATTERN"
           for pattern in "${shard_patterns[@]}"; do
             skip_pattern+="|($pattern)"
           done
@@ -479,6 +488,8 @@ jobs:
             pattern: *dashboard_shard_generated_step_6
           - shard: generated-step-7
             pattern: *dashboard_shard_generated_step_7
+          - shard: generated-step-8
+            pattern: *dashboard_shard_generated_step_8
           - shard: generated-step-more
             pattern: *dashboard_shard_generated_step_more
     runs-on: ubuntu-latest
@@ -650,6 +661,9 @@ jobs:
           - shard: ip-access
             pattern: *ip_access_acc_pattern
             procs: 1
+          - shard: product-analytics
+            pattern: *product_analytics_acc_pattern
+            procs: 1
           - shard: generated-upgrade
             pattern: *generated_upgrade_acc_pattern
             skip: *generated_upgrade_skip_pattern
@@ -729,6 +743,7 @@ jobs:
           AWS_TEST_ROLE: ${{ secrets.AWS_TEST_ROLE }}
           ARCHIVE_LOGS_BUCKET: ${{ secrets.ARCHIVE_LOGS_BUCKET }}
           ARCHIVE_METRICS_BUCKET: ${{ secrets.ARCHIVE_METRICS_BUCKET }}
+          TCO_ARCHIVE_RETENTION_ID: ${{ secrets.TCO_ARCHIVE_RETENTION_ID }}
           SLACK_INTEGRATION_CHANNEL: ${{ secrets.SLACK_INTEGRATION_CHANNEL }}
           SLACK_INTEGRATION_CHANNEL_UPDATED: ${{ secrets.SLACK_INTEGRATION_CHANNEL_UPDATED }}
           IP_ACCESS_GENERATED_LIVE_ALLOW_MUTATION: ${{ matrix.shard == 'ip-access' && 'I_UNDERSTAND_THIS_USES_A_DISPOSABLE_TEAM' || '' }}

@@ -16,10 +16,115 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failpaths"
+	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failreport"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider"
 )
 
 const resourceAddress = "coralogix_parsing_rules.test"
+
+// sensitiveFields are the API names of the fields that the schema marks sensitive or write-only. The recorder
+// redacts them in every request and response that a failure line shows.
+var sensitiveFields = []string{}
+
+// apiFields name the API field of each attribute, by its Terraform path without list positions.
+// ErrorCheck shows the field in the line of a failure.
+var apiFields = map[string]string{
+	"active":                                 "RuleGroup.enabled",
+	"applications":                           "RuleMatcher.applicationName",
+	"creator":                                "RuleGroup.creator",
+	"description":                            "RuleGroup.description",
+	"hidden":                                 "RuleGroup.hidden",
+	"id":                                     "RuleGroup.id",
+	"name":                                   "RuleGroup.name",
+	"order":                                  "RuleGroup.order",
+	"rule_subgroups":                         "RuleGroup.ruleSubgroups",
+	"rule_subgroups.active":                  "RuleSubgroup.enabled",
+	"rule_subgroups.id":                      "RuleSubgroup.id",
+	"rule_subgroups.order":                   "RuleSubgroup.order",
+	"rule_subgroups.rules":                   "RuleSubgroup.rules",
+	"rule_subgroups.rules.block":             "RuleParameters.blockParameters",
+	"rule_subgroups.rules.block.active":      "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.block.description": "rules.v1.Rule.description",
+	"rule_subgroups.rules.block.id":          "rules.v1.Rule.id",
+	"rule_subgroups.rules.block.keep_blocked_logs":                 "BlockParameters.keepBlockedLogs",
+	"rule_subgroups.rules.block.name":                              "rules.v1.Rule.name",
+	"rule_subgroups.rules.block.order":                             "rules.v1.Rule.order",
+	"rule_subgroups.rules.block.regular_expression":                "BlockParameters.rule",
+	"rule_subgroups.rules.block.source_field":                      "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.extract":                                 "RuleParameters.extractParameters",
+	"rule_subgroups.rules.extract.active":                          "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.extract.description":                     "rules.v1.Rule.description",
+	"rule_subgroups.rules.extract.id":                              "rules.v1.Rule.id",
+	"rule_subgroups.rules.extract.name":                            "rules.v1.Rule.name",
+	"rule_subgroups.rules.extract.order":                           "rules.v1.Rule.order",
+	"rule_subgroups.rules.extract.regular_expression":              "ExtractParameters.rule",
+	"rule_subgroups.rules.extract.source_field":                    "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.extract_timestamp":                       "RuleParameters.extractTimestampParameters",
+	"rule_subgroups.rules.extract_timestamp.active":                "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.extract_timestamp.description":           "rules.v1.Rule.description",
+	"rule_subgroups.rules.extract_timestamp.field_format_standard": "ExtractTimestampParameters.standard",
+	"rule_subgroups.rules.extract_timestamp.id":                    "rules.v1.Rule.id",
+	"rule_subgroups.rules.extract_timestamp.name":                  "rules.v1.Rule.name",
+	"rule_subgroups.rules.extract_timestamp.order":                 "rules.v1.Rule.order",
+	"rule_subgroups.rules.extract_timestamp.source_field":          "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.extract_timestamp.time_format":           "ExtractTimestampParameters.format",
+	"rule_subgroups.rules.json_extract":                            "RuleParameters.jsonExtractParameters",
+	"rule_subgroups.rules.json_extract.active":                     "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.json_extract.description":                "rules.v1.Rule.description",
+	"rule_subgroups.rules.json_extract.destination_field":          "JsonExtractParameters.destinationFieldType",
+	"rule_subgroups.rules.json_extract.destination_field_text":     "JsonExtractParameters.destinationFieldText",
+	"rule_subgroups.rules.json_extract.id":                         "rules.v1.Rule.id",
+	"rule_subgroups.rules.json_extract.json_key":                   "JsonExtractParameters.rule",
+	"rule_subgroups.rules.json_extract.name":                       "rules.v1.Rule.name",
+	"rule_subgroups.rules.json_extract.order":                      "rules.v1.Rule.order",
+	"rule_subgroups.rules.json_stringify":                          "RuleParameters.jsonStringifyParameters",
+	"rule_subgroups.rules.json_stringify.active":                   "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.json_stringify.description":              "rules.v1.Rule.description",
+	"rule_subgroups.rules.json_stringify.destination_field":        "JsonStringifyParameters.destinationField",
+	"rule_subgroups.rules.json_stringify.id":                       "rules.v1.Rule.id",
+	"rule_subgroups.rules.json_stringify.keep_source_field":        "JsonStringifyParameters.deleteSource",
+	"rule_subgroups.rules.json_stringify.name":                     "rules.v1.Rule.name",
+	"rule_subgroups.rules.json_stringify.order":                    "rules.v1.Rule.order",
+	"rule_subgroups.rules.json_stringify.source_field":             "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.parse":                                   "RuleParameters.parseParameters",
+	"rule_subgroups.rules.parse.active":                            "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.parse.description":                       "rules.v1.Rule.description",
+	"rule_subgroups.rules.parse.destination_field":                 "ParseParameters.destinationField",
+	"rule_subgroups.rules.parse.id":                                "rules.v1.Rule.id",
+	"rule_subgroups.rules.parse.name":                              "rules.v1.Rule.name",
+	"rule_subgroups.rules.parse.order":                             "rules.v1.Rule.order",
+	"rule_subgroups.rules.parse.regular_expression":                "ParseParameters.rule",
+	"rule_subgroups.rules.parse.source_field":                      "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.parse_json_field":                        "RuleParameters.jsonParseParameters",
+	"rule_subgroups.rules.parse_json_field.active":                 "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.parse_json_field.description":            "rules.v1.Rule.description",
+	"rule_subgroups.rules.parse_json_field.destination_field":      "JsonParseParameters.destinationField",
+	"rule_subgroups.rules.parse_json_field.id":                     "rules.v1.Rule.id",
+	"rule_subgroups.rules.parse_json_field.keep_destination_field": "JsonParseParameters.overrideDest",
+	"rule_subgroups.rules.parse_json_field.keep_source_field":      "JsonParseParameters.deleteSource",
+	"rule_subgroups.rules.parse_json_field.name":                   "rules.v1.Rule.name",
+	"rule_subgroups.rules.parse_json_field.order":                  "rules.v1.Rule.order",
+	"rule_subgroups.rules.parse_json_field.source_field":           "rules.v1.Rule.sourceField",
+	"rule_subgroups.rules.remove_fields":                           "RuleParameters.removeFieldsParameters",
+	"rule_subgroups.rules.remove_fields.active":                    "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.remove_fields.description":               "rules.v1.Rule.description",
+	"rule_subgroups.rules.remove_fields.excluded_fields":           "RemoveFieldsParameters.fields",
+	"rule_subgroups.rules.remove_fields.id":                        "rules.v1.Rule.id",
+	"rule_subgroups.rules.remove_fields.name":                      "rules.v1.Rule.name",
+	"rule_subgroups.rules.remove_fields.order":                     "rules.v1.Rule.order",
+	"rule_subgroups.rules.replace":                                 "RuleParameters.replaceParameters",
+	"rule_subgroups.rules.replace.active":                          "rules.v1.Rule.enabled",
+	"rule_subgroups.rules.replace.description":                     "rules.v1.Rule.description",
+	"rule_subgroups.rules.replace.destination_field":               "ReplaceParameters.destinationField",
+	"rule_subgroups.rules.replace.id":                              "rules.v1.Rule.id",
+	"rule_subgroups.rules.replace.name":                            "rules.v1.Rule.name",
+	"rule_subgroups.rules.replace.order":                           "rules.v1.Rule.order",
+	"rule_subgroups.rules.replace.regular_expression":              "ReplaceParameters.rule",
+	"rule_subgroups.rules.replace.replacement_string":              "ReplaceParameters.replaceNewVal",
+	"rule_subgroups.rules.replace.source_field":                    "rules.v1.Rule.sourceField",
+	"severities": "RuleMatcher.severity",
+	"subsystems": "RuleMatcher.subsystemName",
+}
 
 // requiredEnv are the variables that the test config reads, besides the API key.
 var requiredEnv = []string{}
@@ -296,40 +401,54 @@ var importStep = resource.TestStep{
 	ImportStateVerify: true,
 }
 
+// importPlanStep imports the resource with an import block, into a config that leaves every optional
+// attribute out, and fails when the plan is not a no-op. The import has no prior state, so the read
+// alone decides each empty value (null, [] or {}): a value that the API returns as [] or {} for an
+// attribute that the config leaves out shows up here as a change.
+var importPlanStep = resource.TestStep{
+	ResourceName:    resourceAddress,
+	ImportState:     true,
+	ImportStateKind: resource.ImportBlockWithID,
+}
+
 // TestAccCoralogixResourceParsingRulesGenerated runs one lifecycle per subtest, each on its own resource,
 // so that a failure in one does not hide the others. After every apply, the framework plans again and
 // fails when the plan is not empty.
 func TestAccCoralogixResourceParsingRulesGenerated(t *testing.T) {
+	failreport.Install(sensitiveFields...) // records the HTTP calls that ErrorCheck shows in the line of a failure
 	// full-lifecycle sets every attribute, imports, reads the data source, changes the attributes, and imports again.
 	t.Run("full-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				importStep,
 				{Config: config(run, fullConfig+"\n\n"+dataSourceConfig), Check: dataSourceChecks()},
 				{Config: config(run, updatedConfig), Check: updatedChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
-	// minimal-lifecycle creates the resource with only the required attributes, imports it, sets every
-	// attribute, and removes them again.
+	// minimal-lifecycle creates the resource with only the required attributes, imports it (also with
+	// a plan-only import that must show no change), sets every attribute, and removes them again.
 	t.Run("minimal-lifecycle", func(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
+				importPlanStep,
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
-			},
+			}),
 		})
 	})
 
@@ -343,10 +462,11 @@ func TestAccCoralogixResourceParsingRulesGenerated(t *testing.T) {
 		resource.Test(t, resource.TestCase{
 			PreCheck:                 func() { preCheck(t) },
 			ProtoV6ProviderFactories: providerFactories,
-			Steps: []resource.TestStep{
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, variant1Config)},
-			},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
 		})
 	})
 }
@@ -745,3 +865,168 @@ resource "coralogix_parsing_rules" "test_4" {
     },
   ]
 }`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "creator", render(run, "@{run}-creator")),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "hidden", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.#", "12"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.time_format", render(run, "@{run}-time_format")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.field_format_standard", "javaSDF"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.name", render(run, "@{run}-name-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.destination_field", "class"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.json_key", render(run, "@{run}-json_key-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.2.extract.description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.2.extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.2.extract.name", render(run, "@{run}-name-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.2.extract.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.2.extract.regular_expression", render(run, "@{run}-regular_expression-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.name", render(run, "@{run}-name-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.keep_source_field", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.destination_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.3.parse_json_field.keep_destination_field", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.name", render(run, "@{run}-name-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.keep_source_field", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.4.json_stringify.destination_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.name", render(run, "@{run}-name-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.destination_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.5.parse.regular_expression", render(run, "@{run}-regular_expression-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.6.remove_fields.description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.6.remove_fields.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.6.remove_fields.name", render(run, "@{run}-name-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.6.remove_fields.excluded_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.6.remove_fields.excluded_fields.0", render(run, "@{run}-excluded_fields")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.name", render(run, "@{run}-name-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.destination_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.replacement_string", render(run, "@{run}-replacement_string-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.7.replace.regular_expression", render(run, "@{run}-regular_expression-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.name", render(run, "@{run}-name-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.time_format", render(run, "@{run}-time_format-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.field_format_standard", "golang"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.name", render(run, "@{run}-name-10")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.time_format", render(run, "@{run}-time_format-10")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.field_format_standard", "secondTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.description", render(run, "@{run}-description-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.name", render(run, "@{run}-name-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.time_format", render(run, "@{run}-time_format-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.field_format_standard", "milliTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.description", render(run, "@{run}-description-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.name", render(run, "@{run}-name-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.time_format", render(run, "@{run}-time_format-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.field_format_standard", "microTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.#", "4"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.time_format", render(run, "@{run}-time_format")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.field_format_standard", "nanoTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.name", render(run, "@{run}-name-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.destination_field", "method"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.json_key", render(run, "@{run}-json_key-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.2.json_extract.description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.2.json_extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.2.json_extract.name", render(run, "@{run}-name-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.2.json_extract.destination_field", "threadID"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.2.json_extract.json_key", render(run, "@{run}-json_key-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.name", render(run, "@{run}-name-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.destination_field", "severity"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.json_key", render(run, "@{run}-json_key-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "creator", render(run, "@{run}-creator-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "hidden", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.keep_blocked_logs", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.regular_expression", render(run, "@{run}-regular_expression")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "rule_subgroups.0.rules.0.block.block_all_matching_blocks", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "creator", render(run, "@{run}-creator-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "hidden", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.keep_blocked_logs", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.regular_expression", render(run, "@{run}-regular_expression")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "rule_subgroups.0.rules.0.block.block_all_matching_blocks", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "creator", render(run, "@{run}-creator-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "hidden", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-name-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.keep_blocked_logs", "false"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.regular_expression", render(run, "@{run}-regular_expression")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.block_all_matching_blocks", "true"),
+	)
+}
