@@ -58,3 +58,38 @@ func TestUntestedArmsOfAGroupWithARequiredArm(t *testing.T) {
 		t.Fatalf("arms of a group with a required arm are reported untested: %v", left)
 	}
 }
+
+// Only a required arm excuses the other arms of its group. When no arm is required, the config takes
+// one optional arm, and the arms that it leaves out stay reported until a step sets them.
+func TestOnlyARequiredArmExcusesTheOthers(t *testing.T) {
+	const group = "a,b,c"
+	arms := func(requiredArm string) []*tfAttr {
+		var attrs []*tfAttr
+		for _, name := range []string{"a", "b", "c"} {
+			attrs = append(attrs, &tfAttr{Name: name, Kind: "SingleNested", Optional: name != requiredArm, Required: name == requiredArm, OneOfGroup: group,
+				Attributes: []*tfAttr{{Name: "x", Kind: "String", Optional: true}}})
+		}
+		return attrs
+	}
+	excusedArms := func(requiredArm string) []string {
+		s := testSynth(t, "")
+		s.excused = map[string]bool{}
+		s.setPaths = map[string]bool{}
+		if _, _, err := s.attrs(arms(requiredArm), "", "", accFull, true); err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, name := range []string{"a", "b", "c"} {
+			if s.excused[name] {
+				got = append(got, name)
+			}
+		}
+		return got
+	}
+	if got := excusedArms(""); len(got) != 0 {
+		t.Fatalf("with no required arm, the arms %v are excused", got)
+	}
+	if got := excusedArms("a"); len(got) != 2 || got[0] != "b" || got[1] != "c" {
+		t.Fatalf("with a required arm a, the excused arms are %v, want b and c", got)
+	}
+}
