@@ -12,6 +12,7 @@ import (
 
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -140,6 +141,17 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 		return nil, err
 	}
 	fieldGroups, enums := probeTargets(validated.resource)
+	var inlined *overrides.Inlined
+	if validated.overrides != nil {
+		inlined = validated.overrides.Inlined
+	}
+	armGroups := probeArmTargets(fieldGroups, probeInlinedTargets(validated.resource, inlined))
+	extras := &probeExtras{armEnums: probeArmEnums(validated.resource, validated.overrides)}
+	if slices.Contains(changes, ProbeOneOfArm) {
+		if _, _, _, err := probeOneOfCoverage(os.Stderr, data, validated, armGroups, extras); err != nil {
+			return nil, err
+		}
+	}
 
 	dir, err := os.MkdirTemp("", "tfgen-probe-")
 	if err != nil {
@@ -156,7 +168,7 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 	tryChange := func(change string, groups [][]string) error {
 		slots <- struct{}{}
 		defer func() { <-slots }()
-		mutated, err := probeMutate(data, change, groups)
+		mutated, err := probeMutateWith(data, change, groups, extras)
 		if err != nil {
 			return err
 		}
@@ -179,6 +191,9 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 		groups := fieldGroups
 		if change == ProbeEnumValue {
 			groups = enums
+		}
+		if change == ProbeOneOfArm {
+			groups = armGroups
 		}
 		if change == ProbeRequestID {
 			groups = probeRequestIDTargets(validated.resource)
@@ -332,6 +347,12 @@ func (c *probeCollector) walk(t *model.Type) {
 // probeMutate returns the contract with the change applied to each group. A component that has no
 // properties mapping (a message that is only an allOf) or no enum list is left as it is.
 func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) {
+	return probeMutateWith(data, change, groups, nil)
+}
+
+// probeMutateWith is probeMutate with the extras of the oneof-arm change: the enum values that a
+// requestValueBy line needs for the new arm. No extras (nil) is probeMutate.
+func probeMutateWith(data []byte, change string, groups [][]string, extras *probeExtras) ([]byte, error) {
 	var root yaml.Node
 	if err := yaml.Unmarshal(data, &root); err != nil {
 		return nil, fmt.Errorf("parse the contract: %w", err)
@@ -351,6 +372,7 @@ func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) 
 		return yaml.Marshal(&root)
 	}
 	for index, group := range groups {
+		armEdited := false
 		for _, name := range group {
 			component := mapValue(schemas, name)
 			switch change {
@@ -359,7 +381,11 @@ func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) 
 			case ProbeObjectField:
 				probeAddObjectField(schemas, component, index)
 			case ProbeOneOfArm:
-				probeAddOneOfArm(schemas, component, index)
+				extras.markFound(name, component != nil)
+				if probeAddOneOfArm(schemas, component, index) {
+					armEdited = true
+					extras.markEdited(name)
+				}
 			case ProbeDefaultField:
 				probeAddFields(component, index, map[string]string{
 					"zzProbeDefaultBool":   "{type: boolean, default: true, x-coralogix-presence: true}",
@@ -377,6 +403,9 @@ func probeMutate(data []byte, change string, groups [][]string) ([]byte, error) 
 			default:
 				probeAddField(component, change, fmt.Sprintf("zzProbe%d", index))
 			}
+		}
+		if armEdited {
+			extras.addArmValues(schemas, group, index)
 		}
 	}
 	clearFlowStyle(&root)
@@ -503,13 +532,13 @@ func probeAddObjectField(schemas, component *yaml.Node, index int) {
 
 // probeAddOneOfArm adds an arm to the oneOf of the message. The oneOf is a list of arms that each
 // require one property, and, when the oneOf is optional, a last entry that allows none of them. A
-// message without such a list is left as it is.
-func probeAddOneOfArm(schemas, component *yaml.Node, index int) {
+// message without such a list is left as it is. It reports whether it added the arm.
+func probeAddOneOfArm(schemas, component *yaml.Node, index int) bool {
 	properties, oneOf := mapValue(component, "properties"), mapValue(component, "oneOf")
 	if properties == nil || properties.Kind != yaml.MappingNode || oneOf == nil || oneOf.Kind != yaml.SequenceNode {
-		return
+		return false
 	}
-	name := fmt.Sprintf("zzProbeArm%d", index)
+	name := armName(index)
 	arm := func() *yaml.Node { return probeNode(fmt.Sprintf("{required: [%s], type: object}", name)) }
 	at := len(oneOf.Content)
 	for i, entry := range oneOf.Content {
@@ -524,6 +553,7 @@ func probeAddOneOfArm(schemas, component *yaml.Node, index int) {
 	entries = append(entries, arm())
 	oneOf.Content = append(entries, oneOf.Content[at:]...)
 	properties.Content = append(properties.Content, probeScalar(name), probeRef(probeNested(schemas, index)))
+	return true
 }
 
 // probeUntested fails when a field that the probe added is one that no config of the acceptance test
