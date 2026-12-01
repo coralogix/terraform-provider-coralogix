@@ -100,6 +100,11 @@ var apiFields = map[string]string{
 	"notification_group.webhooks_settings.retriggering_period.minutes":                           "AlertDefWebhooksSettings.minutes",
 	"phantom_mode":                           "AlertDef.phantomMode",
 	"priority":                               "AlertDef.priority",
+	"schedule.active_on":                     "AlertDef.activeOn",
+	"schedule.active_on.days_of_week":        "ActivitySchedule.dayOfWeek",
+	"schedule.active_on.end_time":            "ActivitySchedule.endTime",
+	"schedule.active_on.start_time":          "ActivitySchedule.startTime",
+	"schedule.active_on.time_zone":           "ActivitySchedule.timeZone",
 	"type_definition.analytics_result_count": "AlertDef.analyticsResultCount",
 	"type_definition.analytics_result_count.custom_evaluation_delay":            "AnalyticsResultCountType.evaluationDelayMs",
 	"type_definition.analytics_result_count.dataprime_query":                    "AnalyticsResultCountType.dataprimeQuery",
@@ -453,6 +458,14 @@ func render(run, text string) string {
 const prerequisites = ``
 
 const fullConfig = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_immediate = {
       logs_filter = {
@@ -533,6 +546,14 @@ const fullConfig = `resource "coralogix_alert" "test" {
 }`
 
 const updatedConfig = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "11:11"
+      start_time = "11:11"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_immediate = {
       logs_filter = {
@@ -621,6 +642,13 @@ const minimalConfig = `resource "coralogix_alert" "test" {
 
 // upgradeFullConfig is the full config without the attributes that provider 3.24.0 does not have.
 const upgradeFullConfig = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+    }
+  }
   type_definition = {
     logs_immediate = {
       logs_filter = {
@@ -701,6 +729,10 @@ const dataSourceConfig = `data "coralogix_alert" "test" {
 func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.days_of_week.#", resourceAddress, "schedule.active_on.days_of_week.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.end_time", resourceAddress, "schedule.active_on.end_time"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.start_time", resourceAddress, "schedule.active_on.start_time"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.time_zone", resourceAddress, "schedule.active_on.time_zone"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#"),
@@ -731,6 +763,10 @@ func dataSourceChecks() resource.TestCheckFunc {
 
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.*", map[string]string{
 			"operation": "ENDS_WITH",
@@ -772,6 +808,10 @@ func fullChecks(run string) resource.TestCheckFunc {
 
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "11:11"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "11:11"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.*", map[string]string{
 			"operation": "ENDS_WITH",
@@ -831,6 +871,9 @@ func removedChecks(run string) resource.TestCheckFunc {
 
 func upgradeFullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.*", map[string]string{
 			"operation": "ENDS_WITH",
@@ -867,6 +910,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 }
 
 const upgradeScheduleConfig = `resource "coralogix_alert" "test" {
+  schedule = { active_on = { days_of_week = ["Monday", "Sunday"], start_time = "01:00", end_time = "05:30", utc_offset = "+0200" } }
   type_definition = {
     logs_immediate = {
       logs_filter = {
@@ -922,7 +966,6 @@ const upgradeScheduleConfig = `resource "coralogix_alert" "test" {
     ]
   }
   priority = "P1"
-  schedule = { active_on = { days_of_week = ["Monday", "Sunday"], start_time = "01:00", end_time = "05:30", utc_offset = "+0200" } }
 }`
 
 func upgradeScheduleChecks(run string) resource.TestCheckFunc {
@@ -1214,6 +1257,14 @@ func TestAccCoralogixResourceAlertGeneratedUpgrade(t *testing.T) {
 // that no config before it sets.
 
 const variant1Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Tuesday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -1297,6 +1348,14 @@ const variant1Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Wednesday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -1417,6 +1476,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Thursday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -1535,6 +1602,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Saturday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -1632,6 +1707,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Sunday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_time_relative_threshold = {
       custom_evaluation_delay = 1
@@ -1726,6 +1809,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -1809,6 +1900,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -1884,6 +1983,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -1972,6 +2079,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -2061,6 +2176,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_immediate = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -2161,6 +2284,10 @@ resource "coralogix_alert" "test_10" {
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
 func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -2186,6 +2313,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -2220,6 +2351,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -2248,6 +2383,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -2276,6 +2415,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
@@ -2304,6 +2447,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.replace_with_zero", "true"),
@@ -2329,6 +2476,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-7")),
@@ -2353,6 +2504,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -2379,6 +2534,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -2406,6 +2565,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.latency_threshold_ms", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.application_name.#", "1"),
@@ -2437,6 +2600,14 @@ func variant1Checks(run string) resource.TestCheckFunc {
 }
 
 const variant2Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -2534,6 +2705,14 @@ const variant2Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -2631,6 +2810,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -2714,6 +2901,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -2797,6 +2992,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -2880,6 +3083,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -2968,6 +3179,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -3056,6 +3275,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -3144,6 +3371,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -3232,6 +3467,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -3322,6 +3565,10 @@ resource "coralogix_alert" "test_10" {
 // variant2Checks assert what the step sets: each attribute that the config states has its value.
 func variant2Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -3350,6 +3597,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -3378,6 +3629,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -3403,6 +3658,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -3428,6 +3687,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -3453,6 +3716,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -3479,6 +3746,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -3505,6 +3776,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -3531,6 +3806,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -3557,6 +3836,10 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -3587,6 +3870,14 @@ func variant2Checks(run string) resource.TestCheckFunc {
 }
 
 const variant3Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_new_value = {
       logs_filter = {
@@ -3675,6 +3966,14 @@ const variant3Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -3791,6 +4090,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -3907,6 +4214,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4023,6 +4338,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4139,6 +4462,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4255,6 +4586,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4371,6 +4710,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4487,6 +4834,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4603,6 +4958,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_ratio_threshold = {
       denominator = {
@@ -4721,6 +5084,10 @@ resource "coralogix_alert" "test_10" {
 // variant3Checks assert what the step sets: each attribute that the config states has its value.
 func variant3Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4747,6 +5114,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4781,6 +5152,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4815,6 +5190,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4849,6 +5228,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4883,6 +5266,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4917,6 +5304,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4951,6 +5342,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -4985,6 +5380,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -5019,6 +5418,10 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -5057,6 +5460,14 @@ func variant3Checks(run string) resource.TestCheckFunc {
 }
 
 const variant4Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5154,6 +5565,14 @@ const variant4Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5251,6 +5670,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5348,6 +5775,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5445,6 +5880,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5542,6 +5985,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5639,6 +6090,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5736,6 +6195,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_threshold = {
       custom_evaluation_delay = 1
@@ -5833,6 +6300,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_time_relative_threshold = {
       custom_evaluation_delay = 1
@@ -5927,6 +6402,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_time_relative_threshold = {
       custom_evaluation_delay = 1
@@ -6023,6 +6506,10 @@ resource "coralogix_alert" "test_10" {
 // variant4Checks assert what the step sets: each attribute that the config states has its value.
 func variant4Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6051,6 +6538,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6079,6 +6570,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6107,6 +6602,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6135,6 +6634,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6163,6 +6666,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6191,6 +6698,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6219,6 +6730,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
@@ -6247,6 +6762,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
@@ -6275,6 +6794,10 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
@@ -6307,6 +6830,14 @@ func variant4Checks(run string) resource.TestCheckFunc {
 }
 
 const variant5Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_time_relative_threshold = {
       custom_evaluation_delay = 1
@@ -6401,6 +6932,14 @@ const variant5Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_time_relative_threshold = {
       custom_evaluation_delay = 1
@@ -6495,6 +7034,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -6584,6 +7131,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -6673,6 +7228,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -6762,6 +7325,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -6851,6 +7422,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -6940,6 +7519,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7029,6 +7616,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7118,6 +7713,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7209,6 +7812,10 @@ resource "coralogix_alert" "test_10" {
 // variant5Checks assert what the step sets: each attribute that the config states has its value.
 func variant5Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
@@ -7237,6 +7844,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
@@ -7265,6 +7876,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7292,6 +7907,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7319,6 +7938,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7346,6 +7969,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7373,6 +8000,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7400,6 +8031,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7427,6 +8062,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7454,6 +8093,10 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -7485,6 +8128,14 @@ func variant5Checks(run string) resource.TestCheckFunc {
 }
 
 const variant6Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7574,6 +8225,14 @@ const variant6Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7663,6 +8322,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     logs_unique_count = {
       logs_filter = {
@@ -7752,6 +8419,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -7827,6 +8502,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -7902,6 +8585,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -7977,6 +8668,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8052,6 +8751,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8127,6 +8834,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8202,6 +8917,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8279,6 +9002,10 @@ resource "coralogix_alert" "test_10" {
 // variant6Checks assert what the step sets: each attribute that the config states has its value.
 func variant6Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -8306,6 +9033,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -8333,6 +9064,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
@@ -8360,6 +9095,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-4")),
@@ -8384,6 +9123,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-5")),
@@ -8408,6 +9151,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-6")),
@@ -8432,6 +9179,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-7")),
@@ -8456,6 +9207,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-8")),
@@ -8480,6 +9235,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-9")),
@@ -8504,6 +9263,10 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-10")),
@@ -8532,6 +9295,14 @@ func variant6Checks(run string) resource.TestCheckFunc {
 }
 
 const variant7Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8607,6 +9378,14 @@ const variant7Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8682,6 +9461,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8757,6 +9544,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8832,6 +9627,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
@@ -8907,6 +9710,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -8990,6 +9801,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9073,6 +9892,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9156,6 +9983,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9239,6 +10074,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9324,6 +10167,10 @@ resource "coralogix_alert" "test_10" {
 // variant7Checks assert what the step sets: each attribute that the config states has its value.
 func variant7Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql")),
@@ -9348,6 +10195,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-2")),
@@ -9372,6 +10223,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-3")),
@@ -9396,6 +10251,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-4")),
@@ -9420,6 +10279,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-5")),
@@ -9444,6 +10307,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -9469,6 +10336,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -9494,6 +10365,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -9519,6 +10394,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -9544,6 +10423,10 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -9573,6 +10456,14 @@ func variant7Checks(run string) resource.TestCheckFunc {
 }
 
 const variant8Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9656,6 +10547,14 @@ const variant8Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9739,6 +10638,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     metric_threshold = {
       custom_evaluation_delay = 1
@@ -9822,6 +10729,14 @@ resource "coralogix_alert" "test_3" {
 }
 
 resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -9928,6 +10843,14 @@ resource "coralogix_alert" "test_4" {
 }
 
 resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10034,6 +10957,14 @@ resource "coralogix_alert" "test_5" {
 }
 
 resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10140,6 +11071,14 @@ resource "coralogix_alert" "test_6" {
 }
 
 resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10246,6 +11185,14 @@ resource "coralogix_alert" "test_7" {
 }
 
 resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10352,6 +11299,14 @@ resource "coralogix_alert" "test_8" {
 }
 
 resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10458,6 +11413,14 @@ resource "coralogix_alert" "test_9" {
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10566,6 +11529,10 @@ resource "coralogix_alert" "test_10" {
 // variant8Checks assert what the step sets: each attribute that the config states has its value.
 func variant8Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -10591,6 +11558,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -10616,6 +11587,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
@@ -10641,6 +11616,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10669,6 +11648,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10697,6 +11680,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10725,6 +11712,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10753,6 +11744,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10781,6 +11776,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10809,6 +11808,10 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -10841,6 +11844,14 @@ func variant8Checks(run string) resource.TestCheckFunc {
 }
 
 const variant9Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -10947,6 +11958,14 @@ const variant9Config = `resource "coralogix_alert" "test" {
 }
 
 resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -11053,6 +12072,14 @@ resource "coralogix_alert" "test_2" {
 }
 
 resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
   type_definition = {
     tracing_threshold = {
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -11161,6 +12188,10 @@ resource "coralogix_alert" "test_3" {
 // variant9Checks assert what the step sets: each attribute that the config states has its value.
 func variant9Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -11189,6 +12220,10 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
@@ -11217,6 +12252,10 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),

@@ -1933,6 +1933,40 @@ func unsupportedAllowed(ctx context.Context) bool {
 	return allowed
 }
 {{- end}}
+{{- if .Conv.UsesTimeOfDay}}
+
+// parseTimeOfDay reads the text "HH:MM" of a 24 hour clock, with a leading zero: 00:00 to 23:59. Any
+// other text is an error on the attribute.
+func parseTimeOfDay(p path.Path, text string, diags *diag.Diagnostics) (hours, minutes int32, ok bool) {
+	digit := func(i int) int32 { return int32(text[i] - '0') }
+	valid := len(text) == 5 && text[2] == ':'
+	for _, i := range []int{0, 1, 3, 4} {
+		valid = valid && text[i] >= '0' && text[i] <= '9'
+	}
+	if valid {
+		hours, minutes = digit(0)*10+digit(1), digit(3)*10+digit(4)
+		valid = hours <= 23 && minutes <= 59
+	}
+	if !valid {
+		diags.AddAttributeError(p, "Invalid time", fmt.Sprintf("%q is not a time of day. Use the 24 hour format HH:MM, with a leading zero, such as 09:05.", text))
+		return 0, 0, false
+	}
+	return hours, minutes, true
+}
+
+// formatTimeOfDay writes the hours and the minutes of the API as "HH:MM". A missing number is zero,
+// because the API leaves out a zero.
+func formatTimeOfDay(hours, minutes *int32) string {
+	var h, m int32
+	if hours != nil {
+		h = *hours
+	}
+	if minutes != nil {
+		m = *minutes
+	}
+	return fmt.Sprintf("%02d:%02d", h, m)
+}
+{{- end}}
 {{- if .Conv.UsesDuration}}
 
 // expandDuration converts the released text of a duration to the protobuf JSON duration that the API
@@ -2535,6 +2569,12 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	if m.{{.Model}} != nil {
 		{{.Dst}} = map[string]interface{}{}
 	}
+{{- else if eq .Conv "timeofday"}}
+	if v := m.{{.Model}}; !v.IsNull() && !v.IsUnknown() {
+		if hours, minutes, ok := parseTimeOfDay({{$p}}, v.ValueString(), diags); ok {
+			{{.Dst}} = &{{.SDKType}}{Hours: &hours, Minutes: &minutes}
+		}
+	}
 {{- else if eq .Conv "emptybool"}}
 	if !m.{{.Model}}.IsNull() && !m.{{.Model}}.IsUnknown() {
 		if m.{{.Model}}.ValueBool() {
@@ -2914,6 +2954,11 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		case fold.{{.StringFold.Str.SDK}} != nil:
 			out.{{.Model}} = types.StringValue(*fold.{{.StringFold.Str.SDK}})
 		}
+	}
+{{- else if eq .Conv "timeofday"}}
+	out.{{.Model}} = types.StringNull()
+	if timeOfDay := {{$v}}; timeOfDay != nil {
+		out.{{.Model}} = types.StringValue(formatTimeOfDay(timeOfDay.Hours, timeOfDay.Minutes))
 	}
 {{- else if eq .Conv "emptybool"}}
 	out.{{.Model}} = types.BoolNull()

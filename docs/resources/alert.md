@@ -248,11 +248,14 @@ resource "coralogix_alert" "test" {
     ]
   }
 
+  # The times are in UTC unless `utc_offset` or `time_zone` is set. With `time_zone`, they are local time in that
+  # IANA zone and keep their local hours across daylight saving changes. Do not set both.
   schedule = {
     active_on = {
       days_of_week = ["Wednesday", "Thursday"]
       start_time   = "08:30"
       end_time     = "20:30"
+      # time_zone  = "Europe/Berlin"
     }
   }
 
@@ -2517,6 +2520,7 @@ Required:
 
 Optional:
 
+- `time_zone` (String) Time zone of the schedule, as an IANA Time Zone Database name such as `Europe/Berlin`. The days of the week, start time and end time are wall-clock time in this zone, and daylight saving time is applied automatically. The name must be spelled as in the IANA database; fixed UTC offsets such as `+02:00` or `UTC+2` are rejected. Omitted means UTC, which is how schedules without a time zone behave.
 - `utc_offset` (String) Time zone.
 
 ## Import

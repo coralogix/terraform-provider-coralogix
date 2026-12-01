@@ -187,6 +187,8 @@ func TestUnclassifiedFindsOnlyRefusedFields(t *testing.T) {
 func TestManifestClassifiesEveryFieldKey(t *testing.T) {
 	refused := []string{"valueNames", "asBool", "asString", "carrySiblings", "splitArms", "showInverted", "keyedBy", "unwrap",
 		"itemName", "split", "join", "durationFormat", "distributeTo", "inline", "unsupportedIfEmpty"}
+	// timeOfDay shows an object as a text, a shape that the manifest format does not have.
+	refused = append(refused, "timeOfDay")
 	for _, key := range slices.Concat(manifestReadKeys, manifestNeutralKeys) {
 		if slices.Contains(refused, key) {
 			t.Errorf("the key %s is both accepted and refused", key)

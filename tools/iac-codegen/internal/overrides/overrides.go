@@ -882,6 +882,12 @@ type Field struct {
 	// true sends the empty object, false is an error, and a response that has the object reads
 	// as true; one without it reads as null.
 	AsBool bool `yaml:"asBool"`
+	// TimeOfDay shows an object of two integers, hours and minutes, as the string "HH:MM" of a 24
+	// hour clock with a leading zero, for example a schedule time that the API holds as
+	// {"hours": 9, "minutes": 5} and the released resource showed as "09:05". Expand reads the
+	// text and sends the two numbers; flatten writes them back. A text that is no time is an error
+	// on the attribute. A regexMatches validator of the line keeps a released pattern.
+	TimeOfDay bool `yaml:"timeOfDay"`
 	// AsString, on a field that holds a oneOf of an enum and a string, shows the oneOf as one
 	// string: a Terraform spelling of the enum selects the enum arm, and any other value is the
 	// string arm. Flatten reads the arm that the response has, so a released resource that took
@@ -1044,6 +1050,11 @@ type Field struct {
 	// goDuration as the Go text 15m0s. Expand converts the text to the API value; flatten converts
 	// it back. The field must be a plain string.
 	DurationFormat string `yaml:"durationFormat"`
+	// ValidatePattern: false keeps an attribute without the pattern validator of its contract field.
+	// A released resource validates the contract pattern of an attribute that its upgrade attributes
+	// file does not list. Use it for an attribute that a release already has, although that file,
+	// which is the one of an older release, does not list it.
+	ValidatePattern *bool `yaml:"validatePattern"`
 	// EnumAs picks another spelling of the enum of the field: the entry "<Enum>@<EnumAs>" of the enums
 	// section. A released resource spelled the same API enum in two ways in two places (the zero value
 	// "high" in one block, "unspecified" in another), and one enums entry has one spelling.
@@ -1884,6 +1895,7 @@ func (l Field) keys() []string {
 	add(l.Skip, "skip")
 	add(len(l.ValueNames) != 0, "valueNames")
 	add(l.AsBool, "asBool")
+	add(l.TimeOfDay, "timeOfDay")
 	add(l.AsString, "asString")
 	add(l.TerraformType != "", "terraformType")
 	add(l.StoredAs != "", "storedAs")
@@ -1910,6 +1922,7 @@ func (l Field) keys() []string {
 	add(l.SendNullAsEmpty, "sendNullAsEmpty")
 	add(l.UnsupportedIfEmpty != nil, "unsupportedIfEmpty")
 	add(l.SendUnknownAsZero, "sendUnknownAsZero")
+	add(l.ValidatePattern != nil, "validatePattern")
 	add(l.SplitArms, "splitArms")
 	add(l.ShowInverted, "showInverted")
 	add(l.RequestPosition, "requestPosition")
@@ -2141,9 +2154,9 @@ func (e ExtraAttribute) checkObject() error {
 }
 
 // hasTypeKey reports whether the line changes the Terraform type of the field: asBool, asString,
-// terraformType, or storedAs.
+// timeOfDay, terraformType, or storedAs.
 func (l Field) hasTypeKey() bool {
-	return l.AsBool || l.AsString || l.TerraformType != "" || l.StoredAs != ""
+	return l.AsBool || l.AsString || l.TimeOfDay || l.TerraformType != "" || l.StoredAs != ""
 }
 
 func (l Field) empty() bool {
@@ -2152,7 +2165,7 @@ func (l Field) empty() bool {
 
 func (l Field) emptyMode() bool {
 	return !l.Skip && !l.ReadOnly && l.Description == nil && l.MarkdownDescription == nil && l.DescriptionSuffix == nil && !l.Required && !l.Optional && !l.SchemaOptional && l.Name == "" && len(l.ValueNames) == 0 && !l.hasTypeKey() && !l.DefaultArm && l.Deprecation == "" && !l.Sensitive &&
-		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits && l.DropItemWhen == nil
+		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits && l.DropItemWhen == nil && l.ValidatePattern == nil
 }
 
 func (l Field) emptyValue() bool {
@@ -2171,6 +2184,9 @@ func (l Field) check() error {
 	if l.empty() {
 		return errors.New("the line sets nothing")
 	}
+	if l.ValidatePattern != nil && *l.ValidatePattern {
+		return errors.New("validatePattern takes only false: a new attribute validates its contract pattern without a line")
+	}
 	if t := l.UnsupportedIfEmpty; t != nil && (t.Summary == "" || t.Detail == "") {
 		return errors.New("unsupportedIfEmpty needs a summary and a detail")
 	}
@@ -2184,6 +2200,9 @@ func (l Field) check() error {
 		return err
 	}
 	if err := l.checkSplitArms(); err != nil {
+		return err
+	}
+	if err := l.checkTimeOfDay(); err != nil {
 		return err
 	}
 	if l.Required && l.Computed != nil && *l.Computed {
@@ -2353,6 +2372,23 @@ func (l Field) checkDistributeTo() error {
 	})
 	if len(others) != 0 {
 		return fmt.Errorf("distributeTo moves the list into another component, so the line sets only description, markdownDescription, and validators besides it, not %s", strings.Join(others, ", "))
+	}
+	return nil
+}
+
+// checkTimeOfDay rejects a key that cannot work on an object that Terraform shows as one text.
+func (l Field) checkTimeOfDay() error {
+	if !l.TimeOfDay {
+		return nil
+	}
+	if l.AsBool || l.AsString || l.TerraformType != "" || l.StoredAs != "" {
+		return errors.New("timeOfDay shows the object as a string, so asBool, asString, terraformType, and storedAs cannot be set")
+	}
+	if l.CarrySiblings != nil || l.SplitArms || l.Inline || l.KeyedBy != nil || l.Collection != "" || l.Unwrap != nil || l.Split != "" || l.Join != "" || l.DurationFormat != "" {
+		return errors.New("timeOfDay shows the object as one string, so carrySiblings, splitArms, inline, keyedBy, collection, unwrap, split, join, and durationFormat cannot be set")
+	}
+	if l.RequireOne || l.Fixed() || len(l.ValueNames) != 0 || l.Equality != "" || l.KeepPriorOrder || l.ItemName != "" || l.EnumAs != "" || l.DistributeTo != nil {
+		return errors.New("timeOfDay cannot be combined with requireOne, requestValue, requestValueBy, valueNames, equality, keepPriorOrder, itemName, enumAs, or distributeTo")
 	}
 	return nil
 }

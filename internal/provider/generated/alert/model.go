@@ -8,6 +8,7 @@ import (
 )
 
 type AlertDefModel struct {
+	Schedule          *AlertDefScheduleModel       `tfsdk:"schedule"`
 	TypeDefinition    *AlertDefTypeDefinitionModel `tfsdk:"type_definition"`
 	CaseSettings      *AlertDefCaseSettingsModel   `tfsdk:"case_settings"`
 	DataSources       types.List                   `tfsdk:"data_sources"`
@@ -23,7 +24,18 @@ type AlertDefModel struct {
 	Priority          types.String                 `tfsdk:"priority"`
 	Id                types.String                 `tfsdk:"id"`
 	AccessPolicy      types.String                 `tfsdk:"access_policy"`
-	Schedule          types.Object                 `tfsdk:"schedule"`
+}
+
+type ActivityScheduleModel struct {
+	DayOfWeek types.Set    `tfsdk:"days_of_week"`
+	EndTime   types.String `tfsdk:"end_time"`
+	StartTime types.String `tfsdk:"start_time"`
+	TimeZone  types.String `tfsdk:"time_zone"`
+	UtcOffset types.String `tfsdk:"utc_offset"`
+}
+
+type AlertDefScheduleModel struct {
+	ActiveOn *ActivityScheduleModel `tfsdk:"active_on"`
 }
 
 type DataprimeAlertQueryModel struct {

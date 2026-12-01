@@ -273,6 +273,7 @@ Read-Only:
 - `days_of_week` (Set of String) Days of the week.
 - `end_time` (String) End time.
 - `start_time` (String) Start time.
+- `time_zone` (String) Time zone of the schedule, as an IANA Time Zone Database name such as `Europe/Berlin`. The days of the week, start time and end time are wall-clock time in this zone, and daylight saving time is applied automatically. The name must be spelled as in the IANA database; fixed UTC offsets such as `+02:00` or `UTC+2` are rejected. Omitted means UTC, which is how schedules without a time zone behave.
 - `utc_offset` (String) Time zone.
 
 

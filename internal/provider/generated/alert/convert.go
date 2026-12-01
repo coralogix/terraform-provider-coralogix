@@ -25,6 +25,28 @@ import (
 	"github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
 )
 
+// dayOfWeekToAPI maps the Terraform values of the enum to its API values.
+var dayOfWeekToAPI = map[string]alert_definitions_service.DayOfWeek{
+	"Monday":    alert_definitions_service.DayOfWeek("DAY_OF_WEEK_MONDAY_OR_UNSPECIFIED"),
+	"Tuesday":   alert_definitions_service.DayOfWeek("DAY_OF_WEEK_TUESDAY"),
+	"Wednesday": alert_definitions_service.DayOfWeek("DAY_OF_WEEK_WEDNESDAY"),
+	"Thursday":  alert_definitions_service.DayOfWeek("DAY_OF_WEEK_THURSDAY"),
+	"Friday":    alert_definitions_service.DayOfWeek("DAY_OF_WEEK_FRIDAY"),
+	"Saturday":  alert_definitions_service.DayOfWeek("DAY_OF_WEEK_SATURDAY"),
+	"Sunday":    alert_definitions_service.DayOfWeek("DAY_OF_WEEK_SUNDAY"),
+}
+
+// dayOfWeekFromAPI maps the API values of the enum to its Terraform values.
+var dayOfWeekFromAPI = map[alert_definitions_service.DayOfWeek]string{
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_MONDAY_OR_UNSPECIFIED"): "Monday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_TUESDAY"):               "Tuesday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_WEDNESDAY"):             "Wednesday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_THURSDAY"):              "Thursday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_FRIDAY"):                "Friday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_SATURDAY"):              "Saturday",
+	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_SUNDAY"):                "Sunday",
+}
+
 // noDataPolicyStateToAPI maps the Terraform values of the enum to its API values.
 var noDataPolicyStateToAPI = map[string]alert_definitions_service.NoDataPolicyState{
 	"UNSPECIFIED": alert_definitions_service.NoDataPolicyState("NO_DATA_POLICY_STATE_UNSPECIFIED"),
@@ -565,6 +587,7 @@ var createFields = []struct {
 	attr          string
 	serverDefault bool
 }{
+	{attr: "schedule", serverDefault: false},
 	{attr: "type_definition", serverDefault: false},
 	{attr: "case_settings", serverDefault: false},
 	{attr: "data_sources", serverDefault: false},
@@ -689,7 +712,7 @@ func expandUpdate(ctx context.Context, m *AlertDefModel) (*alert_definitions_ser
 
 // flatten returns the Terraform model of the resource in an API response.
 // A value that the response does not have is null.
-func flatten(ctx context.Context, v *alert_definitions_service.AlertDef) (*AlertDefModel, diag.Diagnostics) {
+func flatten(ctx context.Context, v *alert_definitions_service.AlertDef, prior *AlertDefModel) (*AlertDefModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	if v == nil {
 		diags.AddError("Missing resource", "The API response has no AlertDef.")
@@ -700,7 +723,7 @@ func flatten(ctx context.Context, v *alert_definitions_service.AlertDef) (*Alert
 		diags.AddError("Missing resource", "The API response has no alertDefProperties.")
 		return nil, diags
 	}
-	out := flattenAlertDef(ctx, path.Empty(), v, &diags)
+	out := flattenAlertDef(ctx, path.Empty(), v, prior, &diags)
 	if out.Id.IsNull() || out.Id.ValueString() == "" {
 		diags.AddError("Missing id", "The API response has no id. Without it, Terraform cannot read, update, or delete the resource.")
 	}
@@ -739,6 +762,7 @@ var oneOfArms = map[string]bool{
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
+	"schedule.active_on.utc_offset":                                                                                   true,
 	"type_definition.analytics_result_count.no_data_policy":                                                           true,
 	"type_definition.analytics_result_count.no_data_policy.state":                                                     true,
 	"type_definition.analytics_result_count.operator":                                                                 true,
@@ -854,16 +878,19 @@ var computedAttrs = map[string]bool{
 	"notification_group.router.notify_on":                                             true,
 	"notification_group.webhooks_settings.retriggering_period":                        true,
 	"notification_group.webhooks_settings.notify_on":                                  true,
-	"phantom_mode":                  true,
-	"priority":                      true,
-	"id":                            true,
-	"access_policy":                 true,
-	"schedule.active_on.utc_offset": true,
+	"phantom_mode":  true,
+	"priority":      true,
+	"id":            true,
+	"access_policy": true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
 var requiredAttrs = map[string]bool{
-	"type_definition": true,
+	"schedule.active_on":                                                                                          true,
+	"schedule.active_on.days_of_week":                                                                             true,
+	"schedule.active_on.end_time":                                                                                 true,
+	"schedule.active_on.start_time":                                                                               true,
+	"type_definition":                                                                                             true,
 	"type_definition.analytics_result_count.dataprime_query":                                                      true,
 	"type_definition.analytics_result_count.dataprime_query.query":                                                true,
 	"type_definition.analytics_result_count.rules.condition":                                                      true,
@@ -1022,10 +1049,6 @@ var requiredAttrs = map[string]bool{
 	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":      true,
 	"notification_group.destinations.triggered_routing_overrides.payload_type":                   true,
 	"notification_group.webhooks_settings.retriggering_period.minutes":                           true,
-	"schedule.active_on":              true,
-	"schedule.active_on.days_of_week": true,
-	"schedule.active_on.end_time":     true,
-	"schedule.active_on.start_time":   true,
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
@@ -1266,6 +1289,7 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 	}
 	out := &alert_definitions_service.CreateAlertDefinitionRequest{}
 	out.AlertDefProperties = &alert_definitions_service.AlertDefProperties{} // an inlined object: its fields are top-level attributes
+	expandCreateAlertDefinitionRequestSchedule(ctx, p.AtName("schedule"), m.Schedule, out, diags)
 	expandCreateAlertDefinitionRequestTypeDefinition(ctx, p.AtName("type_definition"), m.TypeDefinition, out, diags)
 	out.AlertDefProperties.CaseSettings = expandAlertDefCaseSettings(ctx, p.AtName("case_settings"), m.CaseSettings, diags)
 	if items := expandElements[AlertDefDataSourceModel](ctx, p.AtName("data_sources"), m.DataSources, diags); items != nil {
@@ -1339,6 +1363,61 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 		out.AlertDefProperties.Type = &fixed
 	}
 	return out
+}
+
+func expandActivitySchedule(ctx context.Context, p path.Path, m *ActivityScheduleModel, diags *diag.Diagnostics) *alert_definitions_service.ActivitySchedule {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.ActivitySchedule{}
+	out.DayOfWeek = expandEnumsMapped(ctx, p.AtName("days_of_week"), m.DayOfWeek, dayOfWeekToAPI, true, diags)
+	if v := m.EndTime; !v.IsNull() && !v.IsUnknown() {
+		if hours, minutes, ok := parseTimeOfDay(p.AtName("end_time"), v.ValueString(), diags); ok {
+			out.EndTime = &alert_definitions_service.TimeOfDay{Hours: &hours, Minutes: &minutes}
+		}
+	}
+	if v := m.StartTime; !v.IsNull() && !v.IsUnknown() {
+		if hours, minutes, ok := parseTimeOfDay(p.AtName("start_time"), v.ValueString(), diags); ok {
+			out.StartTime = &alert_definitions_service.TimeOfDay{Hours: &hours, Minutes: &minutes}
+		}
+	}
+	out.TimeZone = expandString(m.TimeZone)
+	return out
+}
+
+func flattenActivitySchedule(ctx context.Context, p path.Path, v *alert_definitions_service.ActivitySchedule, prior *ActivityScheduleModel, diags *diag.Diagnostics) *ActivityScheduleModel {
+	if v == nil {
+		return nil
+	}
+	out := &ActivityScheduleModel{}
+	out.DayOfWeek = flattenEnumsMappedSet(ctx, p.AtName("days_of_week"), v.DayOfWeek, dayOfWeekFromAPI, diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.DayOfWeek) == 0 {
+		out.DayOfWeek = types.SetNull(types.StringType)
+	}
+	out.EndTime = types.StringNull()
+	if timeOfDay := v.EndTime; timeOfDay != nil {
+		out.EndTime = types.StringValue(formatTimeOfDay(timeOfDay.Hours, timeOfDay.Minutes))
+	}
+	out.StartTime = types.StringNull()
+	if timeOfDay := v.StartTime; timeOfDay != nil {
+		out.StartTime = types.StringValue(formatTimeOfDay(timeOfDay.Hours, timeOfDay.Minutes))
+	}
+	out.TimeZone = types.StringPointerValue(v.TimeZone)
+	out.UtcOffset = types.StringNull()
+	out.UtcOffset = types.StringValue("+0000")
+	if prior != nil && !prior.UtcOffset.IsNull() {
+		out.UtcOffset = prior.UtcOffset
+	}
+	return out
+}
+
+// expandCreateAlertDefinitionRequestSchedule writes the fields of a group, which the API holds in the parent object, to out.
+func expandCreateAlertDefinitionRequestSchedule(ctx context.Context, p path.Path, m *AlertDefScheduleModel, out *alert_definitions_service.CreateAlertDefinitionRequest, diags *diag.Diagnostics) {
+	if m == nil {
+		return
+	}
+	out.AlertDefProperties.ActiveOn = expandActivitySchedule(ctx, p.AtName("active_on"), m.ActiveOn, diags)
 }
 
 func expandAnalyticsResultCountType(ctx context.Context, p path.Path, m *AnalyticsResultCountTypeModel, diags *diag.Diagnostics) *alert_definitions_service.AnalyticsResultCountType {
@@ -4238,6 +4317,7 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 	}
 	out := &alert_definitions_service.ReplaceAlertDefinitionRequest{}
 	out.AlertDefProperties = &alert_definitions_service.AlertDefProperties{} // an inlined object: its fields are top-level attributes
+	expandReplaceAlertDefinitionRequestSchedule(ctx, p.AtName("schedule"), m.Schedule, out, diags)
 	expandReplaceAlertDefinitionRequestTypeDefinition(ctx, p.AtName("type_definition"), m.TypeDefinition, out, diags)
 	out.AlertDefProperties.CaseSettings = expandAlertDefCaseSettings(ctx, p.AtName("case_settings"), m.CaseSettings, diags)
 	if items := expandElements[AlertDefDataSourceModel](ctx, p.AtName("data_sources"), m.DataSources, diags); items != nil {
@@ -4313,6 +4393,14 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 	return out
 }
 
+// expandReplaceAlertDefinitionRequestSchedule writes the fields of a group, which the API holds in the parent object, to out.
+func expandReplaceAlertDefinitionRequestSchedule(ctx context.Context, p path.Path, m *AlertDefScheduleModel, out *alert_definitions_service.ReplaceAlertDefinitionRequest, diags *diag.Diagnostics) {
+	if m == nil {
+		return
+	}
+	out.AlertDefProperties.ActiveOn = expandActivitySchedule(ctx, p.AtName("active_on"), m.ActiveOn, diags)
+}
+
 // expandReplaceAlertDefinitionRequestTypeDefinition writes the fields of a group, which the API holds in the parent object, to out.
 func expandReplaceAlertDefinitionRequestTypeDefinition(ctx context.Context, p path.Path, m *AlertDefTypeDefinitionModel, out *alert_definitions_service.ReplaceAlertDefinitionRequest, diags *diag.Diagnostics) {
 	if m == nil {
@@ -4335,7 +4423,7 @@ func expandReplaceAlertDefinitionRequestTypeDefinition(ctx context.Context, p pa
 	out.AlertDefProperties.TracingThreshold = expandTracingThresholdType(ctx, p.AtName("tracing_threshold"), m.TracingThreshold, diags)
 }
 
-func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDef, diags *diag.Diagnostics) *AlertDefModel {
+func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDef, prior *AlertDefModel, diags *diag.Diagnostics) *AlertDefModel {
 	if v == nil {
 		return nil
 	}
@@ -4346,6 +4434,11 @@ func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_serv
 		v.AlertDefProperties = &alert_definitions_service.AlertDefProperties{}
 	}
 	out := &AlertDefModel{}
+	var priorSchedule *AlertDefScheduleModel
+	if prior != nil {
+		priorSchedule = prior.Schedule
+	}
+	out.Schedule = flattenAlertDefSchedule(ctx, p.AtName("schedule"), v, priorSchedule, diags)
 	out.TypeDefinition = flattenAlertDefTypeDefinition(ctx, p.AtName("type_definition"), v, diags)
 	out.CaseSettings = flattenAlertDefCaseSettings(ctx, p.AtName("case_settings"), v.AlertDefProperties.CaseSettings, diags)
 	out.DataSources = types.ListNull(types.ObjectType{AttrTypes: alertDefDataSourceAttrTypes()})
@@ -4378,7 +4471,22 @@ func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_serv
 	out.Priority = flattenEnumMapped(p.AtName("priority"), v.AlertDefProperties.Priority, alertDefPriorityFromAPI, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.AccessPolicy = types.StringNull()
-	out.Schedule = types.ObjectNull(map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "utc_offset": types.StringType}}})
+	return out
+}
+
+func flattenAlertDefSchedule(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDef, prior *AlertDefScheduleModel, diags *diag.Diagnostics) *AlertDefScheduleModel {
+	if v == nil {
+		return nil
+	}
+	if v.AlertDefProperties.ActiveOn == nil {
+		return nil // the response has none of the fields: the group is null
+	}
+	out := &AlertDefScheduleModel{}
+	var priorActiveOn *ActivityScheduleModel
+	if prior != nil {
+		priorActiveOn = prior.ActiveOn
+	}
+	out.ActiveOn = flattenActivitySchedule(ctx, p.AtName("active_on"), v.AlertDefProperties.ActiveOn, priorActiveOn, diags)
 	return out
 }
 
@@ -5030,6 +5138,38 @@ func flattenFloat32(v *float32) types.Float32 {
 		return types.Float32Value(*v)
 	}
 	return value.(types.Float32)
+}
+
+// parseTimeOfDay reads the text "HH:MM" of a 24 hour clock, with a leading zero: 00:00 to 23:59. Any
+// other text is an error on the attribute.
+func parseTimeOfDay(p path.Path, text string, diags *diag.Diagnostics) (hours, minutes int32, ok bool) {
+	digit := func(i int) int32 { return int32(text[i] - '0') }
+	valid := len(text) == 5 && text[2] == ':'
+	for _, i := range []int{0, 1, 3, 4} {
+		valid = valid && text[i] >= '0' && text[i] <= '9'
+	}
+	if valid {
+		hours, minutes = digit(0)*10+digit(1), digit(3)*10+digit(4)
+		valid = hours <= 23 && minutes <= 59
+	}
+	if !valid {
+		diags.AddAttributeError(p, "Invalid time", fmt.Sprintf("%q is not a time of day. Use the 24 hour format HH:MM, with a leading zero, such as 09:05.", text))
+		return 0, 0, false
+	}
+	return hours, minutes, true
+}
+
+// formatTimeOfDay writes the hours and the minutes of the API as "HH:MM". A missing number is zero,
+// because the API leaves out a zero.
+func formatTimeOfDay(hours, minutes *int32) string {
+	var h, m int32
+	if hours != nil {
+		h = *hours
+	}
+	if minutes != nil {
+		m = *minutes
+	}
+	return fmt.Sprintf("%02d:%02d", h, m)
 }
 
 // expandInt64Wire returns the decimal string of v. The API sends 64-bit numbers as strings.

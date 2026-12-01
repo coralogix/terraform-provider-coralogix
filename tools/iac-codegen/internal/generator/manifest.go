@@ -116,7 +116,7 @@ var (
 	manifestNeutralKeys = []string{"description", "markdownDescription", "descriptionSuffix", "deprecation", "validators",
 		"useStateForUnknown", "useNonNullStateForUnknown", "requiresReplace", "uniqueBy", "keepPriorOrder",
 		"sendNullAsEmpty", "sendUnknownAsZero", "requestAs", "updateAs", "updateDefault", "clientID",
-		"defaultFromSibling", "requireOne", "negate", "createAs", "defaultArm", "requestPosition", "releasedLimits"}
+		"defaultFromSibling", "requireOne", "negate", "createAs", "defaultArm", "requestPosition", "releasedLimits", "validatePattern"}
 )
 
 // tfAttrFields classifies the fields of tfAttr. A field that is set and not listed here makes the

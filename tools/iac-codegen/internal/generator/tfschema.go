@@ -1448,6 +1448,13 @@ func (b *tfBuilder) attribute(p attrPath, component, name, desc string, t *model
 		a.Kind, a.ValueKind, a.TrueOnly = "Bool", "Bool", true
 		return a, nil
 	}
+	if timeOfDay(b.file, component, name) {
+		if err := checkTimeOfDayType(t); err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", component, name, err)
+		}
+		a.Kind, a.ValueKind = "String", "String"
+		return a, nil
+	}
 	if sep := splitOf(b.file, component, name); sep != "" {
 		if t.Kind != model.String {
 			return nil, fmt.Errorf("%s.%s: split needs a string, the field is a %s", component, name, t.Kind)
@@ -3139,10 +3146,32 @@ func (b *tfBuilder) scalarOneOf(component, name string) string {
 	switch {
 	case b.policy.AsBool(component, name):
 		return "types.Bool"
-	case asString(b.file, component, name):
+	case asString(b.file, component, name), timeOfDay(b.file, component, name):
 		return "types.String"
 	}
 	return ""
+}
+
+// timeOfDay reports whether the field has a timeOfDay line.
+func timeOfDay(file *overrides.File, component, field string) bool {
+	return file != nil && file.Types[component].Fields[field].TimeOfDay
+}
+
+// checkTimeOfDayType checks that t is an object of a component with two integer fields, hours and
+// minutes, and no other field: the only shape that a time of day can be read from and written to.
+func checkTimeOfDayType(t *model.Type) error {
+	if t.Kind != model.Object || t.Schema == "" || len(t.Wrappers) != 0 {
+		return fmt.Errorf("timeOfDay needs an object of a component, the field is a %s", t.Kind)
+	}
+	for _, f := range t.Fields {
+		if (f.Name != "hours" && f.Name != "minutes") || f.Type.Kind != model.Integer {
+			return fmt.Errorf("timeOfDay needs an object with the integers hours and minutes only, but %s has %s", t.Schema, f.Name)
+		}
+	}
+	if len(t.Fields) != 2 {
+		return fmt.Errorf("timeOfDay needs an object with the integers hours and minutes, but %s has %d fields", t.Schema, len(t.Fields))
+	}
+	return nil
 }
 
 // asString reports whether the field has an asString line.

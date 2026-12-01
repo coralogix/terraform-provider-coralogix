@@ -402,6 +402,10 @@ const (
 
 	convKeyedObjects = "keyedobjects" // types.Map of objects ↔ []<SDK type> keyed by a property (keyedBy)
 	convKeyedValues  = "keyedvalues"  // types.Map of String ↔ []<SDK type> of a key and a value (keyedBy)
+
+	// convTimeOfDay shows an object of two integers, hours and minutes, as the string "HH:MM"
+	// (timeOfDay).
+	convTimeOfDay = "timeofday" // types.String ↔ *<time of day SDK type>
 )
 
 // convField is one field of a convObject.
@@ -792,6 +796,57 @@ func (d *convData) UpgradePrior() []*convField {
 	return out
 }
 
+// keptString is a Terraform-only string with a default (an extra attribute) in an object below the resource,
+// which the API does not hold. A state upgrade copies it from the prior state into the prior model.
+type keptString struct {
+	Path  string     // the attribute in the prior state, as a path expression
+	Steps []keptStep // the pointer fields from the model of the resource to the model that holds the string
+	Leaf  string     // the Go field of the string
+}
+
+// keptStep is a pointer field of a model that holds the next one.
+type keptStep struct{ Field, Model string }
+
+// UpgradeKept returns the kept strings of the objects that the resource holds by pointer, as groups and
+// nested objects are, in the order of the fields. An object in a list, a set, or a map has no single
+// place in the prior state, so a string in one is not copied.
+func (d *convData) UpgradeKept() []keptString {
+	if d.Resource == nil {
+		return nil
+	}
+	var out []keptString
+	var walk func(obj *convObject, steps []keptStep, at string, seen map[*convObject]bool)
+	walk = func(obj *convObject, steps []keptStep, at string, seen map[*convObject]bool) {
+		if seen[obj] {
+			return
+		}
+		seen = maps.Clone(seen)
+		seen[obj] = true
+		for _, extra := range obj.ExtraFlatten {
+			if extra.Keep && len(steps) != 0 {
+				out = append(out, keptString{Path: at + fmt.Sprintf(".AtName(%q)", extra.TFName), Steps: steps, Leaf: extra.Name})
+			}
+		}
+		for _, f := range obj.Fields {
+			if (f.Conv == convObj || f.Conv == convGroup) && !f.ObjectValue && f.Object != nil {
+				walk(f.Object, append(slices.Clone(steps), keptStep{Field: f.Model, Model: f.Object.Model}), at+fmt.Sprintf(".AtName(%q)", f.TFName), seen)
+			}
+		}
+	}
+	for _, f := range d.Resource.Fields {
+		if (f.Conv == convObj || f.Conv == convGroup) && !f.ObjectValue && f.Object != nil {
+			walk(f.Object, []keptStep{{Field: f.Model, Model: f.Object.Model}}, fmt.Sprintf("path.Root(%q)", f.TFName), map[*convObject]bool{})
+		}
+	}
+	return out
+}
+
+// SeedsUpgradePrior reports whether a state upgrade builds a prior model: it copies a group that keeps the
+// prior arm, or a kept string.
+func (d *convData) SeedsUpgradePrior() bool {
+	return len(d.UpgradePrior()) != 0 || len(d.UpgradeKept()) != 0
+}
+
 // UsesKeepPriorArm reports whether a group keeps the prior arm. The template then emits its helper.
 func (d *convData) UsesKeepPriorArm() bool {
 	return slices.ContainsFunc(d.Objects, func(o *convObject) bool { return o.KeepPriorArm })
@@ -820,6 +875,10 @@ func (d *convData) UsesDuration() bool {
 		return slices.ContainsFunc(o.Fields, func(f *convField) bool { return f.Duration != "" })
 	})
 }
+
+// UsesTimeOfDay reports whether a field shows an object as the string "HH:MM". The template then emits
+// its helpers.
+func (d *convData) UsesTimeOfDay() bool { return d.Uses(convTimeOfDay) }
 
 // UsesJoin reports whether a field shows a list as one string. The template then emits its helpers.
 func (d *convData) UsesJoin() bool { return d.Uses(convJoin) }
@@ -2075,16 +2134,49 @@ func (b *convBuilder) fieldAt(refPath, component, name string, t *model.Type, co
 	if err := checkReadAs(cf); err != nil {
 		return nil, err
 	}
-	return checkFieldType(cf, ref, want)
+	if _, err := checkFieldType(cf, ref, want); err != nil {
+		return nil, err
+	}
+	if cf.Conv == convTimeOfDay && cf.Value {
+		return nil, fmt.Errorf("%s: timeOfDay needs an SDK field that is a pointer, %s is a value", cf.TFName, ref.SDKName())
+	}
+	return cf, nil
 }
 
 // fieldConvOf is fieldConv for the field name of component: a oneOf that asString shows as one
 // string converts as the string.
 func (b *convBuilder) fieldConvOf(cf *convField, t *model.Type, computed bool, component, name string) (string, error) {
+	if timeOfDay(b.file, component, name) {
+		return b.timeOfDayConv(cf, t)
+	}
 	if asString(b.file, component, name) {
 		return b.foldStringConv(cf, t, component, name)
 	}
 	return b.fieldConv(cf, t, computed)
+}
+
+// timeOfDayConv sets the conversion of an object of the integers hours and minutes that Terraform
+// shows as the string "HH:MM". The object has no model of its own: the text is the whole value. The
+// generated code writes the SDK fields Hours and Minutes, so both must have these names and be *int32.
+func (b *convBuilder) timeOfDayConv(cf *convField, t *model.Type) (string, error) {
+	if err := checkTimeOfDayType(t); err != nil {
+		return "", fmt.Errorf("%s: %w", cf.TFName, err)
+	}
+	object, err := b.ix.schemaRef(t.Schema)
+	if err != nil {
+		return "", err
+	}
+	for _, field := range []struct{ name, goName string }{{"hours", "Hours"}, {"minutes", "Minutes"}} {
+		ref, err := b.ix.fieldRef(object.Path + "." + field.name)
+		if err != nil {
+			return "", err
+		}
+		if ref.Name != field.goName || ref.Want != "*int32" {
+			return "", fmt.Errorf("%s: timeOfDay needs the SDK field %s to be the *int32 %s, it is the %s %s", cf.TFName, ref.SDKName(), field.goName, ref.Want, ref.Name)
+		}
+	}
+	cf.Conv, cf.SDKType = convTimeOfDay, b.qualify(object.Name)
+	return "*" + object.Name, nil
 }
 
 // foldStringConv sets the conversion of a oneOf of an enum and a string that Terraform shows as one
@@ -3110,7 +3202,7 @@ func (b *convBuilder) attrTypes(obj *convObject) error {
 var scalarAttrTypes = map[string]string{
 	convString: "types.StringType", convSplit: "types.SetType{ElemType: types.StringType}", convTime: "types.StringType", convEnum: "types.StringType", convRFC3339: rfc3339Type,
 	convBool: "types.BoolType", convNotBool: "types.BoolType", convFloat64: "types.Float64Type", convFloat32: "types.Float32Type",
-	convFoldString: "types.StringType", convJoin: "types.StringType", convFoldList: "types.ListType{ElemType: types.StringType}", convUint64: "types.Int64Type", convInt64Wire: "types.Int64Type", convInt64: "types.Int64Type", convInt32: "types.Int32Type", convInt32AsInt64: "types.Int64Type",
+	convFoldString: "types.StringType", convTimeOfDay: "types.StringType", convJoin: "types.StringType", convFoldList: "types.ListType{ElemType: types.StringType}", convUint64: "types.Int64Type", convInt64Wire: "types.Int64Type", convInt64: "types.Int64Type", convInt32: "types.Int32Type", convInt32AsInt64: "types.Int64Type",
 	convIntegerAsString: "types.StringType",
 	convInt64AsString:   "types.StringType", convFloat64AsFloat32: "types.Float64Type", convFloat32AsFloat64: "types.Float64Type",
 	convInt32AsNumber: "types.NumberType", convFloat64AsNumber: "types.NumberType",
