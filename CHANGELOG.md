@@ -95,6 +95,9 @@
 #### provider
 - FIX: A data source that finds an item by `name` no longer fails when the API lists another item with an enum value that this provider version does not know. Before, one such item failed the lookup for all items. This applies to `coralogix_preset`, `coralogix_connector`, `coralogix_global_router`, `coralogix_webhook`, `coralogix_view_folder`, and `coralogix_dashboards_folder`.
 
+#### resource/coralogix_slo
+- DOC: Add the migration guide from `coralogix_slo` to `coralogix_slo_v2`, `docs/guides/slo-migration-guide.md`. It lists what migrates, what has no equivalent, and how to run both SLOs side by side.
+
 # Release 3.32.0
 
 #### resource/coralogix_alert
