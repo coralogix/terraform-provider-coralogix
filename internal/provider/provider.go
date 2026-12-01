@@ -28,6 +28,7 @@ import (
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/ai"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/alerts"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/apm"
+	"github.com/coralogix/terraform-provider-coralogix/internal/provider/cases"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/dashboards"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/data_exploration"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/dataengine"
@@ -444,6 +445,7 @@ func (p *coralogixProvider) DataSources(context.Context) []func() datasource.Dat
 		notifications.NewPresetDataSource,
 		parsing_rules.NewParsingRulesDataSource,
 		enrichment_rules.NewDataEnrichmentDataSource,
+		cases.NewCaseSettingsDataSource,
 		fleet.NewFleetConfigurationGroupDataSource,
 	}, generated.DataSources()...)
 }
@@ -486,6 +488,7 @@ func (p *coralogixProvider) Resources(context.Context) []func() resource.Resourc
 		notifications.NewPresetResource,
 		parsing_rules.NewParsingRulesResource,
 		enrichment_rules.NewDataEnrichmentsResource,
+		cases.NewCaseSettingsResource,
 		func() resource.Resource { return configurationgroup.NewResource(configurationgroup.Hooks{}) },
 	}, generated.Resources()...)
 }

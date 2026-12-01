@@ -27,6 +27,7 @@ import (
 	alerts "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
 	alertScheduler "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_scheduler_rule_service"
 	apiKeys "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/api_keys_service"
+	casesettings "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/case_settings_service"
 	connectors "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/connectors_service"
 	cess "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/custom_enrichments_service"
 	dbfs "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/dashboard_folders_service"
@@ -95,6 +96,7 @@ type ClientSet struct {
 	presets                  *presets.PresetsServiceAPIService
 	globalRouters            *globalRouters.GlobalRoutersServiceAPIService
 	ipaccess                 *ipaccess.IPAccessServiceAPIService
+	caseSettings             *casesettings.CaseSettingsServiceAPIService
 	integrations             *integrations.IntegrationServiceAPIService
 	aiApplications           *aiapplications.AIApplicationsServiceAPIService
 	aiEvaluations            *aievaluations.AIEvaluationsServiceAPIService
@@ -249,6 +251,10 @@ func (c *ClientSet) IpAccess() *ipaccess.IPAccessServiceAPIService {
 	return c.ipaccess
 }
 
+func (c *ClientSet) CaseSettings() *casesettings.CaseSettingsServiceAPIService {
+	return c.caseSettings
+}
+
 func (c *ClientSet) TeamGroups() *teamGroupss.TeamGroupsManagementServiceAPIService {
 	return c.teamGroups
 }
@@ -292,6 +298,18 @@ func newConfigurationGroupsClient(region, apiKey string) *cfggroups.FleetManager
 	cfg.AddDefaultHeader("Authorization", "Bearer "+apiKey)
 	cfg.AddDefaultHeader("x-cx-sdk-version", "terraform-"+TF_PROVIDER_VERSION)
 	return cfggroups.NewAPIClient(cfg).FleetManagerConfigurationGroupsAPI
+}
+
+func newCaseSettingsClient(region, apiKey string) *casesettings.CaseSettingsServiceAPIService {
+	cfg := casesettings.NewConfiguration()
+	url, found := cxsdkOpenapi.URLFromRegion(strings.ToLower(region))
+	if !found {
+		url = cxsdkOpenapi.URLFromDomain(region)
+	}
+	cfg.Servers = casesettings.ServerConfigurations{{URL: url}}
+	cfg.AddDefaultHeader("Authorization", "Bearer "+apiKey)
+	cfg.AddDefaultHeader("x-cx-sdk-version", "terraform-"+TF_PROVIDER_VERSION)
+	return casesettings.NewAPIClient(cfg).CaseSettingsServiceAPI
 }
 
 func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
@@ -351,6 +369,7 @@ func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
 		apikeys:                  cs.APIKeys(),
 		webhooks:                 cs.Webhooks(),
 		ipaccess:                 cs.IPAccess(),
+		caseSettings:             newCaseSettingsClient(region, apiKey),
 		aiApplications:           cs.AIApplications(),
 		aiEvaluations:            cs.AIEvaluations(),
 		dataEnrichments:          cs.Enrichments(),
