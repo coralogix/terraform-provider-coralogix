@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"example.com/iac-test-sdk/go/openapi/cxsdk"
 	"example.com/iac-test-sdk/go/openapi/gen/flat_things_service"
@@ -299,12 +298,11 @@ func (r *Resource) setState(ctx context.Context, v *flat_things_service.FlatThin
 		// state, then let AfterFlatten replace it when the API supplies another value.
 		var kept types.Object
 		if !prior.GetAttribute(ctx, path.Root("criteria"), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
-			// A value of another shape cannot enter state. One of an older type, the prior state of a state
-			// upgrade, is rebuilt in the current type: a new attribute is null. One with an unknown value
-			// inside, such as an Optional and Computed child that the configuration leaves out, is kept for
+			// A value of another shape cannot enter state. One with an unknown value inside, such
+			// as an Optional and Computed child that the configuration leaves out, is kept for
 			// AfterFlatten to fill in; it is checked below, after the hook has run.
-			if carried, ok := keptAs(ctx, kept, types.ObjectType{AttrTypes: map[string]attr.Type{"accepted": types.ObjectType{AttrTypes: map[string]attr.Type{"flags": types.StringType, "texts": types.ListType{ElemType: types.StringType}}}, "refused": types.ObjectType{AttrTypes: map[string]attr.Type{"flags": types.StringType, "texts": types.ListType{ElemType: types.StringType}}}}}); ok {
-				m.Criteria = carried.(types.Object)
+			if _, err := kept.ToTerraformValue(ctx); err == nil && kept.Type(ctx).Equal(types.ObjectType{AttrTypes: map[string]attr.Type{"accepted": types.ObjectType{AttrTypes: map[string]attr.Type{"flags": types.StringType, "texts": types.ListType{ElemType: types.StringType}}}, "refused": types.ObjectType{AttrTypes: map[string]attr.Type{"flags": types.StringType, "texts": types.ListType{ElemType: types.StringType}}}}}) {
+				m.Criteria = kept
 			}
 		}
 	}
@@ -313,12 +311,11 @@ func (r *Resource) setState(ctx context.Context, v *flat_things_service.FlatThin
 		// state, then let AfterFlatten replace it when the API supplies another value.
 		var kept types.Set
 		if !prior.GetAttribute(ctx, path.Root("links"), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
-			// A value of another shape cannot enter state. One of an older type, the prior state of a state
-			// upgrade, is rebuilt in the current type: a new attribute is null. One with an unknown value
-			// inside, such as an Optional and Computed child that the configuration leaves out, is kept for
+			// A value of another shape cannot enter state. One with an unknown value inside, such
+			// as an Optional and Computed child that the configuration leaves out, is kept for
 			// AfterFlatten to fill in; it is checked below, after the hook has run.
-			if carried, ok := keptAs(ctx, kept, types.SetType{ElemType: types.ObjectType{AttrTypes: map[string]attr.Type{"group": types.StringType, "name": types.StringType}}}); ok {
-				m.Links = carried.(types.Set)
+			if _, err := kept.ToTerraformValue(ctx); err == nil && kept.Type(ctx).Equal(types.SetType{ElemType: types.ObjectType{AttrTypes: map[string]attr.Type{"group": types.StringType, "name": types.StringType}}}) {
+				m.Links = kept
 			}
 		}
 	}
@@ -388,89 +385,4 @@ func apiID(v *flat_things_service.FlatThing) (string, bool) {
 // idStateValue returns the value of the id attribute for id.
 func idStateValue(id string) string {
 	return id
-}
-
-// keptAs returns value in the target type. A value of an older type, as the prior state of a state upgrade
-// holds it, keeps the attributes that both types have, and an attribute that only the target has is null.
-// It reports false for a value that cannot be carried over, such as a scalar of another type.
-func keptAs(ctx context.Context, value attr.Value, target attr.Type) (attr.Value, bool) {
-	if _, err := value.ToTerraformValue(ctx); err != nil {
-		return nil, false
-	}
-	if value.Type(ctx).Equal(target) {
-		return value, true
-	}
-	if value.IsNull() {
-		return keptNull(ctx, target)
-	}
-	if value.IsUnknown() {
-		return nil, false
-	}
-	switch typed := value.(type) {
-	case types.Object:
-		targetType, ok := target.(types.ObjectType)
-		if !ok {
-			return nil, false
-		}
-		attributes := make(map[string]attr.Value, len(targetType.AttrTypes))
-		for name, attrType := range targetType.AttrTypes {
-			old, found := typed.Attributes()[name]
-			if !found {
-				null, ok := keptNull(ctx, attrType)
-				if !ok {
-					return nil, false
-				}
-				attributes[name] = null
-				continue
-			}
-			carried, ok := keptAs(ctx, old, attrType)
-			if !ok {
-				return nil, false
-			}
-			attributes[name] = carried
-		}
-		out, diags := types.ObjectValue(targetType.AttrTypes, attributes)
-		return out, !diags.HasError()
-	case types.Set:
-		targetType, ok := target.(types.SetType)
-		if !ok {
-			return nil, false
-		}
-		elements, ok := keptElements(ctx, typed.Elements(), targetType.ElemType)
-		if !ok {
-			return nil, false
-		}
-		out, diags := types.SetValue(targetType.ElemType, elements)
-		return out, !diags.HasError()
-	case types.List:
-		targetType, ok := target.(types.ListType)
-		if !ok {
-			return nil, false
-		}
-		elements, ok := keptElements(ctx, typed.Elements(), targetType.ElemType)
-		if !ok {
-			return nil, false
-		}
-		out, diags := types.ListValue(targetType.ElemType, elements)
-		return out, !diags.HasError()
-	}
-	return nil, false
-}
-
-func keptElements(ctx context.Context, values []attr.Value, target attr.Type) ([]attr.Value, bool) {
-	out := make([]attr.Value, 0, len(values))
-	for _, value := range values {
-		carried, ok := keptAs(ctx, value, target)
-		if !ok {
-			return nil, false
-		}
-		out = append(out, carried)
-	}
-	return out, true
-}
-
-// keptNull is the null value of a type.
-func keptNull(ctx context.Context, target attr.Type) (attr.Value, bool) {
-	null, err := target.ValueFromTerraform(ctx, tftypes.NewValue(target.TerraformType(ctx), nil))
-	return null, err == nil
 }

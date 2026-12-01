@@ -30,7 +30,7 @@ import (
 {{- if or .CRUD.UpdateOnly .CRUD.KeptObjects}}
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 {{- end}}
-{{- if or .CRUD.UpdateOnly .CRUD.KeptObjects .UniqueChecks .Float32Paths .EnumAliases}}
+{{- if or .CRUD.UpdateOnly (and .CRUD.KeptObjects .CRUD.Upgrades) .UniqueChecks .Float32Paths .EnumAliases}}
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 {{- end}}
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -1270,6 +1270,7 @@ func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prio
 		var kept {{.Type}}
 		if !{{$keptFrom}}.GetAttribute(ctx, path.Root({{printf "%q" .TFName}}), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
 {{- if .AttrType}}
+{{- if $.CRUD.Upgrades}}
 			// A value of another shape cannot enter state. One of an older type, the prior state of a state
 			// upgrade, is rebuilt in the current type: a new attribute is null. One with an unknown value
 			// inside, such as an Optional and Computed child that the configuration leaves out, is kept for
@@ -1277,6 +1278,14 @@ func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prio
 			if carried, ok := keptAs(ctx, kept, {{.AttrType}}); ok {
 				m.{{.Model}} = carried.({{.Type}})
 			}
+{{- else}}
+			// A value of another shape cannot enter state. One with an unknown value inside, such
+			// as an Optional and Computed child that the configuration leaves out, is kept for
+			// AfterFlatten to fill in; it is checked below, after the hook has run.
+			if _, err := kept.ToTerraformValue(ctx); err == nil && kept.Type(ctx).Equal({{.AttrType}}) {
+				m.{{.Model}} = kept
+			}
+{{- end}}
 {{- else}}
 			m.{{.Model}} = kept
 {{- end}}
@@ -1547,7 +1556,7 @@ func idStateValue(id {{.IDGoType}}) {{if .IDAsString}}string{{else}}{{.IDGoType}
 }
 {{- end}}
 {{- end}}
-{{- if .CRUD.KeptObjects}}
+{{- if and .CRUD.KeptObjects .CRUD.Upgrades}}
 
 // keptAs returns value in the target type. A value of an older type, as the prior state of a state upgrade
 // holds it, keeps the attributes that both types have, and an attribute that only the target has is null.
