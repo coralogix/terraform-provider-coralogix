@@ -1,5 +1,11 @@
 # Unreleased
 
+#### resource/coralogix_case_settings
+- FEAT: Add `coralogix_case_settings` to manage the Case settings team configuration: which alerts open Cases (`global_indicator_settings`) and the Case lifecycle (suppression, snooze, auto resolve, auto close and KPI thresholds). Durations are compared by value, so `10m` and `600s` do not show a diff.
+
+#### data-source/coralogix_case_settings
+- FEAT: Add `coralogix_case_settings` to read a Case settings configuration by `id`.
+
 # Release 3.32.0
 
 #### resource/coralogix_alert
