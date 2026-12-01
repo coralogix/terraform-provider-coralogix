@@ -75,3 +75,23 @@ internal/provider/alerts/alert_hooks_test.go	t.Fatalf("afterFlattenAlert: %v", d
 internal/provider/alerts/alert_hooks_test.go	if !model.Schedule.Equal(schedule) {
 internal/provider/alerts/alert_hooks_test.go	t.Errorf("schedule after read = %v, want the plan %v", model.Schedule, schedule)
 internal/provider/generated/alert/acceptance_test.go	schedule = { active_on = { days_of_week = ["Monday", "Sunday"], start_time = "01:00", end_time = "05:30", utc_offset = "+0200" } }
+# A new arm of the alert oneOf needs no line in the overrides: the generator completes the group and the type value.
+# The test of the arms no longer demands the hand edit, and keeps the checks for a line that names an arm that is gone.
+internal/provider/alerts/alert_overrides_arms_test.go	// An alert type is an arm of a oneOf of the API. The overrides file lists the arms by hand in two places,
+internal/provider/alerts/alert_overrides_arms_test.go	// and the generator does not notice a new arm that one of them misses:
+internal/provider/alerts/alert_overrides_arms_test.go	//   - groups.type_definition.fields: without it the generator stops with an error (RENDERER_SHAPE_UNSUPPORTED);
+internal/provider/alerts/alert_overrides_arms_test.go	//   - types.AlertDef.fields.type.requestValueBy: without it the generator passes, and a request of the new
+internal/provider/alerts/alert_overrides_arms_test.go	//     type is sent without a type, which the server reads as logs_immediate.
+internal/provider/alerts/alert_overrides_arms_test.go	// The enum AlertDefType needs no line for a new value: the generator accepts every value of the contract.
+internal/provider/alerts/alert_overrides_arms_test.go	// This test fails for both with the edit to make, so the last one cannot be missed.
+internal/provider/alerts/alert_overrides_arms_test.go	func TestEveryAlertTypeIsInTheOverrides(t *testing.T) {
+internal/provider/alerts/alert_overrides_arms_test.go	for arm := range arms {
+internal/provider/alerts/alert_overrides_arms_test.go	if _, ok := grouped[arm]; !ok {
+internal/provider/alerts/alert_overrides_arms_test.go	t.Errorf("alert type %q is not in groups.type_definition.fields of the overrides: add the API name of the arm", arm)
+internal/provider/alerts/alert_overrides_arms_test.go	}
+internal/provider/alerts/alert_overrides_arms_test.go	value, ok := typeValue[arm]
+internal/provider/alerts/alert_overrides_arms_test.go	if !ok {
+internal/provider/alerts/alert_overrides_arms_test.go	t.Errorf("alert type %q has no value in types.AlertDef.fields.type.requestValueBy of the overrides: add `%s: <the AlertDefType value>`. Without it, a request of this type is sent without a type, and the server reads it as logs_immediate", arm, arm)
+internal/provider/alerts/alert_overrides_arms_test.go	continue
+internal/provider/alerts/alert_overrides_arms_test.go	}
+internal/provider/alerts/alert_overrides_arms_test.go	if slices.Contains(enum.Rejected, value) {

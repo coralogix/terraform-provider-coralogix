@@ -58,20 +58,22 @@ func walkObjects(resource *model.Resource, visit func(t *model.Type)) {
 // the arms of a top-level oneOf that the released resource has. When the API adds an arm, the line
 // cannot name it, and the generator would stop with "must all be in one group". The arm joins the
 // group that holds two or more arms of its oneOf. An arm that a field line of the resource names,
-// or that another group holds, stays where the lines put it. A group of one arm stands for that
+// that the resource lists in unsupportedArms, or that another group holds, stays where the lines
+// put it. A group of one arm stands for that
 // arm, so it takes no other.
 func extendResourceGroups(resource *model.Resource, file *overrides.File) {
 	if len(file.Groups) == 0 {
 		return
 	}
 	line := overrides.Type{Groups: file.Groups}
+	unsupported := file.Types[resource.Name].UnsupportedArms
 	for _, o := range resource.Groups {
 		holder := armHolder(line, o.Arms)
 		if holder == "" {
 			continue
 		}
 		for _, arm := range o.Arms {
-			if _, named := file.Types[resource.Name].Fields[arm]; named || file.GroupOf(arm) != "" {
+			if _, named := file.Types[resource.Name].Fields[arm]; named || file.GroupOf(arm) != "" || slices.Contains(unsupported, arm) {
 				continue
 			}
 			g := file.Groups[holder]

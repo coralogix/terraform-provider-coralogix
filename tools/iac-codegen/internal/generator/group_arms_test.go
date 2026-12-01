@@ -81,3 +81,17 @@ func TestNoTopLevelGroupMeansNoChange(t *testing.T) {
 	}
 	extendGroupArms(resource, &overrides.File{})
 }
+
+// An arm that the resource lists in unsupportedArms is removed from the resource later, so it must
+// not join a group: the group would name a field that Terraform does not show.
+func TestNewTopLevelArmThatIsUnsupportedStaysOutOfTheGroup(t *testing.T) {
+	resource := &model.Resource{Name: "Alert", Groups: []model.OneOfGroup{{Arms: []string{"a", "b", "c", "d"}}}}
+	file := &overrides.File{
+		Types:  map[string]overrides.Type{"Alert": {UnsupportedArms: []string{"c"}}},
+		Groups: map[string]overrides.Group{"kind": {Fields: []string{"a", "b"}}},
+	}
+	extendGroupArms(resource, file)
+	if got, want := file.Groups["kind"].Fields, []string{"a", "b", "d"}; !slices.Equal(got, want) {
+		t.Fatalf("kind = %v, want %v: c is unsupported", got, want)
+	}
+}
