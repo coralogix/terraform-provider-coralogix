@@ -597,7 +597,7 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1UnknownServiceIsRejected(t *tes
 }
 
 // Gaps: inputs that v1 accepts and that v2 rejects today. Each case is a v1 resource and its v2
-// mirror. PASS means the customer can migrate the SLO. These tests fail until BE closes the gap.
+// mirror. PASS means the customer can migrate the SLO. These tests fail until the API closes the gap.
 func TestAccCoralogixResourceSLOV2MigrationFromV1Gaps(t *testing.T) {
 	service := os.Getenv(sloV2APMServiceEnvVar)
 	cases := []struct {
