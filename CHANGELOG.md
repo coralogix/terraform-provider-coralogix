@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.32.0
+
 #### resource/coralogix_alert
 - FEAT: Add `schedule.active_on.time_zone`, an IANA time zone name. The days of the week, the start time and the end time are then local time in that zone, and daylight saving time is applied by the API. Without it, the times keep being read with `utc_offset`.
 
