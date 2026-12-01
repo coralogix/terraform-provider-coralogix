@@ -42,3 +42,42 @@ func TestNewOneOfArmStaysOutOfAGroupThatTheLinesDoNotMean(t *testing.T) {
 		t.Fatalf("both = %v, want %v: c has a line and d has a group", got, want)
 	}
 }
+
+// A new arm of a top-level oneOf joins the group of the resource that holds the other arms, so the
+// generator does not stop with "must all be in one group".
+func TestNewTopLevelArmJoinsTheGroupThatHoldsTheOtherArms(t *testing.T) {
+	resource := &model.Resource{Name: "Alert", Groups: []model.OneOfGroup{{Arms: []string{"logs", "metric", "tracing", "serviceMonitoring"}}}}
+	file := &overrides.File{Groups: map[string]overrides.Group{"type_definition": {Fields: []string{"logs", "metric", "tracing"}, RequireOne: true}}}
+	extendGroupArms(resource, file)
+	if got, want := file.Groups["type_definition"].Fields, []string{"logs", "metric", "tracing", "serviceMonitoring"}; !slices.Equal(got, want) {
+		t.Fatalf("type_definition = %v, want %v", got, want)
+	}
+}
+
+// A group of one arm stands for that arm. An arm that a field line of the resource names, or that
+// another group holds, stays where the lines put it.
+func TestNewTopLevelArmStaysOutOfAGroupThatTheLinesDoNotMean(t *testing.T) {
+	resource := &model.Resource{Name: "Alert", Groups: []model.OneOfGroup{{Arms: []string{"a", "b", "c", "d", "e"}}}}
+	file := &overrides.File{
+		Types:  map[string]overrides.Type{"Alert": {Fields: map[string]overrides.Field{"c": {}}}},
+		Groups: map[string]overrides.Group{"both": {Fields: []string{"a", "b"}}, "alone": {Fields: []string{"d"}}},
+	}
+	extendGroupArms(resource, file)
+	if got, want := file.Groups["both"].Fields, []string{"a", "b", "e"}; !slices.Equal(got, want) {
+		t.Fatalf("both = %v, want %v: c has a line and d has a group", got, want)
+	}
+	if got := file.Groups["alone"].Fields; !slices.Equal(got, []string{"d"}) {
+		t.Fatalf("a group of one arm took another arm: %v", got)
+	}
+}
+
+// A resource that has no groups line, or a oneOf that no group holds two arms of, is unchanged.
+func TestNoTopLevelGroupMeansNoChange(t *testing.T) {
+	resource := &model.Resource{Name: "Alert", Groups: []model.OneOfGroup{{Arms: []string{"a", "b", "c"}}}}
+	file := &overrides.File{Groups: map[string]overrides.Group{"one": {Fields: []string{"a"}}}}
+	extendGroupArms(resource, file)
+	if got := file.Groups["one"].Fields; !slices.Equal(got, []string{"a"}) {
+		t.Fatalf("one = %v", got)
+	}
+	extendGroupArms(resource, &overrides.File{})
+}

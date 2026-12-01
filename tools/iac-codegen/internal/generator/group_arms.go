@@ -8,16 +8,26 @@ import (
 	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 )
 
-// extendGroupArms puts a new arm of a oneOf in the group that holds the other arms. A types.<T>.groups
+// extendGroupArms puts a new arm of a oneOf in the group that holds the other arms, for the groups
+// of the resource and for the types.<T>.groups of a nested object. A types.<T>.groups
 // line lists the arms that the released resource has: frequency holds daily, weekly, and monthly.
 // When the API adds an arm, the line cannot name it, so the arm joins the group that holds two or
 // more arms of its oneOf. An arm that a line names (a field line or unsupportedArms), or that
 // another group holds, stays where the lines put it. A group that holds one arm of a oneOf stands
 // for that arm, so it takes no other.
 func extendGroupArms(resource *model.Resource, file *overrides.File) {
-	if file == nil || len(file.Types) == 0 {
+	if file == nil {
 		return
 	}
+	extendResourceGroups(resource, file)
+	if len(file.Types) == 0 {
+		return
+	}
+	walkObjects(resource, func(t *model.Type) { extendTypeGroups(t, file) })
+}
+
+// walkObjects calls visit for each object type of the resource once, nested objects included.
+func walkObjects(resource *model.Resource, visit func(t *model.Type)) {
 	seen := map[*model.Type]bool{}
 	var walk func(t *model.Type)
 	walk = func(t *model.Type) {
@@ -27,7 +37,7 @@ func extendGroupArms(resource *model.Resource, file *overrides.File) {
 		seen[t] = true
 		switch t.Kind {
 		case model.Object:
-			extendTypeGroups(t, file)
+			visit(t)
 			for _, f := range t.Fields {
 				walk(f.Type)
 			}
@@ -41,6 +51,33 @@ func extendGroupArms(resource *model.Resource, file *overrides.File) {
 	}
 	for _, f := range resource.Fields {
 		walk(f.Type)
+	}
+}
+
+// extendResourceGroups does the same for the top-level groups of the resource. A groups line lists
+// the arms of a top-level oneOf that the released resource has. When the API adds an arm, the line
+// cannot name it, and the generator would stop with "must all be in one group". The arm joins the
+// group that holds two or more arms of its oneOf. An arm that a field line of the resource names,
+// or that another group holds, stays where the lines put it. A group of one arm stands for that
+// arm, so it takes no other.
+func extendResourceGroups(resource *model.Resource, file *overrides.File) {
+	if len(file.Groups) == 0 {
+		return
+	}
+	line := overrides.Type{Groups: file.Groups}
+	for _, o := range resource.Groups {
+		holder := armHolder(line, o.Arms)
+		if holder == "" {
+			continue
+		}
+		for _, arm := range o.Arms {
+			if _, named := file.Types[resource.Name].Fields[arm]; named || file.GroupOf(arm) != "" {
+				continue
+			}
+			g := file.Groups[holder]
+			g.Fields = append(slices.Clone(g.Fields), arm)
+			file.Groups[holder] = g
+		}
 	}
 }
 

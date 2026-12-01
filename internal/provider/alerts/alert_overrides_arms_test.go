@@ -25,13 +25,16 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// An alert type is an arm of a oneOf of the API. The overrides file lists the arms by hand in two places,
-// and the generator does not notice a new arm that one of them misses:
-//   - groups.type_definition.fields: without it the generator stops with an error (RENDERER_SHAPE_UNSUPPORTED);
-//   - types.AlertDef.fields.type.requestValueBy: without it the generator passes, and a request of the new
-//     type is sent without a type, which the server reads as logs_immediate.
-// The enum AlertDefType needs no line for a new value: the generator accepts every value of the contract.
-// This test fails for both with the edit to make, so the last one cannot be missed.
+// An alert type is an arm of a oneOf of the API. The overrides file lists the arms of the released
+// resource by hand in two places:
+//   - groups.type_definition.fields;
+//   - types.AlertDef.fields.type.requestValueBy.
+// A new arm needs no line in either. The generator puts a new arm in the group that holds the other
+// arms, and sends the AlertDefType value that its name gives (serviceMonitoring sends
+// ALERT_DEF_TYPE_SERVICE_MONITORING). It stops when the enum has no such value. The enum AlertDefType
+// needs no line for a new value either: the generator accepts every value of the contract.
+// This test checks what is left: a line must name an arm that still exists, a value that the enum
+// accepts, and no two arms send the same type.
 
 type alertOverridesFile struct {
 	Groups map[string]struct {
@@ -67,7 +70,7 @@ func readAlertOverrides(t *testing.T) alertOverridesFile {
 	return file
 }
 
-func TestEveryAlertTypeIsInTheOverrides(t *testing.T) {
+func TestAlertTypeLinesOfTheOverridesAreCurrent(t *testing.T) {
 	file := readAlertOverrides(t)
 	arms := schemaArms(t)
 
@@ -82,16 +85,8 @@ func TestEveryAlertTypeIsInTheOverrides(t *testing.T) {
 	}
 	enum := file.Enums["AlertDefType"]
 
-	for arm := range arms {
-		if _, ok := grouped[arm]; !ok {
-			t.Errorf("alert type %q is not in groups.type_definition.fields of the overrides: add the API name of the arm", arm)
-		}
-		value, ok := typeValue[arm]
-		if !ok {
-			t.Errorf("alert type %q has no value in types.AlertDef.fields.type.requestValueBy of the overrides: add `%s: <the AlertDefType value>`. Without it, a request of this type is sent without a type, and the server reads it as logs_immediate", arm, arm)
-			continue
-		}
-		if slices.Contains(enum.Rejected, value) {
+	for arm, value := range typeValue {
+		if _, ok := arms[arm]; ok && slices.Contains(enum.Rejected, value) {
 			t.Errorf("alert type %q sends %s, which enums.AlertDefType rejects: remove it from rejected", arm, value)
 		}
 	}
