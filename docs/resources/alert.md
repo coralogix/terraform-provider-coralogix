@@ -2520,7 +2520,7 @@ Required:
 
 Optional:
 
-- `time_zone` (String) IANA time zone name, such as `Europe/Berlin`, of the schedule. When set, `days_of_week`, `start_time` and `end_time` are local time in this zone, and daylight saving time is applied automatically. The provider sends them as written. When omitted, the times are read with `utc_offset`. Do not set `utc_offset` together with `time_zone`: the provider ignores `utc_offset` then. Fixed offsets such as `+02:00` or `UTC+2` are not valid names.
+- `time_zone` (String) Time zone of the schedule, as an IANA Time Zone Database name such as `Europe/Berlin`. The days of the week, start time and end time are wall-clock time in this zone, and daylight saving time is applied automatically. The name must be spelled as in the IANA database; fixed UTC offsets such as `+02:00` or `UTC+2` are rejected. Omitted means UTC, which is how schedules without a time zone behave.
 - `utc_offset` (String) Time zone.
 
 ## Import

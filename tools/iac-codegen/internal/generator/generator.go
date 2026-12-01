@@ -61,6 +61,9 @@ type validatedResource struct {
 	// examples are the examples that the contract states for the fields of the resource, keyed by
 	// the field of the resource response (readExamples). A released resource keeps only the valid ones.
 	examples map[string]*contractExample
+	// patterns are the patterns of the string fields of the contract (readPatterns). A released
+	// resource validates them only on its new attributes (markNewPatterns).
+	patterns map[string]string
 	// withoutDelete is the resource validated without the Delete override of the overrides, when
 	// that also passes every OpenAPI and renderer check. The override is then stale unless the SDK
 	// symbol checks of generate reject it. It is nil otherwise.
@@ -226,7 +229,7 @@ func checkContract(c *contract, options CheckOptions) error {
 			return err
 		}
 	}
-	if _, err := renderAll(validated.resource, validated.refs, "generated", validated.overrides, acc, prior, providerModulePath, validated.deprecated, validated.examples); err != nil {
+	if _, err := renderAll(validated.resource, validated.refs, "generated", validated.overrides, acc, prior, providerModulePath, validated.deprecated, validated.examples, validated.patterns); err != nil {
 		return eligibilityIssue("ACCEPTANCE_INVALID", "renderer.acceptance", err,
 			"Fix the acceptance file, or set the value that the test cannot make up.")
 	}
@@ -263,7 +266,7 @@ func generateFromInput(options Options, input source.Input, loadDir string) erro
 	if err != nil {
 		return err
 	}
-	files, err := renderAll(validated.resource, validated.refs, pkg, validated.overrides, accFile, prior, input.Module, validated.deprecated, validated.examples)
+	files, err := renderAll(validated.resource, validated.refs, pkg, validated.overrides, accFile, prior, input.Module, validated.deprecated, validated.examples, validated.patterns)
 	if err != nil {
 		return fmt.Errorf("render resource: %w", err)
 	}
@@ -526,7 +529,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	if report = rendererIssues(resource, refs, file); len(report) != 0 {
 		return nil, &EligibilityError{Report: report.Normalize()}
 	}
-	return &validatedResource{resource: resource, refs: refs, overrides: file, deprecated: contractDeprecations(spec), examples: examples,
+	return &validatedResource{resource: resource, refs: refs, overrides: file, deprecated: contractDeprecations(spec), examples: examples, patterns: readPatterns(spec),
 		withoutDelete: validateWithoutDelete(data, resourceName, operationIDs, sdkModule, providerModule, source)}, nil
 }
 

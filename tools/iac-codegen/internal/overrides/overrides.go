@@ -1050,6 +1050,11 @@ type Field struct {
 	// goDuration as the Go text 15m0s. Expand converts the text to the API value; flatten converts
 	// it back. The field must be a plain string.
 	DurationFormat string `yaml:"durationFormat"`
+	// ValidatePattern: false keeps an attribute without the pattern validator of its contract field.
+	// A released resource validates the contract pattern of an attribute that its upgrade attributes
+	// file does not list. Use it for an attribute that a release already has, although that file,
+	// which is the one of an older release, does not list it.
+	ValidatePattern *bool `yaml:"validatePattern"`
 	// EnumAs picks another spelling of the enum of the field: the entry "<Enum>@<EnumAs>" of the enums
 	// section. A released resource spelled the same API enum in two ways in two places (the zero value
 	// "high" in one block, "unspecified" in another), and one enums entry has one spelling.
@@ -1917,6 +1922,7 @@ func (l Field) keys() []string {
 	add(l.SendNullAsEmpty, "sendNullAsEmpty")
 	add(l.UnsupportedIfEmpty != nil, "unsupportedIfEmpty")
 	add(l.SendUnknownAsZero, "sendUnknownAsZero")
+	add(l.ValidatePattern != nil, "validatePattern")
 	add(l.SplitArms, "splitArms")
 	add(l.ShowInverted, "showInverted")
 	add(l.RequestPosition, "requestPosition")
@@ -2159,7 +2165,7 @@ func (l Field) empty() bool {
 
 func (l Field) emptyMode() bool {
 	return !l.Skip && !l.ReadOnly && l.Description == nil && l.MarkdownDescription == nil && l.DescriptionSuffix == nil && !l.Required && !l.Optional && !l.SchemaOptional && l.Name == "" && len(l.ValueNames) == 0 && !l.hasTypeKey() && !l.DefaultArm && l.Deprecation == "" && !l.Sensitive &&
-		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits && l.DropItemWhen == nil
+		l.Computed == nil && !l.UseStateForUnknown && !l.UseNonNullStateForUnknown && !l.RequiresReplace && !l.Inline && !l.RequestPosition && !l.ReleasedLimits && l.DropItemWhen == nil && l.ValidatePattern == nil
 }
 
 func (l Field) emptyValue() bool {
@@ -2177,6 +2183,9 @@ func (l Field) emptyShape() bool {
 func (l Field) check() error {
 	if l.empty() {
 		return errors.New("the line sets nothing")
+	}
+	if l.ValidatePattern != nil && *l.ValidatePattern {
+		return errors.New("validatePattern takes only false: a new attribute validates its contract pattern without a line")
 	}
 	if t := l.UnsupportedIfEmpty; t != nil && (t.Summary == "" || t.Detail == "") {
 		return errors.New("unsupportedIfEmpty needs a summary and a detail")

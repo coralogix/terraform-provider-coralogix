@@ -38,7 +38,7 @@ var formatGenerated = formatSource
 // render returns the generated files of the resource, by file name.
 // renderWith is render for a resource with a behavior-overrides file (nil for a new resource).
 func renderWith(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File) (map[string][]byte, error) {
-	return renderAll(r, refs, pkg, file, nil, nil, "", nil, nil)
+	return renderAll(r, refs, pkg, file, nil, nil, "", nil, nil, nil)
 }
 
 // renderAll is renderWith that also writes the acceptance test, when acc is not nil, and the upgrade
@@ -46,8 +46,9 @@ func renderWith(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overri
 // is the module path of the provider; the test imports its provider package. deprecated are the API
 // fields that the contract marks deprecated (contractDeprecations): the schema warns about each. examples are
 // the examples of the contract (readExamples) that the acceptance test of a new resource uses. For a new resource,
-// it also writes the docs example and import command under exampleKey and importKey.
-func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File, acc *acceptance.File, prior *acceptance.UpgradeAttributes, providerModule string, deprecated map[string]bool, examples map[string]*contractExample) (map[string][]byte, error) {
+// it also writes the docs example and import command under exampleKey and importKey. patterns are the
+// patterns of the contract (readPatterns), which a released resource validates on its new attributes.
+func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrides.File, acc *acceptance.File, prior *acceptance.UpgradeAttributes, providerModule string, deprecated map[string]bool, examples map[string]*contractExample, patterns map[string]string) (map[string][]byte, error) {
 	data, err := buildTFResourceWith(r, pkg, file)
 	if err != nil {
 		return nil, err
@@ -58,6 +59,15 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 	} else if prior != nil && acc != nil && prior.From == acc.UpgradeFrom {
 		// A released resource keeps its tests. Only an attribute that the release lacks takes its example.
 		markNewExamples(data.Attributes, examples, prior, file)
+	}
+	if file != nil {
+		upgrade := prior
+		if prior == nil || acc == nil || prior.From != acc.UpgradeFrom {
+			upgrade = nil
+		}
+		if err := markNewPatterns(data.Attributes, patterns, upgrade, file); err != nil {
+			return nil, err
+		}
 	}
 	markIaC(data.Attributes, findIaCHints(r), file)
 	if data.Conv, err = buildConvWith(r, refs, file); err != nil {
