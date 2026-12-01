@@ -39,6 +39,56 @@ func Schema() schema.Schema {
 	return schema.Schema{
 		Version: 3,
 		Attributes: map[string]schema.Attribute{
+			"schedule": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"active_on": schema.SingleNestedAttribute{
+						Required: true,
+						Attributes: map[string]schema.Attribute{
+							"days_of_week": schema.SetAttribute{
+								Required:    true,
+								ElementType: types.StringType,
+								Validators: []validator.Set{
+									setvalidator.ValueStringsAre(stringvalidator.OneOf("Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday")),
+								},
+								MarkdownDescription: "Days of the week.",
+							},
+							"end_time": schema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^([0-1][0-9]|2[0-3]):[0-5][0-9]$`), "Use 24h time formats like 15:04 with a leading zero"),
+								},
+								MarkdownDescription: "End time.",
+							},
+							"start_time": schema.StringAttribute{
+								Required: true,
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^([0-1][0-9]|2[0-3]):[0-5][0-9]$`), "Use 24h time formats like 15:04 with a leading zero"),
+								},
+								MarkdownDescription: "Start time.",
+							},
+							"time_zone": schema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+)*$`), "Use an IANA time zone name like Europe/Berlin"),
+								},
+								MarkdownDescription: "IANA time zone name, such as `Europe/Berlin`, of the schedule. When set, `days_of_week`, `start_time` and `end_time` are local time in this zone, and daylight saving time is applied automatically. The provider sends them as written. When omitted, the times are read with `utc_offset`. Do not set `utc_offset` together with `time_zone`: the provider ignores `utc_offset` then. Fixed offsets such as `+02:00` or `UTC+2` are not valid names.",
+							},
+							"utc_offset": schema.StringAttribute{
+								Optional: true,
+								Computed: true,
+								Default:  stringdefault.StaticString("+0000"),
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^[+-]([01][0-9]|2[0-3])[0-5][0-9]$`), "Time zone to interpret the start/end times in, using a UTC offset like -0700"),
+								},
+								MarkdownDescription: "Time zone.",
+							},
+						},
+						MarkdownDescription: "The window in which the alert is active.",
+					},
+				},
+				MarkdownDescription: "Alert schedule. Will be activated all the time if not specified.",
+			},
 			"type_definition": schema.SingleNestedAttribute{
 				Required: true,
 				Validators: []validator.Object{
@@ -2678,56 +2728,6 @@ func Schema() schema.Schema {
 					stringplanmodifier.UseStateForUnknown(),
 				},
 				MarkdownDescription: "JSON string representing the access policy for this alert. It defines granular permissions for users and groups. When set, the provider owns the policy and re-applies it whenever the alert is updated, reverting changes made elsewhere; for keys with `alerts:ReadAccessPolicy`, changes made elsewhere also show as drift on refresh. Set to `\"\"` to delete the existing policy without a replacement; a policy added elsewhere is then removed on the next update. When omitted, the policy is left unmanaged and unchanged: Coralogix can attach a default policy to an alert that is created without one, and the attribute then shows it. While this attribute is set (including `\"\"`), every update of the alert sends the policy and therefore requires the `alerts:UpdateAccessPolicy` permission; remove the line to stop managing it. Reading the policy back requires `alerts:ReadAccessPolicy`: without it the attribute is not refreshed from the backend and drift is not detected.",
-			},
-			"schedule": schema.SingleNestedAttribute{
-				Optional: true,
-				Attributes: map[string]schema.Attribute{
-					"active_on": schema.SingleNestedAttribute{
-						Required: true,
-						Attributes: map[string]schema.Attribute{
-							"days_of_week": schema.SetAttribute{
-								Required:    true,
-								ElementType: types.StringType,
-								Validators: []validator.Set{
-									setvalidator.ValueStringsAre(stringvalidator.OneOf("Friday", "Monday", "Saturday", "Sunday", "Thursday", "Tuesday", "Wednesday")),
-								},
-								MarkdownDescription: "Days of the week.",
-							},
-							"end_time": schema.StringAttribute{
-								Required: true,
-								Validators: []validator.String{
-									stringvalidator.RegexMatches(regexp.MustCompile(`^([0-1][0-9]|2[0-3]):[0-5][0-9]$`), "Use 24h time formats like 15:04 with a leading zero"),
-								},
-								MarkdownDescription: "End time.",
-							},
-							"start_time": schema.StringAttribute{
-								Required: true,
-								Validators: []validator.String{
-									stringvalidator.RegexMatches(regexp.MustCompile(`^([0-1][0-9]|2[0-3]):[0-5][0-9]$`), "Use 24h time formats like 15:04 with a leading zero"),
-								},
-								MarkdownDescription: "Start time.",
-							},
-							"time_zone": schema.StringAttribute{
-								Optional: true,
-								Validators: []validator.String{
-									stringvalidator.RegexMatches(regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+)*$`), "Use an IANA time zone name like Europe/Berlin"),
-								},
-								MarkdownDescription: "IANA time zone name, such as `Europe/Berlin`, of the schedule. When set, `days_of_week`, `start_time` and `end_time` are local time in this zone, and daylight saving time is applied automatically. The provider sends them as written. When omitted, the times are read with `utc_offset`. Do not set `utc_offset` together with `time_zone`: the provider ignores `utc_offset` then. Fixed offsets such as `+02:00` or `UTC+2` are not valid names.",
-							},
-							"utc_offset": schema.StringAttribute{
-								Optional: true,
-								Computed: true,
-								Default:  stringdefault.StaticString("+0000"),
-								Validators: []validator.String{
-									stringvalidator.RegexMatches(regexp.MustCompile(`^[+-]([01][0-9]|2[0-3])[0-5][0-9]$`), "Time zone to interpret the start/end times in, using a UTC offset like -0700"),
-								},
-								MarkdownDescription: "Time zone.",
-							},
-						},
-						MarkdownDescription: "The window in which the alert is active.",
-					},
-				},
-				MarkdownDescription: "Alert schedule. Will be activated all the time if not specified.",
 			},
 		},
 		MarkdownDescription: "Coralogix Alert. For more info check - https://coralogix.com/docs/getting-started-with-coralogix-alerts/.",

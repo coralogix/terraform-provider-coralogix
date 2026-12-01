@@ -22,7 +22,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -60,6 +59,61 @@ func scheduleConfigValueInZone(ctx context.Context, days []string, start, end, o
 	return nullObject(scheduleType, map[string]tftypes.Value{"active_on": nullObject(activeOnType, set)})
 }
 
+// writtenWindow runs the generated conversion and the write hook on the plan, as Create does, and returns
+// the window of the request.
+func writtenWindow(ctx context.Context, t *testing.T, plan tfsdk.Plan) *alertapi.ActivitySchedule {
+	t.Helper()
+	var m alert.AlertDefModel
+	if diags := plan.Get(ctx, &m); diags.HasError() {
+		t.Fatalf("read the plan: %v", diags)
+	}
+	body, diags := alert.Expand(ctx, &m)
+	if diags.HasError() {
+		t.Fatalf("expand: %v", diags)
+	}
+	if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), plan, nil, body); diags.HasError() {
+		t.Fatalf("beforeWriteAlert: %v", diags)
+	}
+	return body.AlertDefProperties.ActiveOn
+}
+
+// readSchedule runs the generated conversion and the read hook on a window, with the offset that the
+// prior state holds, as Read does.
+func readSchedule(ctx context.Context, t *testing.T, window *alertapi.ActivitySchedule, offset string) *alert.ActivityScheduleModel {
+	t.Helper()
+	id := "00000000-0000-4000-8000-000000000001"
+	value := &alertapi.AlertDef{Id: &id, AlertDefProperties: &alertapi.AlertDefProperties{ActiveOn: window, LogsImmediate: &alertapi.LogsImmediateType{}}}
+	m, diags := alert.Flatten(ctx, value)
+	if diags.HasError() {
+		t.Fatalf("flatten: %v", diags)
+	}
+	if m.Schedule == nil || m.Schedule.ActiveOn == nil {
+		t.Fatal("the read has no schedule")
+	}
+	m.Schedule.ActiveOn.UtcOffset = types.StringValue(offset)
+	if diags := afterFlattenAlert(ctx, m, value); diags.HasError() {
+		t.Fatalf("afterFlattenAlert: %v", diags)
+	}
+	return m.Schedule.ActiveOn
+}
+
+// assertSchedule checks the schedule that a read gives.
+func assertSchedule(t *testing.T, got *alert.ActivityScheduleModel, days []string, start, end, offset, zone string) {
+	t.Helper()
+	var gotDays []string
+	for _, day := range got.DayOfWeek.Elements() {
+		gotDays = append(gotDays, day.(types.String).ValueString())
+	}
+	wantZone := types.StringNull()
+	if zone != "" {
+		wantZone = types.StringValue(zone)
+	}
+	if !reflect.DeepEqual(gotDays, days) || got.StartTime.ValueString() != start || got.EndTime.ValueString() != end ||
+		got.UtcOffset.ValueString() != offset || !got.TimeZone.Equal(wantZone) {
+		t.Errorf("read = %v %s-%s %s %s, want %v %s-%s %s %v", gotDays, got.StartTime, got.EndTime, got.UtcOffset, got.TimeZone, days, start, end, offset, wantZone)
+	}
+}
+
 // The API holds the schedule in UTC. The configured offset moves the time, and the days of the week with it.
 func TestScheduleConversion(t *testing.T) {
 	ctx := context.Background()
@@ -80,11 +134,7 @@ func TestScheduleConversion(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			plan := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValue(ctx, tc.days, tc.start, tc.end, tc.offset)})
-			body := &alertapi.CreateAlertDefinitionRequest{AlertDefProperties: &alertapi.AlertDefProperties{}}
-			if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), plan, nil, body); diags.HasError() {
-				t.Fatalf("beforeWriteAlert: %v", diags)
-			}
-			window := body.AlertDefProperties.ActiveOn
+			window := writtenWindow(ctx, t, plan)
 			if window == nil {
 				t.Fatal("the request has no schedule")
 			}
@@ -106,14 +156,7 @@ func TestScheduleConversion(t *testing.T) {
 			if offset == "" {
 				offset = defaultScheduleOffset
 			}
-			schedule, diags := flattenActiveOn(window, offset)
-			if diags.HasError() {
-				t.Fatalf("flattenActiveOn: %v", diags)
-			}
-			got, ok, _ := readActiveOn(schedule)
-			if !ok || got.startTime != tc.start || got.endTime != tc.end || got.utcOffset != offset || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != tc.days[0] {
-				t.Errorf("round trip = %+v, want %v %s-%s %s", got, tc.days, tc.start, tc.end, offset)
-			}
+			assertSchedule(t, readSchedule(ctx, t, window, offset), tc.days, tc.start, tc.end, offset, "")
 		})
 	}
 }
@@ -153,11 +196,7 @@ func TestScheduleWithTimeZoneSendsLocalTime(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			plan := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValueInZone(ctx, tc.days, tc.start, tc.end, tc.offset, tc.zone)})
-			body := &alertapi.CreateAlertDefinitionRequest{AlertDefProperties: &alertapi.AlertDefProperties{}}
-			if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), plan, nil, body); diags.HasError() {
-				t.Fatalf("beforeWriteAlert: %v", diags)
-			}
-			window := body.AlertDefProperties.ActiveOn
+			window := writtenWindow(ctx, t, plan)
 			if window == nil || window.TimeZone == nil || *window.TimeZone != tc.zone {
 				t.Fatalf("window = %+v, want time zone %q", window, tc.zone)
 			}
@@ -168,14 +207,7 @@ func TestScheduleWithTimeZoneSendsLocalTime(t *testing.T) {
 			if offset == "" {
 				offset = defaultScheduleOffset
 			}
-			schedule, diags := flattenActiveOn(window, offset)
-			if diags.HasError() {
-				t.Fatalf("flattenActiveOn: %v", diags)
-			}
-			got, ok, _ := readActiveOn(schedule)
-			if !ok || got.startTime != tc.start || got.endTime != tc.end || got.timeZone != tc.zone || got.utcOffset != offset || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != tc.days[0] {
-				t.Errorf("round trip = %+v, want %v %s-%s %s %s", got, tc.days, tc.start, tc.end, tc.zone, offset)
-			}
+			assertSchedule(t, readSchedule(ctx, t, window, offset), tc.days, tc.start, tc.end, offset, tc.zone)
 		})
 	}
 }
@@ -191,14 +223,7 @@ func TestFlattenReadsTimeZoneSetElsewhere(t *testing.T) {
 		EndTime:   &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
 		TimeZone:  &zone,
 	}
-	schedule, diags := flattenActiveOn(window, "+0500")
-	if diags.HasError() {
-		t.Fatalf("flattenActiveOn: %v", diags)
-	}
-	got, ok, _ := readActiveOn(schedule)
-	if !ok || got.timeZone != zone || got.startTime != "23:30" || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != "Saturday" {
-		t.Errorf("read = %+v, want Saturday 23:30 in %s", got, zone)
-	}
+	assertSchedule(t, readSchedule(context.Background(), t, window, "+0500"), []string{"Saturday"}, "23:30", "23:30", "+0500", zone)
 }
 
 // A window without a time zone reads time_zone as null, so a configuration without it plans no change.
@@ -209,12 +234,7 @@ func TestFlattenWithoutTimeZoneReadsNull(t *testing.T) {
 		StartTime: &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
 		EndTime:   &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
 	}
-	schedule, diags := flattenActiveOn(window, defaultScheduleOffset)
-	if diags.HasError() {
-		t.Fatalf("flattenActiveOn: %v", diags)
-	}
-	activeOn := schedule.Attributes()["active_on"].(types.Object)
-	if zone := activeOn.Attributes()["time_zone"]; !zone.IsNull() {
+	if zone := readSchedule(context.Background(), t, window, defaultScheduleOffset).TimeZone; !zone.IsNull() {
 		t.Errorf("time_zone = %v, want null", zone)
 	}
 }
@@ -251,12 +271,12 @@ func TestTimeZoneAttributeValidation(t *testing.T) {
 
 func TestBeforeWriteWithoutScheduleSendsNone(t *testing.T) {
 	ctx := context.Background()
-	body := &alertapi.ReplaceAlertDefinitionRequest{AlertDefProperties: &alertapi.AlertDefProperties{ActiveOn: &alertapi.ActivitySchedule{}}}
+	if window := writtenWindow(ctx, t, alertPlan(ctx, nil)); window != nil {
+		t.Errorf("schedule = %v, want none", window)
+	}
+	body := &alertapi.ReplaceAlertDefinitionRequest{AlertDefProperties: &alertapi.AlertDefProperties{}}
 	if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), alertPlan(ctx, nil), nil, body); diags.HasError() {
 		t.Fatalf("beforeWriteAlert: %v", diags)
-	}
-	if body.AlertDefProperties.ActiveOn != nil {
-		t.Errorf("schedule = %v, want none", body.AlertDefProperties.ActiveOn)
 	}
 	if body.AccessPolicy != nil {
 		t.Errorf("access policy action = %v, want none: the configuration leaves the policy unmanaged", body.AccessPolicy)
@@ -744,20 +764,28 @@ func TestAfterReadKeepsConfiguredRowsAsPermutations(t *testing.T) {
 func TestAfterFlattenKeepsPlannedTimeZoneSchedule(t *testing.T) {
 	ctx := context.Background()
 	planned := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValueInZone(ctx, []string{"Sunday"}, "09:00", "18:00", defaultScheduleOffset, "Asia/Jerusalem")})
-	var schedule types.Object
-	if diags := planned.GetAttribute(ctx, path.Root("schedule"), &schedule); diags.HasError() {
-		t.Fatalf("read the planned schedule: %v", diags)
+	var plannedModel alert.AlertDefModel
+	if diags := planned.Get(ctx, &plannedModel); diags.HasError() {
+		t.Fatalf("read the plan: %v", diags)
 	}
-	expand, diags := expandActiveOn(schedule)
-	if diags.HasError() {
-		t.Fatalf("expandActiveOn: %v", diags)
+	got := readSchedule(ctx, t, writtenWindow(ctx, t, planned), defaultScheduleOffset)
+	if !reflect.DeepEqual(got, plannedModel.Schedule.ActiveOn) {
+		t.Errorf("schedule after read = %+v, want the plan %+v", got, plannedModel.Schedule.ActiveOn)
 	}
-	model := &alert.AlertDefModel{Schedule: schedule}
-	value := &alertapi.AlertDef{AlertDefProperties: &alertapi.AlertDefProperties{ActiveOn: expand}}
-	if diags := afterFlattenAlert(ctx, model, value); diags.HasError() {
-		t.Fatalf("afterFlattenAlert: %v", diags)
-	}
-	if !model.Schedule.Equal(schedule) {
-		t.Errorf("schedule after read = %v, want the plan %v", model.Schedule, schedule)
+}
+
+// The generated conversion reads start_time and end_time as HH:MM, and refuses another text even when the
+// validator of the schema did not run.
+func TestScheduleTimeMustBeATimeOfDay(t *testing.T) {
+	ctx := context.Background()
+	for _, text := range []string{"24:00", "9:05", "09:60", "0905"} {
+		plan := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValue(ctx, []string{"Monday"}, text, "10:00", "")})
+		var m alert.AlertDefModel
+		if diags := plan.Get(ctx, &m); diags.HasError() {
+			t.Fatalf("read the plan: %v", diags)
+		}
+		if _, diags := alert.Expand(ctx, &m); !diags.HasError() {
+			t.Errorf("start_time %q: no error, want an invalid time", text)
+		}
 	}
 }

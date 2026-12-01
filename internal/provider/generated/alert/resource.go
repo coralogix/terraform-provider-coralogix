@@ -8,13 +8,11 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/coralogix/coralogix-management-sdk/go/openapi/cxsdk"
 	"github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
@@ -362,7 +360,11 @@ func (r *Resource) setStateKept(ctx context.Context, v *alert_definitions_servic
 			return diags
 		}
 	}
-	m, flattenDiags := flatten(ctx, v)
+	priorBefore := priorModel(ctx, prior)
+	if prior == nil && keptFrom != nil {
+		priorBefore = upgradePriorModel(ctx, keptFrom)
+	}
+	m, flattenDiags := flatten(ctx, v, priorBefore)
 	diags.Append(flattenDiags...)
 	if diags.HasError() {
 		return diags
@@ -375,31 +377,11 @@ func (r *Resource) setStateKept(ctx context.Context, v *alert_definitions_servic
 			m.AccessPolicy = kept
 		}
 	}
-	if keptFrom != nil {
-		// The API holds no value of this attribute. Start with the value from the plan or prior
-		// state, then let AfterFlatten replace it when the API supplies another value.
-		var kept types.Object
-		if !keptFrom.GetAttribute(ctx, path.Root("schedule"), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
-			// A value of another shape cannot enter state. One of an older type, the prior state of a state
-			// upgrade, is rebuilt in the current type: a new attribute is null. One with an unknown value
-			// inside, such as an Optional and Computed child that the configuration leaves out, is kept for
-			// AfterFlatten to fill in; it is checked below, after the hook has run.
-			if carried, ok := keptAs(ctx, kept, types.ObjectType{AttrTypes: map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "time_zone": types.StringType, "utc_offset": types.StringType}}}}); ok {
-				m.Schedule = carried.(types.Object)
-			}
-		}
-	}
 	if r.hooks.AfterFlatten != nil {
 		diags.Append(r.hooks.AfterFlatten(ctx, m, v)...)
 		if diags.HasError() {
 			return diags
 		}
-	}
-	// State cannot hold an unknown value. A value that the plan left unknown inside the object
-	// must have been set by AfterFlatten.
-	if value, err := m.Schedule.ToTerraformValue(ctx); err == nil && !value.IsFullyKnown() {
-		diags.AddError("Unable to write the state of "+TypeName, fmt.Sprintf("the attribute %q has a value inside it that is still unknown after the API response was read; the AfterFlatten hook must set it", "schedule"))
-		return diags
 	}
 	diags.Append(state.Set(ctx, m)...)
 	if diags.HasError() {
@@ -422,10 +404,43 @@ func (r *Resource) setStateKept(ctx context.Context, v *alert_definitions_servic
 	return diags
 }
 
+// priorModel returns the model in the state or the plan, or nil when there is none or it
+// cannot be read. The prior keeps a value the API does not return on its own: the order of a
+// list, the text of a document, or a configured empty string.
+func priorModel(ctx context.Context, data tfData) *AlertDefModel {
+	var m AlertDefModel
+	if data == nil || data.Get(ctx, &m).HasError() {
+		return nil
+	}
+	return &m
+}
+
+// upgradePriorModel returns a prior model for a state upgrade. The prior state has the type of an
+// older schema, so the model is not read from it as a whole. The attributes that keep the arm that the
+// user wrote are copied one by one, and an attribute that the old schema holds with another type
+// stays null.
+func upgradePriorModel(ctx context.Context, keptFrom tfData) *AlertDefModel {
+	var m AlertDefModel
+	{
+		// The API does not hold this string. The prior schema may hold it, with the type of its own version.
+		var kept types.String
+		if !keptFrom.GetAttribute(ctx, path.Root("schedule").AtName("active_on").AtName("utc_offset"), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
+			if m.Schedule == nil {
+				m.Schedule = &AlertDefScheduleModel{}
+			}
+			if m.Schedule.ActiveOn == nil {
+				m.Schedule.ActiveOn = &ActivityScheduleModel{}
+			}
+			m.Schedule.ActiveOn.UtcOffset = kept
+		}
+	}
+	return &m
+}
+
 // Flatten returns the Terraform model of a resource in an API response, for a data source that
 // uses the schema and the model of this resource. It has no prior model.
 func Flatten(ctx context.Context, v *alert_definitions_service.AlertDef) (*AlertDefModel, diag.Diagnostics) {
-	return flatten(ctx, v)
+	return flatten(ctx, v, nil)
 }
 
 // Expand returns what Create sends in the place of the resource, for a hook that has to build the
@@ -521,89 +536,4 @@ func setAPIID(v *alert_definitions_service.AlertDef, id string) {
 // idStateValue returns the value of the id attribute for id.
 func idStateValue(id string) string {
 	return id
-}
-
-// keptAs returns value in the target type. A value of an older type, as the prior state of a state upgrade
-// holds it, keeps the attributes that both types have, and an attribute that only the target has is null.
-// It reports false for a value that cannot be carried over, such as a scalar of another type.
-func keptAs(ctx context.Context, value attr.Value, target attr.Type) (attr.Value, bool) {
-	if _, err := value.ToTerraformValue(ctx); err != nil {
-		return nil, false
-	}
-	if value.Type(ctx).Equal(target) {
-		return value, true
-	}
-	if value.IsNull() {
-		return keptNull(ctx, target)
-	}
-	if value.IsUnknown() {
-		return nil, false
-	}
-	switch typed := value.(type) {
-	case types.Object:
-		targetType, ok := target.(types.ObjectType)
-		if !ok {
-			return nil, false
-		}
-		attributes := make(map[string]attr.Value, len(targetType.AttrTypes))
-		for name, attrType := range targetType.AttrTypes {
-			old, found := typed.Attributes()[name]
-			if !found {
-				null, ok := keptNull(ctx, attrType)
-				if !ok {
-					return nil, false
-				}
-				attributes[name] = null
-				continue
-			}
-			carried, ok := keptAs(ctx, old, attrType)
-			if !ok {
-				return nil, false
-			}
-			attributes[name] = carried
-		}
-		out, diags := types.ObjectValue(targetType.AttrTypes, attributes)
-		return out, !diags.HasError()
-	case types.Set:
-		targetType, ok := target.(types.SetType)
-		if !ok {
-			return nil, false
-		}
-		elements, ok := keptElements(ctx, typed.Elements(), targetType.ElemType)
-		if !ok {
-			return nil, false
-		}
-		out, diags := types.SetValue(targetType.ElemType, elements)
-		return out, !diags.HasError()
-	case types.List:
-		targetType, ok := target.(types.ListType)
-		if !ok {
-			return nil, false
-		}
-		elements, ok := keptElements(ctx, typed.Elements(), targetType.ElemType)
-		if !ok {
-			return nil, false
-		}
-		out, diags := types.ListValue(targetType.ElemType, elements)
-		return out, !diags.HasError()
-	}
-	return nil, false
-}
-
-func keptElements(ctx context.Context, values []attr.Value, target attr.Type) ([]attr.Value, bool) {
-	out := make([]attr.Value, 0, len(values))
-	for _, value := range values {
-		carried, ok := keptAs(ctx, value, target)
-		if !ok {
-			return nil, false
-		}
-		out = append(out, carried)
-	}
-	return out, true
-}
-
-// keptNull is the null value of a type.
-func keptNull(ctx context.Context, target attr.Type) (attr.Value, bool) {
-	null, err := target.ValueFromTerraform(ctx, tftypes.NewValue(target.TerraformType(ctx), nil))
-	return null, err == nil
 }

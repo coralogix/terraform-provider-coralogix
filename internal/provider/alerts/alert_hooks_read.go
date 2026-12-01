@@ -16,10 +16,8 @@ package alerts
 
 import (
 	"context"
-	"fmt"
 	"reflect"
 	"strings"
-	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -28,7 +26,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	alertapi "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
-	alerttypes "github.com/coralogix/terraform-provider-coralogix/internal/provider/alerts/alert_types"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/alert"
 )
 
@@ -57,47 +54,18 @@ func beforeFlattenAlert(_ context.Context, v *alertapi.AlertDef) diag.Diagnostic
 	return nil
 }
 
-// scheduleAttrTypes is the type of the attributes of schedule.
-func scheduleAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: activeOnAttrTypes()}}
-}
-
-func activeOnAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"days_of_week": types.SetType{ElemType: types.StringType},
-		"end_time":     types.StringType,
-		"start_time":   types.StringType,
-		"time_zone":    types.StringType,
-		"utc_offset":   types.StringType,
-	}
-}
-
-// afterFlattenAlert sets the schedule from the API window. The API holds it in UTC, so the state shows
-// it in the offset that the model carries from the plan or the prior state, or +0000 when it has none.
+// afterFlattenAlert gives an empty group_by and an empty labels map the form that the plan has, and shows
+// the schedule in the UTC offset of the model.
 func afterFlattenAlert(_ context.Context, m *alert.AlertDefModel, v *alertapi.AlertDef) diag.Diagnostics {
 	m.GroupByKeys = emptyGroupByForm(m.GroupByKeys, v)
 	// The schema rejects an empty labels map, so the one that the API returns for an alert without labels is null.
 	if !m.EntityLabels.IsUnknown() && len(m.EntityLabels.Elements()) == 0 {
 		m.EntityLabels = types.MapNull(types.StringType)
 	}
-	var window *alertapi.ActivitySchedule
-	if v != nil && v.AlertDefProperties != nil {
-		window = v.AlertDefProperties.ActiveOn
-	}
-	if window == nil {
-		m.Schedule = types.ObjectNull(scheduleAttrTypes())
+	if v == nil || v.AlertDefProperties == nil {
 		return nil
 	}
-	offset := defaultScheduleOffset
-	if prior, ok, _ := readActiveOn(m.Schedule); ok {
-		offset = prior.utcOffset
-	}
-	schedule, diags := flattenActiveOn(window, offset)
-	if diags.HasError() {
-		return diags
-	}
-	m.Schedule = schedule
-	return diags
+	return scheduleFromUTC(m.Schedule, v.AlertDefProperties.ActiveOn)
 }
 
 // emptyGroupByForm gives an empty group_by the form that the plan has. An arm of armsWithReturnedGroupBy
@@ -133,63 +101,6 @@ func goFieldName(arm string) string {
 		}
 	}
 	return strings.Join(parts, "")
-}
-
-// flattenActiveOn converts the window of the API to the schedule. A window with a time zone is local
-// time: it is shown as the API holds it, and utcOffset is only kept as it is. A window without one is in
-// UTC: it is shown in the offset of the schedule.
-func flattenActiveOn(window *alertapi.ActivitySchedule, utcOffset string) (types.Object, diag.Diagnostics) {
-	null := types.ObjectNull(scheduleAttrTypes())
-	offsetTime, err := time.Parse(scheduleOffsetFormat, utcOffset)
-	if err != nil {
-		return null, diag.Diagnostics{diag.NewErrorDiagnostic("Invalid UTC Offset", fmt.Sprintf("UTC Offset %v is not valid", utcOffset))}
-	}
-	zoneName, offsetSeconds := offsetTime.Zone()
-	zone := time.FixedZone(zoneName, offsetSeconds)
-	start, end := timeOfDay(window.StartTime), timeOfDay(window.EndTime)
-	days := window.DayOfWeek
-	timeZone := types.StringNull()
-	if window.TimeZone != nil && *window.TimeZone != "" {
-		timeZone = types.StringValue(*window.TimeZone)
-	} else {
-		startUTC := start
-		start, end = start.In(zone), end.In(zone)
-		if shift := dayDelta(startUTC, start); shift != 0 {
-			days = alerttypes.ShiftDaysOfWeek(days, shift)
-		}
-	}
-	dayValues := make([]attr.Value, 0, len(days))
-	for _, day := range days {
-		dayValues = append(dayValues, types.StringValue(alerttypes.DaysOfWeekProtoToSchemaMap[day]))
-	}
-	daySet, diags := types.SetValue(types.StringType, dayValues)
-	if diags.HasError() {
-		return null, diags
-	}
-	activeOn, diags := types.ObjectValue(activeOnAttrTypes(), map[string]attr.Value{
-		"days_of_week": daySet,
-		"end_time":     types.StringValue(end.Format(scheduleTimeFormat)),
-		"start_time":   types.StringValue(start.Format(scheduleTimeFormat)),
-		"time_zone":    timeZone,
-		"utc_offset":   types.StringValue(utcOffset),
-	})
-	if diags.HasError() {
-		return null, diags
-	}
-	return types.ObjectValue(scheduleAttrTypes(), map[string]attr.Value{"active_on": activeOn})
-}
-
-// timeOfDay returns the UTC time of day in a day that the offset can shift to the next or the
-// previous one.
-func timeOfDay(t *alertapi.TimeOfDay) time.Time {
-	var hours, minutes int
-	if t != nil && t.Hours != nil {
-		hours = int(*t.Hours)
-	}
-	if t != nil && t.Minutes != nil {
-		minutes = int(*t.Minutes)
-	}
-	return time.Date(2021, 2, 1, hours, minutes, 0, 0, time.UTC)
 }
 
 var destinationsPath = path.Root("notification_group").AtName("destinations")

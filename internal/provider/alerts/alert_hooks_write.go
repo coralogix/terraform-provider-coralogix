@@ -18,7 +18,6 @@ import (
 	"context"
 	"fmt"
 	"reflect"
-	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -26,20 +25,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	alertapi "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
-	alerttypes "github.com/coralogix/terraform-provider-coralogix/internal/provider/alerts/alert_types"
 )
 
-const (
-	// scheduleTimeFormat is the format of the start and the end time of the schedule.
-	scheduleTimeFormat = "15:04"
-	// scheduleOffsetFormat is the format of the UTC offset of the schedule.
-	scheduleOffsetFormat = "Z0700"
-	// defaultScheduleOffset is the offset of a schedule that sets none.
-	defaultScheduleOffset = "+0000"
-)
-
-// beforeWriteAlert adds what the generated request does not hold: the schedule, which the API
-// stores in UTC, and the access policy.
+// beforeWriteAlert moves the schedule of the generated request to UTC, as the API stores it, and adds the
+// access policy, which the generated request does not hold.
 func beforeWriteAlert(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, _ *tfsdk.State, body any) diag.Diagnostics {
 	switch b := body.(type) {
 	case *alertapi.CreateAlertDefinitionRequest:
@@ -52,7 +41,7 @@ func beforeWriteAlert(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan,
 }
 
 func beforeCreateAlert(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, body *alertapi.CreateAlertDefinitionRequest) diag.Diagnostics {
-	diags := setActiveOn(ctx, plan, body.AlertDefProperties)
+	diags := adjustProperties(ctx, plan, body.AlertDefProperties)
 	if diags.HasError() {
 		return diags
 	}
@@ -64,7 +53,7 @@ func beforeCreateAlert(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan
 }
 
 func beforeUpdateAlert(ctx context.Context, config tfsdk.Config, plan tfsdk.Plan, _ *tfsdk.State, body *alertapi.ReplaceAlertDefinitionRequest) diag.Diagnostics {
-	diags := setActiveOn(ctx, plan, body.AlertDefProperties)
+	diags := adjustProperties(ctx, plan, body.AlertDefProperties)
 	if diags.HasError() {
 		return diags
 	}
@@ -105,23 +94,15 @@ func clearOmittedDescription(ctx context.Context, plan tfsdk.Plan, properties *a
 	return diags
 }
 
-// setActiveOn sends the configured schedule, and drops what the released request did not hold. A configuration
-// without a schedule sends none.
-func setActiveOn(ctx context.Context, plan tfsdk.Plan, properties *alertapi.AlertDefProperties) diag.Diagnostics {
+// adjustProperties moves the schedule of the request to UTC, and drops what the released request did not hold.
+func adjustProperties(ctx context.Context, plan tfsdk.Plan, properties *alertapi.AlertDefProperties) diag.Diagnostics {
 	if properties == nil {
 		return nil
 	}
-	var schedule types.Object
-	diags := plan.GetAttribute(ctx, path.Root("schedule"), &schedule)
+	diags := scheduleToUTC(ctx, plan, properties.ActiveOn)
 	if diags.HasError() {
 		return diags
 	}
-	activeOn, expandDiags := expandActiveOn(schedule)
-	diags.Append(expandDiags...)
-	if diags.HasError() {
-		return diags
-	}
-	properties.ActiveOn = activeOn
 	dropEmptyNoDataPolicies(reflect.ValueOf(properties))
 	return diags
 }
@@ -155,132 +136,4 @@ func accessPolicyActionForUpdate(policy types.String) *alertapi.AccessPolicyActi
 		return &alertapi.AccessPolicyAction{Delete: map[string]interface{}{}}
 	}
 	return &alertapi.AccessPolicyAction{Upsert: policy.ValueStringPointer()}
-}
-
-// dayDelta is the number of calendar days from one time to the other.
-func dayDelta(from, to time.Time) int {
-	fromDay := time.Date(from.Year(), from.Month(), from.Day(), 0, 0, 0, 0, time.UTC)
-	toDay := time.Date(to.Year(), to.Month(), to.Day(), 0, 0, 0, 0, time.UTC)
-	return int(toDay.Sub(fromDay).Hours() / 24)
-}
-
-// scheduleActiveOn is the active_on object of the schedule.
-type scheduleActiveOn struct {
-	daysOfWeek []string
-	startTime  string
-	endTime    string
-	utcOffset  string
-	// timeZone is the IANA name that the times are local to. Empty: the times are read with utcOffset.
-	timeZone string
-}
-
-// readActiveOn returns the active_on object of a schedule, and false when the schedule is null,
-// unknown, or has no active_on.
-func readActiveOn(schedule types.Object) (scheduleActiveOn, bool, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	if schedule.IsNull() || schedule.IsUnknown() {
-		return scheduleActiveOn{}, false, nil
-	}
-	activeOn, ok := schedule.Attributes()["active_on"].(types.Object)
-	if !ok || activeOn.IsNull() || activeOn.IsUnknown() {
-		return scheduleActiveOn{}, false, nil
-	}
-	attrs := activeOn.Attributes()
-	out := scheduleActiveOn{utcOffset: defaultScheduleOffset}
-	out.startTime = stringAttr(attrs["start_time"])
-	out.endTime = stringAttr(attrs["end_time"])
-	if offset := stringAttr(attrs["utc_offset"]); offset != "" {
-		out.utcOffset = offset
-	}
-	out.timeZone = stringAttr(attrs["time_zone"])
-	if days, ok := attrs["days_of_week"].(types.Set); ok {
-		for _, element := range days.Elements() {
-			out.daysOfWeek = append(out.daysOfWeek, stringAttr(element))
-		}
-	}
-	return out, true, diags
-}
-
-func stringAttr(v any) string {
-	if s, ok := v.(types.String); ok && !s.IsNull() && !s.IsUnknown() {
-		return s.ValueString()
-	}
-	return ""
-}
-
-// expandActiveOn converts the schedule of the configuration to the window of the API. With a time
-// zone, the window is the local time as written: the API applies the zone and daylight saving time.
-// Without one, the start and the end time are in the configured offset, and the window is in UTC, so
-// the days of the week move with the day that the start time falls on in UTC.
-func expandActiveOn(schedule types.Object) (*alertapi.ActivitySchedule, diag.Diagnostics) {
-	activeOn, ok, diags := readActiveOn(schedule)
-	if !ok || diags.HasError() {
-		return nil, diags
-	}
-	if activeOn.timeZone != "" {
-		return expandLocalActiveOn(activeOn)
-	}
-	offsetTime, err := time.Parse(scheduleOffsetFormat, activeOn.utcOffset)
-	if err != nil {
-		diags.AddError("Failed to parse start time", err.Error())
-		return nil, diags
-	}
-	_, offset := offsetTime.Zone()
-	location := time.FixedZone("", offset)
-	startTime, err := time.ParseInLocation(scheduleTimeFormat, activeOn.startTime, location)
-	if err != nil {
-		diags.AddError("Failed to parse start time", err.Error())
-	}
-	endTime, err := time.ParseInLocation(scheduleTimeFormat, activeOn.endTime, location)
-	if err != nil {
-		diags.AddError("Failed to parse end time", err.Error())
-	}
-	if diags.HasError() {
-		return nil, diags
-	}
-	days := make([]alertapi.DayOfWeek, 0, len(activeOn.daysOfWeek))
-	for _, day := range activeOn.daysOfWeek {
-		days = append(days, alerttypes.DaysOfWeekSchemaToProtoMap[day])
-	}
-	startUTC, endUTC := startTime.UTC(), endTime.UTC()
-	if shift := dayDelta(startTime, startUTC); shift != 0 {
-		days = alerttypes.ShiftDaysOfWeek(days, shift)
-	}
-	startHour, startMinute := int32(startUTC.Hour()), int32(startUTC.Minute())
-	endHour, endMinute := int32(endUTC.Hour()), int32(endUTC.Minute())
-	return &alertapi.ActivitySchedule{
-		DayOfWeek: days,
-		StartTime: &alertapi.TimeOfDay{Hours: &startHour, Minutes: &startMinute},
-		EndTime:   &alertapi.TimeOfDay{Hours: &endHour, Minutes: &endMinute},
-	}, diags
-}
-
-// expandLocalActiveOn builds the window of a schedule with a time zone. The times and the days stay as
-// written, because the API reads them in that zone.
-func expandLocalActiveOn(activeOn scheduleActiveOn) (*alertapi.ActivitySchedule, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	startTime, err := time.Parse(scheduleTimeFormat, activeOn.startTime)
-	if err != nil {
-		diags.AddError("Failed to parse start time", err.Error())
-	}
-	endTime, err := time.Parse(scheduleTimeFormat, activeOn.endTime)
-	if err != nil {
-		diags.AddError("Failed to parse end time", err.Error())
-	}
-	if diags.HasError() {
-		return nil, diags
-	}
-	days := make([]alertapi.DayOfWeek, 0, len(activeOn.daysOfWeek))
-	for _, day := range activeOn.daysOfWeek {
-		days = append(days, alerttypes.DaysOfWeekSchemaToProtoMap[day])
-	}
-	startHour, startMinute := int32(startTime.Hour()), int32(startTime.Minute())
-	endHour, endMinute := int32(endTime.Hour()), int32(endTime.Minute())
-	timeZone := activeOn.timeZone
-	return &alertapi.ActivitySchedule{
-		DayOfWeek: days,
-		StartTime: &alertapi.TimeOfDay{Hours: &startHour, Minutes: &startMinute},
-		EndTime:   &alertapi.TimeOfDay{Hours: &endHour, Minutes: &endMinute},
-		TimeZone:  &timeZone,
-	}, diags
 }

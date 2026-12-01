@@ -25,6 +25,7 @@ var updateFields = []struct {
 	attr          string
 	serverDefault bool
 }{
+	{attr: "schedule", serverDefault: false},
 	{attr: "type_definition", serverDefault: false},
 	{attr: "case_settings", serverDefault: false},
 	{attr: "data_sources", serverDefault: false},
@@ -38,7 +39,6 @@ var updateFields = []struct {
 	{attr: "phantom_mode", serverDefault: false},
 	{attr: "priority", serverDefault: false},
 	{attr: "access_policy", serverDefault: false},
-	{attr: "schedule", serverDefault: false},
 }
 
 // updateChanged reports whether an Update field has a different value in the
