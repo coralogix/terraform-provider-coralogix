@@ -1203,7 +1203,7 @@ func absent(v *{{$sdk}}.{{.Resource}}) bool {
 // after Create or Update, or the state before Read. flatten
 // returns an error when the response has no resource.
 {{- end}}
-{{- if and .Upgrades (or .KeptExtras $.Conv.UpgradePrior)}}
+{{- if and .Upgrades (or .KeptExtras $.Conv.SeedsUpgradePrior)}}
 func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prior tfData, state *tfsdk.State) diag.Diagnostics {
 	return r.setStateKept(ctx, v, prior, prior, state)
 }
@@ -1226,7 +1226,7 @@ func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prio
 {{- if $.Conv.UsesUnsupported}}
 	if r.hooks.AllowUnsupported != nil {
 		source := prior
-{{- if and .Upgrades (or .KeptExtras $.Conv.UpgradePrior)}}
+{{- if and .Upgrades (or .KeptExtras $.Conv.SeedsUpgradePrior)}}
 		if source == nil {
 			source = keptFrom
 		}
@@ -1236,7 +1236,7 @@ func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prio
 		}
 	}
 {{- end}}
-{{- if and .Upgrades $.Conv.UpgradePrior}}
+{{- if and .Upgrades $.Conv.SeedsUpgradePrior}}
 	priorBefore := priorModel(ctx, prior)
 	if prior == nil && keptFrom != nil {
 		priorBefore = upgradePriorModel(ctx, keptFrom)
@@ -1352,7 +1352,7 @@ func priorModel(ctx context.Context, data tfData) *{{.Model}} {
 	return &m
 }
 {{- end}}
-{{- if and .Upgrades $.Conv.UpgradePrior}}
+{{- if and .Upgrades $.Conv.SeedsUpgradePrior}}
 
 // upgradePriorModel returns a prior model for a state upgrade. The prior state has the type of an
 // older schema, so the model is not read from it as a whole. The attributes that keep the arm that the
@@ -1363,6 +1363,22 @@ func upgradePriorModel(ctx context.Context, keptFrom tfData) *{{.Model}} {
 {{- range $.Conv.UpgradePrior}}
 	if keptFrom.GetAttribute(ctx, path.Root("{{.TFName}}"), &m.{{.Model}}).HasError() {
 		m.{{.Model}} = nil
+	}
+{{- end}}
+{{- range $.Conv.UpgradeKept}}
+	{
+		// The API does not hold this string. The prior schema may hold it, with the type of its own version.
+		var kept types.String
+		if !keptFrom.GetAttribute(ctx, {{.Path}}, &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
+{{- $holder := "m"}}
+{{- range .Steps}}
+			if {{$holder}}.{{.Field}} == nil {
+				{{$holder}}.{{.Field}} = &{{.Model}}{}
+			}
+{{- $holder = printf "%s.%s" $holder .Field}}
+{{- end}}
+			{{$holder}}.{{.Leaf}} = kept
+		}
 	}
 {{- end}}
 	return &m
@@ -1427,7 +1443,7 @@ func (r *Resource) upgradeByRefresh(ctx context.Context, req resource.UpgradeSta
 		resp.Diagnostics.AddError("Unable to read "+TypeName, fmt.Sprintf("id %v: %s", id, err))
 		return
 	}
-{{- if or .KeptExtras $.Conv.UpgradePrior}}
+{{- if or .KeptExtras $.Conv.SeedsUpgradePrior}}
 	// The API holds no value of the kept attributes. A prior schema that has one keeps its value,
 	// and AfterFlatten can still replace it.
 	resp.Diagnostics.Append(r.setStateKept(ctx, v, nil, req.State, &resp.State)...)

@@ -16,6 +16,9 @@ import (
 // The same holds for a typedArms.asList message: a field beside its arms, and an arm other than the
 // first arm without fields and the list arm, has no place in the list, so the contract loses it.
 
+// A field with a timeOfDay line shows a message of hours and minutes as one string, "HH:MM", so a property
+// that the API adds to that message is dropped in the same way.
+
 // A field with an asString line shows a message as one string. The message is a oneOf of exactly two
 // arms (an enum and a string), or of arms without fields. The string cannot show anything else, so a
 // property that the API adds to the message has no place in the schema: a field beside the arms, and a
@@ -37,10 +40,16 @@ func dropStringArmExtras(doc *v3.Document, data []byte, file *overrides.File) ([
 			continue
 		}
 		for _, field := range slices.Sorted(maps.Keys(file.Types[container].Fields)) {
-			if !file.Types[container].Fields[field].AsString {
+			line := file.Types[container].Fields[field]
+			if !line.AsString && !line.TimeOfDay {
 				continue
 			}
-			if message := messageOfField(proxy, field); message != "" && drops[message] == nil {
+			message := messageOfField(proxy, field)
+			switch {
+			case message == "" || drops[message] != nil:
+			case line.TimeOfDay:
+				drops[message] = extraTimeOfDayProperties(doc, file, message)
+			default:
 				drops[message] = extraStringArmProperties(doc, file, message)
 			}
 		}
@@ -128,6 +137,27 @@ func extraStringArmProperties(doc *v3.Document, file *overrides.File, message st
 	for name := range schema.Properties.KeysFromOldest() {
 		// A property with a skip line of its own keeps it: the model already leaves it out.
 		if !shown[name] && !file.Types[message].Fields[name].Skip {
+			extra = append(extra, name)
+		}
+	}
+	return extra
+}
+
+// extraTimeOfDayProperties returns the properties of a timeOfDay message besides hours and minutes,
+// which the text "HH:MM" cannot show. A message without both returns nothing: the shape check reports it.
+func extraTimeOfDayProperties(doc *v3.Document, file *overrides.File, message string) []string {
+	proxy := doc.Components.Schemas.GetOrZero(message)
+	if proxy == nil {
+		return nil
+	}
+	schema, err := proxy.BuildSchema()
+	if err != nil || schema == nil || schema.Properties == nil ||
+		schema.Properties.GetOrZero("hours") == nil || schema.Properties.GetOrZero("minutes") == nil {
+		return nil
+	}
+	var extra []string
+	for name := range schema.Properties.KeysFromOldest() {
+		if name != "hours" && name != "minutes" && !file.Types[message].Fields[name].Skip {
 			extra = append(extra, name)
 		}
 	}

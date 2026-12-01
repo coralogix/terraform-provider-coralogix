@@ -882,6 +882,12 @@ type Field struct {
 	// true sends the empty object, false is an error, and a response that has the object reads
 	// as true; one without it reads as null.
 	AsBool bool `yaml:"asBool"`
+	// TimeOfDay shows an object of two integers, hours and minutes, as the string "HH:MM" of a 24
+	// hour clock with a leading zero, for example a schedule time that the API holds as
+	// {"hours": 9, "minutes": 5} and the released resource showed as "09:05". Expand reads the
+	// text and sends the two numbers; flatten writes them back. A text that is no time is an error
+	// on the attribute. A regexMatches validator of the line keeps a released pattern.
+	TimeOfDay bool `yaml:"timeOfDay"`
 	// AsString, on a field that holds a oneOf of an enum and a string, shows the oneOf as one
 	// string: a Terraform spelling of the enum selects the enum arm, and any other value is the
 	// string arm. Flatten reads the arm that the response has, so a released resource that took
@@ -1884,6 +1890,7 @@ func (l Field) keys() []string {
 	add(l.Skip, "skip")
 	add(len(l.ValueNames) != 0, "valueNames")
 	add(l.AsBool, "asBool")
+	add(l.TimeOfDay, "timeOfDay")
 	add(l.AsString, "asString")
 	add(l.TerraformType != "", "terraformType")
 	add(l.StoredAs != "", "storedAs")
@@ -2141,9 +2148,9 @@ func (e ExtraAttribute) checkObject() error {
 }
 
 // hasTypeKey reports whether the line changes the Terraform type of the field: asBool, asString,
-// terraformType, or storedAs.
+// timeOfDay, terraformType, or storedAs.
 func (l Field) hasTypeKey() bool {
-	return l.AsBool || l.AsString || l.TerraformType != "" || l.StoredAs != ""
+	return l.AsBool || l.AsString || l.TimeOfDay || l.TerraformType != "" || l.StoredAs != ""
 }
 
 func (l Field) empty() bool {
@@ -2184,6 +2191,9 @@ func (l Field) check() error {
 		return err
 	}
 	if err := l.checkSplitArms(); err != nil {
+		return err
+	}
+	if err := l.checkTimeOfDay(); err != nil {
 		return err
 	}
 	if l.Required && l.Computed != nil && *l.Computed {
@@ -2353,6 +2363,23 @@ func (l Field) checkDistributeTo() error {
 	})
 	if len(others) != 0 {
 		return fmt.Errorf("distributeTo moves the list into another component, so the line sets only description, markdownDescription, and validators besides it, not %s", strings.Join(others, ", "))
+	}
+	return nil
+}
+
+// checkTimeOfDay rejects a key that cannot work on an object that Terraform shows as one text.
+func (l Field) checkTimeOfDay() error {
+	if !l.TimeOfDay {
+		return nil
+	}
+	if l.AsBool || l.AsString || l.TerraformType != "" || l.StoredAs != "" {
+		return errors.New("timeOfDay shows the object as a string, so asBool, asString, terraformType, and storedAs cannot be set")
+	}
+	if l.CarrySiblings != nil || l.SplitArms || l.Inline || l.KeyedBy != nil || l.Collection != "" || l.Unwrap != nil || l.Split != "" || l.Join != "" || l.DurationFormat != "" {
+		return errors.New("timeOfDay shows the object as one string, so carrySiblings, splitArms, inline, keyedBy, collection, unwrap, split, join, and durationFormat cannot be set")
+	}
+	if l.RequireOne || l.Fixed() || len(l.ValueNames) != 0 || l.Equality != "" || l.KeepPriorOrder || l.ItemName != "" || l.EnumAs != "" || l.DistributeTo != nil {
+		return errors.New("timeOfDay cannot be combined with requireOne, requestValue, requestValueBy, valueNames, equality, keepPriorOrder, itemName, enumAs, or distributeTo")
 	}
 	return nil
 }
