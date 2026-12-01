@@ -27,8 +27,6 @@ Legend: ✅ works the same, ⚠️ works but behaves differently, 🔴 no equiva
 
 New in v2, with no v1 equivalent: targets with decimals (`99.9`, `99.99`; v1 allows whole numbers only) and the time frames `1_day`, `21_days`, `28_days` and `calendar_month`. The docs recommend 28 days for reporting. For a `30_days` or `7_days` v1 SLO, keep the same value in v2.
 
-<!-- CONFIRM WITH BE before merge: latency mapping (request_based.apm.latency, from `greater`). -->
-
 ## What you cannot migrate
 
 | `coralogix_slo` | Why | What to do |
@@ -125,8 +123,6 @@ Rules:
 - The filter key depends on your APM metric source:
   - **Span metrics:** keep the old `field` as the `key`. v2 does not check the key. A wrong key gives no error. Check in the UI that the filter matches the spans you expect.
   - **E2M:** the `key` must be a label of the service catalog span duration metric. Replace every character that is not a letter, digit or `_` with `_`. For example, `tags.env` becomes `tags_env`. The API rejects an unknown key.
-
-<!-- CONFIRM WITH BE before merge: the E2M error text. -->
 
 ### Latency SLO
 
