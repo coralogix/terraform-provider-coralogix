@@ -22,6 +22,9 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -32,6 +35,11 @@ import (
 )
 
 func scheduleConfigValue(ctx context.Context, days []string, start, end, offset string) tftypes.Value {
+	return scheduleConfigValueInZone(ctx, days, start, end, offset, "")
+}
+
+// scheduleConfigValueInZone is a schedule that also sets time_zone, when zone is not empty.
+func scheduleConfigValueInZone(ctx context.Context, days []string, start, end, offset, zone string) tftypes.Value {
 	scheduleType := attributeType(alert.Schema().Type().TerraformType(ctx), "schedule")
 	activeOnType := attributeType(scheduleType, "active_on")
 	dayValues := make([]tftypes.Value, len(days))
@@ -45,6 +53,9 @@ func scheduleConfigValue(ctx context.Context, days []string, start, end, offset 
 	}
 	if offset != "" {
 		set["utc_offset"] = stringValue(offset)
+	}
+	if zone != "" {
+		set["time_zone"] = stringValue(zone)
 	}
 	return nullObject(scheduleType, map[string]tftypes.Value{"active_on": nullObject(activeOnType, set)})
 }
@@ -86,6 +97,9 @@ func TestScheduleConversion(t *testing.T) {
 			if got := [2]int32{*window.EndTime.Hours, *window.EndTime.Minutes}; got != tc.wantEnd {
 				t.Errorf("end = %v, want %v", got, tc.wantEnd)
 			}
+			if window.TimeZone != nil {
+				t.Errorf("time zone = %q, want none: a schedule without time_zone is sent in UTC", *window.TimeZone)
+			}
 
 			// Reading the window with the same offset gives the configured schedule back.
 			offset := tc.offset
@@ -99,6 +113,137 @@ func TestScheduleConversion(t *testing.T) {
 			got, ok, _ := readActiveOn(schedule)
 			if !ok || got.startTime != tc.start || got.endTime != tc.end || got.utcOffset != offset || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != tc.days[0] {
 				t.Errorf("round trip = %+v, want %v %s-%s %s", got, tc.days, tc.start, tc.end, offset)
+			}
+		})
+	}
+}
+
+func assertWindow(t *testing.T, window *alertapi.ActivitySchedule, wantDays []alertapi.DayOfWeek, wantStart, wantEnd [2]int32) {
+	t.Helper()
+	if !reflect.DeepEqual(window.DayOfWeek, wantDays) {
+		t.Errorf("days = %v, want %v", window.DayOfWeek, wantDays)
+	}
+	if got := [2]int32{*window.StartTime.Hours, *window.StartTime.Minutes}; got != wantStart {
+		t.Errorf("start = %v, want %v", got, wantStart)
+	}
+	if got := [2]int32{*window.EndTime.Hours, *window.EndTime.Minutes}; got != wantEnd {
+		t.Errorf("end = %v, want %v", got, wantEnd)
+	}
+}
+
+// With time_zone the API reads the days and the times as local time in that zone, so the provider sends them
+// as written. The offset moves nothing, even when it is set.
+func TestScheduleWithTimeZoneSendsLocalTime(t *testing.T) {
+	ctx := context.Background()
+	cases := []struct {
+		name      string
+		days      []string
+		start     string
+		end       string
+		offset    string
+		zone      string
+		wantDays  []alertapi.DayOfWeek
+		wantStart [2]int32
+		wantEnd   [2]int32
+	}{
+		{"early start keeps its day", []string{"Sunday"}, "01:00", "05:30", "", "Asia/Jerusalem", []alertapi.DayOfWeek{alertapi.DAYOFWEEK_DAY_OF_WEEK_SUNDAY}, [2]int32{1, 0}, [2]int32{5, 30}},
+		{"late start keeps its day", []string{"Sunday"}, "22:00", "23:00", "", "America/Sao_Paulo", []alertapi.DayOfWeek{alertapi.DAYOFWEEK_DAY_OF_WEEK_SUNDAY}, [2]int32{22, 0}, [2]int32{23, 0}},
+		{"utc_offset is ignored", []string{"Monday"}, "01:00", "05:00", "+0200", "Europe/Berlin", []alertapi.DayOfWeek{alertapi.DAYOFWEEK_DAY_OF_WEEK_MONDAY_OR_UNSPECIFIED}, [2]int32{1, 0}, [2]int32{5, 0}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			plan := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValueInZone(ctx, tc.days, tc.start, tc.end, tc.offset, tc.zone)})
+			body := &alertapi.CreateAlertDefinitionRequest{AlertDefProperties: &alertapi.AlertDefProperties{}}
+			if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), plan, nil, body); diags.HasError() {
+				t.Fatalf("beforeWriteAlert: %v", diags)
+			}
+			window := body.AlertDefProperties.ActiveOn
+			if window == nil || window.TimeZone == nil || *window.TimeZone != tc.zone {
+				t.Fatalf("window = %+v, want time zone %q", window, tc.zone)
+			}
+			assertWindow(t, window, tc.wantDays, tc.wantStart, tc.wantEnd)
+
+			// The state keeps the plan: the same times, days and zone, and the offset that the plan holds.
+			offset := tc.offset
+			if offset == "" {
+				offset = defaultScheduleOffset
+			}
+			schedule, diags := flattenActiveOn(window, offset)
+			if diags.HasError() {
+				t.Fatalf("flattenActiveOn: %v", diags)
+			}
+			got, ok, _ := readActiveOn(schedule)
+			if !ok || got.startTime != tc.start || got.endTime != tc.end || got.timeZone != tc.zone || got.utcOffset != offset || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != tc.days[0] {
+				t.Errorf("round trip = %+v, want %v %s-%s %s %s", got, tc.days, tc.start, tc.end, tc.zone, offset)
+			}
+		})
+	}
+}
+
+// An alert whose time zone was set elsewhere reads back with that zone and its local times, also when the
+// configuration has none. The plan then shows the drift, and the offset does not shift the times first.
+func TestFlattenReadsTimeZoneSetElsewhere(t *testing.T) {
+	zone := "Asia/Jerusalem"
+	hours, minutes := int32(23), int32(30)
+	window := &alertapi.ActivitySchedule{
+		DayOfWeek: []alertapi.DayOfWeek{alertapi.DAYOFWEEK_DAY_OF_WEEK_SATURDAY},
+		StartTime: &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
+		EndTime:   &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
+		TimeZone:  &zone,
+	}
+	schedule, diags := flattenActiveOn(window, "+0500")
+	if diags.HasError() {
+		t.Fatalf("flattenActiveOn: %v", diags)
+	}
+	got, ok, _ := readActiveOn(schedule)
+	if !ok || got.timeZone != zone || got.startTime != "23:30" || len(got.daysOfWeek) != 1 || got.daysOfWeek[0] != "Saturday" {
+		t.Errorf("read = %+v, want Saturday 23:30 in %s", got, zone)
+	}
+}
+
+// A window without a time zone reads time_zone as null, so a configuration without it plans no change.
+func TestFlattenWithoutTimeZoneReadsNull(t *testing.T) {
+	hours, minutes := int32(8), int32(0)
+	window := &alertapi.ActivitySchedule{
+		DayOfWeek: []alertapi.DayOfWeek{alertapi.DAYOFWEEK_DAY_OF_WEEK_MONDAY_OR_UNSPECIFIED},
+		StartTime: &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
+		EndTime:   &alertapi.TimeOfDay{Hours: &hours, Minutes: &minutes},
+	}
+	schedule, diags := flattenActiveOn(window, defaultScheduleOffset)
+	if diags.HasError() {
+		t.Fatalf("flattenActiveOn: %v", diags)
+	}
+	activeOn := schedule.Attributes()["active_on"].(types.Object)
+	if zone := activeOn.Attributes()["time_zone"]; !zone.IsNull() {
+		t.Errorf("time_zone = %v, want null", zone)
+	}
+}
+
+// The schema takes a name in the form of an IANA name, and leaves the check of the name to the API.
+func TestTimeZoneAttributeValidation(t *testing.T) {
+	ctx := context.Background()
+	schedule := alert.Schema().Attributes["schedule"].(schema.SingleNestedAttribute)
+	timeZone := schedule.Attributes["active_on"].(schema.SingleNestedAttribute).Attributes["time_zone"].(schema.StringAttribute)
+	cases := map[string]bool{
+		"Europe/Berlin":                  true,
+		"Asia/Jerusalem":                 true,
+		"America/Argentina/Buenos_Aires": true,
+		"Etc/GMT+5":                      true,
+		"UTC":                            true,
+		"+02:00":                         false,
+		"":                               false,
+		"Europe/":                        false,
+		"Europe Berlin":                  false,
+		"1Europe":                        false,
+	}
+	for name, valid := range cases {
+		t.Run(name, func(t *testing.T) {
+			resp := &validator.StringResponse{}
+			for _, v := range timeZone.Validators {
+				v.ValidateString(ctx, validator.StringRequest{ConfigValue: types.StringValue(name)}, resp)
+			}
+			if got := !resp.Diagnostics.HasError(); got != valid {
+				t.Errorf("valid = %v, want %v: %v", got, valid, resp.Diagnostics)
 			}
 		})
 	}
@@ -591,5 +736,28 @@ func TestAfterReadKeepsConfiguredRowsAsPermutations(t *testing.T) {
 				t.Errorf("use_rows_as_permutations = %s, want %s", got, tc.want)
 			}
 		})
+	}
+}
+
+// The state that Read writes after an apply with a time zone equals the plan: the schedule of the plan
+// gives the offset, and the API gives the zone and the local times.
+func TestAfterFlattenKeepsPlannedTimeZoneSchedule(t *testing.T) {
+	ctx := context.Background()
+	planned := alertPlan(ctx, map[string]tftypes.Value{"schedule": scheduleConfigValueInZone(ctx, []string{"Sunday"}, "09:00", "18:00", defaultScheduleOffset, "Asia/Jerusalem")})
+	var schedule types.Object
+	if diags := planned.GetAttribute(ctx, path.Root("schedule"), &schedule); diags.HasError() {
+		t.Fatalf("read the planned schedule: %v", diags)
+	}
+	expand, diags := expandActiveOn(schedule)
+	if diags.HasError() {
+		t.Fatalf("expandActiveOn: %v", diags)
+	}
+	model := &alert.AlertDefModel{Schedule: schedule}
+	value := &alertapi.AlertDef{AlertDefProperties: &alertapi.AlertDefProperties{ActiveOn: expand}}
+	if diags := afterFlattenAlert(ctx, model, value); diags.HasError() {
+		t.Fatalf("afterFlattenAlert: %v", diags)
+	}
+	if !model.Schedule.Equal(schedule) {
+		t.Errorf("schedule after read = %v, want the plan %v", model.Schedule, schedule)
 	}
 }

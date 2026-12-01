@@ -170,6 +170,8 @@ type scheduleActiveOn struct {
 	startTime  string
 	endTime    string
 	utcOffset  string
+	// timeZone is the IANA name that the times are local to. Empty: the times are read with utcOffset.
+	timeZone string
 }
 
 // readActiveOn returns the active_on object of a schedule, and false when the schedule is null,
@@ -190,6 +192,7 @@ func readActiveOn(schedule types.Object) (scheduleActiveOn, bool, diag.Diagnosti
 	if offset := stringAttr(attrs["utc_offset"]); offset != "" {
 		out.utcOffset = offset
 	}
+	out.timeZone = stringAttr(attrs["time_zone"])
 	if days, ok := attrs["days_of_week"].(types.Set); ok {
 		for _, element := range days.Elements() {
 			out.daysOfWeek = append(out.daysOfWeek, stringAttr(element))
@@ -205,13 +208,17 @@ func stringAttr(v any) string {
 	return ""
 }
 
-// expandActiveOn converts the schedule of the configuration to the UTC window of the API. The
-// start and the end time are in the configured offset, so the days of the week move with the day
-// that the start time falls on in UTC.
+// expandActiveOn converts the schedule of the configuration to the window of the API. With a time
+// zone, the window is the local time as written: the API applies the zone and daylight saving time.
+// Without one, the start and the end time are in the configured offset, and the window is in UTC, so
+// the days of the week move with the day that the start time falls on in UTC.
 func expandActiveOn(schedule types.Object) (*alertapi.ActivitySchedule, diag.Diagnostics) {
 	activeOn, ok, diags := readActiveOn(schedule)
 	if !ok || diags.HasError() {
 		return nil, diags
+	}
+	if activeOn.timeZone != "" {
+		return expandLocalActiveOn(activeOn)
 	}
 	offsetTime, err := time.Parse(scheduleOffsetFormat, activeOn.utcOffset)
 	if err != nil {
@@ -245,5 +252,35 @@ func expandActiveOn(schedule types.Object) (*alertapi.ActivitySchedule, diag.Dia
 		DayOfWeek: days,
 		StartTime: &alertapi.TimeOfDay{Hours: &startHour, Minutes: &startMinute},
 		EndTime:   &alertapi.TimeOfDay{Hours: &endHour, Minutes: &endMinute},
+	}, diags
+}
+
+// expandLocalActiveOn builds the window of a schedule with a time zone. The times and the days stay as
+// written, because the API reads them in that zone.
+func expandLocalActiveOn(activeOn scheduleActiveOn) (*alertapi.ActivitySchedule, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	startTime, err := time.Parse(scheduleTimeFormat, activeOn.startTime)
+	if err != nil {
+		diags.AddError("Failed to parse start time", err.Error())
+	}
+	endTime, err := time.Parse(scheduleTimeFormat, activeOn.endTime)
+	if err != nil {
+		diags.AddError("Failed to parse end time", err.Error())
+	}
+	if diags.HasError() {
+		return nil, diags
+	}
+	days := make([]alertapi.DayOfWeek, 0, len(activeOn.daysOfWeek))
+	for _, day := range activeOn.daysOfWeek {
+		days = append(days, alerttypes.DaysOfWeekSchemaToProtoMap[day])
+	}
+	startHour, startMinute := int32(startTime.Hour()), int32(startTime.Minute())
+	endHour, endMinute := int32(endTime.Hour()), int32(endTime.Minute())
+	timeZone := activeOn.timeZone
+	return &alertapi.ActivitySchedule{
+		DayOfWeek: days,
+		StartTime: &alertapi.TimeOfDay{Hours: &startHour, Minutes: &startMinute},
+		EndTime:   &alertapi.TimeOfDay{Hours: &endHour, Minutes: &endMinute},
+		TimeZone:  &timeZone,
 	}, diags
 }

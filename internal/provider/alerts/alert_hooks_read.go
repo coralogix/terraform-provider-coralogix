@@ -67,6 +67,7 @@ func activeOnAttrTypes() map[string]attr.Type {
 		"days_of_week": types.SetType{ElemType: types.StringType},
 		"end_time":     types.StringType,
 		"start_time":   types.StringType,
+		"time_zone":    types.StringType,
 		"utc_offset":   types.StringType,
 	}
 }
@@ -134,7 +135,9 @@ func goFieldName(arm string) string {
 	return strings.Join(parts, "")
 }
 
-// flattenActiveOn converts the UTC window of the API to the offset of the schedule.
+// flattenActiveOn converts the window of the API to the schedule. A window with a time zone is local
+// time: it is shown as the API holds it, and utcOffset is only kept as it is. A window without one is in
+// UTC: it is shown in the offset of the schedule.
 func flattenActiveOn(window *alertapi.ActivitySchedule, utcOffset string) (types.Object, diag.Diagnostics) {
 	null := types.ObjectNull(scheduleAttrTypes())
 	offsetTime, err := time.Parse(scheduleOffsetFormat, utcOffset)
@@ -143,12 +146,17 @@ func flattenActiveOn(window *alertapi.ActivitySchedule, utcOffset string) (types
 	}
 	zoneName, offsetSeconds := offsetTime.Zone()
 	zone := time.FixedZone(zoneName, offsetSeconds)
-	startUTC := timeOfDay(window.StartTime)
-	endUTC := timeOfDay(window.EndTime)
-	start, end := startUTC.In(zone), endUTC.In(zone)
+	start, end := timeOfDay(window.StartTime), timeOfDay(window.EndTime)
 	days := window.DayOfWeek
-	if shift := dayDelta(startUTC, start); shift != 0 {
-		days = alerttypes.ShiftDaysOfWeek(days, shift)
+	timeZone := types.StringNull()
+	if window.TimeZone != nil && *window.TimeZone != "" {
+		timeZone = types.StringValue(*window.TimeZone)
+	} else {
+		startUTC := start
+		start, end = start.In(zone), end.In(zone)
+		if shift := dayDelta(startUTC, start); shift != 0 {
+			days = alerttypes.ShiftDaysOfWeek(days, shift)
+		}
 	}
 	dayValues := make([]attr.Value, 0, len(days))
 	for _, day := range days {
@@ -162,6 +170,7 @@ func flattenActiveOn(window *alertapi.ActivitySchedule, utcOffset string) (types
 		"days_of_week": daySet,
 		"end_time":     types.StringValue(end.Format(scheduleTimeFormat)),
 		"start_time":   types.StringValue(start.Format(scheduleTimeFormat)),
+		"time_zone":    timeZone,
 		"utc_offset":   types.StringValue(utcOffset),
 	})
 	if diags.HasError() {

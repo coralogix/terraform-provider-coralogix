@@ -4378,7 +4378,7 @@ func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_serv
 	out.Priority = flattenEnumMapped(p.AtName("priority"), v.AlertDefProperties.Priority, alertDefPriorityFromAPI, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.AccessPolicy = types.StringNull()
-	out.Schedule = types.ObjectNull(map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "utc_offset": types.StringType}}})
+	out.Schedule = types.ObjectNull(map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "time_zone": types.StringType, "utc_offset": types.StringType}}})
 	return out
 }
 

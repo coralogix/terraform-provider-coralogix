@@ -273,6 +273,7 @@ Read-Only:
 - `days_of_week` (Set of String) Days of the week.
 - `end_time` (String) End time.
 - `start_time` (String) Start time.
+- `time_zone` (String) IANA time zone name, such as `Europe/Berlin`, of the schedule. When set, `days_of_week`, `start_time` and `end_time` are local time in this zone, and daylight saving time is applied automatically. The provider sends them as written. When omitted, the times are read with `utc_offset`. Do not set `utc_offset` together with `time_zone`: the provider ignores `utc_offset` then. Fixed offsets such as `+02:00` or `UTC+2` are not valid names.
 - `utc_offset` (String) Time zone.
 
 

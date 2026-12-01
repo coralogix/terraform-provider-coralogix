@@ -382,7 +382,7 @@ func (r *Resource) setStateKept(ctx context.Context, v *alert_definitions_servic
 			// A value of another shape cannot enter state. One with an unknown value inside, such
 			// as an Optional and Computed child that the configuration leaves out, is kept for
 			// AfterFlatten to fill in; it is checked below, after the hook has run.
-			if _, err := kept.ToTerraformValue(ctx); err == nil && kept.Type(ctx).Equal(types.ObjectType{AttrTypes: map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "utc_offset": types.StringType}}}}) {
+			if _, err := kept.ToTerraformValue(ctx); err == nil && kept.Type(ctx).Equal(types.ObjectType{AttrTypes: map[string]attr.Type{"active_on": types.ObjectType{AttrTypes: map[string]attr.Type{"days_of_week": types.SetType{ElemType: types.StringType}, "end_time": types.StringType, "start_time": types.StringType, "time_zone": types.StringType, "utc_offset": types.StringType}}}}) {
 				m.Schedule = kept
 			}
 		}
