@@ -95,3 +95,5 @@ internal/provider/alerts/alert_overrides_arms_test.go	t.Errorf("alert type %q ha
 internal/provider/alerts/alert_overrides_arms_test.go	continue
 internal/provider/alerts/alert_overrides_arms_test.go	}
 internal/provider/alerts/alert_overrides_arms_test.go	if slices.Contains(enum.Rejected, value) {
+# A new arm beside an inlined arm that a line marks required: true leaves the line without effect. That is no error.
+tools/iac-codegen/internal/generator/unionwrapthing_test.go	message: "no schema needs required: true on the inline line of",

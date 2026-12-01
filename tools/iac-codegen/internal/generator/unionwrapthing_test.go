@@ -217,7 +217,8 @@ func TestInlineOfAnOptionalObjectAndAKeptArm(t *testing.T) {
 			change: func(t *testing.T, s, o string) (string, string) {
 				return s, replaceOnce(t, o, "      custom: {inline: true}\n", "      custom: {inline: true, required: true}\n")
 			},
-			message: "no schema needs required: true on the inline line of",
+			// The arm is optional beside the kept arm, so the line has no effect. It is no error: the line was
+			// right while the other arm was skipped, and a new arm of the API must not need an edit of it.
 		},
 	}
 	for name, test := range tests {

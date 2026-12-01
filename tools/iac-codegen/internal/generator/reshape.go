@@ -534,6 +534,10 @@ func (h inliner) inlinedArm(s *yaml.Node, response bool) (string, []string, erro
 		if !slices.ContainsFunc(group.Content, func(entry *yaml.Node) bool { return mapValue(entry, "not") != nil }) {
 			return "", nil, fmt.Errorf("inline: %s is an arm of a oneOf group that requires one arm, and the group goes away when %s is inlined beside %s, so a request could send no arm; the generator cannot keep that rule", arm, arm, strings.Join(kept, ", "))
 		}
+		// The arm is optional beside the others, so a required: true on its line has no effect. That is no
+		// error: the line was right while the other arms were skipped, and a new arm of the API must not
+		// need an edit of it.
+		h.relied[s] = append(h.relied[s], arm)
 		return arm, kept, nil
 	}
 	if !response {
