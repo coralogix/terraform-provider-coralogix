@@ -115,11 +115,6 @@ func V2() schema.Schema {
 									),
 								},
 							},
-							// Stored states of this version have no time_zone and read it as null. The attribute only keeps the type of
-							// schedule equal to the current one, so a state upgrade can carry the schedule over.
-							"time_zone": schema.StringAttribute{
-								Optional: true,
-							},
 							"utc_offset": schema.StringAttribute{
 								Optional: true,
 								Default:  stringdefault.StaticString(DEFAULT_TIMEZONE_OFFSET),
