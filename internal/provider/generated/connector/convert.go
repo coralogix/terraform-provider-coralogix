@@ -49,6 +49,7 @@ var notificationCenterConnectorTypeToAPI = map[string]connectors_service.Notific
 	"microsoft_teams":     connectors_service.NotificationCenterConnectorType("MICROSOFT_TEAMS"),
 	"eventbridge":         connectors_service.NotificationCenterConnectorType("EVENTBRIDGE"),
 	"incident_io":         connectors_service.NotificationCenterConnectorType("INCIDENT_IO"),
+	"zendesk":             connectors_service.NotificationCenterConnectorType("ZENDESK"),
 }
 
 // notificationCenterConnectorTypeFromAPI maps the API values of the enum to its Terraform values.
@@ -63,6 +64,7 @@ var notificationCenterConnectorTypeFromAPI = map[connectors_service.Notification
 	connectors_service.NotificationCenterConnectorType("MICROSOFT_TEAMS"):            "microsoft_teams",
 	connectors_service.NotificationCenterConnectorType("EVENTBRIDGE"):                "eventbridge",
 	connectors_service.NotificationCenterConnectorType("INCIDENT_IO"):                "incident_io",
+	connectors_service.NotificationCenterConnectorType("ZENDESK"):                    "zendesk",
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is

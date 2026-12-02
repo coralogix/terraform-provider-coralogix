@@ -108,7 +108,7 @@ func Schema() schema.Schema {
 			"type": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
-					stringvalidator.OneOf("email", "eventbridge", "generic_https", "incident_io", "microsoft_teams", "pagerduty", "pagerduty_incidents", "service_now", "slack", "unspecified"),
+					stringvalidator.OneOf("email", "eventbridge", "generic_https", "incident_io", "microsoft_teams", "pagerduty", "pagerduty_incidents", "service_now", "slack", "unspecified", "zendesk"),
 				},
 				MarkdownDescription: "Connector type. Valid values are: unspecified, slack, generic_https, pagerduty, pagerduty_incidents, email, service_now, microsoft_teams, eventbridge, incident_io. `incident_io` is a preview type.",
 			},
