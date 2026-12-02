@@ -517,34 +517,43 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 		maps.Copy(forced, s.forcedByRequires(attrs, key, mode, top, losers, picks))
 		var arm *typedArmSet // the arm that the type of a typedArms object names, as in the real build
 		for _, o := range ordered {
-			attrKey := joinPath(key, o.Name)
-			_, isForced := forced[o]
-			if o.Typed != nil {
-				if hcl, ok := s.trialValue(o, attrKey, mode, forced[o], isForced); ok {
-					arm = newTypedArmSet(o.Typed, hcl, nil, false)
-				}
-				continue
-			}
-			if o.IaC == nil || len(o.IaC.ValueRequires) == 0 || losers[o] {
-				continue
-			}
-			// The attribute as the real build sees it: below an arm, with the validators of the arm.
-			e, inArm := s.included(o, attrKey, arm, mode, top)
-			if e == nil {
-				continue // the arm has no such field
-			}
-			// inArm also holds for a field that the arm requires, which include alone does not see.
-			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] && !s.forcedIn(e, attrKey, isForced) && !(inArm && o.OneOfGroup == "") {
-				continue // the config does not set the enum, so its value requires nothing
-			}
-			if hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced); ok {
-				s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
-			}
+			arm = s.resolveOne(attrs, o, arm, key, mode, top, losers, picks, forced)
 		}
 		if len(losers) == before {
 			return
 		}
 	}
+}
+
+// resolveOne handles one attribute of the dry pass. The type of a typedArms object makes the arm, which
+// it returns for the attributes after it. An enum with a value_requires knob forces what its value
+// requires, as the real build sees the attribute.
+func (s *accSynth) resolveOne(attrs []*tfAttr, o *tfAttr, arm *typedArmSet, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) *typedArmSet {
+	attrKey := joinPath(key, o.Name)
+	_, isForced := forced[o]
+	if o.Typed != nil {
+		if hcl, ok := s.trialValue(o, attrKey, mode, forced[o], isForced); ok {
+			return newTypedArmSet(o.Typed, hcl, nil, false)
+		}
+		return arm
+	}
+	if o.IaC == nil || len(o.IaC.ValueRequires) == 0 || losers[o] {
+		return arm
+	}
+	// The attribute as the real build sees it: below an arm, with the validators of the arm.
+	e, inArm := s.included(o, attrKey, arm, mode, top)
+	if e == nil {
+		return arm // the arm has no such field
+	}
+	// inArm also holds for a field that the arm requires, which include alone does not see.
+	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] || (inArm && o.OneOfGroup == "")
+	if !emitted && !s.forcedIn(e, attrKey, isForced) {
+		return arm // the config does not set the enum, so its value requires nothing
+	}
+	if hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced); ok {
+		s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
+	}
+	return arm
 }
 
 // trialValue makes the value that the config gives the attribute, in a trial: the files and the config
