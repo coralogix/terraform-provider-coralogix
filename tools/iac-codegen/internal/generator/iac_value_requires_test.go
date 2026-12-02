@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -259,4 +260,44 @@ func TestValueRequiresRecordsArmCoverage(t *testing.T) {
 		t.Fatal(err)
 	}
 	mustContain(t, "full", data.Full.Config, `by_text = "x"`)
+}
+
+// A knob can require a list, set, or map of plain values on a direct sibling, not only inside an
+// object.
+func TestValueRequiresCollectionSibling(t *testing.T) {
+	res := kindResource()
+	res.Attributes = append(res.Attributes, &tfAttr{Name: "tags", Property: "tags", Kind: "Set", ElementType: "types.StringType", Optional: true})
+	http := &res.Attributes[2].IaC.ValueRequires[1]
+	http.Requires = append(http.Requires, model.IaCRequires{Field: "tags", HasEquals: true, Equals: []any{"alerts", "ops"}})
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `tags = ["alerts", "ops"]`)
+}
+
+// An arm with arm_fixed that a forced object sets makes the sweep step use a new resource, as an arm
+// of a normal config does: an update cannot switch to or from it.
+func TestValueRequiresFixedArmUsesNewResource(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes,
+		&tfAttr{Name: "by_text", Property: "byText", Kind: "String", Optional: true, OneOfGroup: "byText,byNumber", Component: "Item", IaC: &model.IaCHints{ArmFixed: true}},
+		&tfAttr{Name: "by_number", Property: "byNumber", Kind: "String", Optional: true, OneOfGroup: "byText,byNumber", Component: "Item"},
+	)
+	entries := res.Attributes[2].IaC.ValueRequires
+	set := func(i int, arm string) {
+		entries[i].Requires[0].Equals.(map[string]any)["fields"].([]any)[0].(map[string]any)[arm] = "x"
+	}
+	set(1, "byText")
+	set(2, "byNumber")
+	data, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Variants) == 0 {
+		t.Fatal("no sweep step")
+	}
+	first := data.Variants[0].Config
+	mustNotContain(t, "step 1", first, `resource "coralogix_thing" "test" {`)
+	if !regexp.MustCompile(`"test_1[0-9]"`).MatchString(first) {
+		t.Errorf("step 1 has no new resource:\n%s", first)
+	}
 }

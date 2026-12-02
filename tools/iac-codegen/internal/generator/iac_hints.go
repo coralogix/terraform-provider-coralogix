@@ -525,7 +525,7 @@ func (s *accSynth) forcedValue(a *tfAttr, tfPath, key string, mode accMode, r re
 	if hcl, state, ok := forcedLiteral(a, r); ok {
 		return hcl, []accCheck{{Path: tfPath, Value: state}}, true, nil
 	}
-	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested"}, a.Kind) {
+	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested", "List", "Set", "Map"}, a.Kind) {
 		return "", nil, false, nil
 	}
 	hcl, checks, err = s.jsonHCL(a, tfPath, key, mode, r.Equals)
@@ -592,6 +592,7 @@ func (s *accSynth) jsonObjectHCL(a *tfAttr, tfPath, key string, mode accMode, ob
 		used[c.Property] = true
 		if c.OneOfGroup != "" && !c.Required {
 			s.noteArm(c, joinPath(key, c.Name)) // the object sets the arm, so the sweep has it
+			s.noteFixedArm(c)                   // an arm that an update cannot switch to or from needs a new resource
 		}
 		hcl, cs, err := s.jsonHCL(c, tfPath+"."+c.Name, joinPath(key, c.Name), mode, item)
 		if err != nil {
