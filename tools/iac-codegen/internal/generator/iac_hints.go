@@ -552,7 +552,7 @@ func (s *accSynth) resolveOne(attrs []*tfAttr, o *tfAttr, arm *typedArmSet, key 
 		return arm
 	}
 	if o.Typed != nil {
-		arm = newTypedArmSet(o.Typed, hcl, nil, false)
+		arm = newTypedArmSet(o.Typed, hcl, arm, o.TypedArm) // as the real build: an inner type keeps the arm around it
 	}
 	if hasKnob {
 		s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)

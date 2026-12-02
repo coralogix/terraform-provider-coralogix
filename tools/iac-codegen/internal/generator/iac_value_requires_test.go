@@ -615,3 +615,37 @@ func TestValueRequiresEnumElementsInACollection(t *testing.T) {
 	mustContain(t, "full", data.Full.Config, `modes = ["plain", "rich"]`)
 	mustNotContain(t, "full", data.Full.Config, `FIELD_MODE`)
 }
+
+// An arm that holds another typedArms object: the enum of the outer arm is below the inner type, and
+// the dry pass must keep the outer arm when it makes the arm of the inner type, as the real build does.
+func TestValueRequiresKeepsTheOuterTypedArm(t *testing.T) {
+	color := &tfAttr{
+		Name: "color", Property: "color", Kind: "String", Optional: true, TypedArm: true,
+		IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+			{Value: "red", Requires: []model.IaCRequires{{Field: "extra", HasEquals: true, Equals: "needs-red"}}},
+		}},
+	}
+	values := &tfAttr{Name: "selected_values", Property: "selected_values", Kind: "String", Optional: true, TypedArm: true}
+	inner := &tfAttr{Name: "selection_type", Property: "selection_type", Kind: "String", Required: true, TypedArm: true,
+		Typed: &typedInfo{
+			Checked: map[string]map[string][]string{"list": {}},
+			Has:     map[string][]string{"list": {"selected_values"}},
+			Attrs:   []*tfAttr{values},
+		}}
+	outer := &tfAttr{Name: "kind", Property: "kind", Kind: "String", Required: true,
+		Validators: []string{`stringvalidator.OneOf("eq")`},
+		Typed: &typedInfo{
+			Has: map[string][]string{"eq": {"selection_type", "selected_values", "color"}},
+			Checked: map[string]map[string][]string{"eq": {
+				"color":          {`stringvalidator.OneOf("red")`},
+				"selection_type": {`stringvalidator.OneOf("list")`},
+			}},
+			Attrs: []*tfAttr{inner, values, color},
+		}}
+	extra := &tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true}
+	body, _, err := testSynth(t, "").attrs([]*tfAttr{outer, inner, values, color, extra}, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "nested typed object", body, `color = "red"`, `extra = "needs-red"`)
+}
