@@ -510,3 +510,20 @@ func TestValueRequiresSharedEnumFollowsTheSweep(t *testing.T) {
 	// The shared enum gives the second attribute the value after the one of the first.
 	mustContain(t, "configs", all, `first = "y"`, `second = "z"`, `q = "q-z"`)
 }
+
+// An enum below a typedArms object takes the validators of the arm that the type names. What its value
+// requires follows that value, so the trial must see the same validators as the real build.
+func TestValueRequiresUsesTheValidatorsOfTheTypedArm(t *testing.T) {
+	attrs := typedObject("sum", nil, map[string]map[string][]string{"sum": {"field": {`stringvalidator.OneOf("red")`}}})
+	for _, a := range attrs {
+		if a.Name == "field" {
+			a.Property = "field"
+			a.IaC = &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "red", Requires: []model.IaCRequires{{Field: "extra", HasEquals: true, Equals: "needs-red"}}},
+			}}
+		}
+	}
+	attrs = append(attrs, &tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true})
+	got := walk(t, attrs...)
+	mustContain(t, "typed object", got, `field = "red"`, `extra = "needs-red"`)
+}

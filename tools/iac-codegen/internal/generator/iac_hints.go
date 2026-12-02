@@ -515,16 +515,28 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 		s.cov = maps.Clone(cov)
 		clear(forced)
 		maps.Copy(forced, s.forcedByRequires(attrs, key, mode, top, losers, picks))
-		for _, e := range ordered {
-			if e.IaC == nil || len(e.IaC.ValueRequires) == 0 || losers[e] {
+		var arm *typedArmSet // the arm that the type of a typedArms object names, as in the real build
+		for _, o := range ordered {
+			attrKey := joinPath(key, o.Name)
+			_, isForced := forced[o]
+			if o.Typed != nil {
+				if hcl, ok := s.trialValue(o, attrKey, mode, forced[o], isForced); ok {
+					arm = newTypedArmSet(o.Typed, hcl, nil, false)
+				}
 				continue
 			}
-			attrKey := joinPath(key, e.Name)
-			_, isForced := forced[e]
-			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[e] && !s.forcedIn(e, attrKey, isForced) {
+			if o.IaC == nil || len(o.IaC.ValueRequires) == 0 || losers[o] {
+				continue
+			}
+			// The attribute as the real build sees it: below an arm, with the validators of the arm.
+			e, _ := s.included(o, attrKey, arm, mode, top)
+			if e == nil {
+				continue // the arm has no such field
+			}
+			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] && !s.forcedIn(e, attrKey, isForced) {
 				continue // the config does not set the enum, so its value requires nothing
 			}
-			if hcl, ok := s.trialValue(e, attrKey, mode, forced[e], isForced); ok {
+			if hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced); ok {
 				s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
 			}
 		}
