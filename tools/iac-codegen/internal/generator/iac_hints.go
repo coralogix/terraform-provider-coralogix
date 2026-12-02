@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -19,6 +20,8 @@ import (
 //	required_by_api the minimal config sets the field (include)
 //	conflicts_with  no config sets both fields; the sweep sets each in a config of its own (conflictLosers)
 //	requires        a config that sets the field also sets the required sibling (forcedByRequires)
+//	value_requires  a config that sets the enum field to a value also sets the siblings that the value
+//	                requires, or no config uses the value (untestable): forceByValue, untestableValue
 //	arm_fixed       an update cannot switch to or from the arm: a sweep step uses a new resource (sweepCopies)
 
 // findIaCHints returns the knobs of the fields of the resource, keyed "<component>.<property>" like the
@@ -310,26 +313,33 @@ type requiredValue struct {
 // attribute requires them. Only one step is followed: a requirement of a forced attribute does not add
 // another.
 func (s *accSynth) forcedByRequires(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) map[*tfAttr]requiredValue {
-	var forced map[*tfAttr]requiredValue
+	forced := map[*tfAttr]requiredValue{} // never nil: forceByValue adds to it
 	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)
 	for _, a := range attrs {
 		if a.IaC == nil || len(a.IaC.Requires) == 0 || !emitted[a] {
 			continue
 		}
 		for _, r := range a.IaC.Requires {
-			b := sibling(attrs, r.Field)
-			if b == nil || b == a || (!b.Required && !b.Optional) || refused(b) {
-				continue
-			}
-			if b.OneOfGroup != "" && !b.Required && !emitted[b] {
-				continue // an arm that the group does not take cannot be forced: the group has its arm already
-			}
-			if forced == nil {
-				forced = map[*tfAttr]requiredValue{}
-			}
-			forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals}
+			forced = forceSibling(attrs, a, r, emitted, forced)
 		}
 	}
+	return forced
+}
+
+// forceSibling adds the sibling that the requirement names to forced, when a config can set it. It
+// returns the map, made when it was nil.
+func forceSibling(attrs []*tfAttr, a *tfAttr, r model.IaCRequires, emitted map[*tfAttr]bool, forced map[*tfAttr]requiredValue) map[*tfAttr]requiredValue {
+	b := sibling(attrs, r.Field)
+	if b == nil || b == a || (!b.Required && !b.Optional) || refused(b) {
+		return forced
+	}
+	if b.OneOfGroup != "" && !b.Required && !emitted[b] {
+		return forced // an arm that the group does not take cannot be forced: the group has its arm already
+	}
+	if forced == nil {
+		forced = map[*tfAttr]requiredValue{}
+	}
+	forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals}
 	return forced
 }
 
@@ -399,4 +409,177 @@ func (s *accSynth) copyNumber(n int, fixedNow bool) int {
 		return n + 1 + 10*s.stepNo
 	}
 	return n + 1
+}
+
+// valueRequiresOf returns the value_requires entry of the enum attribute for the API value, or nil.
+func valueRequiresOf(a *tfAttr, api string) *model.IaCValueRequires {
+	if a.IaC == nil {
+		return nil
+	}
+	for i := range a.IaC.ValueRequires {
+		if a.IaC.ValueRequires[i].Value == api {
+			return &a.IaC.ValueRequires[i]
+		}
+	}
+	return nil
+}
+
+// apiValue returns the API value of a Terraform value of the enum attribute.
+func apiValue(a *tfAttr, tf string) string {
+	for _, o := range choices(a) {
+		if o.TF == tf {
+			return o.API
+		}
+	}
+	return tf
+}
+
+// untestableValue says that a value_requires knob marks the Terraform value as one that no test can
+// use. No config sets it: not the sweep, and not the full or the update config.
+func untestableValue(a *tfAttr, tf string) bool {
+	e := valueRequiresOf(a, apiValue(a, tf))
+	return e != nil && e.Untestable != ""
+}
+
+// valueFirst puts the attributes that have a value_requires knob first, after the type of a typedArms
+// object: the config needs their value before it can force the siblings that the value requires.
+// The other attributes keep their order.
+func valueFirst(attrs []*tfAttr) []*tfAttr {
+	has := func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }
+	if !slices.ContainsFunc(attrs, has) {
+		return attrs
+	}
+	var head, tail []*tfAttr
+	for _, a := range attrs {
+		if has(a) && a.Typed == nil {
+			head = append(head, a)
+		} else {
+			tail = append(tail, a)
+		}
+	}
+	if len(tail) != 0 && tail[0].Typed != nil {
+		return append(append([]*tfAttr{tail[0]}, head...), tail[1:]...)
+	}
+	return append(head, tail...)
+}
+
+// forceByValue adds to forced the siblings that the value of the enum attribute requires. hcl is the
+// value that the config gave the attribute. Only one step is followed, as in forcedByRequires.
+func (s *accSynth) forceByValue(attrs []*tfAttr, e *tfAttr, hcl, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) {
+	if e.IaC == nil || len(e.IaC.ValueRequires) == 0 {
+		return
+	}
+	tf, err := strconv.Unquote(hcl)
+	if err != nil {
+		return // not a plain string: the value of a file line that holds an expression
+	}
+	entry := valueRequiresOf(e, apiValue(e, tf))
+	if entry == nil || len(entry.Requires) == 0 {
+		return
+	}
+	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)
+	for _, r := range entry.Requires {
+		forceSibling(attrs, e, r, emitted, forced)
+	}
+	for _, a := range forcedConflicts(attrs, forced, losers) {
+		s.excuse(joinPath(key, a.Name)) // a field that always loses to the field that a value requires
+	}
+}
+
+// forcedValue makes the value that a requires knob gives the attribute: a plain literal, or an
+// object or list that the knob states in JSON. ok is false when the config makes up the value.
+func forcedValue(a *tfAttr, tfPath string, r requiredValue) (hcl string, checks []accCheck, ok bool, err error) {
+	if hcl, state, ok := forcedLiteral(a, r); ok {
+		return hcl, []accCheck{{Path: tfPath, Value: state}}, true, nil
+	}
+	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested"}, a.Kind) {
+		return "", nil, false, nil
+	}
+	hcl, checks, err = jsonHCL(a, tfPath, r.Equals)
+	if err != nil {
+		return "", nil, false, fmt.Errorf("the equals value of a requires knob: %w", err)
+	}
+	return hcl, checks, true, nil
+}
+
+// jsonHCL writes the HCL of a value that a knob states in JSON, for the attribute, and the checks of
+// its state. The JSON names are API names: each is matched with the Property of an attribute.
+func jsonHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
+	if len(choices(a)) != 0 || len(a.Attributes) == 0 {
+		hcl, state, ok := forcedLiteral(a, requiredValue{Equals: v, HasEquals: true})
+		if !ok {
+			return "", nil, fmt.Errorf("%s: %v is no value of a %s attribute", tfPath, v, a.Kind)
+		}
+		if a.WriteOnly {
+			return hcl, []accCheck{{Path: tfPath, Absent: true}}, nil
+		}
+		return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
+	}
+	switch a.Kind {
+	case "SingleNested":
+		obj, ok := v.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+		}
+		return jsonObjectHCL(a, tfPath, obj)
+	case "ListNested", "SetNested":
+		items, ok := v.([]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
+		}
+		return jsonListHCL(a, tfPath, items)
+	}
+	return "", nil, fmt.Errorf("%s: the %s attribute kind has no value of this form", tfPath, a.Kind)
+}
+
+func jsonObjectHCL(a *tfAttr, tfPath string, obj map[string]any) (string, []accCheck, error) {
+	var lines []string
+	var checks []accCheck
+	used := map[string]bool{}
+	for _, c := range a.Attributes {
+		item, ok := obj[c.Property]
+		if !ok {
+			if c.Required {
+				return "", nil, fmt.Errorf("%s: the required field %q is missing", tfPath, c.Property)
+			}
+			continue
+		}
+		used[c.Property] = true
+		hcl, cs, err := jsonHCL(c, tfPath+"."+c.Name, item)
+		if err != nil {
+			return "", nil, err
+		}
+		lines = append(lines, c.Name+" = "+hcl)
+		checks = append(checks, cs...)
+	}
+	for name := range obj {
+		if !used[name] {
+			return "", nil, fmt.Errorf("%s: the attribute has no field %q", tfPath, name)
+		}
+	}
+	return objectHCL(strings.Join(lines, "\n")), checks, nil
+}
+
+func jsonListHCL(a *tfAttr, tfPath string, items []any) (string, []accCheck, error) {
+	var elems []string
+	var checks []accCheck
+	if a.Kind == "ListNested" {
+		checks = append(checks, accCheck{Path: tfPath + ".#", Value: strconv.Itoa(len(items))})
+	}
+	for i, item := range items {
+		obj, ok := item.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: item %d is no object", tfPath, i)
+		}
+		element := fmt.Sprintf("%s.%d", tfPath, i)
+		hcl, cs, err := jsonObjectHCL(a, element, obj)
+		if err != nil {
+			return "", nil, err
+		}
+		elems = append(elems, hcl+",")
+		if a.Kind == "ListNested" {
+			checks = append(checks, cs...)
+		}
+	}
+	return "[\n" + indentLines(strings.Join(elems, "\n")) + "\n]", checks, nil
 }

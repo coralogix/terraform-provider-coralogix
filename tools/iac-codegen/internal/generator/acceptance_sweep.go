@@ -81,8 +81,10 @@ func (s *accSynth) enumKey(a *tfAttr, key, tf string) string {
 	return enumCoverKey(enumID(a, key), tf)
 }
 
+// skippedValue says that no config sets the value: the file skips it, or a value_requires knob marks
+// it untestable.
 func (s *accSynth) skippedValue(a *tfAttr, o enumOption) bool {
-	return a.EnumSchema != "" && slices.Contains(s.file.SkipValues[a.EnumSchema].Values, o.API)
+	return a.EnumSchema != "" && slices.Contains(s.file.SkipValues[a.EnumSchema].Values, o.API) || untestableValue(a, o.TF)
 }
 
 func (s *accSynth) skippedArm(a *tfAttr) bool {

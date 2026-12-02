@@ -1,0 +1,105 @@
+package generator
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/acceptance"
+)
+
+// kindResource has an enum whose values need different siblings:
+//
+//	kind: secret (untestable) | http (needs config with a url) | chat (needs config with a channel)
+//
+// The first value in the validator is the untestable one, so a config that took the first value
+// would be one that no test can use.
+func kindResource() *tfResource {
+	field := func(name, value string) map[string]any {
+		return map[string]any{"fieldName": name, "value": value}
+	}
+	config := func(fields ...map[string]any) map[string]any {
+		items := make([]any, len(fields))
+		for i, f := range fields {
+			items[i] = f
+		}
+		return map[string]any{"fields": items}
+	}
+	kind := &tfAttr{
+		Name: "kind", Property: "kind", Kind: "String", Optional: true, EnumSchema: "Kind",
+		Validators:  []string{`stringvalidator.OneOf("secret", "http", "chat")`},
+		EnumChoices: []enumOption{{"KIND_SECRET", "secret"}, {"KIND_HTTP", "http"}, {"KIND_CHAT", "chat"}},
+		IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+			{Value: "KIND_SECRET", Untestable: "needs a vault"},
+			{Value: "KIND_HTTP", Requires: []model.IaCRequires{{Field: "config", HasEquals: true, Equals: config(field("url", "https://example.com/hook"))}}},
+			{Value: "KIND_CHAT", Requires: []model.IaCRequires{{Field: "config", HasEquals: true, Equals: config(field("channel", "alerts"), field("mention", "none"))}}},
+		}},
+	}
+	configAttr := &tfAttr{Name: "config", Property: "config", Kind: "SingleNested", Optional: true, Attributes: []*tfAttr{
+		{Name: "fields", Property: "fields", Kind: "ListNested", Optional: true, Attributes: []*tfAttr{
+			{Name: "field_name", Property: "fieldName", Kind: "String", Required: true},
+			{Name: "value", Property: "value", Kind: "String", Required: true},
+		}},
+	}}
+	return exampleResource(
+		&tfAttr{Name: "name", Kind: "String", Required: true},
+		// The sibling comes first, so the test shows that the value is read before the siblings are made.
+		configAttr,
+		kind,
+	)
+}
+
+// The full config sets the first value that a test can use, and the siblings that the value requires,
+// in the object form of the contract. Names of the JSON are API names: fieldName is field_name.
+func TestValueRequiresForcesSiblings(t *testing.T) {
+	data := exampleAcceptance(t, kindResource())
+	mustContain(t, "full", data.Full.Config,
+		`kind = "http"`,
+		`field_name = "url"`,
+		`value = "https://example.com/hook"`,
+	)
+	mustNotContain(t, "full", data.Full.Config, `"secret"`, `channel`)
+	var checks []string
+	for _, c := range data.Full.Checks {
+		checks = append(checks, c.Path+"="+c.Value)
+	}
+	got := strings.Join(checks, " ")
+	for _, want := range []string{"config.fields.#=1", "config.fields.0.field_name=url", "config.fields.0.value=https://example.com/hook"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("checks %q lack %s", got, want)
+		}
+	}
+}
+
+// Every testable value has a config of its own in the sweep, with its own siblings. An untestable value
+// is in no config.
+func TestValueRequiresSweep(t *testing.T) {
+	data := exampleAcceptance(t, kindResource())
+	var all []string
+	for _, v := range data.Variants {
+		all = append(all, v.Config)
+	}
+	sweep := strings.Join(all, "\n")
+	mustContain(t, "sweep", sweep, `kind = "chat"`, `value = "alerts"`, `value = "none"`)
+	mustNotContain(t, "sweep", sweep, `"secret"`, `https://example.com/hook`)
+	mustNotContain(t, "updated", data.Updated.Config, `"secret"`)
+	mustContain(t, "updated", data.Updated.Config, `field_name = "url"`)
+}
+
+// The minimal config leaves the optional enum out, so it does not set the siblings either.
+func TestValueRequiresMinimalLeavesOut(t *testing.T) {
+	data := exampleAcceptance(t, kindResource())
+	mustNotContain(t, "minimal", data.Minimal.Config, `kind =`, `field_name`)
+}
+
+// A field of the knob that the attribute does not have is an error that names the knob, not a made-up
+// value that the API may refuse.
+func TestValueRequiresUnknownFieldFails(t *testing.T) {
+	res := kindResource()
+	kind := res.Attributes[2]
+	kind.IaC.ValueRequires[1].Requires[0].Equals = map[string]any{"nope": 1}
+	_, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+	if err == nil || !strings.Contains(err.Error(), `no field "nope"`) {
+		t.Fatalf("err = %v, want one that names the field", err)
+	}
+}

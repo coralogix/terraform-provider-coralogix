@@ -929,7 +929,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	}
-	for _, a := range typedFirst(attrs) {
+	for _, a := range valueFirst(typedFirst(attrs)) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
@@ -959,6 +959,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		if a.Typed != nil {
 			arm = newTypedArmSet(a.Typed, value, arm, a.TypedArm)
 		}
+		s.forceByValue(attrs, a, value, key, mode, top, losers, picks, forced)
 	}
 	return strings.Join(lines, "\n"), checks, nil
 }
@@ -968,9 +969,15 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
 	if forced {
 		if _, _, fixed := s.fileValue(key); !fixed {
-			if hcl, state, ok := forcedLiteral(a, need); ok {
-				s.noteValue(a, key, state) // a forced enum value counts as set by this config
-				return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
+			hcl, checks, ok, err := forcedValue(a, tfPath, need)
+			if err != nil {
+				return "", nil, err
+			}
+			if ok {
+				if len(checks) == 1 && checks[0].Path == tfPath {
+					s.noteValue(a, key, checks[0].Value) // a forced enum value counts as set by this config
+				}
+				return hcl, checks, nil
 			}
 		}
 	}
@@ -1482,7 +1489,7 @@ func numberRange(a *tfAttr) (low, high float64) {
 // the built value does not fit the length limits either, the test needs the value in the acceptance
 // file.
 func stringValue(a *tfAttr, updated bool) (string, error) {
-	if values := enumValues(a); len(values) != 0 {
+	if values := slices.DeleteFunc(enumValues(a), func(v string) bool { return untestableValue(a, v) }); len(values) != 0 {
 		return values[0], nil
 	}
 	low, high := lengthRange(a)
