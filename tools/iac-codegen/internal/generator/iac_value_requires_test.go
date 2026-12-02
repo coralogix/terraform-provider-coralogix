@@ -551,3 +551,27 @@ func TestValueRequiresForAFieldThatTheArmRequires(t *testing.T) {
 	}
 	mustContain(t, "minimal", body, `field = "red"`, `extra = "needs-red"`)
 }
+
+// The type of a typedArms object can have a value_requires knob of its own. Its value forces its
+// siblings, in the full and in the minimal config.
+func TestValueRequiresOnTheTypeOfATypedObject(t *testing.T) {
+	attrs := typedObject("sum", nil, nil)
+	for _, a := range attrs {
+		if a.Typed != nil {
+			a.Property = "type"
+			a.IaC = &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "sum", Requires: []model.IaCRequires{{Field: "extra", HasEquals: true, Equals: "needs-sum"}}},
+				{Value: "all", Untestable: "no"},
+				{Value: "list", Untestable: "no"},
+			}}
+		}
+	}
+	attrs = append(attrs, &tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true})
+	for _, mode := range []accMode{accFull, accMinimal} {
+		body, _, err := testSynth(t, "").attrs(attrs, "", "", mode, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		mustContain(t, "typed object", body, `type = "sum"`, `extra = "needs-sum"`)
+	}
+}

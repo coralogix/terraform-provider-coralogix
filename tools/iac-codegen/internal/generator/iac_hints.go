@@ -526,31 +526,35 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 }
 
 // resolveOne handles one attribute of the dry pass. The type of a typedArms object makes the arm, which
-// it returns for the attributes after it. An enum with a value_requires knob forces what its value
-// requires, as the real build sees the attribute.
+// it returns for the attributes after it. An enum with a value_requires knob, the type included, forces
+// what its value requires, as the real build sees the attribute.
 func (s *accSynth) resolveOne(attrs []*tfAttr, o *tfAttr, arm *typedArmSet, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) *typedArmSet {
+	hasKnob := o.IaC != nil && len(o.IaC.ValueRequires) != 0
+	if losers[o] || (o.Typed == nil && !hasKnob) {
+		return arm
+	}
 	attrKey := joinPath(key, o.Name)
 	_, isForced := forced[o]
-	if o.Typed != nil {
-		if hcl, ok := s.trialValue(o, attrKey, mode, forced[o], isForced); ok {
-			return newTypedArmSet(o.Typed, hcl, nil, false)
+	e, inArm := o, false
+	if o.Typed == nil {
+		// The attribute as the real build sees it: below an arm, with the validators of the arm.
+		if e, inArm = s.included(o, attrKey, arm, mode, top); e == nil {
+			return arm // the arm has no such field
 		}
-		return arm
-	}
-	if o.IaC == nil || len(o.IaC.ValueRequires) == 0 || losers[o] {
-		return arm
-	}
-	// The attribute as the real build sees it: below an arm, with the validators of the arm.
-	e, inArm := s.included(o, attrKey, arm, mode, top)
-	if e == nil {
-		return arm // the arm has no such field
 	}
 	// inArm also holds for a field that the arm requires, which include alone does not see.
 	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] || (inArm && o.OneOfGroup == "")
 	if !emitted && !s.forcedIn(e, attrKey, isForced) {
-		return arm // the config does not set the enum, so its value requires nothing
+		return arm // the config does not set the attribute, so its value makes no arm and requires nothing
 	}
-	if hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced); ok {
+	hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced)
+	if !ok {
+		return arm
+	}
+	if o.Typed != nil {
+		arm = newTypedArmSet(o.Typed, hcl, nil, false)
+	}
+	if hasKnob {
 		s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
 	}
 	return arm
