@@ -506,8 +506,13 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 	if !slices.ContainsFunc(ordered, func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }) {
 		return
 	}
+	cov, extra := s.cov, s.extra
+	defer func() { s.cov, s.extra = cov, extra }()
 	for pass := 0; pass <= len(ordered); pass++ {
 		before := len(losers)
+		// The trial of a pass keeps what its enums set, as the real build does: two attributes that share
+		// an enum take different values there, so the second must not be tried with the first one's value.
+		s.cov = maps.Clone(cov)
 		clear(forced)
 		maps.Copy(forced, s.forcedByRequires(attrs, key, mode, top, losers, picks))
 		for _, e := range ordered {
@@ -529,14 +534,12 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 	}
 }
 
-// trialValue makes the value that the config gives the attribute, in a trial: nothing is recorded as set.
+// trialValue makes the value that the config gives the attribute, in a trial: the files and the config
+// of the real build see nothing of it. The caller restores the coverage that the trial set.
 func (s *accSynth) trialValue(a *tfAttr, key string, mode accMode, need requiredValue, forced bool) (string, bool) {
-	cov, extra := s.cov, s.extra
-	s.cov = maps.Clone(cov)
 	s.trial++
 	hcl, _, err := s.valueOrRequired(a, "trial", key, mode, need, forced)
 	s.trial--
-	s.cov, s.extra = cov, extra
 	return hcl, err == nil
 }
 

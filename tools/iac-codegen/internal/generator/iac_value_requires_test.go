@@ -463,3 +463,50 @@ func TestValueRequiresForcedObjectFollowsReleasedSchema(t *testing.T) {
 	}
 	mustContain(t, "new provider", body, `added = "new"`)
 }
+
+// Two enum attributes of an existing resource share one enum, so the sweep gives them different values:
+// the second takes the next value that the first left. What each value requires must follow the value
+// that the real build makes, not the value that a trial of the attribute alone would pick.
+func TestValueRequiresSharedEnumFollowsTheSweep(t *testing.T) {
+	enum := func(name, sibling string) *tfAttr {
+		entry := func(value string) model.IaCValueRequires {
+			return model.IaCValueRequires{Value: value, Requires: []model.IaCRequires{{Field: sibling, HasEquals: true, Equals: sibling + "-" + value}}}
+		}
+		return &tfAttr{
+			Name: name, Property: name, Kind: "String", Optional: true, EnumSchema: "Mode",
+			Validators:  []string{`stringvalidator.OneOf("x", "y", "z")`},
+			EnumChoices: []enumOption{{"x", "x"}, {"y", "y"}, {"z", "z"}},
+			IaC:         &model.IaCHints{ValueRequires: []model.IaCValueRequires{entry("x"), entry("y"), entry("z")}},
+		}
+	}
+	res := exampleResource(
+		&tfAttr{Name: "name", Kind: "String", Required: true},
+		enum("first", "p"),
+		enum("second", "q"),
+		&tfAttr{Name: "p", Property: "p", Kind: "String", Optional: true},
+		&tfAttr{Name: "q", Property: "q", Kind: "String", Optional: true},
+	)
+	res.CRUD.Existing = true
+	data := exampleAcceptance(t, res)
+	configs := []string{data.Full.Config}
+	for _, v := range data.Variants {
+		configs = append(configs, v.Config)
+	}
+	value := regexp.MustCompile(`(?m)^\s*(first|second) = "(\w)"`)
+	required := regexp.MustCompile(`(?m)^\s*([pq]) = "(\w)-(\w)"`)
+	for _, config := range configs {
+		got := map[string]string{}
+		for _, m := range value.FindAllStringSubmatch(config, -1) {
+			got[m[1]] = m[2]
+		}
+		for _, m := range required.FindAllStringSubmatch(config, -1) {
+			enumName := map[string]string{"p": "first", "q": "second"}[m[1]]
+			if got[enumName] != m[3] {
+				t.Errorf("%s = %q, but %s requires the value %q:\n%s", enumName, got[enumName], m[1], m[3], config)
+			}
+		}
+	}
+	all := strings.Join(configs, "\n")
+	// The shared enum gives the second attribute the value after the one of the first.
+	mustContain(t, "configs", all, `first = "y"`, `second = "z"`, `q = "q-z"`)
+}
