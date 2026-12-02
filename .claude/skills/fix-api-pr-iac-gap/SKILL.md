@@ -11,12 +11,18 @@ description: "Use when you are given an API PR (a PR URL from the management API
 
 ## Steps
 
-1. **Read the failure.** `gh pr view <API PR URL> --comments`. Use the newest comment that has the marker `<!-- terraform-dev-preview-comment -->`. Note the resource, the tier, and the failure codes (`CONTRACT_MISMATCH`, `IAC_HINT_INVALID`, `READ_DROPS_VALUE`, ...).
+1. **Read the failure.** `gh pr view <API PR URL> --comments`. Use the newest comment that has the marker `<!-- terraform-dev-preview-comment -->`. Note the resource, the tier, the failing stage (`check`, generate, unit tests, or staging tests), and the failure codes (`CONTRACT_MISMATCH`, `IAC_HINT_INVALID`, `READ_DROPS_VALUE`, ...).
 2. **Decide who owns the fix.** Use the owner column of the failure lines and the knobs on the proto field, both in `tools/iac-codegen/README.md`.
 	- The API proto is wrong or missing a fact (a missing knob, a server default, a field the API drops): **stop.** The backend fixes it in the proto. Tell the user which code and field, and post nothing.
 	- Our pipeline in the API repository is wrong (OpenAPI generator, lint, preview script): **stop here too,** and tell the user. That fix happens in the API repository, and it posts its own marker there.
 	- The provider is wrong or lacks support (generator, `behavior-overrides.yaml`, `acceptance.yaml`, a hook, resource code): continue.
-3. **Reproduce locally.** Build the candidate spec of the API PR head as the API repository's Terraform preview does. Run `go run ./cmd/tfgen check --resource <r> --openapi <candidate>` from `tools/iac-codegen`. It must fail the same way. When generation needs SDK symbols that no release has, use the `tfgen-generate-against-candidate-sdk` skill.
+3. **Reproduce locally.** Build the candidate spec of the API PR head as the API repository's Terraform preview does. Run `go run ./cmd/tfgen check --resource <r> --openapi <candidate>` from `tools/iac-codegen` first. Then reproduce the failure at the stage that the preview reported. It must fail the same way:
+	- `check` (cheap tier): `tfgen check` fails.
+	- Generate: `tfgen generate` for the resource fails. When generation needs SDK symbols that no release has, use the `tfgen-generate-against-candidate-sdk` skill.
+	- Unit tests: `go build ./... && go vet ./...` or the resource's unit tests fail after generation.
+	- Staging tests: the targeted `make testacc TESTARGS='-run=<test of the resource>'` fails.
+
+	A later stage can fail while `tfgen check` passes. That is expected.
 4. **Fix it in the provider.** Prefer a generator change that works for every resource over an override line for one resource. Follow `CLAUDE.md` and the other skills.
 5. **Prove it passes locally.** All of these must pass:
 	- `tfgen check` on the candidate spec.
