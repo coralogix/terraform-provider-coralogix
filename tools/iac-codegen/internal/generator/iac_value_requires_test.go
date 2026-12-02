@@ -301,3 +301,31 @@ func TestValueRequiresFixedArmUsesNewResource(t *testing.T) {
 		t.Errorf("step 1 has no new resource:\n%s", first)
 	}
 }
+
+// A map of objects can be required on a direct sibling and inside a forced object: the keys and the
+// values of the knob are written, not made up.
+func TestValueRequiresMapOfObjects(t *testing.T) {
+	res := kindResource()
+	rule := func(name, property string) *tfAttr {
+		return &tfAttr{Name: name, Property: property, Kind: "MapNested", Optional: true, Attributes: []*tfAttr{
+			{Name: "name", Property: "name", Kind: "String", Required: true},
+		}}
+	}
+	res.Attributes[1].Attributes = append(res.Attributes[1].Attributes, rule("groups", "groups"))
+	res.Attributes = append(res.Attributes, rule("rules", "rules"))
+	http := &res.Attributes[2].IaC.ValueRequires[1]
+	http.Requires[0].Equals.(map[string]any)["groups"] = map[string]any{"primary": map[string]any{"name": "alerts"}}
+	http.Requires = append(http.Requires, model.IaCRequires{Field: "rules", HasEquals: true, Equals: map[string]any{"first": map[string]any{"name": "ops"}}})
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `"primary" = {`, `name = "alerts"`, `"first" = {`, `name = "ops"`)
+	var checks []string
+	for _, c := range data.Full.Checks {
+		checks = append(checks, c.Path+"="+c.Value)
+	}
+	got := strings.Join(checks, " ")
+	for _, want := range []string{"config.groups.primary.name=alerts", "rules.first.name=ops"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("checks %q lack %s", got, want)
+		}
+	}
+}

@@ -525,7 +525,7 @@ func (s *accSynth) forcedValue(a *tfAttr, tfPath, key string, mode accMode, r re
 	if hcl, state, ok := forcedLiteral(a, r); ok {
 		return hcl, []accCheck{{Path: tfPath, Value: state}}, true, nil
 	}
-	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested", "List", "Set", "Map"}, a.Kind) {
+	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested", "MapNested", "List", "Set", "Map"}, a.Kind) {
 		return "", nil, false, nil
 	}
 	hcl, checks, err = s.jsonHCL(a, tfPath, key, mode, r.Equals)
@@ -571,6 +571,12 @@ func (s *accSynth) jsonHCL(a *tfAttr, tfPath, key string, mode accMode, v any) (
 			return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
 		}
 		return s.jsonListHCL(a, tfPath, key, mode, items)
+	case "MapNested":
+		entries, ok := v.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+		}
+		return s.jsonMapHCL(a, tfPath, key, mode, entries)
 	}
 	return "", nil, fmt.Errorf("%s: the %s attribute kind has no value of this form", tfPath, a.Kind)
 }
@@ -684,4 +690,24 @@ func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, err
 		}
 	}
 	return "[" + strings.Join(elems, ", ") + "]", checks, nil
+}
+
+// jsonMapHCL writes a map of objects. The objects sit directly below the key of the map: the path of
+// an attribute below a map has no [] marker, as below a single nested object.
+func (s *accSynth) jsonMapHCL(a *tfAttr, tfPath, key string, mode accMode, entries map[string]any) (string, []accCheck, error) {
+	var lines []string
+	var checks []accCheck
+	for _, name := range sortedStringKeys(entries) {
+		obj, ok := entries[name].(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: the entry %q is no object", tfPath, name)
+		}
+		hcl, cs, err := s.jsonObjectHCL(a, tfPath+"."+name, key, mode, obj)
+		if err != nil {
+			return "", nil, err
+		}
+		lines = append(lines, strconv.Quote(name)+" = "+hcl)
+		checks = append(checks, cs...)
+	}
+	return "{\n" + indentLines(strings.Join(lines, "\n")) + "\n}", checks, nil
 }
