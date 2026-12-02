@@ -2,6 +2,7 @@ package generator
 
 import (
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -648,4 +649,74 @@ func TestValueRequiresKeepsTheOuterTypedArm(t *testing.T) {
 		t.Fatal(err)
 	}
 	mustContain(t, "nested typed object", body, `color = "red"`, `extra = "needs-red"`)
+}
+
+// A pinned object keeps the attributes that a chain of enums requires, whatever their order in the
+// schema: first requires second, and second requires extra, which comes before both.
+func TestValueRequiresChainInsideAPinnedObject(t *testing.T) {
+	res := kindResource()
+	enum := func(name, sibling, equals string, value string) *tfAttr {
+		return &tfAttr{
+			Name: name, Property: name, Kind: "String", Optional: true,
+			Validators: []string{`stringvalidator.OneOf("` + value + `")`},
+			IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: value, Requires: []model.IaCRequires{{Field: sibling, HasEquals: true, Equals: equals}}},
+			}},
+		}
+	}
+	config := res.Attributes[1]
+	config.Attributes = append(config.Attributes,
+		&tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true},
+		enum("second", "extra", "needs-extra", "x"),
+		enum("first", "second", "x", "a"),
+	)
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	http["first"] = "a" // only first is named
+	delete(http, "fields")
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `first = "a"`, `second = "x"`, `extra = "needs-extra"`)
+}
+
+// An attribute that a required enum forces into the minimal config is no absent attribute of it.
+func TestValueRequiresMinimalAbsentLeavesOutForcedFields(t *testing.T) {
+	res := exampleResource(
+		&tfAttr{Name: "name", Kind: "String", Required: true},
+		&tfAttr{
+			Name: "mode", Property: "mode", Kind: "String", Required: true,
+			Validators: []string{`stringvalidator.OneOf("v")`},
+			IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "v", Requires: []model.IaCRequires{{Field: "tag", HasEquals: true, Equals: "t"}}},
+			}},
+		},
+		&tfAttr{Name: "tag", Property: "tag", Kind: "String", Optional: true},
+		&tfAttr{Name: "other", Property: "other", Kind: "String", Optional: true},
+	)
+	data := exampleAcceptance(t, res)
+	mustContain(t, "minimal", data.Minimal.Config, `tag = "t"`)
+	if slices.Contains(data.Minimal.Absent, "tag") || !slices.Contains(data.Minimal.Absent, "other") {
+		t.Errorf("absent = %v, want other and not tag", data.Minimal.Absent)
+	}
+}
+
+// The same holds for an optional computed attribute: when a required enum forces it into the minimal
+// config, the test does not also expect its default or its kept value.
+func TestValueRequiresMinimalRemovedLeavesOutForcedFields(t *testing.T) {
+	res := exampleResource(
+		&tfAttr{Name: "name", Kind: "String", Required: true},
+		&tfAttr{
+			Name: "mode", Property: "mode", Kind: "String", Required: true,
+			Validators: []string{`stringvalidator.OneOf("v")`},
+			IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "v", Requires: []model.IaCRequires{{Field: "tag", HasEquals: true, Equals: "t"}}},
+			}},
+		},
+		&tfAttr{Name: "tag", Property: "tag", Kind: "String", Optional: true, Computed: true, Default: `stringdefault.StaticString("d")`},
+	)
+	data := exampleAcceptance(t, res)
+	mustContain(t, "minimal", data.Minimal.Config, `tag = "t"`)
+	for _, c := range data.Minimal.Checks {
+		if c.Path == "tag" && c.Value == "d" {
+			t.Errorf("the minimal config expects the default of tag, which it sets")
+		}
+	}
 }

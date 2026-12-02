@@ -323,8 +323,8 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	out.Variants = variants
 	out.SplitSteps = file.StepCopies > 0
 	out.EndWithFull = res.CRUD.AlwaysExists
-	out.Minimal.Absent = s.absent(res.Attributes)
-	defaults, kept := s.removed(res.Attributes, out.Full.Checks)
+	out.Minimal.Absent = s.absent(res.Attributes, out.Minimal.Config)
+	defaults, kept := s.removed(res.Attributes, out.Full.Checks, out.Minimal.Config)
 	out.Minimal.Checks = append(out.Minimal.Checks, defaults...)
 	out.Minimal.Kept = kept
 	if file.UpgradeFrom != "" {
@@ -1108,13 +1108,20 @@ func withChecks(a *tfAttr, checks []string) *tfAttr {
 	return &c
 }
 
+// setsAtTop says that the config sets the top-level attribute. A requires knob can put an attribute in
+// the minimal config that its own rules leave out, so the checks of what the minimal config leaves out
+// ask the config.
+func setsAtTop(config, name string) bool {
+	return strings.Contains(config, "\n  "+name+" = ")
+}
+
 // absent lists the top-level attributes that the minimal config leaves out and that the server
 // does not set: the state must not have them.
-func (s *accSynth) absent(attrs []*tfAttr) []string {
+func (s *accSynth) absent(attrs []*tfAttr, minimal string) []string {
 	var out []string
 	for _, a := range attrs {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
-		if scalar && a.Optional && !a.Computed && !s.include(a, a.Name, accMinimal, true) {
+		if scalar && a.Optional && !a.Computed && !setsAtTop(minimal, a.Name) && !s.include(a, a.Name, accMinimal, true) {
 			out = append(out, a.Name)
 		}
 	}
@@ -1126,10 +1133,10 @@ func (s *accSynth) absent(attrs []*tfAttr) []string {
 // default or a declared server default. kept hold after the full config: an attribute with
 // UseStateForUnknown keeps its value. An attribute with none of these takes what the API returns,
 // which the schema does not state; the empty plan after the apply and the import still check it.
-func (s *accSynth) removed(attrs []*tfAttr, full []accCheck) (defaults, kept []accCheck) {
+func (s *accSynth) removed(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
 	for _, a := range attrs {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
-		if !scalar || !a.Optional || !a.Computed || s.include(a, a.Name, accMinimal, true) {
+		if !scalar || !a.Optional || !a.Computed || setsAtTop(minimal, a.Name) || s.include(a, a.Name, accMinimal, true) {
 			continue
 		}
 		if value, ok := defaultState(a); ok {

@@ -91,10 +91,15 @@ func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
 			out = append(out, a)
 		}
 	}
-	// An attribute that a kept one requires (requires, value_requires) stays: the walk forces it.
-	for _, a := range attrs {
-		if !slices.Contains(out, a) && slices.ContainsFunc(out, func(k *tfAttr) bool { return forcesSibling(k, a) }) {
-			out = append(out, a)
+	// An attribute that a kept one requires (requires, value_requires) stays: the walk forces it. A kept
+	// attribute can require another that comes earlier in the schema, so this repeats until nothing is added.
+	for added := true; added; {
+		added = false
+		for _, a := range attrs {
+			if !slices.Contains(out, a) && slices.ContainsFunc(out, func(k *tfAttr) bool { return forcesSibling(k, a) }) {
+				out = append(out, a)
+				added = true
+			}
 		}
 	}
 	for _, a := range attrs {
