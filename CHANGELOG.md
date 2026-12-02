@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.32.1
+
 #### provider
 - FIX: A data source that finds an item by `name` no longer fails when the API lists another item with an enum value that this provider version does not know. Before, one such item failed the lookup for all items. This applies to `coralogix_preset`, `coralogix_connector`, `coralogix_global_router`, `coralogix_webhook`, `coralogix_view_folder`, and `coralogix_dashboards_folder`.
 
