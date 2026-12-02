@@ -1,0 +1,298 @@
+package generator
+
+import (
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/coralogix/coralogix-management-sdk/iac/model"
+)
+
+// A requires knob or a value_requires knob can state the value of a sibling, and its equals value can
+// be an object, a list, or a map. The config does not write that value with a renderer of its own.
+// It pins the value: it records the JSON for the path of the attribute (in the form of the acceptance
+// file), and the normal synthesis does the rest. At a pinned path:
+//
+//   - a plain value or an enum takes the value of the pin;
+//   - an object, a list, or a map of objects sets only the attributes that the pin names, and the
+//     other attributes of the object are left out (the object stands for exactly that value);
+//   - everything else is the normal walk of the attributes: the oneOf arms and the fixed arms, the
+//     coverage of the sweep, the values of the acceptance file, the known paths of the file check.
+//
+// So a rule of the normal walk holds below a forced object too, without a copy of it.
+
+// pin is a value that a knob states for one attribute path. strict: a value that the attribute cannot
+// take is an error, not a made-up value (the attributes below a pinned object; the sibling of a
+// requires knob keeps the made-up value, as before).
+type pin struct {
+	value  any
+	strict bool
+}
+
+// pinValue pins the value of the attribute, runs the normal synthesis, and removes the pin.
+func (s *accSynth) pinValue(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
+	s.pins = pinSet(s.pins)
+	s.pins[key] = pin{value: v}
+	defer delete(s.pins, key)
+	return s.value(a, tfPath, key, mode)
+}
+
+func pinSet(m map[string]pin) map[string]pin {
+	if m == nil {
+		return map[string]pin{}
+	}
+	return m
+}
+
+// pinnedPaths are the paths below base that a pin names, so an attribute at one of them is in the config
+// whatever the mode (the minimal config leaves an optional attribute out otherwise).
+func (s *accSynth) isPinned(key string) bool {
+	_, ok := s.pins[key]
+	return ok
+}
+
+// pinChildren pins the members of the object value below base, the path of the attributes of the
+// object. The JSON names are API names: each is matched with the Property of an attribute. It fails for a
+// name that no attribute has. restrictedByPins then keeps only these attributes.
+func (s *accSynth) pinChildren(a *tfAttr, base string, obj map[string]any) error {
+	s.pins = pinSet(s.pins)
+	if s.restricted == nil {
+		s.restricted = map[string]bool{}
+	}
+	for name, v := range obj {
+		i := slices.IndexFunc(a.Attributes, func(c *tfAttr) bool { return c.Property == name })
+		if i < 0 {
+			return fmt.Errorf("%s: the attribute has no field %q", base, name)
+		}
+		s.pins[joinPath(base, a.Attributes[i].Name)] = pin{value: v, strict: true}
+	}
+	s.restricted[base] = true
+	return nil
+}
+
+func (s *accSynth) unpinChildren(a *tfAttr, base string) {
+	for _, c := range a.Attributes {
+		delete(s.pins, joinPath(base, c.Name))
+	}
+	delete(s.restricted, base)
+}
+
+// restrictedByPins returns the attributes of an object whose members a pin names: the attributes that
+// it names, and the required ones. The others are left out of the config, but they stay known to the
+// file checks.
+func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
+	if !s.restricted[key] {
+		return attrs
+	}
+	var out []*tfAttr
+	for _, a := range attrs {
+		if s.isPinned(joinPath(key, a.Name)) || a.Required {
+			out = append(out, a)
+		}
+	}
+	// An attribute that a kept one requires (requires, value_requires) stays: the walk forces it.
+	for _, a := range attrs {
+		if !slices.Contains(out, a) && slices.ContainsFunc(out, func(k *tfAttr) bool { return forcesSibling(k, a) }) {
+			out = append(out, a)
+		}
+	}
+	for _, a := range attrs {
+		if !slices.Contains(out, a) {
+			s.noteAttr(a, joinPath(key, a.Name), false) // left out, but known to the file checks
+		}
+	}
+	return keepOrder(attrs, out)
+}
+
+// forcesSibling says that a knob of the attribute names the sibling in a requires entry: its own, or one
+// of a value of its enum.
+func forcesSibling(a, b *tfAttr) bool {
+	if a.IaC == nil {
+		return false
+	}
+	if slices.ContainsFunc(a.IaC.Requires, func(r model.IaCRequires) bool { return r.Field == b.Property }) {
+		return true
+	}
+	return requiresSibling(a, b)
+}
+
+// keepOrder returns the attributes of keep in the order of all.
+func keepOrder(all, keep []*tfAttr) []*tfAttr {
+	var out []*tfAttr
+	for _, a := range all {
+		if slices.Contains(keep, a) {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// pinnedValue makes the value of an attribute that a pin names.
+func (s *accSynth) pinnedValue(a *tfAttr, tfPath, key string, mode accMode, p pin) (string, []accCheck, error) {
+	var hcl string
+	var checks []accCheck
+	var err error
+	switch a.Kind {
+	case "SingleNested":
+		hcl, checks, err = s.pinnedObject(a, tfPath, key, mode, p.value)
+	case "ListNested", "SetNested":
+		hcl, checks, err = s.pinnedList(a, tfPath, key, mode, p.value)
+	case "MapNested":
+		hcl, checks, err = s.pinnedMap(a, tfPath, key, mode, p.value)
+	case "List", "Set", "Map":
+		hcl, checks, err = jsonCollectionHCL(a, tfPath, p.value)
+	default:
+		return s.pinnedScalar(a, tfPath, key, mode, p)
+	}
+	if err != nil {
+		return "", nil, fmt.Errorf("the equals value of a requires knob: %w", err)
+	}
+	return hcl, checks, nil
+}
+
+func (s *accSynth) pinnedScalar(a *tfAttr, tfPath, key string, mode accMode, p pin) (string, []accCheck, error) {
+	hcl, state, ok := forcedLiteral(a, requiredValue{Equals: p.value, HasEquals: true})
+	if !ok {
+		if p.strict {
+			return "", nil, fmt.Errorf("the equals value of a requires knob: %s: %v is no value of a %s attribute", tfPath, p.value, a.Kind)
+		}
+		delete(s.pins, key) // the made-up value of the attribute, as for any other
+		return s.value(a, tfPath, key, mode)
+	}
+	s.noteValue(a, key, state) // a pinned enum value counts as set by this config
+	if a.WriteOnly {
+		return hcl, []accCheck{{Path: tfPath, Absent: true}}, nil
+	}
+	return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
+}
+
+func (s *accSynth) pinnedObject(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
+	obj, ok := v.(map[string]any)
+	if !ok {
+		return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+	}
+	if err := s.pinChildren(a, key, obj); err != nil {
+		return "", nil, err
+	}
+	defer s.unpinChildren(a, key)
+	return s.singleNestedValue(a, tfPath, key, mode)
+}
+
+// pinnedList writes the items of a list or set of objects. A list checks each item, a set only its size.
+func (s *accSynth) pinnedList(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
+	items, ok := v.([]any)
+	if !ok {
+		return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
+	}
+	var elems []string
+	checks := []accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(items))}}
+	for i, item := range items {
+		obj, ok := item.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: item %d is no object", tfPath, i)
+		}
+		element := fmt.Sprintf("%s.%d", tfPath, i)
+		body, cs, err := s.pinnedMember(a, element, key+"[]", mode, obj)
+		if err != nil {
+			return "", nil, err
+		}
+		elems = append(elems, body+",")
+		if a.Kind == "ListNested" {
+			checks = append(checks, cs...)
+		}
+	}
+	return "[\n" + indentLines(strings.Join(elems, "\n")) + "\n]", checks, nil
+}
+
+// pinnedMap writes the entries of a map of objects. The attributes of an entry sit directly below the
+// key of the map: their path has no [] marker, as below a single nested object.
+func (s *accSynth) pinnedMap(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
+	entries, ok := v.(map[string]any)
+	if !ok {
+		return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+	}
+	var lines []string
+	var checks []accCheck
+	for _, name := range sortedStringKeys(entries) {
+		obj, ok := entries[name].(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: the entry %q is no object", tfPath, name)
+		}
+		body, cs, err := s.pinnedMember(a, tfPath+"."+name, key, mode, obj)
+		if err != nil {
+			return "", nil, err
+		}
+		lines = append(lines, strconv.Quote(name)+" = "+body)
+		checks = append(checks, cs...)
+	}
+	return "{\n" + indentLines(strings.Join(lines, "\n")) + "\n}", checks, nil
+}
+
+// pinnedMember writes one object of a list or a map: the attributes that the pin names, by the normal walk
+// of the attributes below base.
+func (s *accSynth) pinnedMember(a *tfAttr, tfPath, base string, mode accMode, obj map[string]any) (string, []accCheck, error) {
+	if err := s.pinChildren(a, base, obj); err != nil {
+		return "", nil, err
+	}
+	defer s.unpinChildren(a, base)
+	body, checks, err := s.attrs(a.Attributes, tfPath, base, mode, false)
+	if err != nil {
+		return "", nil, err
+	}
+	return objectHCL(body), checks, nil
+}
+
+// jsonCollectionHCL writes a list, a set, or a map of plain values that a knob states in JSON. A list
+// checks each element, a set only its size, and a map each key.
+func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
+	kind, ok := collectionElementKinds[a.ElementType]
+	if !ok {
+		return "", nil, fmt.Errorf("%s: elements of type %s are not supported", tfPath, a.ElementType)
+	}
+	element := func(path string, item any) (hcl string, check accCheck, err error) {
+		ev, ok := exampleScalar(item)
+		if !ok {
+			return "", accCheck{}, fmt.Errorf("%s: %v is no plain value", path, item)
+		}
+		hcl, state, ok := exampleLiteral(kind, ev)
+		if !ok {
+			return "", accCheck{}, fmt.Errorf("%s: %v is no value of %s", path, item, a.ElementType)
+		}
+		return hcl, accCheck{Path: path, Value: state}, nil
+	}
+	if a.Kind == "Map" {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+		}
+		var entries []string
+		var checks []accCheck
+		for _, k := range sortedStringKeys(m) {
+			hcl, check, err := element(tfPath+"."+k, m[k])
+			if err != nil {
+				return "", nil, err
+			}
+			entries = append(entries, strconv.Quote(k)+" = "+hcl)
+			checks = append(checks, check)
+		}
+		return "{ " + strings.Join(entries, ", ") + " }", checks, nil
+	}
+	items, ok := v.([]any)
+	if !ok {
+		return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
+	}
+	checks := []accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(items))}}
+	var elems []string
+	for i, item := range items {
+		hcl, check, err := element(fmt.Sprintf("%s.%d", tfPath, i), item)
+		if err != nil {
+			return "", nil, err
+		}
+		elems = append(elems, hcl)
+		if a.Kind == "List" {
+			checks = append(checks, check)
+		}
+	}
+	return "[" + strings.Join(elems, ", ") + "]", checks, nil
+}

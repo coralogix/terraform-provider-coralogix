@@ -329,3 +329,137 @@ func TestValueRequiresMapOfObjects(t *testing.T) {
 		}
 	}
 }
+
+// A forced object stands for exactly the value of the knob: an optional attribute that the knob does not
+// name is left out, in the full config too. Attributes that a kept attribute requires stay, so a
+// value_requires knob below the object still forces its sibling.
+func TestValueRequiresObjectHoldsOnlyWhatTheKnobNames(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes,
+		&tfAttr{Name: "note", Property: "note", Kind: "String", Optional: true},
+		&tfAttr{Name: "other", Property: "other", Kind: "String", Optional: true},
+		&tfAttr{
+			Name: "mode", Property: "mode", Kind: "String", Optional: true,
+			Validators:  []string{`stringvalidator.OneOf("plain")`},
+			EnumChoices: []enumOption{{"FIELD_MODE_PLAIN", "plain"}},
+			IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "FIELD_MODE_PLAIN", Requires: []model.IaCRequires{{Field: "note", HasEquals: true, Equals: "needed by plain"}}},
+			}},
+		},
+	)
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	http["fields"].([]any)[0].(map[string]any)["mode"] = "FIELD_MODE_PLAIN"
+	// Another value sets "other", so the file check finds a config that sets it.
+	chat := res.Attributes[2].IaC.ValueRequires[2].Requires[0].Equals.(map[string]any)
+	chat["fields"].([]any)[0].(map[string]any)["other"] = "from chat"
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `mode = "plain"`, `note = "needed by plain"`)
+	mustNotContain(t, "full", data.Full.Config, `other =`)
+	var sweep []string
+	for _, v := range data.Variants {
+		sweep = append(sweep, v.Config)
+	}
+	mustContain(t, "sweep", strings.Join(sweep, "\n"), `other = "from chat"`)
+}
+
+// The file checks still know the attributes that a forced object leaves out: a skip line for one of
+// them is no error.
+func TestValueRequiresKeepsLeftOutAttributesKnown(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes, &tfAttr{Name: "other", Property: "other", Kind: "String", Optional: true})
+	file, err := acceptance.Parse([]byte("resource: Thing\nskip:\n  - config.fields[].other\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := buildAcceptance(res, "example.com/provider", file, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Every plain kind that the normal walk makes can be pinned below a forced object, with its check.
+func TestValueRequiresPlainKindsBelowForcedObject(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes,
+		&tfAttr{Name: "count", Property: "count", Kind: "Int64", Optional: true},
+		&tfAttr{Name: "small", Property: "small", Kind: "Int32", Optional: true},
+		&tfAttr{Name: "on", Property: "on", Kind: "Bool", Optional: true},
+		&tfAttr{Name: "ratio", Property: "ratio", Kind: "Float64", Optional: true},
+	)
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	item := http["fields"].([]any)[0].(map[string]any)
+	item["count"], item["small"], item["on"], item["ratio"] = float64(7), float64(3), true, 0.5
+	chat := res.Attributes[2].IaC.ValueRequires[2].Requires[0].Equals.(map[string]any)["fields"].([]any)[0].(map[string]any)
+	chat["count"], chat["small"], chat["on"], chat["ratio"] = float64(8), float64(4), false, 1.5
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `count = 7`, `small = 3`, `on = true`, `ratio = 0.5`)
+	var checks []string
+	for _, c := range data.Full.Checks {
+		checks = append(checks, c.Path+"="+c.Value)
+	}
+	got := strings.Join(checks, " ")
+	for _, want := range []string{"config.fields.0.count=7", "config.fields.0.on=true", "config.fields.0.ratio=0.5"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("checks %q lack %s", got, want)
+		}
+	}
+}
+
+// A field that conflicts with a field that a value requires loses to it, also when it has a
+// value_requires knob of its own and comes first in the schema. The config must not hold both.
+func TestValueRequiresConflictResolvedBeforeEmitting(t *testing.T) {
+	res := kindResource()
+	legacy := &tfAttr{
+		Name: "legacy_mode", Property: "legacyMode", Kind: "String", Optional: true, EnumSchema: "LegacyMode",
+		Validators:  []string{`stringvalidator.OneOf("on")`},
+		EnumChoices: []enumOption{{"on", "on"}},
+		IaC: &model.IaCHints{
+			ConflictsWith: []string{"config"},
+			ValueRequires: []model.IaCValueRequires{{Value: "on", Requires: []model.IaCRequires{{Field: "note", HasEquals: true, Equals: "legacy"}}}},
+		},
+	}
+	note := &tfAttr{Name: "note", Property: "note", Kind: "String", Optional: true}
+	// legacy_mode first: it wins the conflict with config until the knob of kind forces config.
+	res.Attributes = append([]*tfAttr{res.Attributes[0], legacy}, res.Attributes[1:]...)
+	res.Attributes = append(res.Attributes, note)
+	// No config sets legacy_mode: kind always forces config, which it conflicts with. The file says so.
+	file, err := acceptance.Parse([]byte("resource: Thing\nskip: [note]\nskipValues:\n  LegacyMode:\n    values: [on]\n    reason: conflicts with config, which every kind forces\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := buildAcceptance(res, "example.com/provider", file, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", data.Full.Config, `config = {`)
+	mustNotContain(t, "full", data.Full.Config, `legacy_mode`, `note =`)
+}
+
+// An attribute below a forced object that the released provider lacks is left out of the config of the
+// old provider, as in the normal walk.
+func TestValueRequiresForcedObjectFollowsReleasedSchema(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes, &tfAttr{Name: "added", Property: "added", Kind: "String", Optional: true})
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	http["fields"].([]any)[0].(map[string]any)["added"] = "new"
+	s := testSynth(t, "")
+	s.released = map[string]bool{
+		"name": true, "kind": true, "config": true, "config.fields": true,
+		"config.fields[].field_name": true, "config.fields[].value": true,
+	}
+	body, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "old provider", body, `field_name = "url"`)
+	mustNotContain(t, "old provider", body, `added`)
+	s.released = nil
+	body, _, err = s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "new provider", body, `added = "new"`)
+}

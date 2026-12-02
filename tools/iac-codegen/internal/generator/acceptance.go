@@ -213,6 +213,10 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// pins are the values that a requires knob states, by attribute path; restricted are the objects
+	// that only the pinned attributes set (iac_pins.go).
+	pins       map[string]pin
+	restricted map[string]bool
 	// minimal are the optional fields that the minimal config sets.
 	minimal []string
 	idAttr  string
@@ -861,10 +865,19 @@ func joinPath(parent, name string) string {
 	return parent + "." + name
 }
 
+// outOfConfig says that no config sets the path: the file skips it, or the released provider of an
+// upgrade test does not have it.
+func (s *accSynth) outOfConfig(key string) bool {
+	return slices.Contains(s.file.Skip, key) || !s.inRelease(key)
+}
+
 // include says whether the config of the mode sets the attribute.
 func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
-	if slices.Contains(s.file.Skip, key) || !s.inRelease(key) {
-		return false // skipped, or the released provider does not have it
+	if s.outOfConfig(key) {
+		return false
+	}
+	if s.isPinned(key) && !a.Extra {
+		return true // a knob states its value: the config sets it in every mode
 	}
 	if a.Extra {
 		return s.includeExtra(a, key, mode)
@@ -910,6 +923,7 @@ func (s *accSynth) minimalBelow(key string) bool {
 
 // attrs makes the "name = value" lines of the attributes of one object, and the checks.
 func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top bool) (string, []accCheck, error) {
+	attrs = s.restrictedByPins(attrs, key)
 	var lines []string
 	var checks []accCheck
 	requiredGroups := s.requiredArms(attrs, key, mode, top) // the oneOf groups that have a required arm
@@ -929,6 +943,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	}
+	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
 	for _, a := range valueFirst(typedFirst(attrs)) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
@@ -959,7 +974,6 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		if a.Typed != nil {
 			arm = newTypedArmSet(a.Typed, value, arm, a.TypedArm)
 		}
-		s.forceByValue(attrs, a, value, key, mode, top, losers, picks, forced)
 	}
 	return strings.Join(lines, "\n"), checks, nil
 }
@@ -967,19 +981,8 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
 // equals value, takes that value, unless the acceptance file states one.
 func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
-	if forced {
-		if _, _, fixed := s.fileValue(key); !fixed {
-			hcl, checks, ok, err := s.forcedValue(a, tfPath, key, mode, need)
-			if err != nil {
-				return "", nil, err
-			}
-			if ok {
-				if len(checks) == 1 && checks[0].Path == tfPath {
-					s.noteValue(a, key, checks[0].Value) // a forced enum value counts as set by this config
-				}
-				return hcl, checks, nil
-			}
-		}
+	if _, _, fixed := s.fileValue(key); forced && need.HasEquals && !fixed {
+		return s.pinValue(a, tfPath, key, mode, need.Equals)
 	}
 	return s.value(a, tfPath, key, mode)
 }
@@ -1253,6 +1256,9 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 	if v, line, ok := s.fileValue(key); ok {
 		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
 		return v, checks, nil
+	}
+	if p, ok := s.pins[key]; ok {
+		return s.pinnedValue(a, tfPath, key, mode, p)
 	}
 	switch a.Kind {
 	case "String", "Bool", "Int64", "Int32", "Float64", "Float32", "Number":

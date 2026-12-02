@@ -1,7 +1,6 @@
 package generator
 
 import (
-	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -496,6 +495,51 @@ func chainOrder(attrs []*tfAttr) []*tfAttr {
 	return out
 }
 
+// resolveByValue adds to forced the siblings that the enum values of this config require, and to losers
+// the fields that lose to them, before any attribute is made. The value of an enum comes from a dry
+// build (a trial: it sets nothing), so the real build makes the same value. Doing it first matters: a
+// field that loses to a forced field must not be in the config, and the real build cannot take back a
+// line that it has made. A field that loses can have a knob of its own, so the pass starts again from
+// the base requirements until no new loser appears. Losers only grow, so it ends.
+func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) {
+	ordered := valueFirst(typedFirst(attrs))
+	if !slices.ContainsFunc(ordered, func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }) {
+		return
+	}
+	for pass := 0; pass <= len(ordered); pass++ {
+		before := len(losers)
+		clear(forced)
+		maps.Copy(forced, s.forcedByRequires(attrs, key, mode, top, losers, picks))
+		for _, e := range ordered {
+			if e.IaC == nil || len(e.IaC.ValueRequires) == 0 || losers[e] {
+				continue
+			}
+			attrKey := joinPath(key, e.Name)
+			_, isForced := forced[e]
+			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[e] && !s.forcedIn(e, attrKey, isForced) {
+				continue // the config does not set the enum, so its value requires nothing
+			}
+			if hcl, ok := s.trialValue(e, attrKey, mode, forced[e], isForced); ok {
+				s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
+			}
+		}
+		if len(losers) == before {
+			return
+		}
+	}
+}
+
+// trialValue makes the value that the config gives the attribute, in a trial: nothing is recorded as set.
+func (s *accSynth) trialValue(a *tfAttr, key string, mode accMode, need requiredValue, forced bool) (string, bool) {
+	cov, extra := s.cov, s.extra
+	s.cov = maps.Clone(cov)
+	s.trial++
+	hcl, _, err := s.valueOrRequired(a, "trial", key, mode, need, forced)
+	s.trial--
+	s.cov, s.extra = cov, extra
+	return hcl, err == nil
+}
+
 // forceByValue adds to forced the siblings that the value of the enum attribute requires. hcl is the
 // value that the config gave the attribute. Only one step is followed, as in forcedByRequires.
 func (s *accSynth) forceByValue(attrs []*tfAttr, e *tfAttr, hcl, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) {
@@ -517,197 +561,4 @@ func (s *accSynth) forceByValue(attrs []*tfAttr, e *tfAttr, hcl, key string, mod
 	for _, a := range forcedConflicts(attrs, forced, losers) {
 		s.excuse(joinPath(key, a.Name)) // a field that always loses to the field that a value requires
 	}
-}
-
-// forcedValue makes the value that a requires knob gives the attribute: a plain literal, or an
-// object or list that the knob states in JSON. ok is false when the config makes up the value.
-func (s *accSynth) forcedValue(a *tfAttr, tfPath, key string, mode accMode, r requiredValue) (hcl string, checks []accCheck, ok bool, err error) {
-	if hcl, state, ok := forcedLiteral(a, r); ok {
-		return hcl, []accCheck{{Path: tfPath, Value: state}}, true, nil
-	}
-	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested", "MapNested", "List", "Set", "Map"}, a.Kind) {
-		return "", nil, false, nil
-	}
-	hcl, checks, err = s.jsonHCL(a, tfPath, key, mode, r.Equals)
-	if err != nil {
-		return "", nil, false, fmt.Errorf("the equals value of a requires knob: %w", err)
-	}
-	return hcl, checks, true, nil
-}
-
-// jsonHCL writes the HCL of a value that a knob states in JSON, for the attribute, and the checks of
-// its state. The JSON names are API names: each is matched with the Property of an attribute. A value
-// that the acceptance file states for the path wins over the knob, as it does for any attribute, and an
-// enum value that the knob sets counts as set by this config (the sweep).
-func (s *accSynth) jsonHCL(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
-	if text, line, fixed := s.fileValue(key); fixed {
-		hcl, checks := s.valueOfFile(a, tfPath, key, text, line, mode)
-		return hcl, checks, nil
-	}
-	if slices.Contains([]string{"List", "Set", "Map"}, a.Kind) {
-		return jsonCollectionHCL(a, tfPath, v)
-	}
-	if len(choices(a)) != 0 || len(a.Attributes) == 0 {
-		hcl, state, ok := forcedLiteral(a, requiredValue{Equals: v, HasEquals: true})
-		if !ok {
-			return "", nil, fmt.Errorf("%s: %v is no value of a %s attribute", tfPath, v, a.Kind)
-		}
-		s.noteValue(a, key, state)
-		if a.WriteOnly {
-			return hcl, []accCheck{{Path: tfPath, Absent: true}}, nil
-		}
-		return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
-	}
-	switch a.Kind {
-	case "SingleNested":
-		obj, ok := v.(map[string]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
-		}
-		return s.jsonObjectHCL(a, tfPath, key, mode, obj)
-	case "ListNested", "SetNested":
-		items, ok := v.([]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
-		}
-		return s.jsonListHCL(a, tfPath, key, mode, items)
-	case "MapNested":
-		entries, ok := v.(map[string]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
-		}
-		return s.jsonMapHCL(a, tfPath, key, mode, entries)
-	}
-	return "", nil, fmt.Errorf("%s: the %s attribute kind has no value of this form", tfPath, a.Kind)
-}
-
-// jsonObjectHCL writes the object. key is the path of the object, in the form of the acceptance file:
-// the attributes of an item of a list sit below key+"[]".
-func (s *accSynth) jsonObjectHCL(a *tfAttr, tfPath, key string, mode accMode, obj map[string]any) (string, []accCheck, error) {
-	var lines []string
-	var checks []accCheck
-	used := map[string]bool{}
-	for _, c := range a.Attributes {
-		item, ok := obj[c.Property]
-		if !ok {
-			if c.Required {
-				return "", nil, fmt.Errorf("%s: the required field %q is missing", tfPath, c.Property)
-			}
-			continue
-		}
-		used[c.Property] = true
-		if c.OneOfGroup != "" && !c.Required {
-			s.noteArm(c, joinPath(key, c.Name)) // the object sets the arm, so the sweep has it
-			s.noteFixedArm(c)                   // an arm that an update cannot switch to or from needs a new resource
-		}
-		hcl, cs, err := s.jsonHCL(c, tfPath+"."+c.Name, joinPath(key, c.Name), mode, item)
-		if err != nil {
-			return "", nil, err
-		}
-		lines = append(lines, c.Name+" = "+hcl)
-		checks = append(checks, cs...)
-	}
-	for name := range obj {
-		if !used[name] {
-			return "", nil, fmt.Errorf("%s: the attribute has no field %q", tfPath, name)
-		}
-	}
-	return objectHCL(strings.Join(lines, "\n")), checks, nil
-}
-
-func (s *accSynth) jsonListHCL(a *tfAttr, tfPath, key string, mode accMode, items []any) (string, []accCheck, error) {
-	var elems []string
-	var checks []accCheck
-	if a.Kind == "ListNested" {
-		checks = append(checks, accCheck{Path: tfPath + ".#", Value: strconv.Itoa(len(items))})
-	}
-	for i, item := range items {
-		obj, ok := item.(map[string]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: item %d is no object", tfPath, i)
-		}
-		hcl, cs, err := s.jsonObjectHCL(a, fmt.Sprintf("%s.%d", tfPath, i), key+"[]", mode, obj)
-		if err != nil {
-			return "", nil, err
-		}
-		elems = append(elems, hcl+",")
-		if a.Kind == "ListNested" {
-			checks = append(checks, cs...)
-		}
-	}
-	return "[\n" + indentLines(strings.Join(elems, "\n")) + "\n]", checks, nil
-}
-
-// jsonCollectionHCL writes a list, a set, or a map of plain values that a knob states in JSON. A list
-// checks each element, a set only its size, and a map each key.
-func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
-	kind, ok := collectionElementKinds[a.ElementType]
-	if !ok {
-		return "", nil, fmt.Errorf("%s: elements of type %s are not supported", tfPath, a.ElementType)
-	}
-	element := func(path string, item any) (hcl string, check accCheck, err error) {
-		ev, ok := exampleScalar(item)
-		if !ok {
-			return "", accCheck{}, fmt.Errorf("%s: %v is no plain value", path, item)
-		}
-		hcl, state, ok := exampleLiteral(kind, ev)
-		if !ok {
-			return "", accCheck{}, fmt.Errorf("%s: %v is no value of %s", path, item, a.ElementType)
-		}
-		return hcl, accCheck{Path: path, Value: state}, nil
-	}
-	if a.Kind == "Map" {
-		m, ok := v.(map[string]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
-		}
-		var entries []string
-		var checks []accCheck
-		for _, k := range sortedStringKeys(m) {
-			hcl, check, err := element(tfPath+"."+k, m[k])
-			if err != nil {
-				return "", nil, err
-			}
-			entries = append(entries, strconv.Quote(k)+" = "+hcl)
-			checks = append(checks, check)
-		}
-		return "{ " + strings.Join(entries, ", ") + " }", checks, nil
-	}
-	items, ok := v.([]any)
-	if !ok {
-		return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
-	}
-	checks := []accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(items))}}
-	var elems []string
-	for i, item := range items {
-		hcl, check, err := element(fmt.Sprintf("%s.%d", tfPath, i), item)
-		if err != nil {
-			return "", nil, err
-		}
-		elems = append(elems, hcl)
-		if a.Kind == "List" {
-			checks = append(checks, check)
-		}
-	}
-	return "[" + strings.Join(elems, ", ") + "]", checks, nil
-}
-
-// jsonMapHCL writes a map of objects. The objects sit directly below the key of the map: the path of
-// an attribute below a map has no [] marker, as below a single nested object.
-func (s *accSynth) jsonMapHCL(a *tfAttr, tfPath, key string, mode accMode, entries map[string]any) (string, []accCheck, error) {
-	var lines []string
-	var checks []accCheck
-	for _, name := range sortedStringKeys(entries) {
-		obj, ok := entries[name].(map[string]any)
-		if !ok {
-			return "", nil, fmt.Errorf("%s: the entry %q is no object", tfPath, name)
-		}
-		hcl, cs, err := s.jsonObjectHCL(a, tfPath+"."+name, key, mode, obj)
-		if err != nil {
-			return "", nil, err
-		}
-		lines = append(lines, strconv.Quote(name)+" = "+hcl)
-		checks = append(checks, cs...)
-	}
-	return "{\n" + indentLines(strings.Join(lines, "\n")) + "\n}", checks, nil
 }
