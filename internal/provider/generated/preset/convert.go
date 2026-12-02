@@ -47,6 +47,7 @@ var notificationCenterConnectorTypeToAPI = map[string]presets_service.Notificati
 	"microsoft_teams":     presets_service.NotificationCenterConnectorType("MICROSOFT_TEAMS"),
 	"eventbridge":         presets_service.NotificationCenterConnectorType("EVENTBRIDGE"),
 	"incident_io":         presets_service.NotificationCenterConnectorType("INCIDENT_IO"),
+	"zendesk":             presets_service.NotificationCenterConnectorType("ZENDESK"),
 }
 
 // notificationCenterConnectorTypeFromAPI maps the API values of the enum to its Terraform values.
@@ -62,6 +63,7 @@ var notificationCenterConnectorTypeFromAPI = map[presets_service.NotificationCen
 	presets_service.NotificationCenterConnectorType("MICROSOFT_TEAMS"):            "microsoft_teams",
 	presets_service.NotificationCenterConnectorType("EVENTBRIDGE"):                "eventbridge",
 	presets_service.NotificationCenterConnectorType("INCIDENT_IO"):                "incident_io",
+	presets_service.NotificationCenterConnectorType("ZENDESK"):                    "zendesk",
 	presets_service.NotificationCenterConnectorType("IBM_EVENT_NOTIFICATIONS"):    "IBM_EVENT_NOTIFICATIONS",
 }
 
