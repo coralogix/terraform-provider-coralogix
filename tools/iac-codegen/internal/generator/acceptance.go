@@ -1307,7 +1307,7 @@ func (s *accSynth) scalarAttr(a *tfAttr, tfPath, key string, mode accMode) (stri
 	if tf, ok := s.sweepValue(a, key); ok && a.Kind == "String" {
 		return strconv.Quote(tf), []accCheck{{Path: tfPath, Value: tf}}, nil
 	}
-	if v, state, ok := s.exampleScalar(a, mode); ok && !untestableValue(a, state) {
+	if v, state, ok := s.exampleScalar(a, mode); ok {
 		return v, []accCheck{{Path: tfPath, Value: state}}, nil // an example is never numbered or changed
 	}
 	v, check, err := scalarValue(a, mode)
