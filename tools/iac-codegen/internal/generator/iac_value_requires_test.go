@@ -141,3 +141,15 @@ func TestValueRequiresHonorsFileValueBelowForcedObject(t *testing.T) {
 	mustContain(t, "full", data.Full.Config, `field_name = "url"`, `value = "from-file"`)
 	mustNotContain(t, "full", data.Full.Config, `https://example.com/hook`)
 }
+
+// A contract example never applies to an enum attribute (exampleItemFor skips attributes with enum
+// choices or validators), so an example cannot bring back a value that a knob marks untestable. This
+// test pins that: if examples ever apply to enums, they must skip untestable values.
+func TestValueRequiresExcludesUntestableExample(t *testing.T) {
+	res := kindResource()
+	res.Attributes[2].Example = strExample("secret", "secret")
+	data := exampleAcceptance(t, res)
+	mustNotContain(t, "full", data.Full.Config, `"secret"`)
+	mustNotContain(t, "updated", data.Updated.Config, `"secret"`)
+	mustContain(t, "full", data.Full.Config, `kind = "http"`)
+}
