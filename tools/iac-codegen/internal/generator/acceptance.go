@@ -969,7 +969,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
 	if forced {
 		if _, _, fixed := s.fileValue(key); !fixed {
-			hcl, checks, ok, err := forcedValue(a, tfPath, need)
+			hcl, checks, ok, err := s.forcedValue(a, tfPath, key, mode, need)
 			if err != nil {
 				return "", nil, err
 			}

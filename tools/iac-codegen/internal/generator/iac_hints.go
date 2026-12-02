@@ -488,14 +488,14 @@ func (s *accSynth) forceByValue(attrs []*tfAttr, e *tfAttr, hcl, key string, mod
 
 // forcedValue makes the value that a requires knob gives the attribute: a plain literal, or an
 // object or list that the knob states in JSON. ok is false when the config makes up the value.
-func forcedValue(a *tfAttr, tfPath string, r requiredValue) (hcl string, checks []accCheck, ok bool, err error) {
+func (s *accSynth) forcedValue(a *tfAttr, tfPath, key string, mode accMode, r requiredValue) (hcl string, checks []accCheck, ok bool, err error) {
 	if hcl, state, ok := forcedLiteral(a, r); ok {
 		return hcl, []accCheck{{Path: tfPath, Value: state}}, true, nil
 	}
 	if !r.HasEquals || !slices.Contains([]string{"SingleNested", "ListNested", "SetNested"}, a.Kind) {
 		return "", nil, false, nil
 	}
-	hcl, checks, err = jsonHCL(a, tfPath, r.Equals)
+	hcl, checks, err = s.jsonHCL(a, tfPath, key, mode, r.Equals)
 	if err != nil {
 		return "", nil, false, fmt.Errorf("the equals value of a requires knob: %w", err)
 	}
@@ -503,13 +503,20 @@ func forcedValue(a *tfAttr, tfPath string, r requiredValue) (hcl string, checks 
 }
 
 // jsonHCL writes the HCL of a value that a knob states in JSON, for the attribute, and the checks of
-// its state. The JSON names are API names: each is matched with the Property of an attribute.
-func jsonHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
+// its state. The JSON names are API names: each is matched with the Property of an attribute. A value
+// that the acceptance file states for the path wins over the knob, as it does for any attribute, and an
+// enum value that the knob sets counts as set by this config (the sweep).
+func (s *accSynth) jsonHCL(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
+	if text, line, fixed := s.fileValue(key); fixed {
+		hcl, checks := s.valueOfFile(a, tfPath, key, text, line, mode)
+		return hcl, checks, nil
+	}
 	if len(choices(a)) != 0 || len(a.Attributes) == 0 {
 		hcl, state, ok := forcedLiteral(a, requiredValue{Equals: v, HasEquals: true})
 		if !ok {
 			return "", nil, fmt.Errorf("%s: %v is no value of a %s attribute", tfPath, v, a.Kind)
 		}
+		s.noteValue(a, key, state)
 		if a.WriteOnly {
 			return hcl, []accCheck{{Path: tfPath, Absent: true}}, nil
 		}
@@ -521,18 +528,20 @@ func jsonHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
 		if !ok {
 			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
 		}
-		return jsonObjectHCL(a, tfPath, obj)
+		return s.jsonObjectHCL(a, tfPath, key, mode, obj)
 	case "ListNested", "SetNested":
 		items, ok := v.([]any)
 		if !ok {
 			return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
 		}
-		return jsonListHCL(a, tfPath, items)
+		return s.jsonListHCL(a, tfPath, key, mode, items)
 	}
 	return "", nil, fmt.Errorf("%s: the %s attribute kind has no value of this form", tfPath, a.Kind)
 }
 
-func jsonObjectHCL(a *tfAttr, tfPath string, obj map[string]any) (string, []accCheck, error) {
+// jsonObjectHCL writes the object. key is the path of the object, in the form of the acceptance file:
+// the attributes of an item of a list sit below key+"[]".
+func (s *accSynth) jsonObjectHCL(a *tfAttr, tfPath, key string, mode accMode, obj map[string]any) (string, []accCheck, error) {
 	var lines []string
 	var checks []accCheck
 	used := map[string]bool{}
@@ -545,7 +554,7 @@ func jsonObjectHCL(a *tfAttr, tfPath string, obj map[string]any) (string, []accC
 			continue
 		}
 		used[c.Property] = true
-		hcl, cs, err := jsonHCL(c, tfPath+"."+c.Name, item)
+		hcl, cs, err := s.jsonHCL(c, tfPath+"."+c.Name, joinPath(key, c.Name), mode, item)
 		if err != nil {
 			return "", nil, err
 		}
@@ -560,7 +569,7 @@ func jsonObjectHCL(a *tfAttr, tfPath string, obj map[string]any) (string, []accC
 	return objectHCL(strings.Join(lines, "\n")), checks, nil
 }
 
-func jsonListHCL(a *tfAttr, tfPath string, items []any) (string, []accCheck, error) {
+func (s *accSynth) jsonListHCL(a *tfAttr, tfPath, key string, mode accMode, items []any) (string, []accCheck, error) {
 	var elems []string
 	var checks []accCheck
 	if a.Kind == "ListNested" {
@@ -571,8 +580,7 @@ func jsonListHCL(a *tfAttr, tfPath string, items []any) (string, []accCheck, err
 		if !ok {
 			return "", nil, fmt.Errorf("%s: item %d is no object", tfPath, i)
 		}
-		element := fmt.Sprintf("%s.%d", tfPath, i)
-		hcl, cs, err := jsonObjectHCL(a, element, obj)
+		hcl, cs, err := s.jsonObjectHCL(a, fmt.Sprintf("%s.%d", tfPath, i), key+"[]", mode, obj)
 		if err != nil {
 			return "", nil, err
 		}

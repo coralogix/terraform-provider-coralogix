@@ -103,3 +103,41 @@ func TestValueRequiresUnknownFieldFails(t *testing.T) {
 		t.Fatalf("err = %v, want one that names the field", err)
 	}
 }
+
+// withFieldMode adds an optional enum to the items of config.fields, and makes the http knob set it.
+func withFieldMode() *tfResource {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes, &tfAttr{
+		Name: "mode", Property: "mode", Kind: "String", Optional: true, EnumSchema: "FieldMode",
+		EnumChoices: []enumOption{{"FIELD_MODE_PLAIN", "plain"}},
+	})
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	http["fields"].([]any)[0].(map[string]any)["mode"] = "FIELD_MODE_PLAIN"
+	return res
+}
+
+// An enum value that a knob sets below a forced object counts as set by the config. Without that, the
+// sweep reports the value as left out although the config has it.
+func TestValueRequiresRecordsNestedEnumCoverage(t *testing.T) {
+	data, err := buildAcceptance(withFieldMode(), "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", data.Full.Config, `mode = "plain"`)
+}
+
+// A value of the acceptance file for a field below a forced object wins over the knob, and the file
+// line counts as used.
+func TestValueRequiresHonorsFileValueBelowForcedObject(t *testing.T) {
+	file, err := acceptance.Parse([]byte("resource: Thing\nvalues:\n  config.fields[].value: '\"from-file\"'\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := buildAcceptance(kindResource(), "example.com/provider", file, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", data.Full.Config, `field_name = "url"`, `value = "from-file"`)
+	mustNotContain(t, "full", data.Full.Config, `https://example.com/hook`)
+}
