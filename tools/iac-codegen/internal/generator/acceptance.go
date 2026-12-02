@@ -213,6 +213,10 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// pins are the values that a requires knob states, by attribute path; restricted are the objects
+	// that only the pinned attributes set (iac_pins.go).
+	pins       map[string]pin
+	restricted map[string]bool
 	// minimal are the optional fields that the minimal config sets.
 	minimal []string
 	idAttr  string
@@ -319,8 +323,8 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	out.Variants = variants
 	out.SplitSteps = file.StepCopies > 0
 	out.EndWithFull = res.CRUD.AlwaysExists
-	out.Minimal.Absent = s.absent(res.Attributes)
-	defaults, kept := s.removed(res.Attributes, out.Full.Checks)
+	out.Minimal.Absent = s.absent(res.Attributes, out.Minimal.Config)
+	defaults, kept := s.removedFromMinimal(res.Attributes, out.Full.Checks, out.Minimal.Config)
 	out.Minimal.Checks = append(out.Minimal.Checks, defaults...)
 	out.Minimal.Kept = kept
 	if file.UpgradeFrom != "" {
@@ -861,10 +865,19 @@ func joinPath(parent, name string) string {
 	return parent + "." + name
 }
 
+// outOfConfig says that no config sets the path: the file skips it, or the released provider of an
+// upgrade test does not have it.
+func (s *accSynth) outOfConfig(key string) bool {
+	return slices.Contains(s.file.Skip, key) || !s.inRelease(key)
+}
+
 // include says whether the config of the mode sets the attribute.
 func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
-	if slices.Contains(s.file.Skip, key) || !s.inRelease(key) {
-		return false // skipped, or the released provider does not have it
+	if s.outOfConfig(key) {
+		return false
+	}
+	if s.isPinned(key) && !a.Extra {
+		return true // a knob states its value: the config sets it in every mode
 	}
 	if a.Extra {
 		return s.includeExtra(a, key, mode)
@@ -910,6 +923,7 @@ func (s *accSynth) minimalBelow(key string) bool {
 
 // attrs makes the "name = value" lines of the attributes of one object, and the checks.
 func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top bool) (string, []accCheck, error) {
+	attrs = s.restrictedByPins(attrs, key)
 	var lines []string
 	var checks []accCheck
 	requiredGroups := s.requiredArms(attrs, key, mode, top) // the oneOf groups that have a required arm
@@ -929,7 +943,8 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	}
-	for _, a := range typedFirst(attrs) {
+	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
+	for _, a := range valueFirst(typedFirst(attrs)) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
@@ -966,13 +981,8 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
 // equals value, takes that value, unless the acceptance file states one.
 func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
-	if forced {
-		if _, _, fixed := s.fileValue(key); !fixed {
-			if hcl, state, ok := forcedLiteral(a, need); ok {
-				s.noteValue(a, key, state) // a forced enum value counts as set by this config
-				return hcl, []accCheck{{Path: tfPath, Value: state}}, nil
-			}
-		}
+	if _, _, fixed := s.fileValue(key); forced && need.HasEquals && !fixed {
+		return s.pinValue(a, tfPath, key, mode, need.Equals)
 	}
 	return s.value(a, tfPath, key, mode)
 }
@@ -1098,13 +1108,20 @@ func withChecks(a *tfAttr, checks []string) *tfAttr {
 	return &c
 }
 
+// setsAtTop says that the config sets the top-level attribute. A requires knob can put an attribute in
+// the minimal config that its own rules leave out, so the checks of what the minimal config leaves out
+// ask the config.
+func setsAtTop(config, name string) bool {
+	return strings.Contains(config, "\n  "+name+" = ")
+}
+
 // absent lists the top-level attributes that the minimal config leaves out and that the server
 // does not set: the state must not have them.
-func (s *accSynth) absent(attrs []*tfAttr) []string {
+func (s *accSynth) absent(attrs []*tfAttr, minimal string) []string {
 	var out []string
 	for _, a := range attrs {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
-		if scalar && a.Optional && !a.Computed && !s.include(a, a.Name, accMinimal, true) {
+		if scalar && a.Optional && !a.Computed && !setsAtTop(minimal, a.Name) && !s.include(a, a.Name, accMinimal, true) {
 			out = append(out, a.Name)
 		}
 	}
@@ -1117,9 +1134,15 @@ func (s *accSynth) absent(attrs []*tfAttr) []string {
 // UseStateForUnknown keeps its value. An attribute with none of these takes what the API returns,
 // which the schema does not state; the empty plan after the apply and the import still check it.
 func (s *accSynth) removed(attrs []*tfAttr, full []accCheck) (defaults, kept []accCheck) {
+	return s.removedFromMinimal(attrs, full, "")
+}
+
+// removedFromMinimal is removed for a minimal config that is known. It skips an attribute that the
+// config sets, such as one that a requires knob forced in.
+func (s *accSynth) removedFromMinimal(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
 	for _, a := range attrs {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
-		if !scalar || !a.Optional || !a.Computed || s.include(a, a.Name, accMinimal, true) {
+		if !scalar || !a.Optional || !a.Computed || setsAtTop(minimal, a.Name) || s.include(a, a.Name, accMinimal, true) {
 			continue
 		}
 		if value, ok := defaultState(a); ok {
@@ -1246,6 +1269,9 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 	if v, line, ok := s.fileValue(key); ok {
 		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
 		return v, checks, nil
+	}
+	if p, ok := s.pins[key]; ok {
+		return s.pinnedValue(a, tfPath, key, mode, p)
 	}
 	switch a.Kind {
 	case "String", "Bool", "Int64", "Int32", "Float64", "Float32", "Number":
@@ -1482,7 +1508,11 @@ func numberRange(a *tfAttr) (low, high float64) {
 // the built value does not fit the length limits either, the test needs the value in the acceptance
 // file.
 func stringValue(a *tfAttr, updated bool) (string, error) {
-	if values := enumValues(a); len(values) != 0 {
+	if all := enumValues(a); len(all) != 0 {
+		values := slices.DeleteFunc(slices.Clone(all), func(v string) bool { return untestableValue(a, v) })
+		if len(values) == 0 {
+			return "", fmt.Errorf("every value of %s is untestable (value_requires): no config can set it. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
+		}
 		return values[0], nil
 	}
 	low, high := lengthRange(a)
@@ -1617,11 +1647,15 @@ func enumValues(a *tfAttr) []string {
 
 // collectionValue makes a map, list, or set of plain values. Only string, number, and bool
 // elements are made up.
+// collectionElementKinds are the element types of a list, set, or map that the config makes up, with
+// the kind of an attribute that holds one element.
+var collectionElementKinds = map[string]string{
+	"types.StringType": "String", rfc3339Type: "String", "types.BoolType": "Bool", "types.Int64Type": "Int64",
+	"types.Int32Type": "Int32", "types.Float64Type": "Float64", "types.Float32Type": "Float32",
+}
+
 func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
-	elem, ok := map[string]string{
-		"types.StringType": "String", rfc3339Type: "String", "types.BoolType": "Bool", "types.Int64Type": "Int64",
-		"types.Int32Type": "Int32", "types.Float64Type": "Float64", "types.Float32Type": "Float32",
-	}[a.ElementType]
+	elem, ok := collectionElementKinds[a.ElementType]
 	if !ok {
 		return "", nil, fmt.Errorf("elements of type %s are not supported: set the value in %s", a.ElementType, acceptance.FileName)
 	}

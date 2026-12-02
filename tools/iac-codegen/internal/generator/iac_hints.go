@@ -19,6 +19,8 @@ import (
 //	required_by_api the minimal config sets the field (include)
 //	conflicts_with  no config sets both fields; the sweep sets each in a config of its own (conflictLosers)
 //	requires        a config that sets the field also sets the required sibling (forcedByRequires)
+//	value_requires  a config that sets the enum field to a value also sets the siblings that the value
+//	                requires, or no config uses the value (untestable): forceByValue, untestableValue
 //	arm_fixed       an update cannot switch to or from the arm: a sweep step uses a new resource (sweepCopies)
 
 // findIaCHints returns the knobs of the fields of the resource, keyed "<component>.<property>" like the
@@ -310,26 +312,33 @@ type requiredValue struct {
 // attribute requires them. Only one step is followed: a requirement of a forced attribute does not add
 // another.
 func (s *accSynth) forcedByRequires(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) map[*tfAttr]requiredValue {
-	var forced map[*tfAttr]requiredValue
+	forced := map[*tfAttr]requiredValue{} // never nil: forceByValue adds to it
 	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)
 	for _, a := range attrs {
 		if a.IaC == nil || len(a.IaC.Requires) == 0 || !emitted[a] {
 			continue
 		}
 		for _, r := range a.IaC.Requires {
-			b := sibling(attrs, r.Field)
-			if b == nil || b == a || (!b.Required && !b.Optional) || refused(b) {
-				continue
-			}
-			if b.OneOfGroup != "" && !b.Required && !emitted[b] {
-				continue // an arm that the group does not take cannot be forced: the group has its arm already
-			}
-			if forced == nil {
-				forced = map[*tfAttr]requiredValue{}
-			}
-			forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals}
+			forced = forceSibling(attrs, a, r, emitted, forced)
 		}
 	}
+	return forced
+}
+
+// forceSibling adds the sibling that the requirement names to forced, when a config can set it. It
+// returns the map, made when it was nil.
+func forceSibling(attrs []*tfAttr, a *tfAttr, r model.IaCRequires, emitted map[*tfAttr]bool, forced map[*tfAttr]requiredValue) map[*tfAttr]requiredValue {
+	b := sibling(attrs, r.Field)
+	if b == nil || b == a || (!b.Required && !b.Optional) || refused(b) {
+		return forced
+	}
+	if b.OneOfGroup != "" && !b.Required && !emitted[b] {
+		return forced // an arm that the group does not take cannot be forced: the group has its arm already
+	}
+	if forced == nil {
+		forced = map[*tfAttr]requiredValue{}
+	}
+	forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals}
 	return forced
 }
 
@@ -340,7 +349,7 @@ func (s *accSynth) forcedByRequires(attrs []*tfAttr, key string, mode accMode, t
 func (s *accSynth) emittedAttrs(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) map[*tfAttr]bool {
 	armTaken := s.requiredArms(attrs, key, mode, top)
 	out := map[*tfAttr]bool{}
-	for _, a := range typedFirst(attrs) {
+	for _, a := range valueFirst(typedFirst(attrs)) { // the order of the real build: it takes the first arm
 		if losers[a] || !s.include(a, joinPath(key, a.Name), mode, top) || s.sideOff(a, joinPath(key, a.Name)) {
 			continue
 		}
@@ -399,4 +408,186 @@ func (s *accSynth) copyNumber(n int, fixedNow bool) int {
 		return n + 1 + 10*s.stepNo
 	}
 	return n + 1
+}
+
+// valueRequiresOf returns the value_requires entry of the enum attribute for the API value, or nil.
+func valueRequiresOf(a *tfAttr, api string) *model.IaCValueRequires {
+	if a.IaC == nil {
+		return nil
+	}
+	for i := range a.IaC.ValueRequires {
+		if a.IaC.ValueRequires[i].Value == api {
+			return &a.IaC.ValueRequires[i]
+		}
+	}
+	return nil
+}
+
+// apiValue returns the API value of a Terraform value of the enum attribute.
+func apiValue(a *tfAttr, tf string) string {
+	for _, o := range choices(a) {
+		if o.TF == tf {
+			return o.API
+		}
+	}
+	return tf
+}
+
+// untestableValue says that a value_requires knob marks the Terraform value as one that no test can
+// use. No config sets it: not the sweep, and not the full or the update config.
+func untestableValue(a *tfAttr, tf string) bool {
+	e := valueRequiresOf(a, apiValue(a, tf))
+	return e != nil && e.Untestable != ""
+}
+
+// valueFirst puts the attributes that have a value_requires knob first, after the type of a typedArms
+// object: the config needs their value before it can force the siblings that the value requires. An
+// attribute that another one of them requires goes after it, so a chain of enums (a requires b, b
+// requires c) is made in the order of the chain. Without a chain, and when the chain is a cycle, the
+// attributes keep their order. The other attributes keep their order too.
+func valueFirst(attrs []*tfAttr) []*tfAttr {
+	has := func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }
+	if !slices.ContainsFunc(attrs, has) {
+		return attrs
+	}
+	var head, tail []*tfAttr
+	for _, a := range attrs {
+		if has(a) && a.Typed == nil {
+			head = append(head, a)
+		} else {
+			tail = append(tail, a)
+		}
+	}
+	head = chainOrder(head)
+	if len(tail) != 0 && tail[0].Typed != nil {
+		return append(append([]*tfAttr{tail[0]}, head...), tail[1:]...)
+	}
+	return append(head, tail...)
+}
+
+// requiresSibling says that a value of the enum attribute requires the sibling.
+func requiresSibling(a, b *tfAttr) bool {
+	for _, e := range a.IaC.ValueRequires {
+		for _, r := range e.Requires {
+			if r.Field == b.Property {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// chainOrder puts each attribute before the attributes that it requires. The rest of a cycle keeps
+// its order: no order satisfies it.
+func chainOrder(attrs []*tfAttr) []*tfAttr {
+	remaining := slices.Clone(attrs)
+	var out []*tfAttr
+	for len(remaining) != 0 {
+		i := slices.IndexFunc(remaining, func(b *tfAttr) bool {
+			return !slices.ContainsFunc(remaining, func(a *tfAttr) bool { return a != b && requiresSibling(a, b) })
+		})
+		if i < 0 {
+			return append(out, remaining...)
+		}
+		out = append(out, remaining[i])
+		remaining = slices.Delete(remaining, i, i+1)
+	}
+	return out
+}
+
+// resolveByValue adds to forced the siblings that the enum values of this config require, and to losers
+// the fields that lose to them, before any attribute is made. The value of an enum comes from a dry
+// build (a trial: it sets nothing), so the real build makes the same value. Doing it first matters: a
+// field that loses to a forced field must not be in the config, and the real build cannot take back a
+// line that it has made. A field that loses can have a knob of its own, so the pass starts again from
+// the base requirements until no new loser appears. Losers only grow, so it ends.
+func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) {
+	ordered := valueFirst(typedFirst(attrs))
+	if !slices.ContainsFunc(ordered, func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }) {
+		return
+	}
+	cov, extra := s.cov, s.extra
+	defer func() { s.cov, s.extra = cov, extra }()
+	for pass := 0; pass <= len(ordered); pass++ {
+		before := len(losers)
+		// The trial of a pass keeps what its enums set, as the real build does: two attributes that share
+		// an enum take different values there, so the second must not be tried with the first one's value.
+		s.cov = maps.Clone(cov)
+		clear(forced)
+		maps.Copy(forced, s.forcedByRequires(attrs, key, mode, top, losers, picks))
+		var arm *typedArmSet // the arm that the type of a typedArms object names, as in the real build
+		for _, o := range ordered {
+			arm = s.resolveOne(attrs, o, arm, key, mode, top, losers, picks, forced)
+		}
+		if len(losers) == before {
+			return
+		}
+	}
+}
+
+// resolveOne handles one attribute of the dry pass. The type of a typedArms object makes the arm, which
+// it returns for the attributes after it. An enum with a value_requires knob, the type included, forces
+// what its value requires, as the real build sees the attribute.
+func (s *accSynth) resolveOne(attrs []*tfAttr, o *tfAttr, arm *typedArmSet, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) *typedArmSet {
+	hasKnob := o.IaC != nil && len(o.IaC.ValueRequires) != 0
+	if losers[o] || (o.Typed == nil && !hasKnob) {
+		return arm
+	}
+	attrKey := joinPath(key, o.Name)
+	_, isForced := forced[o]
+	e, inArm := o, false
+	if o.Typed == nil {
+		// The attribute as the real build sees it: below an arm, with the validators of the arm.
+		if e, inArm = s.included(o, attrKey, arm, mode, top); e == nil {
+			return arm // the arm has no such field
+		}
+	}
+	// inArm also holds for a field that the arm requires, which include alone does not see.
+	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] || (inArm && o.OneOfGroup == "")
+	if !emitted && !s.forcedIn(e, attrKey, isForced) {
+		return arm // the config does not set the attribute, so its value makes no arm and requires nothing
+	}
+	hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced)
+	if !ok {
+		return arm
+	}
+	if o.Typed != nil {
+		arm = newTypedArmSet(o.Typed, hcl, arm, o.TypedArm) // as the real build: an inner type keeps the arm around it
+	}
+	if hasKnob {
+		s.forceByValue(attrs, e, hcl, key, mode, top, losers, picks, forced)
+	}
+	return arm
+}
+
+// trialValue makes the value that the config gives the attribute, in a trial: the files and the config
+// of the real build see nothing of it. The caller restores the coverage that the trial set.
+func (s *accSynth) trialValue(a *tfAttr, key string, mode accMode, need requiredValue, forced bool) (string, bool) {
+	s.trial++
+	hcl, _, err := s.valueOrRequired(a, "trial", key, mode, need, forced)
+	s.trial--
+	return hcl, err == nil
+}
+
+// forceByValue adds to forced the siblings that the value of the enum attribute requires. hcl is the
+// value that the config gave the attribute. Only one step is followed, as in forcedByRequires.
+func (s *accSynth) forceByValue(attrs []*tfAttr, e *tfAttr, hcl, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr, forced map[*tfAttr]requiredValue) {
+	if e.IaC == nil || len(e.IaC.ValueRequires) == 0 {
+		return
+	}
+	tf, err := strconv.Unquote(hcl)
+	if err != nil {
+		return // not a plain string: the value of a file line that holds an expression
+	}
+	entry := valueRequiresOf(e, apiValue(e, tf))
+	if entry == nil || len(entry.Requires) == 0 {
+		return
+	}
+	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)
+	for _, r := range entry.Requires {
+		forceSibling(attrs, e, r, emitted, forced)
+	}
+	for _, a := range forcedConflicts(attrs, forced, losers) {
+		s.excuse(joinPath(key, a.Name)) // a field that always loses to the field that a value requires
+	}
 }
