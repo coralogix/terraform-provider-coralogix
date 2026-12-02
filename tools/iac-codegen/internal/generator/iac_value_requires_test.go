@@ -145,6 +145,47 @@ func TestValueRequiresHonorsFileValueBelowForcedObject(t *testing.T) {
 	mustNotContain(t, "full", data.Full.Config, `https://example.com/hook`)
 }
 
+// kindResourceWithLabel is kindResource with an attribute of the forced object that the knob does not
+// name.
+func kindResourceWithLabel() *tfResource {
+	res := kindResource()
+	config := res.Attributes[1]
+	config.Attributes = append(config.Attributes, &tfAttr{Name: "label", Property: "label", Kind: "String", Optional: true})
+	return res
+}
+
+// An attribute of a forced object that the knob does not name stays in the config when the acceptance
+// file sets it. A file line wins over a knob, also for the other attributes of the object.
+func TestValueRequiresKeepsFileAttributeOfForcedObject(t *testing.T) {
+	file, err := acceptance.Parse([]byte("resource: Thing\nvalues:\n  config.label: '\"from-file\"'\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := buildAcceptance(kindResourceWithLabel(), "example.com/provider", file, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", data.Full.Config, `field_name = "url"`, `label = "from-file"`)
+}
+
+// The same holds for the values of an upgrade case, such as a write-only value that only an upgrade
+// test sets.
+func TestValueRequiresKeepsUpgradeCaseAttributeOfForcedObject(t *testing.T) {
+	file, err := acceptance.Parse([]byte("resource: Thing\nupgradeFrom: \"1.0.0\"\nupgradeCases:\n  - name: labeled\n    values:\n      config.label: '\"from-case\"'\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := buildAcceptance(kindResourceWithLabel(), "example.com/provider", file, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.UpgradeCases) != 1 {
+		t.Fatalf("upgrade cases = %d, want 1", len(data.UpgradeCases))
+	}
+	mustContain(t, "upgrade case", data.UpgradeCases[0].Config, `field_name = "url"`, `label = "from-case"`)
+	mustNotContain(t, "full", data.Full.Config, `from-case`)
+}
+
 // A contract example never applies to an enum attribute (exampleItemFor skips attributes with enum
 // choices or validators), so an example cannot bring back a value that a knob marks untestable. This
 // test pins that: if examples ever apply to enums, they must skip untestable values.
