@@ -324,7 +324,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	out.SplitSteps = file.StepCopies > 0
 	out.EndWithFull = res.CRUD.AlwaysExists
 	out.Minimal.Absent = s.absent(res.Attributes, out.Minimal.Config)
-	defaults, kept := s.removed(res.Attributes, out.Full.Checks, out.Minimal.Config)
+	defaults, kept := s.removedFromMinimal(res.Attributes, out.Full.Checks, out.Minimal.Config)
 	out.Minimal.Checks = append(out.Minimal.Checks, defaults...)
 	out.Minimal.Kept = kept
 	if file.UpgradeFrom != "" {
@@ -1133,7 +1133,13 @@ func (s *accSynth) absent(attrs []*tfAttr, minimal string) []string {
 // default or a declared server default. kept hold after the full config: an attribute with
 // UseStateForUnknown keeps its value. An attribute with none of these takes what the API returns,
 // which the schema does not state; the empty plan after the apply and the import still check it.
-func (s *accSynth) removed(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
+func (s *accSynth) removed(attrs []*tfAttr, full []accCheck) (defaults, kept []accCheck) {
+	return s.removedFromMinimal(attrs, full, "")
+}
+
+// removedFromMinimal is removed for a minimal config that is known. It skips an attribute that the
+// config sets, such as one that a requires knob forced in.
+func (s *accSynth) removedFromMinimal(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
 	for _, a := range attrs {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 		if !scalar || !a.Optional || !a.Computed || setsAtTop(minimal, a.Name) || s.include(a, a.Name, accMinimal, true) {

@@ -872,7 +872,7 @@ func TestAcceptanceChecksRemovedComputedAttributes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defaults, kept := s.removed(attrs, full, "")
+	defaults, kept := s.removed(attrs, full)
 	if got := fmt.Sprint(defaults); got != "[{disabled false false map[] false 0} {tier basic false map[] false 0}]" {
 		t.Errorf("defaults = %s, want disabled and tier", got)
 	}
@@ -1072,7 +1072,7 @@ func TestAcceptanceObjectAndComputedExtras(t *testing.T) {
 			t.Fatalf("checks include the extra attribute %s", c.Path)
 		}
 	}
-	if defaults, kept := s.removed(attrs, checks, ""); len(defaults)+len(kept) != 0 {
+	if defaults, kept := s.removed(attrs, checks); len(defaults)+len(kept) != 0 {
 		t.Fatalf("the minimal config checks the removed extra attribute: %v %v", defaults, kept)
 	}
 
