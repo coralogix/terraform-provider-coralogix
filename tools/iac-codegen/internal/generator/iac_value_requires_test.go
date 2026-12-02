@@ -575,3 +575,43 @@ func TestValueRequiresOnTheTypeOfATypedObject(t *testing.T) {
 		mustContain(t, "typed object", body, `type = "sum"`, `extra = "needs-sum"`)
 	}
 }
+
+// The config takes the first arm of a oneOf group that it can set, in the order of the real build. An
+// arm with a value_requires knob is made before the others, so the resolution of the knob must see the
+// same arm.
+func TestValueRequiresOneOfArmOrder(t *testing.T) {
+	attrs := []*tfAttr{
+		{Name: "name", Kind: "String", Required: true},
+		{Name: "first", Property: "first", Kind: "String", Optional: true, OneOfGroup: "first,second"},
+		{
+			Name: "second", Property: "second", Kind: "String", Optional: true, OneOfGroup: "first,second",
+			Validators: []string{`stringvalidator.OneOf("v")`},
+			IaC: &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "v", Requires: []model.IaCRequires{{Field: "extra", HasEquals: true, Equals: "needs-second"}}},
+			}},
+		},
+		{Name: "extra", Property: "extra", Kind: "String", Optional: true},
+	}
+	body, _, err := testSynth(t, "").attrs(attrs, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", body, `second = "v"`, `extra = "needs-second"`)
+	mustNotContain(t, "full", body, `first =`)
+}
+
+// An enum element of a list that a knob requires is written with the Terraform value of the API value.
+func TestValueRequiresEnumElementsInACollection(t *testing.T) {
+	res := kindResource()
+	res.Attributes = append(res.Attributes, &tfAttr{
+		Name: "modes", Property: "modes", Kind: "Set", ElementType: "types.StringType", Optional: true,
+		EnumSchema:     "FieldMode",
+		EnumChoices:    []enumOption{{"FIELD_MODE_PLAIN", "plain"}, {"FIELD_MODE_RICH", "rich"}},
+		ElemValidators: []string{`stringvalidator.OneOf("plain", "rich")`},
+	})
+	http := &res.Attributes[2].IaC.ValueRequires[1]
+	http.Requires = append(http.Requires, model.IaCRequires{Field: "modes", HasEquals: true, Equals: []any{"FIELD_MODE_PLAIN", "FIELD_MODE_RICH"}})
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `modes = ["plain", "rich"]`)
+	mustNotContain(t, "full", data.Full.Config, `FIELD_MODE`)
+}

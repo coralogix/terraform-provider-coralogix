@@ -349,7 +349,7 @@ func forceSibling(attrs []*tfAttr, a *tfAttr, r model.IaCRequires, emitted map[*
 func (s *accSynth) emittedAttrs(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) map[*tfAttr]bool {
 	armTaken := s.requiredArms(attrs, key, mode, top)
 	out := map[*tfAttr]bool{}
-	for _, a := range typedFirst(attrs) {
+	for _, a := range valueFirst(typedFirst(attrs)) { // the order of the real build: it takes the first arm
 		if losers[a] || !s.include(a, joinPath(key, a.Name), mode, top) || s.sideOff(a, joinPath(key, a.Name)) {
 			continue
 		}

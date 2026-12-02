@@ -141,7 +141,7 @@ func (s *accSynth) pinnedValue(a *tfAttr, tfPath, key string, mode accMode, p pi
 	case "MapNested":
 		hcl, checks, err = s.pinnedMap(a, tfPath, key, mode, p.value)
 	case "List", "Set", "Map":
-		hcl, checks, err = jsonCollectionHCL(a, tfPath, p.value)
+		hcl, checks, err = s.jsonCollectionHCL(a, tfPath, key, p.value)
 	default:
 		return s.pinnedScalar(a, tfPath, key, mode, p)
 	}
@@ -245,12 +245,20 @@ func (s *accSynth) pinnedMember(a *tfAttr, tfPath, base string, mode accMode, ob
 
 // jsonCollectionHCL writes a list, a set, or a map of plain values that a knob states in JSON. A list
 // checks each element, a set only its size, and a map each key.
-func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
+func (s *accSynth) jsonCollectionHCL(a *tfAttr, tfPath, key string, v any) (string, []accCheck, error) {
 	kind, ok := collectionElementKinds[a.ElementType]
 	if !ok {
 		return "", nil, fmt.Errorf("%s: elements of type %s are not supported", tfPath, a.ElementType)
 	}
 	element := func(path string, item any) (hcl string, check accCheck, err error) {
+		if api, isString := item.(string); isString && len(choices(a)) != 0 {
+			// An enum element is written with the Terraform value of the API value.
+			i := slices.IndexFunc(choices(a), func(o enumOption) bool { return o.API == api })
+			if i < 0 {
+				return "", accCheck{}, fmt.Errorf("%s: %q is no value of the enum", path, api)
+			}
+			item = choices(a)[i].TF
+		}
 		ev, ok := exampleScalar(item)
 		if !ok {
 			return "", accCheck{}, fmt.Errorf("%s: %v is no plain value", path, item)
@@ -259,6 +267,7 @@ func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, err
 		if !ok {
 			return "", accCheck{}, fmt.Errorf("%s: %v is no value of %s", path, item, a.ElementType)
 		}
+		s.noteValue(a, key, state) // an enum element counts as set by this config (the sweep)
 		return hcl, accCheck{Path: path, Value: state}, nil
 	}
 	if a.Kind == "Map" {
