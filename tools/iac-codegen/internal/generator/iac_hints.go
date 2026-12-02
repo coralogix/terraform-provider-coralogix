@@ -529,11 +529,12 @@ func (s *accSynth) resolveByValue(attrs []*tfAttr, key string, mode accMode, top
 				continue
 			}
 			// The attribute as the real build sees it: below an arm, with the validators of the arm.
-			e, _ := s.included(o, attrKey, arm, mode, top)
+			e, inArm := s.included(o, attrKey, arm, mode, top)
 			if e == nil {
 				continue // the arm has no such field
 			}
-			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] && !s.forcedIn(e, attrKey, isForced) {
+			// inArm also holds for a field that the arm requires, which include alone does not see.
+			if !s.emittedAttrs(attrs, key, mode, top, losers, picks)[o] && !s.forcedIn(e, attrKey, isForced) && !(inArm && o.OneOfGroup == "") {
 				continue // the config does not set the enum, so its value requires nothing
 			}
 			if hcl, ok := s.trialValue(e, attrKey, mode, forced[o], isForced); ok {

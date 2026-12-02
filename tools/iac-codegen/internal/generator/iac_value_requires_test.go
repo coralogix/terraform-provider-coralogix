@@ -527,3 +527,27 @@ func TestValueRequiresUsesTheValidatorsOfTheTypedArm(t *testing.T) {
 	got := walk(t, attrs...)
 	mustContain(t, "typed object", got, `field = "red"`, `extra = "needs-red"`)
 }
+
+// A field that the arm of a typedArms object requires is in the minimal config, although the schema
+// makes it optional. Its value requires the same siblings as in the full config.
+func TestValueRequiresForAFieldThatTheArmRequires(t *testing.T) {
+	attrs := typedObject("sum", nil, map[string]map[string][]string{"sum": {"field": {`stringvalidator.OneOf("red")`}}})
+	for _, a := range attrs {
+		if a.Typed != nil {
+			a.Typed.Required = map[string][]string{"sum": {"field"}}
+		}
+		if a.Name == "field" {
+			a.Property = "field"
+			a.IaC = &model.IaCHints{ValueRequires: []model.IaCValueRequires{
+				{Value: "red", Requires: []model.IaCRequires{{Field: "extra", HasEquals: true, Equals: "needs-red"}}},
+			}}
+		}
+	}
+	attrs = append(attrs, &tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true})
+	s := testSynth(t, "")
+	body, _, err := s.attrs(attrs, "", "", accMinimal, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "minimal", body, `field = "red"`, `extra = "needs-red"`)
+}
