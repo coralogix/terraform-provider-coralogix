@@ -7,7 +7,9 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"time"
 
+	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -166,7 +168,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	v, err := r.create(ctx, body)
+	v, err := r.createOnce(ctx, body)
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to create "+TypeName, err.Error())
 		return
@@ -264,6 +266,44 @@ func (r *Resource) Delete(ctx context.Context, req resource.DeleteRequest, resp 
 }
 
 // The API calls. Each returns the error with its HTTP status and body.
+
+// createAttempts is how many times Create sends a call that failed with an error that a repeat can fix.
+// createRetryDelay is the wait before the second attempt. Each next wait is one delay longer.
+const createAttempts = 3
+
+var createRetryDelay = time.Second
+
+// createOnce sends the Create call with a new idempotency key. For one key the API makes the resource
+// once and answers a repeat with the resource that it made, so a repeat after a lost answer makes no
+// second resource. Every attempt of this call sends the same key.
+func (r *Resource) createOnce(ctx context.Context, body *alert_definitions_service.CreateAlertDefinitionRequest) (*alert_definitions_service.AlertDef, error) {
+	key := uuid.NewString()
+	body.RequestId = &key
+	for attempt := 1; ; attempt++ {
+		v, err := r.create(ctx, body)
+		if err == nil || attempt == createAttempts || !retryableCreateError(ctx, err) {
+			return v, err
+		}
+		select {
+		case <-ctx.Done():
+			return v, err
+		case <-time.After(time.Duration(attempt) * createRetryDelay):
+		}
+	}
+}
+
+// retryableCreateError reports whether a repeat of the Create call can fix err: the call got no
+// answer, or the API or a proxy answered that it was not ready.
+func retryableCreateError(ctx context.Context, err error) bool {
+	if ctx.Err() != nil {
+		return false
+	}
+	switch cxsdk.Code(err) {
+	case 0, http.StatusTooManyRequests, http.StatusBadGateway, http.StatusServiceUnavailable, http.StatusGatewayTimeout:
+		return true
+	}
+	return false
+}
 
 func (r *Resource) create(ctx context.Context, body *alert_definitions_service.CreateAlertDefinitionRequest) (*alert_definitions_service.AlertDef, error) {
 	out, httpResp, err := r.client.AlertDefsServiceCreateAlertDef(ctx).CreateAlertDefinitionRequest(*body).Execute()
