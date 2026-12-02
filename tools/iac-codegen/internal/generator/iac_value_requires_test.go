@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"strconv"
 	"strings"
 	"testing"
 
@@ -152,4 +153,60 @@ func TestValueRequiresExcludesUntestableExample(t *testing.T) {
 	mustNotContain(t, "full", data.Full.Config, `"secret"`)
 	mustNotContain(t, "updated", data.Updated.Config, `"secret"`)
 	mustContain(t, "full", data.Full.Config, `kind = "http"`)
+}
+
+// An enum that requires a value of another enum with a knob of its own: the required enum is made
+// after the one that requires it, whatever their order in the schema. Then its own requirement holds
+// too (a requires b = y, and y requires extra = other).
+func TestValueRequiresChainOfEnums(t *testing.T) {
+	enum := func(name string, entries ...model.IaCValueRequires) *tfAttr {
+		var values []string
+		for _, e := range entries {
+			values = append(values, strconv.Quote(e.Value))
+		}
+		return &tfAttr{
+			Name: name, Property: name, Kind: "String", Optional: true,
+			Validators: []string{"stringvalidator.OneOf(" + strings.Join(values, ", ") + ")"},
+			IaC:        &model.IaCHints{ValueRequires: entries},
+		}
+	}
+	req := func(field, value string) []model.IaCRequires {
+		return []model.IaCRequires{{Field: field, HasEquals: true, Equals: value}}
+	}
+	second := enum("second",
+		model.IaCValueRequires{Value: "x", Requires: req("extra", "needed")},
+		model.IaCValueRequires{Value: "y", Requires: req("extra", "other")},
+	)
+	first := enum("first",
+		model.IaCValueRequires{Value: "a", Requires: req("second", "y")},
+		model.IaCValueRequires{Value: "b", Requires: req("second", "x")}, // so the sweep reaches x
+	)
+	res := exampleResource(
+		&tfAttr{Name: "name", Kind: "String", Required: true},
+		second, // before first in the schema: the chain order puts it after
+		first,
+		&tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true},
+	)
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `first = "a"`, `second = "y"`, `extra = "other"`)
+	mustNotContain(t, "full", data.Full.Config, `needed`)
+	var sweep []string
+	for _, v := range data.Variants {
+		sweep = append(sweep, v.Config)
+	}
+	mustContain(t, "sweep", strings.Join(sweep, "\n"), `first = "b"`, `second = "x"`, `extra = "needed"`)
+}
+
+// An enum whose every value is untestable has no value that a config can set. The generator says so,
+// and does not make up a string outside the enum.
+func TestValueRequiresAllUntestableFails(t *testing.T) {
+	res := kindResource()
+	for i := range res.Attributes[2].IaC.ValueRequires {
+		e := &res.Attributes[2].IaC.ValueRequires[i]
+		e.Requires, e.Untestable = nil, "needs a vault"
+	}
+	_, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+	if err == nil || !strings.Contains(err.Error(), "every value of kind is untestable") {
+		t.Fatalf("err = %v, want one that says every value is untestable", err)
+	}
 }

@@ -1489,7 +1489,11 @@ func numberRange(a *tfAttr) (low, high float64) {
 // the built value does not fit the length limits either, the test needs the value in the acceptance
 // file.
 func stringValue(a *tfAttr, updated bool) (string, error) {
-	if values := slices.DeleteFunc(enumValues(a), func(v string) bool { return untestableValue(a, v) }); len(values) != 0 {
+	if all := enumValues(a); len(all) != 0 {
+		values := slices.DeleteFunc(slices.Clone(all), func(v string) bool { return untestableValue(a, v) })
+		if len(values) == 0 {
+			return "", fmt.Errorf("every value of %s is untestable (value_requires): no config can set it. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
+		}
 		return values[0], nil
 	}
 	low, high := lengthRange(a)

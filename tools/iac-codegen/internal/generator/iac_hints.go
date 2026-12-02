@@ -442,8 +442,10 @@ func untestableValue(a *tfAttr, tf string) bool {
 }
 
 // valueFirst puts the attributes that have a value_requires knob first, after the type of a typedArms
-// object: the config needs their value before it can force the siblings that the value requires.
-// The other attributes keep their order.
+// object: the config needs their value before it can force the siblings that the value requires. An
+// attribute that another one of them requires goes after it, so a chain of enums (a requires b, b
+// requires c) is made in the order of the chain. Without a chain, and when the chain is a cycle, the
+// attributes keep their order. The other attributes keep their order too.
 func valueFirst(attrs []*tfAttr) []*tfAttr {
 	has := func(a *tfAttr) bool { return a.IaC != nil && len(a.IaC.ValueRequires) != 0 }
 	if !slices.ContainsFunc(attrs, has) {
@@ -457,10 +459,41 @@ func valueFirst(attrs []*tfAttr) []*tfAttr {
 			tail = append(tail, a)
 		}
 	}
+	head = chainOrder(head)
 	if len(tail) != 0 && tail[0].Typed != nil {
 		return append(append([]*tfAttr{tail[0]}, head...), tail[1:]...)
 	}
 	return append(head, tail...)
+}
+
+// requiresSibling says that a value of the enum attribute requires the sibling.
+func requiresSibling(a, b *tfAttr) bool {
+	for _, e := range a.IaC.ValueRequires {
+		for _, r := range e.Requires {
+			if r.Field == b.Property {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// chainOrder puts each attribute before the attributes that it requires. The rest of a cycle keeps
+// its order: no order satisfies it.
+func chainOrder(attrs []*tfAttr) []*tfAttr {
+	remaining := slices.Clone(attrs)
+	var out []*tfAttr
+	for len(remaining) != 0 {
+		i := slices.IndexFunc(remaining, func(b *tfAttr) bool {
+			return !slices.ContainsFunc(remaining, func(a *tfAttr) bool { return a != b && requiresSibling(a, b) })
+		})
+		if i < 0 {
+			return append(out, remaining...)
+		}
+		out = append(out, remaining[i])
+		remaining = slices.Delete(remaining, i, i+1)
+	}
+	return out
 }
 
 // forceByValue adds to forced the siblings that the value of the enum attribute requires. hcl is the
