@@ -210,3 +210,53 @@ func TestValueRequiresAllUntestableFails(t *testing.T) {
 		t.Fatalf("err = %v, want one that says every value is untestable", err)
 	}
 }
+
+// A forced object can hold lists, sets, and maps of plain values.
+func TestValueRequiresScalarCollections(t *testing.T) {
+	res := kindResource()
+	config := res.Attributes[1]
+	config.Attributes = append(config.Attributes,
+		&tfAttr{Name: "tags", Property: "tags", Kind: "Set", ElementType: "types.StringType", Optional: true},
+		&tfAttr{Name: "labels", Property: "labels", Kind: "Map", ElementType: "types.StringType", Optional: true},
+		&tfAttr{Name: "ports", Property: "ports", Kind: "List", ElementType: "types.Int64Type", Optional: true},
+	)
+	http := res.Attributes[2].IaC.ValueRequires[1].Requires[0].Equals.(map[string]any)
+	http["tags"] = []any{"a", "b"}
+	http["labels"] = map[string]any{"team": "ops"}
+	http["ports"] = []any{float64(80), float64(443)}
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `tags = ["a", "b"]`, `labels = { "team" = "ops" }`, `ports = [80, 443]`)
+	var checks []string
+	for _, c := range data.Full.Checks {
+		checks = append(checks, c.Path+"="+c.Value)
+	}
+	got := strings.Join(checks, " ")
+	for _, want := range []string{"config.tags.#=2", "config.labels.team=ops", "config.ports.1=443"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("checks %q lack %s", got, want)
+		}
+	}
+}
+
+// A oneOf arm that a forced object sets counts as set by the config. Each value of the enum sets another
+// arm, so the sweep reaches both. Without that, the sweep reports an arm as left out.
+func TestValueRequiresRecordsArmCoverage(t *testing.T) {
+	res := kindResource()
+	items := res.Attributes[1].Attributes[0]
+	items.Attributes = append(items.Attributes,
+		&tfAttr{Name: "by_text", Property: "byText", Kind: "String", Optional: true, OneOfGroup: "byText,byNumber", Component: "Item"},
+		&tfAttr{Name: "by_number", Property: "byNumber", Kind: "String", Optional: true, OneOfGroup: "byText,byNumber", Component: "Item"},
+	)
+	entries := res.Attributes[2].IaC.ValueRequires
+	set := func(i int, arm string) {
+		cfg := entries[i].Requires[0].Equals.(map[string]any)
+		cfg["fields"].([]any)[0].(map[string]any)[arm] = "x"
+	}
+	set(1, "byText")
+	set(2, "byNumber")
+	data, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustContain(t, "full", data.Full.Config, `by_text = "x"`)
+}

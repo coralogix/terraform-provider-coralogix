@@ -1628,11 +1628,15 @@ func enumValues(a *tfAttr) []string {
 
 // collectionValue makes a map, list, or set of plain values. Only string, number, and bool
 // elements are made up.
+// collectionElementKinds are the element types of a list, set, or map that the config makes up, with
+// the kind of an attribute that holds one element.
+var collectionElementKinds = map[string]string{
+	"types.StringType": "String", rfc3339Type: "String", "types.BoolType": "Bool", "types.Int64Type": "Int64",
+	"types.Int32Type": "Int32", "types.Float64Type": "Float64", "types.Float32Type": "Float32",
+}
+
 func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
-	elem, ok := map[string]string{
-		"types.StringType": "String", rfc3339Type: "String", "types.BoolType": "Bool", "types.Int64Type": "Int64",
-		"types.Int32Type": "Int32", "types.Float64Type": "Float64", "types.Float32Type": "Float32",
-	}[a.ElementType]
+	elem, ok := collectionElementKinds[a.ElementType]
 	if !ok {
 		return "", nil, fmt.Errorf("elements of type %s are not supported: set the value in %s", a.ElementType, acceptance.FileName)
 	}

@@ -544,6 +544,9 @@ func (s *accSynth) jsonHCL(a *tfAttr, tfPath, key string, mode accMode, v any) (
 		hcl, checks := s.valueOfFile(a, tfPath, key, text, line, mode)
 		return hcl, checks, nil
 	}
+	if slices.Contains([]string{"List", "Set", "Map"}, a.Kind) {
+		return jsonCollectionHCL(a, tfPath, v)
+	}
 	if len(choices(a)) != 0 || len(a.Attributes) == 0 {
 		hcl, state, ok := forcedLiteral(a, requiredValue{Equals: v, HasEquals: true})
 		if !ok {
@@ -587,6 +590,9 @@ func (s *accSynth) jsonObjectHCL(a *tfAttr, tfPath, key string, mode accMode, ob
 			continue
 		}
 		used[c.Property] = true
+		if c.OneOfGroup != "" && !c.Required {
+			s.noteArm(c, joinPath(key, c.Name)) // the object sets the arm, so the sweep has it
+		}
 		hcl, cs, err := s.jsonHCL(c, tfPath+"."+c.Name, joinPath(key, c.Name), mode, item)
 		if err != nil {
 			return "", nil, err
@@ -623,4 +629,58 @@ func (s *accSynth) jsonListHCL(a *tfAttr, tfPath, key string, mode accMode, item
 		}
 	}
 	return "[\n" + indentLines(strings.Join(elems, "\n")) + "\n]", checks, nil
+}
+
+// jsonCollectionHCL writes a list, a set, or a map of plain values that a knob states in JSON. A list
+// checks each element, a set only its size, and a map each key.
+func jsonCollectionHCL(a *tfAttr, tfPath string, v any) (string, []accCheck, error) {
+	kind, ok := collectionElementKinds[a.ElementType]
+	if !ok {
+		return "", nil, fmt.Errorf("%s: elements of type %s are not supported", tfPath, a.ElementType)
+	}
+	element := func(path string, item any) (hcl string, check accCheck, err error) {
+		ev, ok := exampleScalar(item)
+		if !ok {
+			return "", accCheck{}, fmt.Errorf("%s: %v is no plain value", path, item)
+		}
+		hcl, state, ok := exampleLiteral(kind, ev)
+		if !ok {
+			return "", accCheck{}, fmt.Errorf("%s: %v is no value of %s", path, item, a.ElementType)
+		}
+		return hcl, accCheck{Path: path, Value: state}, nil
+	}
+	if a.Kind == "Map" {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return "", nil, fmt.Errorf("%s: an object is expected", tfPath)
+		}
+		var entries []string
+		var checks []accCheck
+		for _, k := range sortedStringKeys(m) {
+			hcl, check, err := element(tfPath+"."+k, m[k])
+			if err != nil {
+				return "", nil, err
+			}
+			entries = append(entries, strconv.Quote(k)+" = "+hcl)
+			checks = append(checks, check)
+		}
+		return "{ " + strings.Join(entries, ", ") + " }", checks, nil
+	}
+	items, ok := v.([]any)
+	if !ok {
+		return "", nil, fmt.Errorf("%s: a list is expected", tfPath)
+	}
+	checks := []accCheck{{Path: tfPath + ".#", Value: strconv.Itoa(len(items))}}
+	var elems []string
+	for i, item := range items {
+		hcl, check, err := element(fmt.Sprintf("%s.%d", tfPath, i), item)
+		if err != nil {
+			return "", nil, err
+		}
+		elems = append(elems, hcl)
+		if a.Kind == "List" {
+			checks = append(checks, check)
+		}
+	}
+	return "[" + strings.Join(elems, ", ") + "]", checks, nil
 }
