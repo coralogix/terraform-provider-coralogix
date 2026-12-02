@@ -79,15 +79,15 @@ func (s *accSynth) unpinChildren(a *tfAttr, base string) {
 }
 
 // restrictedByPins returns the attributes of an object whose members a pin names: the attributes that
-// it names, and the required ones. The others are left out of the config, but they stay known to the
-// file checks.
+// it names, the required ones, and the ones that the acceptance file sets (a line of the file wins
+// over a knob). The others are left out of the config, but they stay known to the file checks.
 func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
 	if !s.restricted[key] {
 		return attrs
 	}
 	var out []*tfAttr
 	for _, a := range attrs {
-		if s.isPinned(joinPath(key, a.Name)) || a.Required {
+		if path := joinPath(key, a.Name); s.isPinned(path) || a.Required || s.fileSets(path) {
 			out = append(out, a)
 		}
 	}
@@ -108,6 +108,16 @@ func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
 		}
 	}
 	return keepOrder(attrs, out)
+}
+
+// fileSets says that a value of the acceptance file is at the path or below it.
+func (s *accSynth) fileSets(path string) bool {
+	for p := range s.file.Values {
+		if p == path || strings.HasPrefix(p, path+".") || strings.HasPrefix(p, path+"[]") {
+			return true
+		}
+	}
+	return false
 }
 
 // forcesSibling says that a knob of the attribute names the sibling in a requires entry: its own, or one
