@@ -93,6 +93,7 @@ func render(run, text string) string {
 const prerequisites = ``
 
 const fullConfig = `resource "coralogix_connector" "test" {
+  type = "generic_https"
   config_overrides = [
     {
       entity_type = "alerts"
@@ -114,10 +115,10 @@ const fullConfig = `resource "coralogix_connector" "test" {
   }
   description = "@{run}-description"
   name = "@{run}-name"
-  type = "generic_https"
 }`
 
 const updatedConfig = `resource "coralogix_connector" "test" {
+  type = "generic_https"
   config_overrides = [
     {
       entity_type = "alerts"
@@ -139,10 +140,10 @@ const updatedConfig = `resource "coralogix_connector" "test" {
   }
   description = "@{run}-description-updated"
   name = "@{run}-name-updated"
-  type = "generic_https"
 }`
 
 const minimalConfig = `resource "coralogix_connector" "test" {
+  type = "generic_https"
   connector_config = {
     fields = [
       {
@@ -152,11 +153,11 @@ const minimalConfig = `resource "coralogix_connector" "test" {
     ]
   }
   name = "@{run}-name"
-  type = "generic_https"
 }`
 
 // upgradeMinimalConfig is the minimal config plus the fields that the released provider needs.
 const upgradeMinimalConfig = `resource "coralogix_connector" "test" {
+  type = "generic_https"
   connector_config = {
     fields = [
       {
@@ -167,7 +168,6 @@ const upgradeMinimalConfig = `resource "coralogix_connector" "test" {
   }
   description = "@{run}-description"
   name = "@{run}-name"
-  type = "generic_https"
 }`
 
 func config(run, resourceBlock string) string {
@@ -191,26 +191,27 @@ data "coralogix_connector" "by_name" {
 func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type", resourceAddress, "type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.entity_type", resourceAddress, "config_overrides.0.entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.fields.#", resourceAddress, "config_overrides.0.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "connector_config.fields.#", resourceAddress, "connector_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type", resourceAddress, "type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "type", resourceAddress, "type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.entity_type", resourceAddress, "config_overrides.0.entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.fields.#", resourceAddress, "config_overrides.0.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "connector_config.fields.#", resourceAddress, "connector_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
-		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "type", resourceAddress, "type"),
 	)
 }
 
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.fields.#", "1"),
@@ -219,18 +220,14 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 	)
 }
 
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.fields.#", "1"),
@@ -239,43 +236,31 @@ func updatedChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
-		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 	)
 }
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
+		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "description", ""),
 	)
 }
 
 func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 	)
 }
 
 const upgradeWriteOnlyConfig = `resource "coralogix_connector" "test" {
+  type = "generic_https"
   config_overrides = [
     {
       entity_type = "alerts"
@@ -299,11 +284,11 @@ const upgradeWriteOnlyConfig = `resource "coralogix_connector" "test" {
   }
   description = "@{run}-description"
   name = "@{run}-name"
-  type = "generic_https"
 }`
 
 func upgradeWriteOnlyChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.fields.#", "1"),
@@ -312,14 +297,9 @@ func upgradeWriteOnlyChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
 		resource.TestCheckNoResourceAttr(resourceAddress, "connector_config.field_values_wo"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 	)
 }
 

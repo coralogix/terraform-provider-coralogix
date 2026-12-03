@@ -5,9 +5,11 @@
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203053605-cc8b9a6582f7`.
 
 #### resource/coralogix_connector
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203053605-cc8b9a6582f7`.
 
 # Release 3.32.1
 
