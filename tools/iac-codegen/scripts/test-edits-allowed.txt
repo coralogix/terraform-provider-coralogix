@@ -97,3 +97,10 @@ internal/provider/alerts/alert_overrides_arms_test.go	}
 internal/provider/alerts/alert_overrides_arms_test.go	if slices.Contains(enum.Rejected, value) {
 # A new arm beside an inlined arm that a line marks required: true leaves the line without effect. That is no error.
 tools/iac-codegen/internal/generator/unionwrapthing_test.go	message: "no schema needs required: true on the inline line of",
+# A value_requires knob that pins an object left a new field of the object out of every config (the
+# future-change probe of the connector). The full and updated configs now set it, so this test of the
+# old rule changes.
+tools/iac-codegen/internal/generator/iac_value_requires_test.go	// A forced object stands for exactly the value of the knob: an optional attribute that the knob does not
+tools/iac-codegen/internal/generator/iac_value_requires_test.go	// name is left out, in the full config too. Attributes that a kept attribute requires stay, so a
+tools/iac-codegen/internal/generator/iac_value_requires_test.go	// value_requires knob below the object still forces its sibling.
+tools/iac-codegen/internal/generator/iac_value_requires_test.go	mustNotContain(t, "full", data.Full.Config, `other =`)

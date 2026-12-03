@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"maps"
 	"regexp"
 	"slices"
 	"strconv"
@@ -372,9 +373,9 @@ func TestValueRequiresMapOfObjects(t *testing.T) {
 	}
 }
 
-// A forced object stands for exactly the value of the knob: an optional attribute that the knob does not
-// name is left out, in the full config too. Attributes that a kept attribute requires stay, so a
-// value_requires knob below the object still forces its sibling.
+// In a step of the sweep, a forced object stands for exactly the value of the knob: an optional
+// attribute that the knob does not name is left out. Attributes that a kept attribute requires stay,
+// so a value_requires knob below the object still forces its sibling.
 func TestValueRequiresObjectHoldsOnlyWhatTheKnobNames(t *testing.T) {
 	res := kindResource()
 	items := res.Attributes[1].Attributes[0]
@@ -397,12 +398,12 @@ func TestValueRequiresObjectHoldsOnlyWhatTheKnobNames(t *testing.T) {
 	chat["fields"].([]any)[0].(map[string]any)["other"] = "from chat"
 	data := exampleAcceptance(t, res)
 	mustContain(t, "full", data.Full.Config, `mode = "plain"`, `note = "needed by plain"`)
-	mustNotContain(t, "full", data.Full.Config, `other =`)
 	var sweep []string
 	for _, v := range data.Variants {
 		sweep = append(sweep, v.Config)
 	}
 	mustContain(t, "sweep", strings.Join(sweep, "\n"), `other = "from chat"`)
+	mustNotContain(t, "sweep", strings.Join(sweep, "\n"), `@{run}-other`, `@{run}-note`)
 }
 
 // The file checks still know the attributes that a forced object leaves out: a skip line for one of
@@ -760,4 +761,66 @@ func TestValueRequiresMinimalRemovedLeavesOutForcedFields(t *testing.T) {
 			t.Errorf("the minimal config expects the default of tag, which it sets")
 		}
 	}
+}
+
+// A forced object sets the attributes that the knob names, with the values of the knob. In the full
+// and the updated config, an optional attribute that the knob does not name takes its normal value,
+// so a field that the API adds later is in a config with no edit of a knob or of the acceptance file.
+// The minimal config and the steps of the sweep keep exactly the value of the knob: a sweep step stands
+// for one enum value, and a made-up value next to it can be one that the API refuses for that value.
+func TestValueRequiresFullConfigSetsAttributesTheKnobDoesNotName(t *testing.T) {
+	res := kindResource()
+	config := res.Attributes[1]
+	config.Attributes = append(config.Attributes, &tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true})
+	items := config.Attributes[0]
+	items.Attributes = append(items.Attributes, &tfAttr{Name: "note", Property: "note", Kind: "String", Optional: true})
+	data := exampleAcceptance(t, res)
+	for name, cfg := range map[string]string{"full": data.Full.Config, "updated": data.Updated.Config} {
+		mustContain(t, name, cfg, `field_name = "url"`, `value = "https://example.com/hook"`, `extra =`, `note =`)
+	}
+	for _, v := range data.Variants {
+		mustNotContain(t, "sweep", v.Config, `extra =`, `note =`)
+	}
+}
+
+// The items of a forced set of objects are checked as the normal walk checks the item of a set: one
+// element check for each item, as the position of a set element is not known.
+func TestValueRequiresChecksTheItemsOfAForcedSet(t *testing.T) {
+	res := kindResource()
+	res.Attributes[1].Attributes[0].Kind = "SetNested"
+	data := exampleAcceptance(t, res)
+	var elems []map[string]string
+	for _, c := range data.Full.Checks {
+		if c.Path == "config.fields.*" && c.Elem != nil {
+			elems = append(elems, c.Elem)
+		}
+	}
+	want := map[string]string{"field_name": "url", "value": "https://example.com/hook"}
+	if len(elems) != 1 || !maps.Equal(elems[0], want) {
+		t.Errorf("element checks of config.fields = %v, want one %v", elems, want)
+	}
+}
+
+// A step of the sweep keeps an attribute that the knob does not name when the attribute still holds
+// an enum value or a oneOf arm that no config has set. Without it, no config could set the second
+// value of such an attribute, as every config that sets the enum forces the object.
+func TestValueRequiresSweepReachesAValueBelowAForcedObject(t *testing.T) {
+	res := kindResource()
+	config := res.Attributes[1]
+	config.Attributes = append(config.Attributes,
+		&tfAttr{
+			Name: "tone", Property: "tone", Kind: "String", Optional: true, EnumSchema: "Tone",
+			Validators:  []string{`stringvalidator.OneOf("loud", "quiet")`},
+			EnumChoices: []enumOption{{"TONE_LOUD", "loud"}, {"TONE_QUIET", "quiet"}},
+		},
+		&tfAttr{Name: "extra", Property: "extra", Kind: "String", Optional: true},
+	)
+	data := exampleAcceptance(t, res)
+	mustContain(t, "full", data.Full.Config, `tone = "loud"`, `extra =`)
+	var sweep []string
+	for _, v := range data.Variants {
+		sweep = append(sweep, v.Config)
+	}
+	mustContain(t, "sweep", strings.Join(sweep, "\n"), `tone = "quiet"`)
+	mustNotContain(t, "sweep", strings.Join(sweep, "\n"), `extra =`)
 }
