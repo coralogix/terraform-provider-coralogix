@@ -4,9 +4,6 @@
 resource: Connector
 
 values:
-  type: '"generic_https"'
-  connector_config.fields[].field_name: '"url"'
-  connector_config.fields[].value: '"https://httpbin.org/post"'
   config_overrides[].entity_type: '"alerts"'
   config_overrides[].fields[].field_name: '"url"'
   config_overrides[].fields[].template: '"https://httpbin.org/post"'
