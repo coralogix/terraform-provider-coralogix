@@ -705,7 +705,7 @@ A new resource takes its test values from the contract. A schema property can gi
 
 ### Knobs on the proto field (`openapiv3_field.iac`)
 
-A backend developer states API facts on the proto field, not in `acceptance.yaml`. The fork of grpc-gateway writes them as `x-coralogix-iac`, and the `iac` module reads them (`ResourceField.IaC()`, `Field.IaC()`). The knobs change only the generated tests. They never change the Terraform schema. No knob skips a field. A line of `acceptance.yaml` for the same path wins over a knob (`values`, `skip`, `minimal`). A knob also applies to a released resource, because it only adds facts that the test did not have. Names inside a knob are JSON names of sibling fields.
+A backend developer states API facts on the proto field, not in `acceptance.yaml`. The fork of grpc-gateway writes them as `x-coralogix-iac`, and the `iac` module reads them (`ResourceField.IaC()`, `Field.IaC()`). The knobs change only the generated tests. They never change the Terraform schema. No knob skips a field. A line of `acceptance.yaml` for the same path wins over a knob (`values`, `skip`, `minimal`). A knob also applies to a released resource, because it only adds facts that the test did not have. Names inside a knob are JSON names of sibling fields. A knob can name a field that the resource skips: a sibling in `requires` or `conflictsWith`, or a key of an `examples` or `equals` object. The test leaves that field out, because a config cannot set a field that has no attribute, and the `iac` model still rejects a name that the contract does not have.
 
 | Knob | What the generated test does |
 | --- | --- |

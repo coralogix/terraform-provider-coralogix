@@ -213,6 +213,8 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// skipped are the fields that the behavior-overrides file skips, as <component>.<field>.
+	skipped []string
 	// pins are the values that a requires knob states, by attribute path; restricted are the objects
 	// whose members a pin names (iac_pins.go).
 	pins       map[string]pin
@@ -278,7 +280,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 // prior is the upgrade attributes file of the last run, or nil.
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
-	s := &accSynth{file: file, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
+	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
 	out := &acceptanceData{
 		Package:          res.Package,
 		VersionHeader:    version.Header,

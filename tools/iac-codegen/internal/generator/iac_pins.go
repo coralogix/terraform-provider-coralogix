@@ -56,8 +56,10 @@ func (s *accSynth) isPinned(key string) bool {
 }
 
 // pinChildren pins the members of the object value below base, the path of the attributes of the
-// object. The JSON names are API names: each is matched with the Property of an attribute. It fails for a
-// name that no attribute has. restrictedByPins then keeps only these attributes.
+// object. The JSON names are API names: each is matched with the Property of an attribute. A name of a
+// field that the behavior-overrides file skips is left out: the field has no attribute, so no config can
+// set it, as forceSibling leaves out a sibling without an attribute. It fails for any other name that no
+// attribute has. restrictedByPins then keeps only these attributes.
 func (s *accSynth) pinChildren(a *tfAttr, base string, obj map[string]any) error {
 	s.pins = pinSet(s.pins)
 	if s.restricted == nil {
@@ -65,6 +67,9 @@ func (s *accSynth) pinChildren(a *tfAttr, base string, obj map[string]any) error
 	}
 	for name, v := range obj {
 		i := slices.IndexFunc(a.Attributes, func(c *tfAttr) bool { return c.Property == name })
+		if i < 0 && s.skips(a, name) {
+			continue
+		}
 		if i < 0 {
 			return fmt.Errorf("%s: the attribute has no field %q", base, name)
 		}
@@ -72,6 +77,16 @@ func (s *accSynth) pinChildren(a *tfAttr, base string, obj map[string]any) error
 	}
 	s.restricted[base] = true
 	return nil
+}
+
+// skips reports whether the behavior-overrides file skips the field name of the object a. The attributes
+// of a name their component; an object whose attributes are all skipped falls back to its own component.
+func (s *accSynth) skips(a *tfAttr, name string) bool {
+	component := a.ObjectComponent
+	if len(a.Attributes) != 0 {
+		component = a.Attributes[0].Component
+	}
+	return component != "" && slices.Contains(s.skipped, component+"."+name)
 }
 
 func (s *accSynth) unpinChildren(a *tfAttr, base string) {
