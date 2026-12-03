@@ -18,6 +18,9 @@ import (
 
 // tfResource is the template data for the Terraform schema and model files.
 type tfResource struct {
+	// Skipped are the fields that the behavior-overrides file skips, as <component>.<field> (model.Policy.Skip).
+	// They have no attribute. A knob value can still name one: the test leaves it out.
+	Skipped      []string
 	Package      string
 	AfterFlatten bool
 	// ModifyPlanHook: the Hooks have a ModifyPlan, that the generated ModifyPlan calls last.
@@ -253,7 +256,7 @@ func buildTFResource(r *model.Resource, pkg string) (*tfResource, error) {
 // (nil for a new resource).
 func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*tfResource, error) {
 	b := &tfBuilder{seen: map[string]bool{}, sent: sentFields(r, file), objectValues: objectValueFields(r, file), file: file, policy: r.Policy, replace: r.Replace, owners: map[string]string{}, itemModified: map[string]bool{}}
-	out := &tfResource{Package: pkg, VersionHeader: version.Header, Model: modelTypeName(r.Name)}
+	out := &tfResource{Package: pkg, VersionHeader: version.Header, Model: modelTypeName(r.Name), Skipped: r.Policy.Skip}
 	if file != nil {
 		out.AfterFlatten = file.AfterFlatten
 		out.ModifyPlanHook = file.ModifyPlan
