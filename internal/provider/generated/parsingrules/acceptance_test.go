@@ -68,6 +68,7 @@ var apiFields = map[string]string{
 	"rule_subgroups.rules.extract_timestamp.order":                 "rules.v1.Rule.order",
 	"rule_subgroups.rules.extract_timestamp.source_field":          "rules.v1.Rule.sourceField",
 	"rule_subgroups.rules.extract_timestamp.time_format":           "ExtractTimestampParameters.format",
+	"rule_subgroups.rules.extract_timestamp.timezone":              "ExtractTimestampParameters.timezone",
 	"rule_subgroups.rules.json_extract":                            "RuleParameters.jsonExtractParameters",
 	"rule_subgroups.rules.json_extract.active":                     "rules.v1.Rule.enabled",
 	"rule_subgroups.rules.json_extract.description":                "rules.v1.Rule.description",
@@ -622,6 +623,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format"
             field_format_standard = "javaSDF"
+            timezone = "@{run}-timezone"
           }
         },
         {
@@ -700,6 +702,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format-9"
             field_format_standard = "golang"
+            timezone = "@{run}-timezone"
           }
         },
         {
@@ -710,6 +713,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format-10"
             field_format_standard = "secondTS"
+            timezone = "@{run}-timezone"
           }
         },
         {
@@ -720,6 +724,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format-11"
             field_format_standard = "milliTS"
+            timezone = "@{run}-timezone"
           }
         },
         {
@@ -730,6 +735,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format-12"
             field_format_standard = "microTS"
+            timezone = "@{run}-timezone"
           }
         },
       ]
@@ -745,6 +751,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format"
             field_format_standard = "nanoTS"
+            timezone = "@{run}-timezone"
           }
         },
         {
@@ -886,6 +893,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.time_format", render(run, "@{run}-time_format")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.field_format_standard", "javaSDF"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.name", render(run, "@{run}-name-2")),
@@ -933,24 +941,28 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.time_format", render(run, "@{run}-time_format-9")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.field_format_standard", "golang"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.description", render(run, "@{run}-description-10")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.name", render(run, "@{run}-name-10")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.time_format", render(run, "@{run}-time_format-10")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.field_format_standard", "secondTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.description", render(run, "@{run}-description-11")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.name", render(run, "@{run}-name-11")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.time_format", render(run, "@{run}-time_format-11")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.field_format_standard", "milliTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.10.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.description", render(run, "@{run}-description-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.name", render(run, "@{run}-name-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.time_format", render(run, "@{run}-time_format-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.field_format_standard", "microTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.#", "4"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.description", render(run, "@{run}-description")),
@@ -959,6 +971,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.time_format", render(run, "@{run}-time_format")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.field_format_standard", "nanoTS"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.timezone", render(run, "@{run}-timezone")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.1.json_extract.name", render(run, "@{run}-name-2")),

@@ -361,7 +361,9 @@ Read-Only:
 Read-Only:
 
 - `custom_unit` (String) The custom unit.
-- `unit` (String) Unit. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Type of unit in which to return query results.
+
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
 - `value` (Number) The value.
 
 
@@ -373,7 +375,9 @@ Read-Only:
 - `custom_unit` (String) The custom unit.
 - `end_value` (Number) The end value.
 - `start_value` (Number) The start value.
-- `unit` (String) Unit. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Type of unit in which to return query results.
+
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
 
 
 
@@ -1829,7 +1833,7 @@ Read-Only:
 Read-Only:
 
 - `id` (String) Unique id of the query definition
-- `name` (String) Custom name of the query
+- `name` (String) Custom name of the query. In tables with more than one metrics query, this name also forms the key of the query's value column: lowercased, with whitespace replaced by underscores, plus `_value`. For example, a `name` of "Query A" becomes `query_a_value`.
 - `query` (Attributes) Query object (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query_definitions--query))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query_definitions--query"></a>
@@ -3079,7 +3083,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (Attributes List) List of columns. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--columns))
+- `columns` (Attributes List) List of columns. Each entry's keypath names a field the queries project. An empty list shows every projected field, and reads back as written rather than resolved to the current columns. In tables with more than one metrics query, list a query's value column by the key derived from `queryDefinitions[].name`, or by that query definition's `id` followed by `_value`, which survives a rename. A rule's scope takes the same key. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--columns))
 - `rules` (Attributes List) List of rules. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--rules))
 - `settings` (Attributes) Table settings. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings))
 
@@ -3698,7 +3702,9 @@ Read-Only:
 - `threshold_by` (String) Indicates which widget element should be colorized as the threshold, either the value or the background Valid values: ["background" "unspecified" "value"].
 - `threshold_type` (String) Type of the threshold, relative or absolute Valid values: ["absolute" "relative" "unspecified"].
 - `thresholds` (Attributes List) List of value thresholds, each with a certain color and an optional name label (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--gauge--thresholds))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "none" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.
+
+To set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "none" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--gauge--arc_display"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.gauge.arc_display`

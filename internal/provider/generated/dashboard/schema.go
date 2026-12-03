@@ -606,7 +606,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("bytes", "bytes_iec", "custom", "datetime_iso", "euro", "euro_cents", "gbytes", "gibytes", "kbytes", "kibytes", "mbytes", "mibytes", "microseconds", "milliseconds", "nanoseconds", "percent", "percent01", "percent100", "seconds", "unspecified", "usd", "usd_cents"),
 															},
-															MarkdownDescription: "Unit. Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
+															MarkdownDescription: "Type of unit in which to return query results.\n\nSet `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
 														},
 														"value": schema.Float64Attribute{
 															Optional:            true,
@@ -637,7 +637,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("bytes", "bytes_iec", "custom", "datetime_iso", "euro", "euro_cents", "gbytes", "gibytes", "kbytes", "kibytes", "mbytes", "mibytes", "microseconds", "milliseconds", "nanoseconds", "percent", "percent01", "percent100", "seconds", "unspecified", "usd", "usd_cents"),
 															},
-															MarkdownDescription: "Unit. Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
+															MarkdownDescription: "Type of unit in which to return query results.\n\nSet `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
 														},
 													},
 													MarkdownDescription: "Range strategy: places the annotation spanning between two absolute timestamp values.",
@@ -3461,7 +3461,7 @@ func Schema() schema.Schema {
 																					},
 																					"name": schema.StringAttribute{
 																						Optional:            true,
-																						MarkdownDescription: "Custom name of the query",
+																						MarkdownDescription: "Custom name of the query. In tables with more than one metrics query, this name also forms the key of the query's value column: lowercased, with whitespace replaced by underscores, plus `_value`. For example, a `name` of \"Query A\" becomes `query_a_value`.",
 																					},
 																					"query": schema.SingleNestedAttribute{
 																						Required: true,
@@ -6379,7 +6379,7 @@ func Schema() schema.Schema {
 																									},
 																								},
 																							},
-																							MarkdownDescription: "List of columns.",
+																							MarkdownDescription: "List of columns. Each entry's keypath names a field the queries project. An empty list shows every projected field, and reads back as written rather than resolved to the current columns. In tables with more than one metrics query, list a query's value column by the key derived from `queryDefinitions[].name`, or by that query definition's `id` followed by `_value`, which survives a rename. A rule's scope takes the same key.",
 																						},
 																						"rules": schema.ListNestedAttribute{
 																							Optional: true,
@@ -8856,7 +8856,7 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("bytes", "bytes_iec", "custom", "datetime_iso", "euro", "euro_cents", "gbytes", "gibytes", "kbytes", "kibytes", "mbytes", "mibytes", "microseconds", "milliseconds", "nanoseconds", "none", "percent", "percent01", "percent100", "seconds", "unspecified", "usd", "usd_cents"),
 																			},
-																			MarkdownDescription: "Unit of the value - one from a predefined list, or 'custom' Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"none\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
+																			MarkdownDescription: "Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.\n\nTo set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: [\"bytes\" \"bytes_iec\" \"custom\" \"datetime_iso\" \"euro\" \"euro_cents\" \"gbytes\" \"gibytes\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"nanoseconds\" \"none\" \"percent\" \"percent01\" \"percent100\" \"seconds\" \"unspecified\" \"usd\" \"usd_cents\"].",
 																		},
 																	},
 																	MarkdownDescription: "Gauge widget definition",
