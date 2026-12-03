@@ -881,6 +881,7 @@ func expandExtractTimestampParameters(ctx context.Context, p path.Path, m *Extra
 	out := &rule_groups_service.ExtractTimestampParameters{}
 	out.Format = valueOf(expandString(m.Format))
 	out.Standard = expandEnumMapped(p.AtName("field_format_standard"), m.Standard, formatStandardToAPI, diags)
+	out.Timezone = expandString(m.Timezone)
 	return out
 }
 
@@ -891,6 +892,7 @@ func flattenExtractTimestampParameters(ctx context.Context, p path.Path, v *rule
 	out := &ExtractTimestampParametersModel{}
 	out.Format = types.StringPointerValue(&v.Format)
 	out.Standard = flattenEnumMapped(p.AtName("field_format_standard"), v.Standard, formatStandardFromAPI, diags)
+	out.Timezone = types.StringPointerValue(v.Timezone)
 	return out
 }
 
@@ -898,6 +900,7 @@ func extractTimestampParametersAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"time_format":           types.StringType,
 		"field_format_standard": types.StringType,
+		"timezone":              types.StringType,
 		"description":           types.StringType,
 		"active":                types.BoolType,
 		"name":                  types.StringType,

@@ -11,7 +11,9 @@
 resource: RuleGroup
 
 # The API keeps the destination text only when the destination field is text, and drops it for the others.
-skip: [order, "rule_subgroups[].rules[].json_extract.destination_field_text"]
+# The API takes a time zone only with a text time format: it rejects one with secondTS, milliTS, microTS,
+# and nanoTS, and every config would set it next to each format.
+skip: [order, "rule_subgroups[].rules[].json_extract.destination_field_text", "rule_subgroups[].rules[].extract_timestamp.timezone"]
 
 values:
   active: "false"

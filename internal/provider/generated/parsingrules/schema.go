@@ -6,6 +6,7 @@ package parsingrules
 import (
 	"context"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
@@ -241,6 +242,13 @@ func Schema() schema.Schema {
 													stringvalidator.OneOf("golang", "javaSDF", "microTS", "milliTS", "nanoTS", "secondTS", "strftime"),
 												},
 												Description: "The format standard you want to use. Can be one of [\"golang\" \"javaSDF\" \"microTS\" \"milliTS\" \"nanoTS\" \"secondTS\" \"strftime\"]",
+											},
+											"timezone": schema.StringAttribute{
+												Optional: true,
+												Validators: []validator.String{
+													stringvalidator.RegexMatches(regexp.MustCompile(`^[A-Za-z0-9_+/-]*$`), ""),
+												},
+												MarkdownDescription: "IANA time zone name, for example Europe/London, applied when the timestamp has no zone of its own. Empty means UTC.",
 											},
 										},
 										Description: "",
