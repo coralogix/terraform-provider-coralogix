@@ -90,6 +90,7 @@ func render(run, text string) string {
 const prerequisites = ``
 
 const fullConfig = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
   attachment_config = "AUTO"
   config_overrides = [
     {
@@ -108,7 +109,6 @@ const fullConfig = `resource "coralogix_preset" "test" {
       }
     },
   ]
-  connector_type = "generic_https"
   description = "@{run}-description"
   entity_type = "alerts"
   name = "@{run}-name"
@@ -116,6 +116,7 @@ const fullConfig = `resource "coralogix_preset" "test" {
 }`
 
 const updatedConfig = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
   attachment_config = "AUTO"
   config_overrides = [
     {
@@ -134,7 +135,6 @@ const updatedConfig = `resource "coralogix_preset" "test" {
       }
     },
   ]
-  connector_type = "generic_https"
   description = "@{run}-description-updated"
   entity_type = "alerts"
   name = "@{run}-name-updated"
@@ -142,6 +142,7 @@ const updatedConfig = `resource "coralogix_preset" "test" {
 }`
 
 const minimalConfig = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
   config_overrides = [
     {
       condition_type = {
@@ -159,7 +160,6 @@ const minimalConfig = `resource "coralogix_preset" "test" {
       }
     },
   ]
-  connector_type = "generic_https"
   entity_type = "alerts"
   name = "@{run}-name"
   parent_id = "preset_system_generic_https_alerts_empty"
@@ -167,6 +167,7 @@ const minimalConfig = `resource "coralogix_preset" "test" {
 
 // upgradeMinimalConfig is the minimal config plus the fields that the released provider needs.
 const upgradeMinimalConfig = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
   config_overrides = [
     {
       condition_type = {
@@ -184,7 +185,6 @@ const upgradeMinimalConfig = `resource "coralogix_preset" "test" {
       }
     },
   ]
-  connector_type = "generic_https"
   description = "@{run}-description"
   entity_type = "alerts"
   name = "@{run}-name"
@@ -212,21 +212,21 @@ data "coralogix_preset" "by_name" {
 func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "connector_type", resourceAddress, "connector_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "connector_type", resourceAddress, "connector_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "parent_id", resourceAddress, "parent_id"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "connector_type", resourceAddress, "connector_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
-		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "connector_type", resourceAddress, "connector_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
@@ -236,6 +236,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "attachment_config", "AUTO"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
@@ -244,7 +245,6 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"field_name": "body",
 			"template":   "{}",
 		}),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
@@ -254,6 +254,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "attachment_config", "AUTO"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
@@ -262,7 +263,6 @@ func updatedChecks(run string) resource.TestCheckFunc {
 			"field_name": "body",
 			"template":   "{}",
 		}),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
@@ -272,6 +272,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.message_config.fields.#", "1"),
@@ -279,7 +280,6 @@ func minimalChecks(run string) resource.TestCheckFunc {
 			"field_name": "body",
 			"template":   "{}",
 		}),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
@@ -290,6 +290,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 
 func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.message_config.fields.#", "1"),
@@ -297,7 +298,6 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 			"field_name": "body",
 			"template":   "{}",
 		}),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
@@ -515,6 +515,7 @@ func TestAccCoralogixResourcePresetGeneratedUpgrade(t *testing.T) {
 // that no config before it sets.
 
 const variant1Config = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
   attachment_config = "ENABLED"
   config_overrides = [
     {
@@ -533,7 +534,6 @@ const variant1Config = `resource "coralogix_preset" "test" {
       }
     },
   ]
-  connector_type = "generic_https"
   description = "@{run}-description"
   entity_type = "alerts"
   name = "@{run}-name"
@@ -541,6 +541,7 @@ const variant1Config = `resource "coralogix_preset" "test" {
 }
 
 resource "coralogix_preset" "test_2" {
+  connector_type = "generic_https"
   attachment_config = "DISABLED"
   config_overrides = [
     {
@@ -559,7 +560,6 @@ resource "coralogix_preset" "test_2" {
       }
     },
   ]
-  connector_type = "generic_https"
   description = "@{run}-description-2"
   entity_type = "alerts"
   name = "@{run}-name-2"
@@ -569,20 +569,20 @@ resource "coralogix_preset" "test_2" {
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
 func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "attachment_config", "ENABLED"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.message_config.fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "attachment_config", "DISABLED"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.0.message_config.fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
