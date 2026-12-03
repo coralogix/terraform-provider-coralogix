@@ -377,10 +377,11 @@ func (s *accSynth) naturalValue(a *tfAttr, key string, mode accMode) (string, bo
 }
 
 // gatedLosers adds to losers, in a step of the sweep, each attribute whose requires knob allows only
-// some values of a sibling that the step sets with another value. The step then sets that value, which
-// no config could set while the attribute forced the sibling to an allowed one. The full and the updated
-// configs keep the attribute, with an allowed value of the sibling (valueOrRequired), so the attribute
-// is in a config.
+// some values of an enum sibling that the step sets with another value that no config has set yet. The
+// step then sets that value, which no config could set while the attribute forced the sibling to an
+// allowed one. Once every value of the sibling is set, the attribute stays and forces an allowed value,
+// so the step can still set the values below the attribute. The full and the updated configs keep the
+// attribute, with an allowed value of the sibling (valueOrRequired), so the attribute is in a config.
 func (s *accSynth) gatedLosers(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) {
 	if !s.sweeping {
 		return
@@ -392,15 +393,19 @@ func (s *accSynth) gatedLosers(attrs []*tfAttr, key string, mode accMode, top bo
 		}
 		for _, r := range a.IaC.Requires {
 			b, values := sibling(attrs, r.Field), allowedValues(r)
-			if b == nil || b == a || len(values) == 0 || !emitted[b] {
-				continue // the step sets the sibling only for the attribute, so it gains nothing without it
+			if b == nil || b == a || len(values) == 0 || !emitted[b] || len(choices(b)) == 0 {
+				continue // the step sets the sibling only for the attribute, or the sweep sets no value of it
 			}
 			bKey := joinPath(key, b.Name)
 			if _, _, fixed := s.fileValue(bKey); fixed {
 				continue
 			}
 			hcl, made := s.naturalValue(b, bKey, mode)
-			if allowed, ok := allowsLiteral(b, hcl, values); made && ok && !allowed {
+			tf, err := strconv.Unquote(hcl)
+			if !made || err != nil || s.cov[s.enumKey(b, bKey, tf)] {
+				continue // the value is set already: dropping the attribute would gain nothing
+			}
+			if allowed, ok := allowsLiteral(b, hcl, values); ok && !allowed {
 				losers[a] = true
 				break
 			}

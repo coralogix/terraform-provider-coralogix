@@ -121,3 +121,28 @@ func TestRequiresEqualsLetsTheSweepReachEveryValue(t *testing.T) {
 	}
 	mustContain(t, "full", data.Full.Config, `standard = "javaSDF"`, "zone =")
 }
+
+// Once the sweep has set every value of the sibling, the attribute stays and forces an allowed value, so
+// the sweep still sets the values of the attribute itself. Here the first value of standard is not
+// allowed, and zone is an enum whose values need configs of their own.
+func TestRequiresEqualsKeepsTheFieldOnceTheSiblingIsCovered(t *testing.T) {
+	res := zoneResource([]enumOption{secondTS, javaSDF}, model.IaCRequires{Field: "standard", Equals: "STANDARD_JAVASDF", HasEquals: true})
+	zone := res.Attributes[1]
+	zone.Kind, zone.EnumSchema = "String", "Zone"
+	zone.EnumChoices = []enumOption{{"ZONE_UTC", "utc"}, {"ZONE_CET", "cet"}, {"ZONE_EST", "est"}}
+	zone.Validators = []string{`stringvalidator.OneOf("utc", "cet", "est")`}
+	data := exampleAcceptance(t, res)
+	all := strings.Join(append(sweepConfigs(data), data.Full.Config, data.Updated.Config), "\n")
+	for _, v := range []string{`zone = "utc"`, `zone = "cet"`, `zone = "est"`, `standard = "secondTS"`} {
+		if !strings.Contains(all, v) {
+			t.Errorf("no config sets %s", v)
+		}
+	}
+	for v, withZone := range zonePairs(append(sweepConfigs(data), data.Full.Config, data.Updated.Config)...) {
+		for _, z := range withZone {
+			if z && v != "javaSDF" {
+				t.Errorf("a config sets the zone next to standard %s", v)
+			}
+		}
+	}
+}
