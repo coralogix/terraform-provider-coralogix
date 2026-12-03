@@ -15,8 +15,11 @@ import (
 // file), and the normal synthesis does the rest. At a pinned path:
 //
 //   - a plain value or an enum takes the value of the pin;
-//   - an object, a list, or a map of objects sets only the attributes that the pin names, and the
-//     other attributes of the object are left out (the object stands for exactly that value);
+//   - an object, a list, or a map of objects sets the attributes that the pin names. In the minimal
+//     config and in the steps of the sweep, the other attributes of the object are left out (the
+//     object stands for exactly that value). In the full and the updated config, they take their
+//     normal values, so a field that the API adds later is in a config with no edit. A step of the
+//     sweep keeps one of them only while it holds an enum value or a oneOf arm that no config has set;
 //   - everything else is the normal walk of the attributes: the oneOf arms and the fixed arms, the
 //     coverage of the sweep, the values of the acceptance file, the known paths of the file check.
 //
@@ -78,16 +81,20 @@ func (s *accSynth) unpinChildren(a *tfAttr, base string) {
 	delete(s.restricted, base)
 }
 
-// restrictedByPins returns the attributes of an object whose members a pin names: the attributes that
-// it names, the required ones, and the ones that the acceptance file sets (a line of the file wins
-// over a knob). The others are left out of the config, but they stay known to the file checks.
-func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
-	if !s.restricted[key] {
+// restrictedByPins returns the attributes of an object whose members a pin names. The full and the
+// updated config keep every attribute: the walk sets the named ones from the pin, and the others as
+// it sets them anywhere. The minimal config and a step of the sweep keep the attributes that the pin
+// names, the required ones, and the ones that the acceptance file sets (a line of the file wins over
+// a knob). A step of the sweep also keeps an attribute that holds an enum value or a oneOf arm that
+// no config has set (gain): every config that sets the enum of the knob forces the object, so no other
+// config can set that value. The others are left out of the config, but they stay known to the file checks.
+func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string, mode accMode) []*tfAttr {
+	if !s.restricted[key] || (!s.sweeping && mode != accMinimal) {
 		return attrs
 	}
 	var out []*tfAttr
 	for _, a := range attrs {
-		if path := joinPath(key, a.Name); s.isPinned(path) || a.Required || s.fileSets(path) {
+		if s.keptByPins(a, joinPath(key, a.Name), mode) {
 			out = append(out, a)
 		}
 	}
@@ -108,6 +115,25 @@ func (s *accSynth) restrictedByPins(attrs []*tfAttr, key string) []*tfAttr {
 		}
 	}
 	return keepOrder(attrs, out)
+}
+
+// keptByPins says that an object whose members a pin names keeps the attribute in the minimal config
+// or in a step of the sweep (restrictedByPins).
+func (s *accSynth) keptByPins(a *tfAttr, path string, mode accMode) bool {
+	if s.isPinned(path) || a.Required || s.fileSets(path) {
+		return true
+	}
+	return s.sweeping && mode != accMinimal && s.sweepGain(a, path) > 0
+}
+
+// sweepGain is what a step of the sweep gains when it sets the attribute: gain, and an arm that no
+// config has set.
+func (s *accSynth) sweepGain(a *tfAttr, path string) int {
+	g := s.gain(a, path)
+	if s.armToSweep(a, path) && !s.cov[s.armKey(a, path)] {
+		g += sweepArmWeight
+	}
+	return g
 }
 
 // fileSets says that a value of the acceptance file is at the path or below it.
@@ -194,7 +220,8 @@ func (s *accSynth) pinnedObject(a *tfAttr, tfPath, key string, mode accMode, v a
 	return s.singleNestedValue(a, tfPath, key, mode)
 }
 
-// pinnedList writes the items of a list or set of objects. A list checks each item, a set only its size.
+// pinnedList writes the items of a list or set of objects. A list checks each item at its position. A
+// set checks each item with one element check, as nestedCollection does: the position is not known.
 func (s *accSynth) pinnedList(a *tfAttr, tfPath, key string, mode accMode, v any) (string, []accCheck, error) {
 	items, ok := v.([]any)
 	if !ok {
@@ -208,14 +235,18 @@ func (s *accSynth) pinnedList(a *tfAttr, tfPath, key string, mode accMode, v any
 			return "", nil, fmt.Errorf("%s: item %d is no object", tfPath, i)
 		}
 		element := fmt.Sprintf("%s.%d", tfPath, i)
+		if a.Kind == "SetNested" {
+			element = tfPath + ".*"
+		}
 		body, cs, err := s.pinnedMember(a, element, key+"[]", mode, obj)
 		if err != nil {
 			return "", nil, err
 		}
 		elems = append(elems, body+",")
-		if a.Kind == "ListNested" {
-			checks = append(checks, cs...)
+		if a.Kind == "SetNested" {
+			cs = setElementCheck(element, cs)
 		}
+		checks = append(checks, cs...)
 	}
 	return "[\n" + indentLines(strings.Join(elems, "\n")) + "\n]", checks, nil
 }

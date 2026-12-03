@@ -220,6 +220,10 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
+			"field_name": "url",
+			"value":      "https://httpbin.org/post",
+		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 	)
@@ -236,6 +240,10 @@ func updatedChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
+			"field_name": "url",
+			"value":      "https://httpbin.org/post",
+		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 	)
@@ -245,6 +253,10 @@ func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
+			"field_name": "url",
+			"value":      "https://httpbin.org/post",
+		}),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "description", ""),
 	)
@@ -254,6 +266,10 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
+			"field_name": "url",
+			"value":      "https://httpbin.org/post",
+		}),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 	)
@@ -297,6 +313,10 @@ func upgradeWriteOnlyChecks(run string) resource.TestCheckFunc {
 			"template":   "https://httpbin.org/post",
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
+			"field_name": "url",
+			"value":      "https://httpbin.org/post",
+		}),
 		resource.TestCheckNoResourceAttr(resourceAddress, "connector_config.field_values_wo"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),

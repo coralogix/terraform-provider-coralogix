@@ -214,7 +214,7 @@ const (
 type accSynth struct {
 	file *acceptance.File
 	// pins are the values that a requires knob states, by attribute path; restricted are the objects
-	// that only the pinned attributes set (iac_pins.go).
+	// whose members a pin names (iac_pins.go).
 	pins       map[string]pin
 	restricted map[string]bool
 	// minimal are the optional fields that the minimal config sets.
@@ -923,7 +923,7 @@ func (s *accSynth) minimalBelow(key string) bool {
 
 // attrs makes the "name = value" lines of the attributes of one object, and the checks.
 func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top bool) (string, []accCheck, error) {
-	attrs = s.restrictedByPins(attrs, key)
+	attrs = s.restrictedByPins(attrs, key, mode)
 	var lines []string
 	var checks []accCheck
 	requiredGroups := s.requiredArms(attrs, key, mode, top) // the oneOf groups that have a required arm
