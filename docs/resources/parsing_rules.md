@@ -270,6 +270,7 @@ Optional:
 
 - `active` (Boolean) Determines whether the rule will be active or not.
 - `description` (String) The rule description.
+- `timezone` (String) IANA time zone name, for example Europe/London, applied when the timestamp has no zone of its own. Empty means UTC.
 
 Read-Only:
 

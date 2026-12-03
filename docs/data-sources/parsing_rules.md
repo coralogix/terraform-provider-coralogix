@@ -103,6 +103,7 @@ Read-Only:
 - `order` (Number) Determines the index of the rule inside the rule-subgroup. Will be computed by the order it was declared (1-based indexing).
 - `source_field` (String) The field on which the Regex will operate on. Accepts lowercase only.
 - `time_format` (String) A time format that matches the field format standard
+- `timezone` (String) IANA time zone name, for example Europe/London, applied when the timestamp has no zone of its own. Empty means UTC.
 
 
 <a id="nestedatt--rule_subgroups--rules--json_extract"></a>

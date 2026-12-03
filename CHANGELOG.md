@@ -1,5 +1,14 @@
 # Unreleased
 
+#### data-source/coralogix_parsing_rules
+- FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
+
+#### resource/coralogix_parsing_rules
+- FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
+
+#### resource/coralogix_dashboard
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
+
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
 

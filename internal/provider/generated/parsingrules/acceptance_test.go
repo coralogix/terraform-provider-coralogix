@@ -68,6 +68,7 @@ var apiFields = map[string]string{
 	"rule_subgroups.rules.extract_timestamp.order":                 "rules.v1.Rule.order",
 	"rule_subgroups.rules.extract_timestamp.source_field":          "rules.v1.Rule.sourceField",
 	"rule_subgroups.rules.extract_timestamp.time_format":           "ExtractTimestampParameters.format",
+	"rule_subgroups.rules.extract_timestamp.timezone":              "ExtractTimestampParameters.timezone",
 	"rule_subgroups.rules.json_extract":                            "RuleParameters.jsonExtractParameters",
 	"rule_subgroups.rules.json_extract.active":                     "rules.v1.Rule.enabled",
 	"rule_subgroups.rules.json_extract.description":                "rules.v1.Rule.description",

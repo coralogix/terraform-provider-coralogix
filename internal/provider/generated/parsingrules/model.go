@@ -52,6 +52,7 @@ type ExtractTimestampParametersModel struct {
 	SourceField types.String `tfsdk:"source_field"`
 	Format      types.String `tfsdk:"time_format"`
 	Standard    types.String `tfsdk:"field_format_standard"`
+	Timezone    types.String `tfsdk:"timezone"`
 }
 
 type JsonExtractParametersModel struct {
