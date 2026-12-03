@@ -32,7 +32,6 @@ New in v2, with no v1 equivalent: targets with decimals (`99.9`, `99.99`; v1 all
 | `coralogix_slo` | Why | What to do |
 |---|---|---|
 | `target_percentage = 100` | v2 rejects a target of 100. The error budget would be zero. | Use a lower target, for example `99.99`. |
-| More than 20 filters | v2 allows at most 20 filters and 50 values per filter. | Reduce the filters. |
 | `threshold_symbol_type` other than `greater` | v2 latency has one meaning: a request is good when its latency is at or below the threshold. v1 on span metrics also accepts only `greater`. | There is no migration for the other symbols. |
 | The `status` attribute | v1 always returns `unspecified`. v2 has no such field. | Remove it from your outputs. Use an SLO alert instead. |
 | The `remaining_error_budget_percentage` attribute | v1 always returns `100`. v2 has no such field. | Remove it from your outputs. Use an SLO alert instead. |
