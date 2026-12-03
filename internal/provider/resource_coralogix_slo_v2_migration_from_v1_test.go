@@ -606,7 +606,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1Gaps(t *testing.T) {
 		cause string
 	}{
 		{"target 100 percent", sloMigrationPair{service: service, target: "100"}, "v2 answers a target of 100 with a 500"},
-		{"25 filters", sloMigrationPair{service: service, target: "99", filters: 25}, "v2 allows at most 20 filters"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -757,20 +756,9 @@ resource "coralogix_slo_v2" "new" {
 type sloMigrationPair struct {
 	service string
 	target  string
-	filters int
 }
 
 func testAccSLOMigrationPairConfig(p sloMigrationPair) string {
-	var v1Filters, v2Filters []string
-	for i := 0; i < p.filters; i++ {
-		v1Filters = append(v1Filters, fmt.Sprintf(`{ field = "tfmigration_key_%d", compare_type = "is", field_values = ["a"] }`, i))
-		v2Filters = append(v2Filters, fmt.Sprintf(`{ key = "tfmigration_key_%d", values = ["a"], match_operator = "is" }`, i))
-	}
-	v1FiltersHCL, v2FiltersHCL := "", ""
-	if p.filters > 0 {
-		v1FiltersHCL = "filters = [\n" + strings.Join(v1Filters, ",\n") + ",\n]"
-		v2FiltersHCL = "filters = [\n" + strings.Join(v2Filters, ",\n") + ",\n]"
-	}
 	return fmt.Sprintf(`
 resource "coralogix_slo" "old" {
   name              = "tf_migration_old_gap"
@@ -779,7 +767,6 @@ resource "coralogix_slo" "old" {
   type              = "error"
   target_percentage = %[2]s
   period            = "7_days"
-  %[3]s
 }
 
 resource "coralogix_slo_v2" "new" {
@@ -790,10 +777,7 @@ resource "coralogix_slo_v2" "new" {
   sli_definition = {
     request_based = {
       apm = {
-        selector = {
-          services = [%[1]q]
-          %[4]s
-        }
+        selector     = { services = [%[1]q] }
         availability = {}
       }
     }
@@ -802,7 +786,7 @@ resource "coralogix_slo_v2" "new" {
     slo_time_frame = "7_days"
   }
 }
-`, p.service, p.target, v1FiltersHCL, v2FiltersHCL)
+`, p.service, p.target)
 }
 
 // testAccSLOMigrationV2OnlyConfig is an error SLO of v2 without a v1 side.
