@@ -302,10 +302,11 @@ func conflictComponents(attrs []*tfAttr, peers map[*tfAttr][]*tfAttr) [][]*tfAtt
 }
 
 // requiredValue is the attribute that a requires knob forces into the config, with the value it
-// must have ("" Equals: any value).
+// must have (Equals when HasEquals is true) or the values it may have (Any). Neither: any value.
 type requiredValue struct {
 	Equals    any
 	HasEquals bool
+	Any       []any
 }
 
 // forcedByRequires returns the attributes of the object that a config sets because an included
@@ -338,8 +339,78 @@ func forceSibling(attrs []*tfAttr, a *tfAttr, r model.IaCRequires, emitted map[*
 	if forced == nil {
 		forced = map[*tfAttr]requiredValue{}
 	}
-	forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals}
+	forced[b] = requiredValue{Equals: r.Equals, HasEquals: r.HasEquals, Any: r.EqualsAny}
 	return forced
+}
+
+// allowedValues returns the values of the sibling that a requires knob allows: equals, or equals_any.
+// nil: the knob allows any value.
+func allowedValues(r model.IaCRequires) []any {
+	if r.HasEquals {
+		return []any{r.Equals}
+	}
+	return r.EqualsAny
+}
+
+// allowsLiteral says that the HCL value of the attribute is one of the values. ok is false when a value
+// has no plain literal (an object, a list): the caller cannot tell, and pins the first value.
+func allowsLiteral(a *tfAttr, hcl string, values []any) (allowed, ok bool) {
+	for _, v := range values {
+		lit, _, isLiteral := forcedLiteral(a, requiredValue{Equals: v, HasEquals: true})
+		if !isLiteral {
+			return false, false
+		}
+		if lit == hcl {
+			allowed = true
+		}
+	}
+	return allowed, true
+}
+
+// naturalValue makes the value that the config gives the attribute when no knob forces one, in a trial:
+// the coverage and the files of the real build see nothing of it.
+func (s *accSynth) naturalValue(a *tfAttr, key string, mode accMode) (string, bool) {
+	cov, extra := s.cov, s.extra
+	s.cov = maps.Clone(cov)
+	defer func() { s.cov, s.extra = cov, extra }()
+	return s.trialValue(a, key, mode, requiredValue{}, false)
+}
+
+// gatedLosers adds to losers, in a step of the sweep, each attribute whose requires knob allows only
+// some values of an enum sibling that the step sets with another value that no config has set yet. The
+// step then sets that value, which no config could set while the attribute forced the sibling to an
+// allowed one. Once every value of the sibling is set, the attribute stays and forces an allowed value,
+// so the step can still set the values below the attribute. The full and the updated configs keep the
+// attribute, with an allowed value of the sibling (valueOrRequired), so the attribute is in a config.
+func (s *accSynth) gatedLosers(attrs []*tfAttr, key string, mode accMode, top bool, losers map[*tfAttr]bool, picks map[string]*tfAttr) {
+	if !s.sweeping {
+		return
+	}
+	emitted := s.emittedAttrs(attrs, key, mode, top, losers, picks)
+	for _, a := range attrs {
+		if !emitted[a] || a.Required || a.IaC == nil {
+			continue
+		}
+		for _, r := range a.IaC.Requires {
+			b, values := sibling(attrs, r.Field), allowedValues(r)
+			if b == nil || b == a || len(values) == 0 || !emitted[b] || len(choices(b)) == 0 {
+				continue // the step sets the sibling only for the attribute, or the sweep sets no value of it
+			}
+			bKey := joinPath(key, b.Name)
+			if _, _, fixed := s.fileValue(bKey); fixed {
+				continue
+			}
+			hcl, made := s.naturalValue(b, bKey, mode)
+			tf, err := strconv.Unquote(hcl)
+			if !made || err != nil || s.cov[s.enumKey(b, bKey, tf)] {
+				continue // the value is set already: dropping the attribute would gain nothing
+			}
+			if allowed, ok := allowsLiteral(b, hcl, values); ok && !allowed {
+				losers[a] = true
+				break
+			}
+		}
+	}
 }
 
 // emittedAttrs returns the attributes that the config of the object sets by its own rules, before the

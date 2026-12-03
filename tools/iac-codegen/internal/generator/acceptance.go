@@ -938,6 +938,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	if losers == nil {
 		losers = map[*tfAttr]bool{}
 	}
+	s.gatedLosers(attrs, key, mode, top, losers, picks) // a step of the sweep that sets a value that a requires knob does not allow
 	forced := s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	if added := forcedConflicts(attrs, forced, losers); len(added) > 0 {
 		for _, a := range added {
@@ -981,10 +982,19 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 }
 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
-// equals value, takes that value, unless the acceptance file states one.
+// equals value, takes that value, unless the acceptance file states one. With equals_any values, it keeps
+// the value that the config gives it when the list allows it, and takes the first value otherwise.
 func (s *accSynth) valueOrRequired(a *tfAttr, tfPath, key string, mode accMode, need requiredValue, forced bool) (string, []accCheck, error) {
-	if _, _, fixed := s.fileValue(key); forced && need.HasEquals && !fixed {
-		return s.pinValue(a, tfPath, key, mode, need.Equals)
+	if _, _, fixed := s.fileValue(key); forced && !fixed {
+		switch {
+		case need.HasEquals:
+			return s.pinValue(a, tfPath, key, mode, need.Equals)
+		case len(need.Any) != 0:
+			hcl, made := s.naturalValue(a, key, mode)
+			if allowed, _ := allowsLiteral(a, hcl, need.Any); !made || !allowed {
+				return s.pinValue(a, tfPath, key, mode, need.Any[0])
+			}
+		}
 	}
 	return s.value(a, tfPath, key, mode)
 }
