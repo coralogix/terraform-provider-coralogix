@@ -459,9 +459,9 @@ resource "coralogix_events2metric" "test_2" {
     severities = ["Verbose"]
     subsystems = ["@{run}-subsystems"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}-2_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
   metric_labels = { key = "@{run}-metric_labels" }
-  name = "@{run}-e2m"
+  name = "@{run}-2-e2m"
   permutations = {
     limit = 1
   }
@@ -475,9 +475,9 @@ resource "coralogix_events2metric" "test_3" {
     severities = ["Info"]
     subsystems = ["@{run}-subsystems"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}-3_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
   metric_labels = { key = "@{run}-metric_labels" }
-  name = "@{run}-e2m"
+  name = "@{run}-3-e2m"
   permutations = {
     limit = 1
   }
@@ -491,9 +491,9 @@ resource "coralogix_events2metric" "test_4" {
     severities = ["Warning"]
     subsystems = ["@{run}-subsystems"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}-4_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
   metric_labels = { key = "@{run}-metric_labels" }
-  name = "@{run}-e2m"
+  name = "@{run}-4-e2m"
   permutations = {
     limit = 1
   }
@@ -507,9 +507,9 @@ resource "coralogix_events2metric" "test_5" {
     severities = ["Error"]
     subsystems = ["@{run}-subsystems"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}-5_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
   metric_labels = { key = "@{run}-metric_labels" }
-  name = "@{run}-e2m"
+  name = "@{run}-5-e2m"
   permutations = {
     limit = 1
   }
@@ -532,7 +532,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "metric_labels.key", render(run, "@{run}-metric_labels")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-e2m")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "permutations.limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.applications.#", "1"),
@@ -540,7 +540,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "metric_labels.key", render(run, "@{run}-metric_labels")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-e2m")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "permutations.limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.applications.#", "1"),
@@ -548,7 +548,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "metric_labels.key", render(run, "@{run}-metric_labels")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-e2m")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "permutations.limit", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.applications.#", "1"),
@@ -556,7 +556,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "metric_labels.key", render(run, "@{run}-metric_labels")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-e2m")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "permutations.limit", "1"),
 	)
 }

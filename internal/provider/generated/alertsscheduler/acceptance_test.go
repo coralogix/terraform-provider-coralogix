@@ -597,7 +597,7 @@ resource "coralogix_alerts_scheduler" "test_2" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-2-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -635,7 +635,7 @@ resource "coralogix_alerts_scheduler" "test_3" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-3-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -678,7 +678,7 @@ resource "coralogix_alerts_scheduler" "test_4" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-4-scheduler"
   schedule = {
     one_time = {
       time_frame = {
@@ -709,7 +709,7 @@ resource "coralogix_alerts_scheduler" "test_5" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-5-scheduler"
   schedule = {
     recurring = {
       always_active = true
@@ -736,7 +736,7 @@ resource "coralogix_alerts_scheduler" "test_6" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-6-scheduler"
   schedule = {
     one_time = {
       time_frame = {
@@ -770,7 +770,7 @@ resource "coralogix_alerts_scheduler" "test_7" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-7-scheduler"
   schedule = {
     one_time = {
       time_frame = {
@@ -804,7 +804,7 @@ resource "coralogix_alerts_scheduler" "test_8" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-8-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -847,7 +847,7 @@ resource "coralogix_alerts_scheduler" "test_9" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-9-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -890,7 +890,7 @@ resource "coralogix_alerts_scheduler" "test_10" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-10-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -937,7 +937,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.end_time", "2030-01-02T00:00:00.000"),
@@ -949,7 +949,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.frequency.monthly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
@@ -963,7 +963,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.end_time", "2030-01-02T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.time_zone", "UTC+0"),
@@ -973,7 +973,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.recurring.always_active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
@@ -981,7 +981,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.duration.frequency", "minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
@@ -992,7 +992,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
@@ -1003,7 +1003,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.frequency.weekly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
@@ -1017,7 +1017,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.frequency.weekly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
@@ -1031,7 +1031,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.frequency.weekly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
@@ -1104,7 +1104,7 @@ resource "coralogix_alerts_scheduler" "test_2" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-2-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -1147,7 +1147,7 @@ resource "coralogix_alerts_scheduler" "test_3" {
       value = "value"
     },
   ]
-  name = "@{run}-scheduler"
+  name = "@{run}-3-scheduler"
   schedule = {
     recurring = {
       dynamic = {
@@ -1194,7 +1194,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.frequency.weekly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
@@ -1208,7 +1208,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.what_expression", "source logs | filter true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "meta_labels.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.frequency.weekly.days.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.repeat_every", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),

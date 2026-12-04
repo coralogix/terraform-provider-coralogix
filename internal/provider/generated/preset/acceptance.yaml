@@ -4,6 +4,8 @@
 resource: Preset
 
 values:
+  # parent_id is an alerts system preset, and the API wants the entity type of the parent.
+  entity_type: '"alerts"'
   config_overrides[].message_config.fields[].template: '"{}"'
 
 # payload_type names an output schema. The parent id generic_https_empty is not one, and the

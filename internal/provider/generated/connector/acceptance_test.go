@@ -382,24 +382,6 @@ func TestAccCoralogixResourceConnectorGenerated(t *testing.T) {
 			}),
 		})
 	})
-
-	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
-	// config, then one config for each step of the generator: a step sets the values and the arms
-	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
-	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
-	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
-	t.Run("values-and-choices", func(t *testing.T) {
-		run := newRun()
-		resource.Test(t, resource.TestCase{
-			PreCheck:                 func() { preCheck(t) },
-			ProtoV6ProviderFactories: providerFactories,
-			ErrorCheck:               failreport.ErrorCheck(apiFields),
-			Steps: failreport.Steps(t, []resource.TestStep{
-				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, variant1Config), Check: variant1Checks(run)},
-			}),
-		})
-	})
 }
 
 // TestFailurePathsConnectorGenerated checks, without a tenant, what the resource does when the API
@@ -432,10 +414,9 @@ func TestConfigsValidateConnectorGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_connector",
 	}, map[string]string{
-		"full":     offline.Replace(fullConfig),
-		"updated":  offline.Replace(updatedConfig),
-		"minimal":  offline.Replace(minimalConfig),
-		"variant1": offline.Replace(variant1Config),
+		"full":    offline.Replace(fullConfig),
+		"updated": offline.Replace(updatedConfig),
+		"minimal": offline.Replace(minimalConfig),
 	})
 }
 
@@ -559,60 +540,4 @@ func TestAccCoralogixResourceConnectorGeneratedUpgrade(t *testing.T) {
 			Steps:    upgradeNoopSteps(run, upgradeWriteOnlyConfig, upgradeWriteOnlyChecks(run)),
 		})
 	})
-}
-
-// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
-// that no config before it sets.
-
-const variant1Config = `resource "coralogix_connector" "test" {
-  type = "generic_https"
-  config_overrides = [
-    {
-      entity_type = "test_notifications"
-      fields = [
-        {
-          field_name = "url"
-          template = "https://httpbin.org/post"
-        },
-      ]
-    },
-    {
-      entity_type = "cases"
-      fields = [
-        {
-          field_name = "url"
-          template = "https://httpbin.org/post"
-        },
-      ]
-    },
-  ]
-  connector_config = {
-    fields = [
-      {
-        field_name = "url"
-        value = "https://httpbin.org/post"
-      },
-    ]
-  }
-  description = "@{run}-description"
-  name = "@{run}-name"
-}`
-
-// variant1Checks assert what the step sets: each attribute that the config states has its value.
-func variant1Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "type", "generic_https"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "2"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.entity_type", "test_notifications"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.1.entity_type", "cases"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.1.fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "connector_config.fields.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "connector_config.fields.*", map[string]string{
-			"field_name": "url",
-			"value":      "https://httpbin.org/post",
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-	)
 }

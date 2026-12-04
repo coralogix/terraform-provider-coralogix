@@ -440,7 +440,7 @@ resource "coralogix_webhook" "test_2" {
   custom = {
     headers = { X-Example = "test" }
     method = "put"
-    payload = jsonencode({ message = "@{run}" })
+    payload = jsonencode({ message = "@{run}-2" })
     url = "https://example.com/webhook"
   }
   name = "@{run}-name"

@@ -285,7 +285,7 @@ const maxStepCopies = 10
 // sweepCopies makes the config of one step: a copy of the resource, and another while the next one
 // sets a value or an arm that no config has set. A singleton has one copy, because the API holds
 // one resource of it. The copies differ in their top-level strings: the name ends with the number
-// of the copy.
+// of the copy, and so does @{run} in a values line.
 func (s *accSynth) sweepCopies(res *tfResource) (string, []accCheck, error) {
 	limit := maxStepCopies
 	if s.file.StepCopies > 0 {
@@ -301,10 +301,10 @@ func (s *accSynth) sweepCopies(res *tfResource) (string, []accCheck, error) {
 	defer func() { s.prevFixed = fixedNow }()
 	for n := 0; n < limit; n++ {
 		before := len(s.cov)
-		s.extra, s.element = 0, n
+		s.extra, s.element, s.copy = 0, n, n
 		s.usedFixedArm = false
 		body, copyChecks, err := s.attrs(res.Attributes, "", "", accFull, true)
-		s.element = 0
+		s.element, s.copy = 0, 0
 		if err != nil {
 			return "", nil, fmt.Errorf("acceptance test: %w", err)
 		}

@@ -719,7 +719,7 @@ resource "coralogix_slo_v2" "test_2" {
   }
   description = "@{run}-description-2"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-2-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -755,7 +755,7 @@ resource "coralogix_slo_v2" "test_3" {
   }
   description = "@{run}-description-3"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-3-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -791,7 +791,7 @@ resource "coralogix_slo_v2" "test_4" {
   }
   description = "@{run}-description-4"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-4-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -827,7 +827,7 @@ resource "coralogix_slo_v2" "test_5" {
   }
   description = "@{run}-description-5"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-5-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -863,7 +863,7 @@ resource "coralogix_slo_v2" "test_6" {
   }
   description = "@{run}-description-6"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-6-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -915,7 +915,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.latency_config.threshold", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.latency_config.time_window", "5_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "product_type", "apm"),
@@ -927,7 +927,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "product_type", "apm"),
@@ -939,7 +939,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "product_type", "apm"),
@@ -951,7 +951,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "product_type", "apm"),
@@ -963,7 +963,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "product_type", "apm"),

@@ -535,7 +535,7 @@ const variant1Config = `resource "coralogix_preset" "test" {
     },
   ]
   description = "@{run}-description"
-  entity_type = "test_notifications"
+  entity_type = "alerts"
   name = "@{run}-name"
   parent_id = "preset_system_generic_https_alerts_empty"
 }
@@ -561,7 +561,7 @@ resource "coralogix_preset" "test_2" {
     },
   ]
   description = "@{run}-description-2"
-  entity_type = "cases"
+  entity_type = "alerts"
   name = "@{run}-name-2"
   parent_id = "preset_system_generic_https_alerts_empty"
 }`
@@ -575,7 +575,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.message_config.fields.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "test_notifications"),
+		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "connector_type", "generic_https"),
@@ -584,7 +584,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.0.message_config.fields.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "entity_type", "cases"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "parent_id", "preset_system_generic_https_alerts_empty"),
 	)
