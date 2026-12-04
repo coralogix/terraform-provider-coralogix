@@ -325,3 +325,34 @@ func TestSameValueLooksInsideCollections(t *testing.T) {
 		t.Error("a changed value inside a list still matches")
 	}
 }
+
+// A planned set element with an unknown value fits several stored elements. It must not take the
+// stored element that a later planned element needs: the elements match as a set, in any order.
+func TestSameValueMatchesSetElementsWithWildcards(t *testing.T) {
+	elemType := types.ObjectType{AttrTypes: map[string]attr.Type{"name": types.StringType, "note": types.StringType}}
+	obj := func(name string, note types.String) attr.Value {
+		return types.ObjectValueMust(elemType.AttrTypes, map[string]attr.Value{"name": types.StringValue(name), "note": note})
+	}
+	set := func(elements ...attr.Value) attr.Value { return types.SetValueMust(elemType, elements) }
+	unknown, high, low := types.StringUnknown(), types.StringValue("high"), types.StringValue("low")
+	// The unknown element comes first and fits both stored elements; the second needs "high".
+	planned := set(obj("a", unknown), obj("a", high))
+	if !sameValue(planned, set(obj("a", high), obj("a", low)), true) {
+		t.Error("an unknown element took the stored element that a later configured element needs")
+	}
+	if !sameValue(planned, set(obj("a", low), obj("a", high)), true) {
+		t.Error("the stored order changes the result")
+	}
+	// Three elements: each stored element is taken once, so a chain of reassignments is needed.
+	chain := set(obj("a", unknown), obj("a", high), obj("b", unknown))
+	if !sameValue(chain, set(obj("a", high), obj("a", low), obj("b", low)), true) {
+		t.Error("a chain of wildcard elements does not match")
+	}
+	// No element of the plan fits the second stored element: they do not match.
+	if sameValue(set(obj("a", unknown), obj("a", high)), set(obj("a", high), obj("b", low)), true) {
+		t.Error("a stored element of another name matches")
+	}
+	if sameValue(planned, set(obj("a", high), obj("a", low)), false) {
+		t.Error("an unknown element matches without the wildcard")
+	}
+}

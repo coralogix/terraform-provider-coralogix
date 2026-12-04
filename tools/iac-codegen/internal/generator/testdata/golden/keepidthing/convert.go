@@ -997,21 +997,33 @@ func sameValue(planned, stored attr.Value, wildcard bool) bool {
 }
 
 // sameElements reports whether each planned element has a stored element of its own with the same
-// values, in any order.
+// values, in any order. With wildcard, an element with an unknown value fits several stored
+// elements, so it looks for an augmenting path: a later element may take a stored element that an
+// earlier one holds when that one fits another.
 func sameElements(planned, stored []attr.Value, wildcard bool) bool {
 	if len(planned) != len(stored) {
 		return false
 	}
-	taken := make([]bool, len(stored))
-	for _, want := range planned {
-		found := false
+	holder := make([]int, len(stored))
+	for j := range holder {
+		holder[j] = -1
+	}
+	var place func(i int, visited []bool) bool
+	place = func(i int, visited []bool) bool {
 		for j, have := range stored {
-			if !taken[j] && sameValue(want, have, wildcard) {
-				taken[j], found = true, true
-				break
+			if visited[j] || !sameValue(planned[i], have, wildcard) {
+				continue
+			}
+			visited[j] = true
+			if holder[j] < 0 || place(holder[j], visited) {
+				holder[j] = i
+				return true
 			}
 		}
-		if !found {
+		return false
+	}
+	for i := range planned {
+		if !place(i, make([]bool, len(stored))) {
 			return false
 		}
 	}
