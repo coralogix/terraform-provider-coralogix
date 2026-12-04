@@ -122,7 +122,7 @@ const fullConfig = `resource "coralogix_events2metric" "test" {
   logs_query = {
     applications = ["@{run}-applications"]
     lucene = "remote_addr_enriched:/.*/"
-    severities = ["Debug", "Error"]
+    severities = ["Critical"]
     subsystems = ["@{run}-subsystems"]
   }
   metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
@@ -138,7 +138,7 @@ const updatedConfig = `resource "coralogix_events2metric" "test" {
   logs_query = {
     applications = ["@{run}-applications-updated"]
     lucene = "remote_addr_enriched:/.*/"
-    severities = ["Debug", "Error"]
+    severities = ["Critical"]
     subsystems = ["@{run}-subsystems-updated"]
   }
   metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
@@ -178,6 +178,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.applications.#", resourceAddress, "logs_query.applications.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.lucene", resourceAddress, "logs_query.lucene"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.severities.#", resourceAddress, "logs_query.severities.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.subsystems.#", resourceAddress, "logs_query.subsystems.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "metric_labels.key", resourceAddress, "metric_labels.key"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
@@ -190,6 +191,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "metric_labels.key", render(run, "@{run}-metric_labels")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-e2m")),
@@ -202,6 +204,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "metric_labels.key", render(run, "@{run}-metric_labels-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-e2m")),
@@ -282,6 +285,24 @@ func TestAccCoralogixResourceEvents2metricGenerated(t *testing.T) {
 			}),
 		})
 	})
+
+	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
+	// config, then one config for each step of the generator: a step sets the values and the arms
+	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
+	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
+	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
+	t.Run("values-and-choices", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsEvents2metricGenerated checks, without a tenant, what the resource does when the API
@@ -314,9 +335,10 @@ func TestConfigsValidateEvents2metricGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_events2metric",
 	}, map[string]string{
-		"full":    offline.Replace(fullConfig),
-		"updated": offline.Replace(updatedConfig),
-		"minimal": offline.Replace(minimalConfig),
+		"full":     offline.Replace(fullConfig),
+		"updated":  offline.Replace(updatedConfig),
+		"minimal":  offline.Replace(minimalConfig),
+		"variant1": offline.Replace(variant1Config),
 	})
 }
 
@@ -408,4 +430,133 @@ func TestAccCoralogixResourceEvents2metricGeneratedUpgrade(t *testing.T) {
 			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), fullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
+}
+
+// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
+// that no config before it sets.
+
+const variant1Config = `resource "coralogix_events2metric" "test" {
+  description = "@{run}-description"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Debug"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}
+
+resource "coralogix_events2metric" "test_2" {
+  description = "@{run}-description-2"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Verbose"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}
+
+resource "coralogix_events2metric" "test_3" {
+  description = "@{run}-description-3"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Info"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}
+
+resource "coralogix_events2metric" "test_4" {
+  description = "@{run}-description-4"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Warning"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}
+
+resource "coralogix_events2metric" "test_5" {
+  description = "@{run}-description-5"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Error"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress, "permutations.limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "permutations.limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "permutations.limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "permutations.limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "permutations.limit", "1"),
+	)
 }

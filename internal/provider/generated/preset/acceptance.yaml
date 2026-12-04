@@ -4,7 +4,6 @@
 resource: Preset
 
 values:
-  entity_type: '"alerts"'
   config_overrides[].message_config.fields[].template: '"{}"'
 
 # payload_type names an output schema. The parent id generic_https_empty is not one, and the

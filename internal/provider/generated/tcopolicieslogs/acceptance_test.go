@@ -110,7 +110,7 @@ const fullConfig = `resource "coralogix_tco_policies_logs" "test" {
       }
       description = "@{run}-description"
       enabled = true
-      severities = ["info", "error"]
+      severities = ["critical"]
       name = "@{run}-name"
       priority = "low"
       quota_based_priority_override = {
@@ -138,7 +138,7 @@ const updatedConfig = `resource "coralogix_tco_policies_logs" "test" {
       }
       description = "@{run}-description-updated"
       enabled = false
-      severities = ["warning"]
+      severities = ["critical"]
       name = "@{run}-name-updated"
       priority = "low"
       quota_based_priority_override = {
@@ -160,7 +160,7 @@ const updatedConfig = `resource "coralogix_tco_policies_logs" "test" {
 const minimalConfig = `resource "coralogix_tco_policies_logs" "test" {
   policies = [
     {
-      severities = ["info", "error"]
+      severities = ["critical"]
       name = "@{run}-name"
       priority = "low"
     },
@@ -171,7 +171,7 @@ const minimalConfig = `resource "coralogix_tco_policies_logs" "test" {
 const upgradeMinimalConfig = `resource "coralogix_tco_policies_logs" "test" {
   policies = [
     {
-      severities = ["info", "error"]
+      severities = ["critical"]
       name = "@{run}-name"
       priority = "low"
     },
@@ -197,6 +197,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.applications.rule_type", resourceAddress, "policies.0.applications.rule_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.description", resourceAddress, "policies.0.description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.enabled", resourceAddress, "policies.0.enabled"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.severities.#", resourceAddress, "policies.0.severities.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.name", resourceAddress, "policies.0.name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.priority", resourceAddress, "policies.0.priority"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#"),
@@ -212,6 +213,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.applications.rule_type", "includes"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
@@ -227,6 +229,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.applications.rule_type", "includes"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.enabled", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
@@ -239,6 +242,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "policies.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 	)
@@ -247,6 +251,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "policies.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 	)
@@ -471,7 +476,7 @@ const variant1Config = `resource "coralogix_tco_policies_logs" "test" {
       }
       description = "@{run}-description"
       enabled = true
-      severities = ["info", "error"]
+      severities = ["debug"]
       name = "@{run}-name"
       priority = "low"
       quota_based_priority_override = {
@@ -494,8 +499,77 @@ const variant1Config = `resource "coralogix_tco_policies_logs" "test" {
       }
       description = "@{run}-description-2"
       enabled = true
-      severities = ["info", "error"]
+      severities = ["verbose"]
       name = "@{run}-name-2"
+      priority = "low"
+      quota_based_priority_override = {
+        usage_tiers = [
+          {
+            daily_quota_percentage = 50
+            priority = "high"
+          },
+        ]
+      }
+      subsystems = {
+        names = ["@{run}-sub"]
+        rule_type = "includes"
+      }
+    },
+    {
+      applications = {
+        names = ["@{run}-app"]
+        rule_type = "includes"
+      }
+      description = "@{run}-description-3"
+      enabled = true
+      severities = ["info"]
+      name = "@{run}-name-3"
+      priority = "low"
+      quota_based_priority_override = {
+        usage_tiers = [
+          {
+            daily_quota_percentage = 50
+            priority = "high"
+          },
+        ]
+      }
+      subsystems = {
+        names = ["@{run}-sub"]
+        rule_type = "includes"
+      }
+    },
+    {
+      applications = {
+        names = ["@{run}-app"]
+        rule_type = "includes"
+      }
+      description = "@{run}-description-4"
+      enabled = true
+      severities = ["warning"]
+      name = "@{run}-name-4"
+      priority = "low"
+      quota_based_priority_override = {
+        usage_tiers = [
+          {
+            daily_quota_percentage = 50
+            priority = "high"
+          },
+        ]
+      }
+      subsystems = {
+        names = ["@{run}-sub"]
+        rule_type = "includes"
+      }
+    },
+    {
+      applications = {
+        names = ["@{run}-app"]
+        rule_type = "includes"
+      }
+      description = "@{run}-description-5"
+      enabled = true
+      severities = ["error"]
+      name = "@{run}-name-5"
       priority = "low"
       quota_based_priority_override = {
         usage_tiers = [
@@ -516,10 +590,11 @@ const variant1Config = `resource "coralogix_tco_policies_logs" "test" {
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
 func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "policies.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.#", "5"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.applications.rule_type", "is"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
@@ -529,11 +604,42 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.applications.rule_type", "starts_with"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.1.severities.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.0.priority", "high"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.subsystems.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.applications.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.name", render(run, "@{run}-name-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.priority", "low"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.quota_based_priority_override.usage_tiers.0.priority", "high"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.2.subsystems.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.applications.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.name", render(run, "@{run}-name-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.priority", "low"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.quota_based_priority_override.usage_tiers.0.priority", "high"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.3.subsystems.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.applications.rule_type", "includes"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.name", render(run, "@{run}-name-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.priority", "low"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.quota_based_priority_override.usage_tiers.0.priority", "high"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.4.subsystems.rule_type", "includes"),
 	)
 }

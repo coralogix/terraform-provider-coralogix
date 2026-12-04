@@ -142,7 +142,7 @@ const fullConfig = `resource "coralogix_alerts_scheduler" "test" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -176,7 +176,7 @@ const updatedConfig = `resource "coralogix_alerts_scheduler" "test" {
         time_zone = "Asia/Jerusalem"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -196,7 +196,7 @@ const minimalConfig = `resource "coralogix_alerts_scheduler" "test" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -217,7 +217,7 @@ const upgradeMinimalConfig = `resource "coralogix_alerts_scheduler" "test" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -270,7 +270,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.frequency", "days"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "active"),
 	)
 }
 
@@ -294,7 +294,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.frequency", "days"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "Asia/Jerusalem"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "active"),
 	)
 }
 
@@ -306,7 +306,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.frequency", "days"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", ""),
 		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
 	)
@@ -320,7 +320,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.duration.frequency", "days"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "active"),
 	)
 }
 
@@ -571,7 +571,7 @@ const variant1Config = `resource "coralogix_alerts_scheduler" "test" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
@@ -609,11 +609,11 @@ resource "coralogix_alerts_scheduler" "test_2" {
         time_frame = {
           end_time = "2030-01-02T00:00:00.000"
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -652,11 +652,11 @@ resource "coralogix_alerts_scheduler" "test_3" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -687,7 +687,7 @@ resource "coralogix_alerts_scheduler" "test_4" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -714,7 +714,7 @@ resource "coralogix_alerts_scheduler" "test_5" {
     recurring = {
       always_active = true
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -748,7 +748,7 @@ resource "coralogix_alerts_scheduler" "test_6" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -782,7 +782,7 @@ resource "coralogix_alerts_scheduler" "test_7" {
         time_zone = "UTC+0"
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -821,11 +821,11 @@ resource "coralogix_alerts_scheduler" "test_8" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -864,11 +864,11 @@ resource "coralogix_alerts_scheduler" "test_9" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -907,11 +907,11 @@ resource "coralogix_alerts_scheduler" "test_10" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -930,7 +930,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
@@ -942,8 +942,8 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.end_time", "2030-01-02T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.meta_labels.#", "1"),
@@ -956,8 +956,8 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "filter.meta_labels.#", "1"),
@@ -967,7 +967,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.end_time", "2030-01-02T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "filter.meta_labels.#", "1"),
@@ -975,7 +975,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "meta_labels.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-scheduler")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.recurring.always_active", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "filter.meta_labels.#", "1"),
@@ -986,7 +986,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.duration.frequency", "minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "filter.meta_labels.#", "1"),
@@ -997,7 +997,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.one_time.time_frame.time_zone", "UTC+0"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "filter.meta_labels.#", "1"),
@@ -1010,8 +1010,8 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "filter.meta_labels.#", "1"),
@@ -1024,8 +1024,8 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "filter.meta_labels.#", "1"),
@@ -1038,8 +1038,8 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.operation", "active"),
 	)
 }
 
@@ -1078,11 +1078,11 @@ const variant2Config = `resource "coralogix_alerts_scheduler" "test" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -1121,11 +1121,11 @@ resource "coralogix_alerts_scheduler" "test_2" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }
 
@@ -1164,11 +1164,11 @@ resource "coralogix_alerts_scheduler" "test_3" {
             frequency = "hours"
           }
           start_time = "2030-01-01T00:00:00.000"
-          time_zone = "UTC"
+          time_zone = "UTC+0"
         }
       }
     }
-    operation = "mute"
+    operation = "active"
   }
 }`
 
@@ -1187,8 +1187,8 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filter.meta_labels.#", "1"),
@@ -1201,8 +1201,8 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.operation", "active"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filter.meta_labels.#", "1"),
@@ -1215,7 +1215,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.operation", "mute"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.time_zone", "UTC+0"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.operation", "active"),
 	)
 }

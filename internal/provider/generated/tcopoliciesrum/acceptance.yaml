@@ -6,13 +6,10 @@ resource: GetCompanyPoliciesResponse
 
 values:
   policies[].priority: '"low"'
-  policies[].severities: '["info", "error"]'
   policies[].applications.names: '["@{run}-app"]'
   policies[].subsystems.names: '["@{run}-sub"]'
   policies[].quota_based_priority_override.usage_tiers[].priority: '"medium"'
 
-updatedValues:
-  policies[].severities: '["warning"]'
 
 skip: ["policies[].dpxl_expression", "policies[].archive_retention_id"]
 

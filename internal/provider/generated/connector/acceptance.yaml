@@ -3,8 +3,6 @@
 # Type-specific Slack, PagerDuty, and email fixtures stay in the handwritten tests.
 resource: Connector
 
-values:
-  config_overrides[].entity_type: '"alerts"'
 
 # A connector without config is not a useful create; keep the generated config on the minimal step.
 minimal:
