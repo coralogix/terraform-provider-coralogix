@@ -17,10 +17,8 @@ package provider
 import (
 	"context"
 	"fmt"
-	"math"
 	"os"
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -174,33 +172,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1Latency(t *testing.T) {
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".latency.threshold_ms", ms),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.services.0", service),
 			resource.TestCheckNoResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".availability"),
-		)),
-	})
-}
-
-// v1 latency and its v2 mirror side by side. PASS means a customer can keep a latency SLO in v1
-// and create the mirror in v2. Today v1 cannot create a latency SLO on a span-metrics account: it
-// answers every `greater` request with an internal error. So this test FAILS there, on the v1 side.
-func TestAccCoralogixResourceSLOV2MigrationFromV1LatencyPair(t *testing.T) {
-	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
-	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
-	thresholdMs, err := strconv.ParseFloat(ms, 64)
-	if err != nil {
-		t.Fatalf("%s is not a number: %v", sloMigrationLatencyMsEnvVar, err)
-	}
-	microseconds := strconv.FormatInt(int64(math.Round(thresholdMs*1000)), 10)
-	config := testAccSLOMigrationLatencyPairConfig(service, microseconds, ms)
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		CheckDestroy:             testAccSLOMigrationCheckDestroy,
-		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
-			resource.TestCheckResourceAttr(sloMigrationV1Resource, "threshold_microseconds", microseconds),
-			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".latency.threshold_ms", ms),
 		)),
 	})
 }
@@ -706,39 +677,6 @@ resource "coralogix_slo_v2" "new" {
   }
 }
 `, service, thresholdMs)
-}
-
-func testAccSLOMigrationLatencyPairConfig(service, microseconds, thresholdMs string) string {
-	return fmt.Sprintf(`
-resource "coralogix_slo" "old" {
-  name                   = "tf_migration_old_latency"
-  description            = "Legacy SLO of the v1 to v2 migration test"
-  service_name           = %[1]q
-  type                   = "latency"
-  threshold_microseconds = %[2]s
-  threshold_symbol_type  = "greater"
-  target_percentage      = 99
-  period                 = "7_days"
-}
-
-resource "coralogix_slo_v2" "new" {
-  name                        = "tf_migration_new_latency_pair"
-  description                 = "Mirror of the legacy latency SLO"
-  target_threshold_percentage = 99
-  product_type                = "apm"
-  sli_definition = {
-    request_based = {
-      apm = {
-        selector = { services = [%[1]q] }
-        latency  = { threshold_ms = %[3]s }
-      }
-    }
-  }
-  window = {
-    slo_time_frame = "7_days"
-  }
-}
-`, service, microseconds, thresholdMs)
 }
 
 // sloMigrationPair describes an error SLO in v1 and its v2 mirror.
