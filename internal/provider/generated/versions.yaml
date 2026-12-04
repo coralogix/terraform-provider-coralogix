@@ -9,6 +9,7 @@ apikey: v0.1.0-beta.113
 archivelogs: v0.1.0-beta.113
 archivemetrics: v0.1.0-beta.113
 archiveretentions: v0.1.0-beta.113
+casesettings: v0.1.0-beta.113
 configurationgroup: v0.1.0-beta.113
 connector: v0.1.0-beta.113
 customrole: v0.1.0-beta.113
