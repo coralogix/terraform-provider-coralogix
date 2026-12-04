@@ -5,8 +5,6 @@
 resource: QuotaAllocationEntityTypeRuleSet
 
 values:
-  rules[].entity_type: '"logs"'
-  rules[].allocation: "10"
   rules[].allocation_type: '"percentage"'
 
 upgradeFrom: "3.21.0"

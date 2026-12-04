@@ -5,8 +5,6 @@ resource: Connector
 
 values:
   config_overrides[].entity_type: '"alerts"'
-  config_overrides[].fields[].field_name: '"url"'
-  config_overrides[].fields[].template: '"https://httpbin.org/post"'
 
 # A connector without config is not a useful create; keep the generated config on the minimal step.
 minimal:

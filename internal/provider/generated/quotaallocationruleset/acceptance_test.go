@@ -148,6 +148,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "rules.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "rules.*", map[string]string{
+			"allocation":      "10",
 			"allocation_type": "percentage",
 			"can_overflow":    "true",
 			"enabled":         "true",
@@ -160,6 +161,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "rules.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "rules.*", map[string]string{
+			"allocation":      "10",
 			"allocation_type": "percentage",
 			"can_overflow":    "false",
 			"enabled":         "false",
@@ -172,6 +174,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "rules.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "rules.*", map[string]string{
+			"allocation":   "10",
 			"can_overflow": "true",
 			"enabled":      "true",
 			"entity_type":  "logs",
@@ -183,6 +186,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "rules.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "rules.*", map[string]string{
+			"allocation":   "10",
 			"can_overflow": "true",
 			"enabled":      "true",
 			"entity_type":  "logs",

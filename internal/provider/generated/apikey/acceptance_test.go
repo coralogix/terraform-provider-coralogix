@@ -141,6 +141,8 @@ func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "active", resourceAddress, "active"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "permissions.#", resourceAddress, "permissions.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "presets.#", resourceAddress, "presets.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "owner.team_id", resourceAddress, "owner.team_id"),
 	)
@@ -149,6 +151,8 @@ func dataSourceChecks() resource.TestCheckFunc {
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "presets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "owner.team_id", render(run, "@{env.TEST_TEAM_ID}")),
 	)
@@ -157,6 +161,8 @@ func fullChecks(run string) resource.TestCheckFunc {
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "presets.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "owner.team_id", render(run, "@{env.TEST_TEAM_ID}")),
 	)
@@ -164,6 +170,8 @@ func updatedChecks(run string) resource.TestCheckFunc {
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "presets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "owner.team_id", render(run, "@{env.TEST_TEAM_ID}")),
 		resource.TestCheckResourceAttr(resourceAddress, "active", "true"),
@@ -172,6 +180,8 @@ func minimalChecks(run string) resource.TestCheckFunc {
 
 func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "presets.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "owner.team_id", render(run, "@{env.TEST_TEAM_ID}")),
 	)
