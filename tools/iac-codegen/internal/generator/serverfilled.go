@@ -30,7 +30,7 @@ import (
 // step runs. The same shape inside a list, set, or map item or inside a oneOf would come out as
 // plain Optional and fail the apply, so the returned report refuses it at check time.
 func markServerFilled(r *model.Resource, file *overrides.File) issue.Report {
-	w := &fillWalk{file: file, match: serverFilled, seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
+	w := &fillWalk{file: file, seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
 	for _, f := range r.Fields {
 		w.walk(r.Name, []string{f.Name}, f.Type, "")
 	}
@@ -90,7 +90,7 @@ func (w *fillWalk) walk(resource string, path []string, t *model.Type, inside st
 		}
 		for _, f := range t.Fields {
 			child := append(slices.Clone(path), f.Name)
-			if !slices.Contains(arms, f.Name) && w.match(f) && !hasFieldLine(w.file, t.Schema, f.Name) {
+			if !slices.Contains(arms, f.Name) && serverFilled(f) && !hasFieldLine(w.file, t.Schema, f.Name) {
 				if inside != "" {
 					w.report = append(w.report, serverFilledInsideIssue(resource, child, inside))
 				} else if !w.marked[f] {
@@ -162,9 +162,9 @@ func fillShape(f *model.Field) bool {
 // "was null, but now ...". The change probe relies on this check, because plain Optional is no error
 // of the contract.
 func checkFilledAttributes(r *model.Resource, file *overrides.File, out *tfResource) error {
-	w := &fillWalk{file: file, match: fillShape, seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
+	var names []string
 	for _, f := range r.Fields {
-		w.walk(r.Name, []string{f.Name}, f.Type, "")
+		names = fillPlacements(names, file, f.Type, "", map[*model.Type]bool{})
 	}
 	var count func(attrs []*tfAttr) int
 	count = func(attrs []*tfAttr) int {
@@ -177,12 +177,40 @@ func checkFilledAttributes(r *model.Resource, file *overrides.File, out *tfResou
 		}
 		return n
 	}
-	if want, got := len(w.fields), count(out.Attributes); want != got {
-		names := make([]string, 0, len(w.fields))
-		for _, f := range w.fields {
-			names = append(names, f.Name)
-		}
+	if want, got := len(names), count(out.Attributes); want != got {
 		return fmt.Errorf("the contract has %d nested fields that the server fills in (%s), and the schema keeps the stored value of %d: the others would fail the apply with \"was null, but now ...\"", want, strings.Join(names, ", "), got)
 	}
 	return nil
+}
+
+// fillPlacements appends the name of each place under t where a field has the shape of a field that the
+// server fills in and no line of its own: a place, not a type, because a component that two fields refer
+// to has an attribute in each. inside is "" where the field can be marked. onPath holds the types of the
+// walk so far, so a recursive component ends.
+func fillPlacements(names []string, file *overrides.File, t *model.Type, inside string, onPath map[*model.Type]bool) []string {
+	if t == nil || onPath[t] {
+		return names
+	}
+	onPath[t] = true
+	defer delete(onPath, t)
+	switch t.Kind {
+	case model.Object:
+		var arms []string
+		for _, g := range t.Groups {
+			arms = append(arms, g.Arms...)
+		}
+		for _, f := range t.Fields {
+			if inside == "" && !slices.Contains(arms, f.Name) && fillShape(f) && !hasFieldLine(file, t.Schema, f.Name) {
+				names = append(names, f.Name)
+			}
+			names = fillPlacements(names, file, f.Type, inside, onPath)
+		}
+	case model.OneOf:
+		for _, f := range t.Fields {
+			names = fillPlacements(names, file, f.Type, "a oneOf", onPath)
+		}
+	case model.List, model.Set, model.Map:
+		names = fillPlacements(names, file, t.Elem, "a list, set, or map item", onPath)
+	}
+	return names
 }

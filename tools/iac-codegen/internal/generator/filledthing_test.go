@@ -372,3 +372,30 @@ func TestExistingResourceRefusesAServerFilledFieldInsideAnItem(t *testing.T) {
 		t.Fatalf("an item field is not refused with its reason: %v", err)
 	}
 }
+
+// A component that two fields of an object refer to has an attribute in each place, and each one keeps
+// the stored value: the check compares places with attributes, not types with attributes.
+func TestServerFilledComponentReusedAtTwoObjectPlaces(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(spec)
+	for _, e := range [][2]string{
+		{"        advanced: {$ref: '#/components/schemas/FillThingAdvanced'}\n", "        advanced: {$ref: '#/components/schemas/FillThingAdvanced'}\n        advancedTwin: {$ref: '#/components/schemas/FillThingAdvanced'}\n"},
+		{"        advanced: {$ref: '#/components/schemas/CreateFillThingAdvanced'}\n", "        advanced: {$ref: '#/components/schemas/CreateFillThingAdvanced'}\n        advancedTwin: {$ref: '#/components/schemas/CreateFillThingAdvanced'}\n"},
+		{"        advanced: {$ref: '#/components/schemas/UpdateFillThingAdvanced'}\n", "        advanced: {$ref: '#/components/schemas/UpdateFillThingAdvanced'}\n        advancedTwin: {$ref: '#/components/schemas/UpdateFillThingAdvanced'}\n"},
+	} {
+		if !strings.Contains(text, e[0]) {
+			t.Fatalf("the fixture has no text %q", e[0])
+		}
+		text = strings.Replace(text, e[0], e[1], 1)
+	}
+	out, _, err := generateFillThingSpec(t, []byte(text))
+	if err != nil {
+		t.Fatalf("a component used at two places is refused: %v", err)
+	}
+	if n := strings.Count(readGenerated(t, out, "schema.go"), "UseNonNullStateForUnknown()"); n != 5 {
+		t.Errorf("schema.go has %d modifiers, want 5: the window of each of the two advanced objects and the three fields of the settings", n)
+	}
+}

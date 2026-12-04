@@ -36,30 +36,33 @@ type UpdateFillThingAdvanced struct {
 }
 
 type FillThingSettings struct {
-	Retention FillThingRetention
-	Tags      []string
-	Modes     []string
-	Plain     *FillThingPlain
-	Advanced  *FillThingAdvanced
-	Rules     []FillThingRule
+	Retention    FillThingRetention
+	Tags         []string
+	Modes        []string
+	Plain        *FillThingPlain
+	Advanced     *FillThingAdvanced
+	AdvancedTwin *FillThingAdvanced // only the test of a component that two fields refer to has it
+	Rules        []FillThingRule
 }
 
 type CreateFillThingSettings struct {
-	Retention *FillThingRetention
-	Tags      []string
-	Modes     []string
-	Plain     *FillThingPlain
-	Advanced  *CreateFillThingAdvanced
-	Rules     []FillThingRuleInput
+	Retention    *FillThingRetention
+	Tags         []string
+	Modes        []string
+	Plain        *FillThingPlain
+	Advanced     *CreateFillThingAdvanced
+	AdvancedTwin *CreateFillThingAdvanced // only the test of a component that two fields refer to has it
+	Rules        []FillThingRuleInput
 }
 
 type UpdateFillThingSettings struct {
-	Retention *FillThingRetention
-	Tags      []string
-	Modes     []string
-	Plain     *FillThingPlain
-	Advanced  *UpdateFillThingAdvanced
-	Rules     []FillThingRuleInput
+	Retention    *FillThingRetention
+	Tags         []string
+	Modes        []string
+	Plain        *FillThingPlain
+	Advanced     *UpdateFillThingAdvanced
+	AdvancedTwin *UpdateFillThingAdvanced // only the test of a component that two fields refer to has it
+	Rules        []FillThingRuleInput
 }
 
 type FillThing struct {

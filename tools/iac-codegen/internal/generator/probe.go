@@ -71,7 +71,7 @@ const defaultProbeParallel = 1
 // oneOf arm, a server default, a list and a map, and a oneOf inside a new object. ProbeAll tries them after
 // ProbeChanges.
 var ProbeShapeChanges = []string{ProbeObjectField, ProbeOneOfArm, ProbeDefaultField, ProbeCollectionField, ProbeNestedOneOf,
-	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeRequestID, ProbeScalarList, ProbeServerFilled}
+	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeRequestID, ProbeServerFilled, ProbeScalarList}
 
 // ProbeChanges are the changes that Probe tries.
 var ProbeChanges = []string{ProbeStringField, ProbeBoolField, ProbeIntegerField, ProbeEnumValue}

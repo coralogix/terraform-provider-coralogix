@@ -72,8 +72,8 @@ func TestProbeAllTriesTheNewMessageChanges(t *testing.T) {
 			t.Errorf("%s: %s %s", result.Change, result.Component, result.Problem)
 		}
 	}
-	if got := results[len(results)-1].Change; got != ProbeServerFilled {
-		t.Errorf("last change = %s, want %s", got, ProbeServerFilled)
+	if got := results[len(results)-1].Change; got != ProbeScalarList {
+		t.Errorf("last change = %s, want %s", got, ProbeScalarList)
 	}
 }
 
