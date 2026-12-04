@@ -1864,33 +1864,64 @@ func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr 
 	default:
 		return out
 	}
-	taken := make([]bool, len(storedItems))
-	// Items with the same configured values come first. An item that has a value the plan does not know
-	// yet (a server value) takes what is left, so it cannot take the stored item of an exact match.
-	for _, wildcard := range []bool{false, true} {
-		for i, item := range items {
-			obj, ok := item.(types.Object)
-			if out[i] != nil || !ok || obj.IsNull() || obj.IsUnknown() {
-				continue
-			}
-			for j, candidate := range storedItems {
-				if taken[j] {
-					continue
-				}
-				old, ok := candidate.(types.Object)
-				if !ok || old.IsNull() || old.IsUnknown() || !sameItemValues(obj, old, idAttr, wildcard) {
-					continue
-				}
-				id, ok := old.Attributes()[idAttr].(types.String)
-				if !ok || id.IsNull() || id.IsUnknown() || id.ValueString() == "" {
-					continue
-				}
-				taken[j] = true
-				value := id.ValueString()
-				out[i] = &value
+	// fits reports whether the planned item i has the values of the stored item j, and the stored item
+	// has an id to send.
+	fits := func(i, j int, wildcard bool) bool {
+		obj, ok := items[i].(types.Object)
+		if !ok || obj.IsNull() || obj.IsUnknown() {
+			return false
+		}
+		old, ok := storedItems[j].(types.Object)
+		if !ok || old.IsNull() || old.IsUnknown() || !sameItemValues(obj, old, idAttr, wildcard) {
+			return false
+		}
+		id, ok := old.Attributes()[idAttr].(types.String)
+		return ok && !id.IsNull() && !id.IsUnknown() && id.ValueString() != ""
+	}
+	holder := make([]int, len(storedItems))
+	exact := make([]bool, len(storedItems))
+	for j := range holder {
+		holder[j] = -1
+	}
+	// Items with the same configured values come first. They are interchangeable among the stored
+	// items with the same values, so the first free one is as good as any, and no later match takes it.
+	matched := make([]bool, len(items))
+	for i := range items {
+		for j := range storedItems {
+			if holder[j] < 0 && fits(i, j, false) {
+				holder[j], exact[j], matched[i] = i, true, true
 				break
 			}
 		}
+	}
+	// An item that has a value the plan does not know yet (a server value) fits several stored items.
+	// It takes one that is left, or one that another such item holds when that one fits another stored
+	// item: a stored item of an exact match stays where it is.
+	var place func(i int, visited []bool) bool
+	place = func(i int, visited []bool) bool {
+		for j := range storedItems {
+			if visited[j] || exact[j] || !fits(i, j, true) {
+				continue
+			}
+			visited[j] = true
+			if holder[j] < 0 || place(holder[j], visited) {
+				holder[j] = i
+				return true
+			}
+		}
+		return false
+	}
+	for i := range items {
+		if !matched[i] {
+			place(i, make([]bool, len(storedItems)))
+		}
+	}
+	for j, i := range holder {
+		if i < 0 {
+			continue
+		}
+		id := storedItems[j].(types.Object).Attributes()[idAttr].(types.String).ValueString()
+		out[i] = &id
 	}
 	return out
 }
