@@ -145,7 +145,7 @@ Read-Only:
 
 - `from_priority` (String) Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.
 - `period` (String) Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
-- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
 
 
 
@@ -172,7 +172,7 @@ Read-Only:
 Read-Only:
 
 - `enabled` (Boolean) Whether this resolution code is available for selection.
-- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and a read returns it. An update that sends the id of a stored code keeps that id; a code without an id gets a new one.
+- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id. An update keeps the id of an item whose values do not change.
 - `label` (String) Label of the custom resolution code.
 - `order` (Number) Display order within the custom codes list. Non-negative and unique within the list.
 
@@ -299,7 +299,7 @@ Read-Only:
 Read-Only:
 
 - `case_lifecycle` (Attributes) The case lifecycle settings that this override changes. (see [below for nested schema](#nestedatt--label_overrides--items--case_lifecycle))
-- `id` (String) Unique identifier of the label override.
+- `id` (String) Unique identifier of the label override. An update keeps the id of an item whose values do not change.
 - `label` (Attributes) The label that a case must have for this override to apply. (see [below for nested schema](#nestedatt--label_overrides--items--label))
 
 <a id="nestedatt--label_overrides--items--case_lifecycle"></a>
@@ -404,7 +404,7 @@ Read-Only:
 
 - `from_priority` (String) Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.
 - `period` (String) Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
-- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
 
 
 

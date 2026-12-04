@@ -178,6 +178,7 @@ func updateRequest(ctx context.Context, config, plan, state tfData) (*case_setti
 	if diags.HasError() {
 		return nil, "", diags
 	}
+	ctx = withStoredState(ctx, state)
 	body, d := expandUpdate(ctx, &m)
 	diags.Append(d...)
 	if diags.HasError() {

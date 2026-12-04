@@ -618,7 +618,7 @@ func expandCreateCaseSettingsCaseLifecycle(ctx context.Context, p path.Path, m *
 	if v := m.ResolutionCodes; !v.IsNull() && !v.IsUnknown() {
 		var nested ResolutionCodeSettingsModel
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
-		out.ResolutionCodes = expandResolutionCodeSettingsInput(ctx, p.AtName("resolution_codes"), &nested, diags)
+		out.ResolutionCodes = expandCreateCaseSettingsResolutionCodeSettings(ctx, p.AtName("resolution_codes"), &nested, diags)
 	}
 	out.ResolutionSnoozePeriod = valueOf(expandString(m.ResolutionSnoozePeriod))
 	out.SuppressionPeriod = valueOf(expandString(m.SuppressionPeriod))
@@ -938,15 +938,15 @@ func casePriorityUpdatesSettingsAttrTypes() map[string]attr.Type {
 	}
 }
 
-func expandResolutionCodeSettingsInput(ctx context.Context, p path.Path, m *ResolutionCodeSettingsModel, diags *diag.Diagnostics) *case_settings_service.ResolutionCodeSettingsInput {
+func expandCreateCaseSettingsResolutionCodeSettings(ctx context.Context, p path.Path, m *ResolutionCodeSettingsModel, diags *diag.Diagnostics) *case_settings_service.CreateCaseSettingsResolutionCodeSettings {
 	if m == nil {
 		return nil
 	}
-	out := &case_settings_service.ResolutionCodeSettingsInput{}
+	out := &case_settings_service.CreateCaseSettingsResolutionCodeSettings{}
 	if items := expandElements[CustomResolutionCodeModel](ctx, p.AtName("custom_codes"), m.CustomCodes, diags); items != nil {
-		out.CustomCodes = make([]case_settings_service.CustomResolutionCode, 0, len(items))
+		out.CustomCodes = make([]case_settings_service.CreateCaseSettingsCustomResolutionCode, 0, len(items))
 		for i := range items {
-			out.CustomCodes = append(out.CustomCodes, *expandCustomResolutionCode(ctx, p.AtName("custom_codes").AtListIndex(i), &items[i], diags))
+			out.CustomCodes = append(out.CustomCodes, *expandCreateCaseSettingsCustomResolutionCode(ctx, p.AtName("custom_codes").AtListIndex(i), &items[i], diags))
 		}
 	}
 	if items := expandElements[DefaultResolutionCodeModel](ctx, p.AtName("default_codes"), m.DefaultCodes, diags); items != nil {
@@ -959,36 +959,15 @@ func expandResolutionCodeSettingsInput(ctx context.Context, p path.Path, m *Reso
 	return out
 }
 
-func expandCustomResolutionCode(ctx context.Context, p path.Path, m *CustomResolutionCodeModel, diags *diag.Diagnostics) *case_settings_service.CustomResolutionCode {
+func expandCreateCaseSettingsCustomResolutionCode(ctx context.Context, p path.Path, m *CustomResolutionCodeModel, diags *diag.Diagnostics) *case_settings_service.CreateCaseSettingsCustomResolutionCode {
 	if m == nil {
 		return nil
 	}
-	out := &case_settings_service.CustomResolutionCode{}
+	out := &case_settings_service.CreateCaseSettingsCustomResolutionCode{}
 	out.Enabled = expandBool(m.Enabled)
 	out.Label = valueOf(expandString(m.Label))
 	out.Order = expandInt32(m.Order)
 	return out
-}
-
-func flattenCustomResolutionCode(ctx context.Context, p path.Path, v *case_settings_service.CustomResolutionCode, diags *diag.Diagnostics) *CustomResolutionCodeModel {
-	if v == nil {
-		return nil
-	}
-	out := &CustomResolutionCodeModel{}
-	out.Enabled = types.BoolPointerValue(v.Enabled)
-	out.Label = types.StringPointerValue(&v.Label)
-	out.Order = types.Int32PointerValue(v.Order)
-	out.Id = types.StringPointerValue(v.Id)
-	return out
-}
-
-func customResolutionCodeAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"enabled": types.BoolType,
-		"label":   types.StringType,
-		"order":   types.Int32Type,
-		"id":      types.StringType,
-	}
 }
 
 func expandDefaultResolutionCode(ctx context.Context, p path.Path, m *DefaultResolutionCodeModel, diags *diag.Diagnostics) *case_settings_service.DefaultResolutionCode {
@@ -1479,7 +1458,7 @@ func expandUpdateCaseSettingsCaseLifecycle(ctx context.Context, p path.Path, m *
 	if v := m.ResolutionCodes; !v.IsNull() && !v.IsUnknown() {
 		var nested ResolutionCodeSettingsModel
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
-		out.ResolutionCodes = expandResolutionCodeSettingsInput(ctx, p.AtName("resolution_codes"), &nested, diags)
+		out.ResolutionCodes = expandUpdateCaseSettingsResolutionCodeSettings(ctx, p.AtName("resolution_codes"), &nested, diags)
 	}
 	out.ResolutionSnoozePeriod = expandString(m.ResolutionSnoozePeriod)
 	out.SuppressionPeriod = expandString(m.SuppressionPeriod)
@@ -1493,6 +1472,46 @@ func expandUpdateCaseSettingsAutoResolveConfig(ctx context.Context, p path.Path,
 	out := &case_settings_service.UpdateCaseSettingsAutoResolveConfig{}
 	out.Enabled = expandBool(m.Enabled)
 	out.InactivePeriod = expandString(m.InactivePeriod)
+	return out
+}
+
+func expandUpdateCaseSettingsResolutionCodeSettings(ctx context.Context, p path.Path, m *ResolutionCodeSettingsModel, diags *diag.Diagnostics) *case_settings_service.UpdateCaseSettingsResolutionCodeSettings {
+	if m == nil {
+		return nil
+	}
+	out := &case_settings_service.UpdateCaseSettingsResolutionCodeSettings{}
+	if items := expandElements[CustomResolutionCodeModel](ctx, p.AtName("custom_codes"), m.CustomCodes, diags); items != nil {
+		// The server keeps an item that sends a stored id. An item with the values of a stored item
+		// sends that id, so an update does not give a new id to an item that did not change.
+		for i, id := range storedItemIDs(ctx, p.AtName("custom_codes"), m.CustomCodes, "id") {
+			if id != nil && i < len(items) {
+				items[i].Id = types.StringValue(*id)
+			}
+		}
+		out.CustomCodes = make([]case_settings_service.UpdateCaseSettingsCustomResolutionCode, 0, len(items))
+		for i := range items {
+			out.CustomCodes = append(out.CustomCodes, *expandUpdateCaseSettingsCustomResolutionCode(ctx, p.AtName("custom_codes").AtListIndex(i), &items[i], diags))
+		}
+	}
+	if items := expandElements[DefaultResolutionCodeModel](ctx, p.AtName("default_codes"), m.DefaultCodes, diags); items != nil {
+		out.DefaultCodes = make([]case_settings_service.DefaultResolutionCode, 0, len(items))
+		for i := range items {
+			out.DefaultCodes = append(out.DefaultCodes, *expandDefaultResolutionCode(ctx, p.AtName("default_codes").AtListIndex(i), &items[i], diags))
+		}
+	}
+	out.Enforcement = valueOf(expandEnum[case_settings_service.ResolutionCodeEnforcement](m.Enforcement))
+	return out
+}
+
+func expandUpdateCaseSettingsCustomResolutionCode(ctx context.Context, p path.Path, m *CustomResolutionCodeModel, diags *diag.Diagnostics) *case_settings_service.UpdateCaseSettingsCustomResolutionCode {
+	if m == nil {
+		return nil
+	}
+	out := &case_settings_service.UpdateCaseSettingsCustomResolutionCode{}
+	out.Enabled = expandBool(m.Enabled)
+	out.Id = expandString(m.Id)
+	out.Label = valueOf(expandString(m.Label))
+	out.Order = expandInt32(m.Order)
 	return out
 }
 
@@ -1542,6 +1561,13 @@ func expandUpdateCaseSettingsLabelOverrides(ctx context.Context, p path.Path, m 
 	}
 	out := &case_settings_service.UpdateCaseSettingsLabelOverrides{}
 	if items := expandElements[LabelOverrideModel](ctx, p.AtName("items"), m.Items, diags); items != nil {
+		// The server keeps an item that sends a stored id. An item with the values of a stored item
+		// sends that id, so an update does not give a new id to an item that did not change.
+		for i, id := range storedItemIDs(ctx, p.AtName("items"), m.Items, "id") {
+			if id != nil && i < len(items) {
+				items[i].Id = types.StringValue(*id)
+			}
+		}
 		out.Items = make([]case_settings_service.UpdateCaseSettingsLabelOverride, 0, len(items))
 		for i := range items {
 			out.Items = append(out.Items, *expandUpdateCaseSettingsLabelOverride(ctx, p.AtName("items").AtListIndex(i), &items[i], diags))
@@ -1556,6 +1582,7 @@ func expandUpdateCaseSettingsLabelOverride(ctx context.Context, p path.Path, m *
 	}
 	out := &case_settings_service.UpdateCaseSettingsLabelOverride{}
 	out.CaseLifecycle = valueOf(expandCaseLifecycleOverride(ctx, p.AtName("case_lifecycle"), m.CaseLifecycle, diags))
+	out.Id = expandString(m.Id)
 	out.Label = valueOf(expandLabelOverrideLabel(ctx, p.AtName("label"), m.Label, diags))
 	return out
 }
@@ -1649,6 +1676,27 @@ func resolutionCodeSettingsAttrTypes() map[string]attr.Type {
 		"custom_codes":  types.ListType{ElemType: types.ObjectType{AttrTypes: customResolutionCodeAttrTypes()}},
 		"default_codes": types.ListType{ElemType: types.ObjectType{AttrTypes: defaultResolutionCodeAttrTypes()}},
 		"enforcement":   types.StringType,
+	}
+}
+
+func flattenCustomResolutionCode(ctx context.Context, p path.Path, v *case_settings_service.CustomResolutionCode, diags *diag.Diagnostics) *CustomResolutionCodeModel {
+	if v == nil {
+		return nil
+	}
+	out := &CustomResolutionCodeModel{}
+	out.Enabled = types.BoolPointerValue(v.Enabled)
+	out.Id = types.StringPointerValue(&v.Id)
+	out.Label = types.StringPointerValue(&v.Label)
+	out.Order = types.Int32PointerValue(v.Order)
+	return out
+}
+
+func customResolutionCodeAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled": types.BoolType,
+		"id":      types.StringType,
+		"label":   types.StringType,
+		"order":   types.Int32Type,
 	}
 }
 
@@ -1765,6 +1813,174 @@ type elements interface {
 	IsNull() bool
 	IsUnknown() bool
 	ElementsAs(ctx context.Context, target interface{}, allowUnhandled bool) diag.Diagnostics
+}
+
+// storedStateKey is the context key of the state that Update reads the stored item ids from.
+type storedStateKey struct{}
+
+// withStoredState returns ctx with the state of the resource. Expand sends the stored id of an item
+// that Update does not change, so the server keeps the item and its id.
+func withStoredState(ctx context.Context, state tfData) context.Context {
+	return context.WithValue(ctx, storedStateKey{}, state)
+}
+
+// itemValues is a types.Set or a types.List of objects.
+type itemValues interface {
+	IsNull() bool
+	IsUnknown() bool
+	Elements() []attr.Value
+}
+
+// storedItemIDs returns, for each planned item of the collection at p, the stored id of the item
+// with the same values, or nil. An item matches by its values, not by its position, so an item that
+// moves, or that follows an added or a removed one, keeps its id, and an item that changes gets a
+// new one. Each stored id is used once. A collection inside a list, set, or map item has no stable
+// place in the state, so its items get no id.
+func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr string) []*string {
+	if planned.IsNull() || planned.IsUnknown() {
+		return nil
+	}
+	items := planned.Elements()
+	out := make([]*string, len(items))
+	state, ok := ctx.Value(storedStateKey{}).(tfData)
+	if !ok || state == nil {
+		return out
+	}
+	for _, step := range p.Steps() {
+		if _, isName := step.(path.PathStepAttributeName); !isName {
+			return out
+		}
+	}
+	var stored attr.Value
+	if state.GetAttribute(ctx, p, &stored).HasError() || stored == nil || stored.IsNull() || stored.IsUnknown() {
+		return out
+	}
+	var storedItems []attr.Value
+	switch v := stored.(type) {
+	case types.List:
+		storedItems = v.Elements()
+	case types.Set:
+		storedItems = v.Elements()
+	default:
+		return out
+	}
+	taken := make([]bool, len(storedItems))
+	// Items with the same configured values come first. An item that has a value the plan does not know
+	// yet (a server value) takes what is left, so it cannot take the stored item of an exact match.
+	for _, wildcard := range []bool{false, true} {
+		for i, item := range items {
+			obj, ok := item.(types.Object)
+			if out[i] != nil || !ok || obj.IsNull() || obj.IsUnknown() {
+				continue
+			}
+			for j, candidate := range storedItems {
+				if taken[j] {
+					continue
+				}
+				old, ok := candidate.(types.Object)
+				if !ok || old.IsNull() || old.IsUnknown() || !sameItemValues(obj, old, idAttr, wildcard) {
+					continue
+				}
+				id, ok := old.Attributes()[idAttr].(types.String)
+				if !ok || id.IsNull() || id.IsUnknown() || id.ValueString() == "" {
+					continue
+				}
+				taken[j] = true
+				value := id.ValueString()
+				out[i] = &value
+				break
+			}
+		}
+	}
+	return out
+}
+
+// sameItemValues reports whether the planned item has the values of the stored item, except the id.
+// With wildcard, a value that the plan does not know yet is a server value (the plan of a computed
+// attribute), so it does not tell the items apart. A configured value is known at apply time.
+func sameItemValues(planned, stored types.Object, idAttr string, wildcard bool) bool {
+	for name, want := range planned.Attributes() {
+		if name == idAttr {
+			continue
+		}
+		have, ok := stored.Attributes()[name]
+		if !ok || !sameValue(want, have, wildcard) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameValue(planned, stored attr.Value, wildcard bool) bool {
+	if planned.IsUnknown() {
+		return wildcard
+	}
+	if planned.IsNull() || stored.IsNull() || stored.IsUnknown() {
+		return planned.Equal(stored)
+	}
+	switch p := planned.(type) {
+	case types.Object:
+		s, ok := stored.(types.Object)
+		if !ok {
+			return false
+		}
+		for name, want := range p.Attributes() {
+			have, ok := s.Attributes()[name]
+			if !ok || !sameValue(want, have, wildcard) {
+				return false
+			}
+		}
+		return len(p.Attributes()) == len(s.Attributes())
+	case types.List:
+		s, ok := stored.(types.List)
+		if !ok || len(p.Elements()) != len(s.Elements()) {
+			return false
+		}
+		for i, want := range p.Elements() {
+			if !sameValue(want, s.Elements()[i], wildcard) {
+				return false
+			}
+		}
+		return true
+	case types.Set:
+		s, ok := stored.(types.Set)
+		return ok && sameElements(p.Elements(), s.Elements(), wildcard)
+	case types.Map:
+		s, ok := stored.(types.Map)
+		if !ok || len(p.Elements()) != len(s.Elements()) {
+			return false
+		}
+		for key, want := range p.Elements() {
+			have, ok := s.Elements()[key]
+			if !ok || !sameValue(want, have, wildcard) {
+				return false
+			}
+		}
+		return true
+	}
+	return planned.Equal(stored)
+}
+
+// sameElements reports whether each planned element has a stored element of its own with the same
+// values, in any order.
+func sameElements(planned, stored []attr.Value, wildcard bool) bool {
+	if len(planned) != len(stored) {
+		return false
+	}
+	taken := make([]bool, len(stored))
+	for _, want := range planned {
+		found := false
+		for j, have := range stored {
+			if !taken[j] && sameValue(want, have, wildcard) {
+				taken[j], found = true, true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }
 
 // expandElements returns the elements of v. It returns nil for a null

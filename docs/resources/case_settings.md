@@ -319,7 +319,7 @@ Required:
 
 - `from_priority` (String) Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.
 - `period` (String) Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
-- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
 
 
 
@@ -357,7 +357,7 @@ Optional:
 
 Read-Only:
 
-- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and a read returns it. An update that sends the id of a stored code keeps that id; a code without an id gets a new one.
+- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id. An update keeps the id of an item whose values do not change.
 
 
 <a id="nestedatt--case_lifecycle--resolution_codes--default_codes"></a>
@@ -495,7 +495,7 @@ Required:
 
 Read-Only:
 
-- `id` (String) Unique identifier of the label override.
+- `id` (String) Unique identifier of the label override. An update keeps the id of an item whose values do not change.
 
 <a id="nestedatt--label_overrides--items--case_lifecycle"></a>
 ### Nested Schema for `label_overrides.items.case_lifecycle`
@@ -605,7 +605,7 @@ Required:
 
 - `from_priority` (String) Priority the case must currently have for this rule to apply. CASE_PRIORITY_UNSPECIFIED is not accepted.
 - `period` (String) Time a case may remain unacknowledged at fromPriority before it is escalated. The timer starts when the case reaches fromPriority while unacknowledged, or when it is unacknowledged again; acknowledging the case stops the timer, and an escalation restarts it for the next rule. Whole number of seconds greater than zero; for example 36000s is 10 hours.
-- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.
+- `to_priority` (String) Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.
 
 
 

@@ -223,7 +223,7 @@ func Schema() schema.Schema {
 											Validators: []validator.String{
 												stringvalidator.OneOf("CASE_PRIORITY_P1", "CASE_PRIORITY_P2", "CASE_PRIORITY_P3", "CASE_PRIORITY_P4", "CASE_PRIORITY_P5"),
 											},
-											MarkdownDescription: "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+											MarkdownDescription: "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.",
 										},
 									},
 								},
@@ -275,7 +275,7 @@ func Schema() schema.Schema {
 										},
 										"id": schema.StringAttribute{
 											Computed:            true,
-											MarkdownDescription: "Unique identifier of the custom resolution code. The server assigns it, and a read returns it. An update that sends the id of a stored code keeps that id; a code without an id gets a new one.",
+											MarkdownDescription: "Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id. An update keeps the id of an item whose values do not change.",
 										},
 										"label": schema.StringAttribute{
 											Required: true,
@@ -736,7 +736,7 @@ func Schema() schema.Schema {
 																Validators: []validator.String{
 																	stringvalidator.OneOf("CASE_PRIORITY_P1", "CASE_PRIORITY_P2", "CASE_PRIORITY_P3", "CASE_PRIORITY_P4", "CASE_PRIORITY_P5"),
 																},
-																MarkdownDescription: "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must differ from fromPriority. CASE_PRIORITY_UNSPECIFIED is not accepted.",
+																MarkdownDescription: "Priority the case is raised to, for example CASE_PRIORITY_P2 when fromPriority is CASE_PRIORITY_P3. Must be more severe than fromPriority: an equal or a less severe priority returns 400. CASE_PRIORITY_UNSPECIFIED is not accepted.",
 															},
 														},
 													},
@@ -788,7 +788,7 @@ func Schema() schema.Schema {
 								},
 								"id": schema.StringAttribute{
 									Computed:            true,
-									MarkdownDescription: "Unique identifier of the label override.",
+									MarkdownDescription: "Unique identifier of the label override. An update keeps the id of an item whose values do not change.",
 								},
 								"label": schema.SingleNestedAttribute{
 									Required: true,
