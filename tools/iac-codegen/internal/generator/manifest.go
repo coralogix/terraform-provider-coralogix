@@ -129,7 +129,7 @@ var tfAttrRead = []string{"Name", "Kind", "ValueKind", "Required", "Optional", "
 
 var tfAttrNeutral = []string{"Description", "PlainDescription", "VerbatimDescription", "DescriptionSuffix",
 	"DeprecationMessage", "Validators", "GroupValidators", "ElemValidators", "ItemValidators", "EnumValueSets",
-	"SiblingRules", "UpSteps", "ArmConflicts", "Modifiers", "ItemModifiers", "ServerDefault", "Example", "IaC",
+	"SiblingRules", "UpSteps", "ArmConflicts", "Modifiers", "ItemModifiers", "ServerDefault", "ServerFilled", "Example", "IaC",
 	"ServerSetInRequest", "CustomType"}
 
 // convFieldRead and convFieldNeutral classify the fields of convField as tfAttrRead does.
@@ -138,7 +138,7 @@ var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SD
 	"ReadNullAsValue", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
-	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "RequestValueBy", "Carried", "refPath", "Zero"}
+	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}
 
 // convObjectRead and convObjectNeutral classify the fields of convObject as tfAttrRead does. The rest
 // regroups fields, or reports an unsupported arm on a read, which a manifest cannot say.

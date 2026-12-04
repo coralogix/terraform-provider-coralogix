@@ -123,3 +123,48 @@ func TestProbePartSplitsTheChangesWithoutLoss(t *testing.T) {
 		t.Fatalf("the three parts must hold every change once, got %v", joined)
 	}
 }
+
+// The server-filled change adds an object that the response requires to each message of a nested object,
+// and the request messages of the group leave it optional.
+func TestProbeMutateAddsAServerFilledFieldToTheResponseRequiredList(t *testing.T) {
+	data := []byte(`{"openapi":"3.1.0","info":{"title":"t","version":"1"},"paths":{},` +
+		`"components":{"schemas":{` +
+		`"Settings":{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}},` +
+		`"CreateSettings":{"type":"object","properties":{"name":{"type":"string"}}},` +
+		`"Other":{"type":"object","properties":{"id":{"type":"string"}}}}}}`)
+	out, err := probeMutate(data, ProbeServerFilled, [][]string{{"Settings", "CreateSettings"}, {"Other"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := bytes.Count(out, []byte("zzProbeFilled0")); got != 3 {
+		t.Errorf("group 0 names the field %d times, want 3 (two properties and one required entry):\n%s", got, out)
+	}
+	if got := bytes.Count(out, []byte("zzProbeFilled1")); got != 2 {
+		t.Errorf("group 1 names the field %d times, want 2 (the property and a new required list):\n%s", got, out)
+	}
+	doc, err := model.Load(out)
+	if err != nil {
+		t.Fatalf("the changed contract does not load: %v\n%s", err, out)
+	}
+	_ = doc
+}
+
+// A released resource takes a server-filled field with no edit of its overrides file, so the probe passes.
+func TestProbeServerFilledPassesForAReleasedResource(t *testing.T) {
+	dir := t.TempDir()
+	overridesPath := filepath.Join(dir, "behavior-overrides.yaml")
+	if err := os.WriteFile(overridesPath, []byte(fillThingOverrides("")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	results, err := probeChanges(ProbeOptions{
+		Resource:      "FillThing",
+		OpenAPIPath:   filepath.Join("testdata", "fillthing.yaml"),
+		OverridesPath: overridesPath,
+	}, []string{ProbeServerFilled})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 1 || !results[0].Passed {
+		t.Fatalf("results = %+v, want the change to pass", results)
+	}
+}

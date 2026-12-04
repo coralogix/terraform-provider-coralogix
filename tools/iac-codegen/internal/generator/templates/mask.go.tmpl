@@ -258,6 +258,9 @@ func updateRequest(ctx context.Context, config, plan, state tfData) (*{{.SDKName
 	if diags.HasError() {
 		return nil, "", diags
 	}
+{{- if .EchoIDs}}
+	ctx = withStoredState(ctx, state)
+{{- end}}
 	body, d := expandUpdate(ctx, &m)
 	diags.Append(d...)
 	if diags.HasError() {

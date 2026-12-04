@@ -460,7 +460,8 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 		return nil, fmt.Errorf("build validated resource: %w", err)
 	}
 	readDigitStrings(resource, policy)
-	if report := append(completeArms(resource, file), readBackIssues(resource, file)...); len(report) != 0 {
+	filledReport := markServerFilled(resource, file)
+	if report := append(append(filledReport, completeArms(resource, file)...), readBackIssues(resource, file)...); len(report) != 0 {
 		return nil, &EligibilityError{Report: report}
 	}
 	hits := findExamples(resource, readExamples(spec))
@@ -586,7 +587,13 @@ func rendererIssues(resource *model.Resource, refs []sdkcheck.Ref, file *overrid
 		location string
 		run      func() error
 	}{
-		{"renderer.schema", func() error { _, err := buildTFResourceWith(resource, "generated", file); return err }},
+		{"renderer.schema", func() error {
+			out, err := buildTFResourceWith(resource, "generated", file)
+			if err != nil {
+				return err
+			}
+			return checkFilledAttributes(resource, file, out)
+		}},
 		{"renderer.conversion", func() error { _, err := buildConvWith(resource, refs, file); return err }},
 		{"renderer.crud", func() error { _, err := buildCRUDWith(resource, refs, file); return err }},
 		{"renderer.datasource", func() error { return dataSourceShape(resource, refs, file) }},

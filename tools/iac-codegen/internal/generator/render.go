@@ -108,8 +108,11 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 
 // planEquality decides whether the package has equality.go, and whether its ModifyPlan applies.
 func planEquality(data *tfResource, files map[string]string) error {
-	data.EqualityFile = data.Conv.UsesEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState
-	data.EqualityPlan = data.Conv.UsesFieldEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState
+	data.EqualityFile = data.Conv.UsesEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState || len(data.FilledPaths) != 0
+	// A server-filled attribute that the configuration leaves out is proposed as null when its object
+	// has attributes of its own that the config can set, so the framework plans every computed value
+	// unknown, also the ones of an update that changes nothing. The step keeps the state for them.
+	data.EqualityPlan = data.Conv.UsesFieldEquality() || len(data.EnumAliases) != 0 || data.PlanKeepsState || len(data.FilledPaths) != 0
 	if !data.EqualityFile {
 		return nil
 	}

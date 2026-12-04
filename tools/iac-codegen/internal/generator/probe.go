@@ -58,6 +58,10 @@ const (
 	// ProbeRequestID adds an optional string requestId to the Create body, the idempotency key of
 	// the API guidelines. The key is no field of the resource, so no acceptance config sets it.
 	ProbeRequestID = "request-id"
+	// ProbeServerFilled adds an object field that the response message requires and the request messages
+	// leave optional, to each message that a nested object holds: the server stores a value when a
+	// request omits the field. A resource follows the contract for such a field with no line.
+	ProbeServerFilled = "server-filled-field"
 )
 
 // defaultProbeParallel is the number of checks that run at once when the options do not say.
@@ -67,7 +71,7 @@ const defaultProbeParallel = 1
 // oneOf arm, a server default, a list and a map, and a oneOf inside a new object. ProbeAll tries them after
 // ProbeChanges.
 var ProbeShapeChanges = []string{ProbeObjectField, ProbeOneOfArm, ProbeDefaultField, ProbeCollectionField, ProbeNestedOneOf,
-	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeRequestID, ProbeScalarList}
+	ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeRequestID, ProbeServerFilled, ProbeScalarList}
 
 // ProbeChanges are the changes that Probe tries.
 var ProbeChanges = []string{ProbeStringField, ProbeBoolField, ProbeIntegerField, ProbeEnumValue}
@@ -189,14 +193,15 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 	var wg sync.WaitGroup
 	for i, change := range changes {
 		groups := fieldGroups
-		if change == ProbeEnumValue {
+		switch change {
+		case ProbeEnumValue:
 			groups = enums
-		}
-		if change == ProbeOneOfArm {
+		case ProbeOneOfArm:
 			groups = armGroups
-		}
-		if change == ProbeRequestID {
+		case ProbeRequestID:
 			groups = probeRequestIDTargets(validated.resource)
+		case ProbeServerFilled:
+			groups = probeServerFilledTargets(validated.resource)
 		}
 		wg.Add(1)
 		go func() {
@@ -364,10 +369,7 @@ func probeMutateWith(data []byte, change string, groups [][]string, extras *prob
 	if schemas == nil {
 		return nil, errors.New("the contract has no components.schemas")
 	}
-	if change == ProbeRequestID {
-		for _, group := range groups {
-			probeAddRequestID(root.Content[0], schemas, group[0])
-		}
+	if probeMutateWhole(root.Content[0], schemas, change, groups) {
 		clearFlowStyle(&root)
 		return yaml.Marshal(&root)
 	}
@@ -410,6 +412,24 @@ func probeMutateWith(data []byte, change string, groups [][]string, extras *prob
 	}
 	clearFlowStyle(&root)
 	return yaml.Marshal(&root)
+}
+
+// probeMutateWhole applies the changes that edit a group as a whole (the operations of the request id, the
+// required list of the server-filled field) and reports whether the change is one of them.
+func probeMutateWhole(root, schemas *yaml.Node, change string, groups [][]string) bool {
+	switch change {
+	case ProbeRequestID:
+		for _, group := range groups {
+			probeAddRequestID(root, schemas, group[0])
+		}
+	case ProbeServerFilled:
+		for index, group := range groups {
+			probeAddServerFilled(schemas, group, index)
+		}
+	default:
+		return false
+	}
+	return true
 }
 
 func probeAddField(component *yaml.Node, change, name string) {
@@ -686,4 +706,66 @@ func probeCreateBody(root, schemas *yaml.Node, operationID string) *yaml.Node {
 		}
 	}
 	return nil
+}
+
+// probeServerFilledTargets returns the groups of messages of the nested objects that the resource holds
+// through objects only. A field that the server fills in is covered there: a top-level field is refused
+// by the contract check, and a field inside a list, set, or map item or a oneOf is refused by the
+// generator, so the probe does not ask for what no resource can take.
+func probeServerFilledTargets(resource *model.Resource) [][]string {
+	c := &probeCollector{seenGroup: map[string]bool{}, seenEnum: map[string]bool{}, seen: map[*model.Type]bool{}}
+	var walk func(t *model.Type)
+	walk = func(t *model.Type) {
+		if t == nil || t.Kind != model.Object || t.Schema == "" || c.seen[t] {
+			return
+		}
+		c.seen[t] = true
+		// A component that a request shares with the response has one "required" list: a field in it
+		// is required in the request too, so the contract cannot state the field that the server fills
+		// in there (it is a required field, which is another change).
+		requests := slices.DeleteFunc([]string{t.CreateSchema, t.UpdateSchema}, func(name string) bool { return name == "" })
+		if len(requests) != 0 && !slices.Contains(requests, t.Schema) {
+			c.addGroup(t.Schema, t.CreateSchema, t.UpdateSchema)
+		}
+		for _, field := range t.Fields {
+			walk(field.Type)
+		}
+	}
+	for _, field := range resource.Fields {
+		if field.Type != nil && field.Type.Kind == model.Object {
+			for _, nested := range field.Type.Fields {
+				walk(nested.Type)
+			}
+		}
+	}
+	sort.Slice(c.groups, func(i, j int) bool { return strings.Join(c.groups[i], "+") < strings.Join(c.groups[j], "+") })
+	return c.groups
+}
+
+// probeAddServerFilled adds an object field to each message of the group, and lists it in the "required"
+// list of the response message (the first of the group) only.
+func probeAddServerFilled(schemas *yaml.Node, group []string, index int) {
+	message := fmt.Sprintf("ZzProbeFilled%d", index)
+	if mapValue(schemas, message) == nil {
+		schemas.Content = append(schemas.Content, probeScalar(message), probeNode(
+			"{type: object, description: Added by the probe., properties: {zzProbeFilledValue: {type: string, x-coralogix-presence: true}}}"))
+	}
+	name := fmt.Sprintf("zzProbeFilled%d", index)
+	for i, component := range group {
+		node := mapValue(schemas, component)
+		properties := mapValue(node, "properties")
+		if properties == nil || properties.Kind != yaml.MappingNode {
+			continue
+		}
+		properties.Content = append(properties.Content, probeScalar(name), probeRef(message))
+		if i != 0 {
+			continue
+		}
+		if required := mapValue(node, "required"); required != nil && required.Kind == yaml.SequenceNode {
+			required.Content = append(required.Content, probeScalar(name))
+		} else if node != nil && node.Kind == yaml.MappingNode {
+			list := probeNode("[" + name + "]")
+			node.Content = append(node.Content, probeScalar("required"), list)
+		}
+	}
 }
