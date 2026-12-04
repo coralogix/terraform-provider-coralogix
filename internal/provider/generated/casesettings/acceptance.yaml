@@ -6,6 +6,9 @@
 # The test belongs in the serialized case-settings shard of .github/workflows/acceptance-tests.yml.
 resource: CaseSettings
 leftovers: internal/acctest.RequireDisposableCaseSettingsTeam
+# A team has one configuration, so a step holds one copy of the resource and the sweep covers the
+# enum values and the oneOf arms over several steps.
+stepCopies: 1
 
 values:
   # The name of a configuration left behind by a cancelled run starts with tf-acc-case-settings-,
