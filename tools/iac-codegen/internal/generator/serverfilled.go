@@ -27,26 +27,54 @@ import (
 // step runs. The same shape inside a list, set, or map item or inside a oneOf would come out as
 // plain Optional and fail the apply, so the returned report refuses it at check time.
 func markServerFilled(r *model.Resource) issue.Report {
-	seen := map[*model.Type]bool{}
-	var report issue.Report
+	w := &fillWalk{seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
 	for _, f := range r.Fields {
-		walkServerFilled(r.Name, []string{f.Name}, f.Type, "", seen, &report)
+		w.walk(r.Name, []string{f.Name}, f.Type, "")
 	}
-	return report
+	// A component can be reused as a nested object and as a collection item. The walk decides every
+	// place before it changes anything: marking a field first would make serverFilled false at the next
+	// place, and the refusal of that place would be lost.
+	for _, f := range w.fields {
+		for _, a := range []*model.Attrs{&f.Attrs, f.Create, f.Update} {
+			// The request views of the type read the attributes of their own request, as a computed
+			// line sets them in the response and in each request.
+			if a != nil {
+				a.Computed = true
+				a.KeepState = true
+			}
+		}
+	}
+	return w.report
 }
 
-// walkServerFilled marks the fields under t, or reports them. inside names the place that makes the
-// fields unmarkable ("a list, set, or map item" or "a oneOf"), or is "" where they can be marked.
-func walkServerFilled(resource string, path []string, t *model.Type, inside string, seen map[*model.Type]bool, report *issue.Report) {
+// fillVisit is a type that the walk has visited, and the place that it was visited from.
+type fillVisit struct {
+	t      *model.Type
+	inside string
+}
+
+// fillWalk holds what the walk of markServerFilled found.
+type fillWalk struct {
+	seen   map[fillVisit]bool
+	marked map[*model.Field]bool
+	fields []*model.Field // the fields to mark, in the order found
+	report issue.Report
+}
+
+// walk collects the fields under t that the server fills in, or reports them. inside names the place
+// that makes the fields unmarkable ("a list, set, or map item" or "a oneOf"), or is "" where they can be
+// marked. It changes no field.
+func (w *fillWalk) walk(resource string, path []string, t *model.Type, inside string) {
 	if t == nil {
 		return
 	}
-	if inside == "" {
-		if seen[t] {
-			return
-		}
-		seen[t] = true
+	// A type is visited once from each kind of place, so a component that is reused in a nested
+	// object and in an item is checked at both, and a recursive component ends.
+	visit := fillVisit{t, inside}
+	if w.seen[visit] {
+		return
 	}
+	w.seen[visit] = true
 	switch t.Kind {
 	case model.Object:
 		var arms []string
@@ -57,26 +85,20 @@ func walkServerFilled(resource string, path []string, t *model.Type, inside stri
 			child := append(slices.Clone(path), f.Name)
 			if !slices.Contains(arms, f.Name) && serverFilled(f) {
 				if inside != "" {
-					*report = append(*report, serverFilledInsideIssue(resource, child, inside))
-				} else {
-					// The request views of the type read the attributes of their own request, as a
-					// computed line sets them in the response and in each request.
-					for _, a := range []*model.Attrs{&f.Attrs, f.Create, f.Update} {
-						if a != nil {
-							a.Computed = true
-							a.KeepState = true
-						}
-					}
+					w.report = append(w.report, serverFilledInsideIssue(resource, child, inside))
+				} else if !w.marked[f] {
+					w.marked[f] = true
+					w.fields = append(w.fields, f)
 				}
 			}
-			walkServerFilled(resource, child, f.Type, inside, seen, report)
+			w.walk(resource, child, f.Type, inside)
 		}
 	case model.OneOf:
 		for _, f := range t.Fields {
-			walkServerFilled(resource, append(slices.Clone(path), f.Name), f.Type, "a oneOf", seen, report)
+			w.walk(resource, append(slices.Clone(path), f.Name), f.Type, "a oneOf")
 		}
 	case model.List, model.Set, model.Map:
-		walkServerFilled(resource, append(slices.Clone(path), "[]"), t.Elem, "a list, set, or map item", seen, report)
+		w.walk(resource, append(slices.Clone(path), "[]"), t.Elem, "a list, set, or map item")
 	}
 }
 

@@ -191,6 +191,19 @@ func TestServerFilledRefusals(t *testing.T) {
 				"      required: [name, retention]\n      properties:\n        name: {type: string, minLength: 1, description: The name of the rule.}\n        retention: {$ref: '#/components/schemas/FillThingRetention'}\n    FillThingRuleInput"}},
 		},
 		{
+			// FillThingAdvanced is a nested object of the settings, where its window is marked, and again
+			// the item of a list. The second place must be refused although the first one marked the field.
+			name: "component reused as an object and as an item", code: "FIELD_SERVER_FILLED_UNSUPPORTED", location: "settings.history[].window",
+			edits: [][2]string{
+				{"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRule'}, description: The rules of the thing.}\n    CreateFillThingSettings:",
+					"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRule'}, description: The rules of the thing.}\n        history: {type: array, items: {$ref: '#/components/schemas/FillThingAdvanced'}, description: The history of the thing.}\n    CreateFillThingSettings:"},
+				{"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}\n    UpdateFillThingSettings:",
+					"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}\n        history: {type: array, items: {$ref: '#/components/schemas/CreateFillThingAdvanced'}, description: The history of the thing.}\n    UpdateFillThingSettings:"},
+				{"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}\n    FillThingAdvanced:",
+					"        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}\n        history: {type: array, items: {$ref: '#/components/schemas/UpdateFillThingAdvanced'}, description: The history of the thing.}\n    FillThingAdvanced:"},
+			},
+		},
+		{
 			name: "top level", code: "FIELD_SERVER_DEFAULT_UNDECLARED", location: "FillThing.extra",
 			edits: [][2]string{
 				{"      required: [id, name, settings]\n      properties:\n        id: {type: string, description: The server-assigned identifier.}",
