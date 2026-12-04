@@ -8,21 +8,36 @@ import (
 	"testing"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/coralogix-management-sdk/iac/source"
 )
 
 // computedLine matches the line that makes an attribute Computed, as gofmt aligns it.
 var computedLine = regexp.MustCompile(`(?m)^\s*Computed:\s+true,$`)
 
-func generateFillThing(t *testing.T) (string, error) {
+// fillThingAccessor gives the copy of the synthetic provider the client accessor of the FillThing
+// service. A copy takes it, not the shared testdata/provider, so that no existing test input changes.
+const fillThingAccessor = `package clientset
+
+import "example.com/iac-test-sdk/go/openapi/gen/fill_things_service"
+
+func (c *ClientSet) FillThings() *fill_things_service.FillThingsServiceAPIService {
+	return &fill_things_service.FillThingsServiceAPIService{}
+}
+`
+
+func generateFillThing(t *testing.T) (string, source.Input, error) {
 	t.Helper()
 	spec, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	input, loadDir := syntheticInput(t)
+	input, loadDir := copiedSyntheticInput(t)
+	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "fillthings.go"), []byte(fillThingAccessor), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	input.OpenAPI = spec
 	out := filepath.Join(t.TempDir(), "fillthing")
-	return out, generateFromInput(Options{Resource: "FillThing", OutputDir: out}, input, loadDir)
+	return out, input, generateFromInput(Options{Resource: "FillThing", OutputDir: out}, input, loadDir)
 }
 
 // A new resource whose response requires a nested object, list, and set that Create and Update leave
@@ -31,7 +46,7 @@ func generateFillThing(t *testing.T) (string, error) {
 // value. The fields that the response does not require, and the fields inside a list item, stay
 // plain optional. The plain object, the rules, and the retention of a rule are those fields.
 func TestGoldenOutputFillThing(t *testing.T) {
-	out, err := generateFillThing(t)
+	out, input, err := generateFillThing(t)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +74,6 @@ func TestGoldenOutputFillThing(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(out, "semantics_test.go"), semantics, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	input, _ := syntheticInput(t)
 	compileGenerated(t, out, input)
 }
 
