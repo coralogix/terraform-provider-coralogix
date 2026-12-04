@@ -7,6 +7,7 @@ import (
 
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 )
 
 // markServerFilled finds the nested objects, lists, and sets of a new resource that the requests
@@ -18,7 +19,9 @@ import (
 // The contract states it in two places. Create and Update do not require the field, and the
 // response requires it (it is in the "required" list of the response component). A field with a
 // default is a server default instead, and a readOnly field is computed already. A released
-// resource states it with a line of the behavior-overrides file, so only a new resource is marked.
+// resource states it with a line of the behavior-overrides file, and a field that has a line of its own
+// is left as the line says: a field of a released resource that has no line follows the contract, as
+// every other field without a line does, so the API can add such a field with no edit of the file.
 //
 // The rule covers a field of a nested object that is not inside a list, a set, a map, or a oneOf,
 // and that is not an arm of a oneOf group of its object: a plan modifier of an item cannot address
@@ -26,8 +29,8 @@ import (
 // is not covered: the contract check refuses it with FIELD_SERVER_DEFAULT_UNDECLARED before this
 // step runs. The same shape inside a list, set, or map item or inside a oneOf would come out as
 // plain Optional and fail the apply, so the returned report refuses it at check time.
-func markServerFilled(r *model.Resource) issue.Report {
-	w := &fillWalk{seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
+func markServerFilled(r *model.Resource, file *overrides.File) issue.Report {
+	w := &fillWalk{file: file, match: serverFilled, seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
 	for _, f := range r.Fields {
 		w.walk(r.Name, []string{f.Name}, f.Type, "")
 	}
@@ -55,6 +58,10 @@ type fillVisit struct {
 
 // fillWalk holds what the walk of markServerFilled found.
 type fillWalk struct {
+	file *overrides.File // the behavior-overrides file of a released resource, or nil
+	// match tells whether a field is one that the server fills in. markServerFilled looks for the
+	// fields that nothing has marked yet; checkFilledAttributes looks for the shape, marked or not.
+	match  func(*model.Field) bool
 	seen   map[fillVisit]bool
 	marked map[*model.Field]bool
 	fields []*model.Field // the fields to mark, in the order found
@@ -83,7 +90,7 @@ func (w *fillWalk) walk(resource string, path []string, t *model.Type, inside st
 		}
 		for _, f := range t.Fields {
 			child := append(slices.Clone(path), f.Name)
-			if !slices.Contains(arms, f.Name) && serverFilled(f) {
+			if !slices.Contains(arms, f.Name) && w.match(f) && !hasFieldLine(w.file, t.Schema, f.Name) {
 				if inside != "" {
 					w.report = append(w.report, serverFilledInsideIssue(resource, child, inside))
 				} else if !w.marked[f] {
@@ -115,19 +122,67 @@ func serverFilledInsideIssue(resource string, path []string, inside string) issu
 	}
 }
 
+// hasFieldLine reports whether the behavior-overrides file of a released resource has a line for the
+// field of the component. The line states what the released resource did.
+func hasFieldLine(file *overrides.File, component, field string) bool {
+	if file == nil {
+		return false
+	}
+	_, ok := file.Types[component].Fields[field]
+	return ok
+}
+
 // serverFilled reports whether the nested field is an object, list, or set that the requests may
-// omit and the response requires.
+// omit and the response requires, and that nothing has marked computed yet.
 func serverFilled(f *model.Field) bool {
+	return !f.Attrs.Computed && fillShape(f)
+}
+
+// fillShape reports whether the contract has the shape of a field that the server fills in: an
+// object, list, or set that the response requires and that Create and Update do not require. A
+// field that is marked computed has the same shape, so the schema builder asks for it again.
+func fillShape(f *model.Field) bool {
 	switch f.Type.Kind {
 	case model.Object, model.List, model.Set:
 	default:
 		return false
 	}
-	if f.Behavior != model.Normal || f.Attrs.Computed || f.Attrs.ReadOnly || !f.Attrs.Required || f.Attrs.Default != nil {
+	if f.Behavior != model.Normal || f.Attrs.ReadOnly || !f.Attrs.Required || f.Attrs.Default != nil {
 		return false
 	}
 	if f.Create == nil || f.Create.Required || f.Create.ReadOnly || f.Create.Default != nil {
 		return false
 	}
 	return f.Update == nil || (!f.Update.Required && !f.Update.ReadOnly && f.Update.Default == nil)
+}
+
+// checkFilledAttributes fails when the schema does not hold every field that the server fills in as an
+// attribute that keeps the stored value. The contract states the fields, and markServerFilled and the
+// schema builder must agree on them: a field that came out as plain Optional would fail the apply with
+// "was null, but now ...". The change probe relies on this check, because plain Optional is no error
+// of the contract.
+func checkFilledAttributes(r *model.Resource, file *overrides.File, out *tfResource) error {
+	w := &fillWalk{file: file, match: fillShape, seen: map[fillVisit]bool{}, marked: map[*model.Field]bool{}}
+	for _, f := range r.Fields {
+		w.walk(r.Name, []string{f.Name}, f.Type, "")
+	}
+	var count func(attrs []*tfAttr) int
+	count = func(attrs []*tfAttr) int {
+		n := 0
+		for _, a := range attrs {
+			if a.ServerFilled {
+				n++
+			}
+			n += count(a.Attributes)
+		}
+		return n
+	}
+	if want, got := len(w.fields), count(out.Attributes); want != got {
+		names := make([]string, 0, len(w.fields))
+		for _, f := range w.fields {
+			names = append(names, f.Name)
+		}
+		return fmt.Errorf("the contract has %d nested fields that the server fills in (%s), and the schema keeps the stored value of %d: the others would fail the apply with \"was null, but now ...\"", want, strings.Join(names, ", "), got)
+	}
+	return nil
 }

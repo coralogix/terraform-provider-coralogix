@@ -1889,11 +1889,11 @@ func (b *tfBuilder) plainAttributes(p attrPath, t *model.Type) ([]*tfAttr, []tfM
 		if err := b.nestedServerDefault(a, child, component, f); err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
 		}
-		if b.file == nil && f.Attrs.KeepState && f.Attrs.Computed && !slices.ContainsFunc(child, func(step string) bool {
+		if fillShape(f) && f.Attrs.KeepState && f.Attrs.Computed && !hasFieldLine(b.file, component, f.Name) && !slices.ContainsFunc(child, func(step string) bool {
 			return step == anyListItem || step == anySetItem || step == anyMapValue
 		}) {
-			// A new resource: the requests may omit the value and every Get returns it (see
-			// markServerFilled), so the plan keeps the value that the state holds. A null in the
+			// A field that markServerFilled marked (a released resource states its own fields with a
+			// line): the requests may omit the value and every Get returns it, so the plan keeps the value that the state holds. A null in the
 			// state of the parent (the parent was added to the configuration after an apply that
 			// left it null) must become unknown, so the server can fill the child in.
 			a.Modifiers = append(a.Modifiers, strings.ToLower(a.ValueKind)+"planmodifier.UseNonNullStateForUnknown()")

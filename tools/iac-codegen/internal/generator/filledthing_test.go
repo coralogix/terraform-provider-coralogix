@@ -122,7 +122,7 @@ func TestServerFilledSkipsOneOfGroupArms(t *testing.T) {
 		Fields: []*model.Field{arm, sibling},
 		Groups: []model.OneOfGroup{{Arms: []string{"arm", "other"}}},
 	}
-	markServerFilled(&model.Resource{Fields: []*model.ResourceField{{Name: "parent", Type: parent}}})
+	markServerFilled(&model.Resource{Fields: []*model.ResourceField{{Name: "parent", Type: parent}}}, nil)
 	if arm.Attrs.Computed || arm.Create.Computed || arm.Update.Computed {
 		t.Error("an arm of a oneOf group is marked server-filled")
 	}
@@ -250,7 +250,7 @@ func TestServerFilledReportNamesPlace(t *testing.T) {
 		{Name: "byKey", Type: &model.Type{Kind: model.Map, Elem: item}},
 		{Name: "choice", Type: &model.Type{Kind: model.OneOf, Fields: []*model.Field{{Name: "armOne", Type: arm}}}},
 	}}
-	report := markServerFilled(r)
+	report := markServerFilled(r, nil)
 	want := map[string]string{
 		"components.schemas.Thing.byKey[].inner":       "a list, set, or map item",
 		"components.schemas.Thing.choice.armOne.inner": "a oneOf",
@@ -266,5 +266,109 @@ func TestServerFilledReportNamesPlace(t *testing.T) {
 	}
 	if item.Fields[0].Attrs.Computed || arm.Fields[0].Attrs.Computed {
 		t.Error("a refused field is marked server-filled")
+	}
+}
+
+// fillThingOverrides is the file of a released FillThing. It states the resource and the id and no
+// field of the settings, so the API can add a field that the server fills in with no edit of it.
+// extra is added under the types of the file.
+func fillThingOverrides(extra string) string {
+	return `resource: FillThing
+mode: existing
+typeName: fill_thing
+markdownDescription: "A fill thing."
+
+validators:
+  inferred: false
+
+api:
+  operations:
+    create: FillThingsService_CreateFillThing
+    get: FillThingsService_GetFillThing
+    update: FillThingsService_UpdateFillThing
+    delete: FillThingsService_DeleteFillThing
+
+types:
+  FillThing:
+    fields:
+      id: {markdownDescription: "Thing ID."}
+      name: {markdownDescription: "The name of the thing."}
+` + extra
+}
+
+func generateExistingFillThing(t *testing.T, overridesText string) (string, error) {
+	t.Helper()
+	spec, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, loadDir := copiedSyntheticInput(t)
+	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "fillthings.go"), []byte(fillThingAccessor), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	input.OpenAPI = spec
+	dir := t.TempDir()
+	path := filepath.Join(dir, "overrides.yaml")
+	if err := os.WriteFile(path, []byte(overridesText), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "fillthing")
+	return out, generateFromInput(Options{Resource: "FillThing", OutputDir: out, OverridesPath: path}, input, loadDir)
+}
+
+// A released resource follows the contract for a field without a line: the response requires a nested
+// object, list, and set that Create and Update leave optional, so each is Optional and Computed with
+// the plan modifier that keeps the stored value, as in a new resource. A field with a line of its own
+// is left as the line says.
+func TestExistingResourceFollowsTheContractForAServerFilledField(t *testing.T) {
+	out, err := generateExistingFillThing(t, fillThingOverrides(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	schema := readGenerated(t, out, "schema.go")
+	if n := strings.Count(schema, "UseNonNullStateForUnknown()"); n != 4 {
+		t.Errorf("schema.go has %d UseNonNullStateForUnknown modifiers, want 4 (the retention, the tags, and the modes of the settings, and the window of the advanced settings)", n)
+	}
+	if !strings.Contains(readGenerated(t, out, "equality.go"), "onlyUnsetUnknowns") {
+		t.Error("equality.go has no plan step that keeps the state when only unset computed values change")
+	}
+
+	// A line for the retention states what the released resource did, so it stays as the line says.
+	out, err = generateExistingFillThing(t, fillThingOverrides(`  FillThingSettings:
+    fields:
+      retention: {markdownDescription: "The retention."}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(readGenerated(t, out, "schema.go"), "UseNonNullStateForUnknown()"); n != 3 {
+		t.Errorf("a field with a line has a modifier: %d modifiers, want 3", n)
+	}
+}
+
+// A released resource refuses a server-filled field inside an item at check time, as a new one does.
+func TestExistingResourceRefusesAServerFilledFieldInsideAnItem(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(spec), "      required: [name]\n      properties:\n        name: {type: string, minLength: 1, description: The name of the rule.}\n        retention: {$ref: '#/components/schemas/FillThingRetention'}\n    FillThingRuleInput",
+		"      required: [name, retention]\n      properties:\n        name: {type: string, minLength: 1, description: The name of the rule.}\n        retention: {$ref: '#/components/schemas/FillThingRetention'}\n    FillThingRuleInput", 1)
+	if text == string(spec) {
+		t.Fatal("the fixture has no rule component")
+	}
+	input, loadDir := copiedSyntheticInput(t)
+	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "fillthings.go"), []byte(fillThingAccessor), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	input.OpenAPI = []byte(text)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "overrides.yaml")
+	if err := os.WriteFile(path, []byte(fillThingOverrides("")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	err = generateFromInput(Options{Resource: "FillThing", OutputDir: filepath.Join(dir, "out"), OverridesPath: path}, input, loadDir)
+	if err == nil || !strings.Contains(err.Error(), "FIELD_SERVER_FILLED_UNSUPPORTED") || !strings.Contains(err.Error(), "rules[].retention") {
+		t.Fatalf("an item field is not refused with its reason: %v", err)
 	}
 }
