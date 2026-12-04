@@ -16,17 +16,63 @@ package slo_mgmt
 
 import (
 	"context"
+	"fmt"
+	"regexp"
 
 	slos "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/slos_service"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/slov2"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 )
 
 func NewSLOV2Resource() resource.Resource {
-	return slov2.NewResource(slov2.Hooks{BeforeWrite: clearOwnershipOnReplace, BeforeFlatten: normalizeLegacySLO})
+	return slov2.NewResource(slov2.Hooks{
+		BeforeWrite:    clearOwnershipOnReplace,
+		BeforeFlatten:  normalizeLegacySLO,
+		ValidateConfig: validateSLOV2RangeVectors,
+	})
+}
+
+var rangeVectorFnRe = regexp.MustCompile(`\b(rate|irate|increase|delta|idelta|changes|resets|deriv|[a-z]+_over_time)\s*\(`)
+var rangeSelectorRe = regexp.MustCompile(`\[[^\]]+\]`)
+
+func validateSLOV2RangeVectors(ctx context.Context, cfg tfsdk.Config) diag.Diagnostics {
+	var diags diag.Diagnostics
+	var model slov2.SloModel
+	diags.Append(cfg.Get(ctx, &model)...)
+	if diags.HasError() || model.Sli.IsNull() || model.Sli.IsUnknown() {
+		return diags
+	}
+	var sli slov2.SloSliModel
+	diags.Append(model.Sli.As(ctx, &sli, basetypes.ObjectAsOptions{})...)
+	if diags.HasError() || sli.RequestBasedMetricSli == nil {
+		return diags
+	}
+	checks := []struct {
+		name   string
+		metric *slov2.MetricModel
+	}{
+		{"good_events", sli.RequestBasedMetricSli.GoodEvents},
+		{"total_events", sli.RequestBasedMetricSli.TotalEvents},
+	}
+	for _, c := range checks {
+		if c.metric == nil || c.metric.Query.IsNull() || c.metric.Query.IsUnknown() {
+			continue
+		}
+		q := c.metric.Query.ValueString()
+		if m := rangeVectorFnRe.FindStringSubmatch(q); m != nil && !rangeSelectorRe.MatchString(q) {
+			diags.AddAttributeError(
+				path.Root("sli").AtName("request_based_metric_sli").AtName(c.name).AtName("query"),
+				"Missing PromQL range vector selector",
+				fmt.Sprintf("Query uses %s(...) without a range vector selector such as [5m].", m[1]),
+			)
+		}
+	}
+	return diags
 }
 
 // clearOwnershipOnReplace sends an empty ownershipTags with a request that has none. A metric SLO
