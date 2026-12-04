@@ -1,0 +1,157 @@
+# A new resource whose server stores values when the requests leave a nested field out, and whose
+# response always has them. The response component lists the fields as required. Create and Update
+# have components of their own, where the same fields are optional. The retention, the tags, and the
+# modes are such fields: an object, a list, and a set. The plain object is not in the response's
+# required list, so it stays plain optional. The rules are a list, and the retention of a rule is
+# required by the response too, but an item is no place for the rule: it stays plain optional.
+# The advanced object is optional and not required by the response, and its window is filled in by
+# the server: the window is a filled field under a parent that the state can hold as null.
+openapi: 3.1.0
+info: {title: fill things, version: 1.0.0}
+paths:
+  /fill-things/v1:
+    post:
+      tags: [Fill Things Service]
+      operationId: FillThingsService_CreateFillThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Fill Thing Request
+              type: object
+              required: [name, settings]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                settings: {$ref: '#/components/schemas/CreateFillThingSettings'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FillThing'}
+  /fill-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Fill Things Service]
+      operationId: FillThingsService_GetFillThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FillThing'}
+    patch:
+      tags: [Fill Things Service]
+      operationId: FillThingsService_UpdateFillThing
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Update Fill Thing Request
+              type: object
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing., x-coralogix-presence: true}
+                settings: {$ref: '#/components/schemas/UpdateFillThingSettings'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/FillThing'}
+    delete:
+      tags: [Fill Things Service]
+      operationId: FillThingsService_DeleteFillThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteFillThingResponse'}
+components:
+  schemas:
+    DeleteFillThingResponse:
+      type: object
+    FillThing:
+      type: object
+      required: [id, name, settings]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        settings: {$ref: '#/components/schemas/FillThingSettings'}
+    FillThingSettings:
+      type: object
+      description: The settings of the thing. The server stores a value for each field that a request leaves out.
+      required: [retention, tags, modes]
+      properties:
+        retention: {$ref: '#/components/schemas/FillThingRetention'}
+        tags: {type: array, items: {type: string}, description: The tags of the thing.}
+        modes: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {type: string}, description: The modes of the thing.}
+        plain: {$ref: '#/components/schemas/FillThingPlain'}
+        advanced: {$ref: '#/components/schemas/FillThingAdvanced'}
+        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRule'}, description: The rules of the thing.}
+    CreateFillThingSettings:
+      type: object
+      description: The settings of the thing.
+      properties:
+        retention: {$ref: '#/components/schemas/FillThingRetention'}
+        tags: {type: array, items: {type: string}, description: The tags of the thing.}
+        modes: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {type: string}, description: The modes of the thing.}
+        plain: {$ref: '#/components/schemas/FillThingPlain'}
+        advanced: {$ref: '#/components/schemas/CreateFillThingAdvanced'}
+        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}
+    UpdateFillThingSettings:
+      type: object
+      description: The settings of the thing.
+      properties:
+        retention: {$ref: '#/components/schemas/FillThingRetention'}
+        tags: {type: array, items: {type: string}, description: The tags of the thing.}
+        modes: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {type: string}, description: The modes of the thing.}
+        plain: {$ref: '#/components/schemas/FillThingPlain'}
+        advanced: {$ref: '#/components/schemas/UpdateFillThingAdvanced'}
+        rules: {type: array, items: {$ref: '#/components/schemas/FillThingRuleInput'}, description: The rules of the thing.}
+    FillThingAdvanced:
+      type: object
+      description: Advanced settings. The object itself is optional and the server does not fill it in, but when it is set, the server fills in its window.
+      required: [window]
+      properties:
+        window: {$ref: '#/components/schemas/FillThingRetention'}
+    CreateFillThingAdvanced:
+      type: object
+      description: Advanced settings.
+      properties:
+        window: {$ref: '#/components/schemas/FillThingRetention'}
+    UpdateFillThingAdvanced:
+      type: object
+      description: Advanced settings.
+      properties:
+        window: {$ref: '#/components/schemas/FillThingRetention'}
+    FillThingRetention:
+      type: object
+      description: How long the thing keeps its data.
+      properties:
+        days: {type: integer, format: int32, minimum: 1, description: The number of days.}
+    FillThingPlain:
+      type: object
+      description: A note that the server does not fill in.
+      properties:
+        label: {type: string, x-coralogix-presence: true, description: The label.}
+    FillThingRule:
+      type: object
+      required: [name, retention]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the rule.}
+        retention: {$ref: '#/components/schemas/FillThingRetention'}
+    FillThingRuleInput:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the rule.}
+        retention: {$ref: '#/components/schemas/FillThingRetention'}

@@ -460,6 +460,9 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 		return nil, fmt.Errorf("build validated resource: %w", err)
 	}
 	readDigitStrings(resource, policy)
+	if file == nil {
+		markServerFilled(resource)
+	}
 	if report := append(completeArms(resource, file), readBackIssues(resource, file)...); len(report) != 0 {
 		return nil, &EligibilityError{Report: report}
 	}

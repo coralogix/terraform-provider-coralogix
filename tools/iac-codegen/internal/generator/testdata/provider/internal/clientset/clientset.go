@@ -10,6 +10,7 @@ import (
 	"example.com/iac-test-sdk/go/openapi/gen/default_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/echo_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/eval_things_service"
+	"example.com/iac-test-sdk/go/openapi/gen/fill_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/filter_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/flat_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/folder_things_service"
@@ -72,6 +73,7 @@ type ClientSet struct {
 	Always           *always_things_service.AlwaysThingsServiceAPIService
 	Method           *method_things_service.MethodThingsServiceAPIService
 	Mask             *mask_things_service.MaskThingsServiceAPIService
+	Fill             *fill_things_service.FillThingsServiceAPIService
 }
 
 func (c *ClientSet) Things() *things_service.ThingsServiceAPIService { return c.Client }
@@ -79,6 +81,8 @@ func (c *ClientSet) Things() *things_service.ThingsServiceAPIService { return c.
 func (c *ClientSet) AlwaysThings() *always_things_service.AlwaysThingsServiceAPIService {
 	return c.Always
 }
+
+func (c *ClientSet) FillThings() *fill_things_service.FillThingsServiceAPIService { return c.Fill }
 
 func (c *ClientSet) MaskThings() *mask_things_service.MaskThingsServiceAPIService { return c.Mask }
 

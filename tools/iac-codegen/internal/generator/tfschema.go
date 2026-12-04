@@ -76,6 +76,10 @@ type tfResource struct {
 	// server sets them, and Terraform plans them as unknown when the resource
 	// changes, so the request checks leave them out.
 	ServerPaths []string
+	// FilledPaths are the paths of the nested attributes that the server fills in when a request
+	// leaves them out (see markServerFilled), in the form of ServerPaths. A request does not send an
+	// unknown value of one.
+	FilledPaths []string
 	// DefaultPaths are the paths of the nested attributes with a server default, in the form
 	// of ComputedPaths. A request does not send an unknown value of one: the server stores
 	// the default.
@@ -154,6 +158,9 @@ type tfAttr struct {
 	// of a list or set, or "".
 	EnumSchema string
 	Modifiers  []string // plan modifiers, Go expressions
+	// ServerFilled: a nested attribute that the server fills in when a request leaves it out, and
+	// that every Get returns (markServerFilled). It is Optional and Computed.
+	ServerFilled bool
 	// ServerDefault: a nested attribute that the contract gives a server default. It is optional
 	// and computed. requestValue reads its unknown plan value as null, so a replace check ignores it.
 	ServerDefault bool
@@ -328,9 +335,27 @@ func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*
 	for _, a := range out.Attributes {
 		if !computedOnly(a) {
 			out.ServerPaths = serverPaths(out.ServerPaths, a.Name, a.Attributes)
+			out.FilledPaths = filledPaths(out.FilledPaths, a.Name, a.Attributes)
 		}
 	}
 	return out, nil
+}
+
+// serverFilledNote is added to the description of a server-filled attribute: the cost of Computed
+// is that deleting the line from the configuration no longer clears the value.
+const serverFilledNote = "When it is omitted, the server fills in a value. Removing it from the configuration keeps the stored value: set its values to change them."
+
+// filledPaths appends the paths of the server-filled attributes in attrs, in schema order, below
+// the attribute at parent.
+func filledPaths(out []string, parent string, attrs []*tfAttr) []string {
+	for _, a := range attrs {
+		at := parent + "." + a.Name
+		if a.ServerFilled {
+			out = append(out, at)
+		}
+		out = filledPaths(out, at, a.Attributes)
+	}
+	return out
 }
 
 // serverPaths appends the paths of the computed-only attributes in attrs, in
@@ -1856,6 +1881,17 @@ func (b *tfBuilder) plainAttributes(p attrPath, t *model.Type) ([]*tfAttr, []tfM
 		if err := b.nestedServerDefault(a, child, component, f); err != nil {
 			return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
 		}
+		if b.file == nil && f.Attrs.KeepState && f.Attrs.Computed && !slices.ContainsFunc(child, func(step string) bool {
+			return step == anyListItem || step == anySetItem || step == anyMapValue
+		}) {
+			// A new resource: the requests may omit the value and every Get returns it (see
+			// markServerFilled), so the plan keeps the value that the state holds. A null in the
+			// state of the parent (the parent was added to the configuration after an apply that
+			// left it null) must become unknown, so the server can fill the child in.
+			a.Modifiers = append(a.Modifiers, strings.ToLower(a.ValueKind)+"planmodifier.UseNonNullStateForUnknown()")
+			a.ServerFilled = true
+			a.Description = strings.TrimSpace(a.Description + " " + serverFilledNote)
+		}
 		field := b.modelField(component, f.Name, ftype, f.Behavior, only, f.Attrs.Computed)
 		field.TFName = tfName
 		if group != "" {
@@ -2274,7 +2310,9 @@ func (r *tfResource) DefaultObjects() []string {
 }
 
 // RequestFilter reports whether requestValue has attributes to drop from a request value.
-func (r *tfResource) RequestFilter() bool { return len(r.ServerPaths) != 0 || len(r.DefaultPaths) != 0 }
+func (r *tfResource) RequestFilter() bool {
+	return len(r.ServerPaths) != 0 || len(r.DefaultPaths) != 0 || len(r.FilledPaths) != 0
+}
 
 // modelFieldDifference names the first model field that differs between two
 // places of a component, with its Go type in each place.

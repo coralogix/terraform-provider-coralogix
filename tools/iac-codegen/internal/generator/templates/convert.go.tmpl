@@ -118,6 +118,16 @@ var serverAttrs = map[string]bool{
 {{- end}}
 }
 
+{{- if $.FilledPaths}}
+
+// filledAttrs are the nested attributes that the server fills in when a request leaves them out, by
+// path. A request does not send an unknown value of one: its configuration is null.
+var filledAttrs = map[string]bool{
+{{- range $.FilledPaths}}
+	{{printf "%q" .}}: true,
+{{- end}}
+}
+{{- end}}
 {{- if $.DefaultPaths}}
 
 // defaultAttrs are the nested attributes with a server default, by path. A
@@ -167,7 +177,7 @@ func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diag
 		attrTypes := v.AttributeTypes(ctx)
 		out := make(map[string]attr.Value, len(attrTypes))
 		for name, child := range v.Attributes() {
-			if serverAttrs[at+"."+name]{{if $.DefaultPaths}} || defaultAttrs[at+"."+name] != nil && {{if $.ReplaceDefaults}}(child.IsUnknown() || child.Equal(defaultAttrs[at+"."+name])){{else}}child.IsUnknown(){{end}}{{end}} {
+			if serverAttrs[at+"."+name]{{if $.FilledPaths}} || filledAttrs[at+"."+name] && child.IsUnknown(){{end}}{{if $.DefaultPaths}} || defaultAttrs[at+"."+name] != nil && {{if $.ReplaceDefaults}}(child.IsUnknown() || child.Equal(defaultAttrs[at+"."+name])){{else}}child.IsUnknown(){{end}}{{end}} {
 				out[name] = nullValue(ctx, attrTypes[name], diags)
 			} else {
 				out[name] = requestValue(ctx, at+"."+name, child, diags)
