@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -278,6 +279,28 @@ func TestSweepMakesCopiesOfTheResource(t *testing.T) {
 	}
 	if len(singleton) < 3 {
 		t.Fatalf("got %d steps for a singleton, want a step for what a copy cannot hold together", len(singleton))
+	}
+}
+
+// A values line keeps its value in every copy of a step, but @{run} in it takes the number of the
+// copy, so that a value the API keeps unique differs between the copies.
+func TestSweepNumbersTheRunOfAValuesLineInACopy(t *testing.T) {
+	steps := sweep(t, "values:\n  name: '\"@{run}-pinned\"'\n")
+	if len(steps) != 1 {
+		t.Fatalf("got %d steps, want one step with copies", len(steps))
+	}
+	blocks := strings.Split(steps[0].Config, "\nresource ")
+	if len(blocks) < 2 {
+		t.Fatalf("got %d copies, want more than one:\n%s", len(blocks), steps[0].Config)
+	}
+	for i, block := range blocks {
+		want := `name = "@{run}-pinned"`
+		if i > 0 {
+			want = `name = "@{run}-` + strconv.Itoa(i+1) + `-pinned"`
+		}
+		if !strings.Contains(block, want) {
+			t.Errorf("copy %d lacks %s:\n%s", i+1, want, block)
+		}
 	}
 }
 

@@ -255,6 +255,10 @@ type accSynth struct {
 	// made-up string of an element after the first has the number at its end, so that the elements
 	// differ where the API wants them to.
 	element int
+	// copy is the number of the copy of the resource that a sweep step makes, from 0. In a copy after
+	// the first, @{run} in a values line becomes @{run}-<number>, so that a value the API keeps unique
+	// (a name) differs between the copies.
+	copy int
 	// extra is the number of elements after the first that the step has added to its lists.
 	extra int
 	// noExamples: the updated config makes up its values, and uses no example. It is set when the
@@ -1309,6 +1313,9 @@ func (s *accSynth) valueOfFile(a *tfAttr, tfPath, key, v, line string, mode accM
 		}
 		s.updated[key] = true
 		v = u
+	}
+	if s.sweeping && s.copy > 0 {
+		v = strings.ReplaceAll(v, "@{run}", "@{run}-"+strconv.Itoa(s.copy+1))
 	}
 	var checks []accCheck
 	if a.WriteOnly {

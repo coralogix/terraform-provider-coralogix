@@ -3,14 +3,10 @@ resource: AlertSchedulerRule
 
 values:
   name: '"@{run}-scheduler"'
-  schedule.operation: '"mute"'
   # The API answers 500 to the delete of a recurring schedule with a duration in days. It accepts
   # the create, the update, and the delete of a duration in minutes or hours, and of a one-time
   # schedule in days. The one-time schedule still sets every duration frequency.
   schedule.recurring.dynamic.time_frame.duration.frequency: '"hours"'
-  # The API answered 500 to an update of a recurring schedule to UTC-6 and accepted the other
-  # fixed offsets.
-  schedule.recurring.dynamic.time_frame.time_zone: '"UTC"'
   # The API never deletes a meta label and limits them per tenant; at the limit it silently drops
   # a new label. A fixed label adds none, so the test does not fill the limit.
   meta_labels[].key: '"key"'

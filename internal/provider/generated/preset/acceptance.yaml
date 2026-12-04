@@ -4,6 +4,7 @@
 resource: Preset
 
 values:
+  # parent_id is an alerts system preset, and the API wants the entity type of the parent.
   entity_type: '"alerts"'
   config_overrides[].message_config.fields[].template: '"{}"'
 

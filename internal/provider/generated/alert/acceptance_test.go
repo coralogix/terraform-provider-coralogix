@@ -1469,11 +1469,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -1595,11 +1595,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -1700,11 +1700,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -1802,11 +1802,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -1893,11 +1893,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -1976,11 +1976,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2072,11 +2072,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2169,11 +2169,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2275,11 +2275,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2360,7 +2360,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -2393,7 +2393,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -2427,7 +2427,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -2460,7 +2460,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -2491,7 +2491,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -2520,7 +2520,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -2551,7 +2551,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -2583,7 +2583,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -2615,7 +2615,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -2816,11 +2816,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2907,11 +2907,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -2998,11 +2998,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3089,11 +3089,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3185,11 +3185,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3281,11 +3281,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3377,11 +3377,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3473,11 +3473,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3569,11 +3569,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -3652,7 +3652,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -3683,7 +3683,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -3714,7 +3714,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -3745,7 +3745,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -3776,7 +3776,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -3807,7 +3807,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -3838,7 +3838,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -3869,7 +3869,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -3900,7 +3900,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -4111,11 +4111,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4235,11 +4235,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4359,11 +4359,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4483,11 +4483,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4607,11 +4607,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4731,11 +4731,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4855,11 +4855,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -4979,11 +4979,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -5103,11 +5103,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -5188,7 +5188,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -5227,7 +5227,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -5266,7 +5266,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -5305,7 +5305,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -5344,7 +5344,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -5383,7 +5383,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -5422,7 +5422,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -5461,7 +5461,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -5500,7 +5500,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -5701,11 +5701,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -5806,11 +5806,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -5911,11 +5911,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6016,11 +6016,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6121,11 +6121,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6226,11 +6226,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6331,11 +6331,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6433,11 +6433,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6535,11 +6535,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -6618,7 +6618,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -6652,7 +6652,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -6686,7 +6686,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -6720,7 +6720,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -6754,7 +6754,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -6788,7 +6788,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -6822,7 +6822,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -6855,7 +6855,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -6888,7 +6888,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -7083,11 +7083,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7180,11 +7180,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7277,11 +7277,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7374,11 +7374,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7471,11 +7471,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7568,11 +7568,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7665,11 +7665,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7762,11 +7762,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7859,11 +7859,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -7940,7 +7940,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -7972,7 +7972,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -8004,7 +8004,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -8036,7 +8036,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -8068,7 +8068,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -8100,7 +8100,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -8132,7 +8132,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -8164,7 +8164,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -8196,7 +8196,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -8381,11 +8381,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8478,11 +8478,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8561,11 +8561,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8644,11 +8644,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8727,11 +8727,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8810,11 +8810,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8893,11 +8893,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -8976,11 +8976,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9059,11 +9059,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9138,7 +9138,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -9170,7 +9170,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -9199,7 +9199,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -9228,7 +9228,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -9257,7 +9257,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -9286,7 +9286,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -9315,7 +9315,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -9344,7 +9344,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -9373,7 +9373,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -9530,11 +9530,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9613,11 +9613,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9696,11 +9696,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9779,11 +9779,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9870,11 +9870,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -9961,11 +9961,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10052,11 +10052,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10143,11 +10143,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10234,11 +10234,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10307,7 +10307,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -10336,7 +10336,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -10365,7 +10365,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -10394,7 +10394,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -10425,7 +10425,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -10456,7 +10456,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -10487,7 +10487,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -10518,7 +10518,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -10549,7 +10549,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -10722,11 +10722,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10813,11 +10813,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -10927,11 +10927,11 @@ resource "coralogix_alert" "test_4" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-4-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-4@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11041,11 +11041,11 @@ resource "coralogix_alert" "test_5" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-5-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-5@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11155,11 +11155,11 @@ resource "coralogix_alert" "test_6" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-6-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-6@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11269,11 +11269,11 @@ resource "coralogix_alert" "test_7" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-7-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-7@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11383,11 +11383,11 @@ resource "coralogix_alert" "test_8" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-8-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-8@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11497,11 +11497,11 @@ resource "coralogix_alert" "test_9" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-9-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-9@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11611,11 +11611,11 @@ resource "coralogix_alert" "test_10" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-10-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-10@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -11688,7 +11688,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -11719,7 +11719,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
@@ -11752,7 +11752,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
@@ -11785,7 +11785,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
@@ -11818,7 +11818,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
@@ -11851,7 +11851,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-7-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
@@ -11884,7 +11884,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-8-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
@@ -11917,7 +11917,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-9-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
@@ -11950,7 +11950,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-10-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
@@ -12169,11 +12169,11 @@ resource "coralogix_alert" "test_2" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-2-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-2@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -12283,11 +12283,11 @@ resource "coralogix_alert" "test_3" {
     }
     notify_on = "Triggered Only"
   }
-  name = "@{run}-alert"
+  name = "@{run}-3-alert"
   notification_group = {
     webhooks_settings = [
       {
-        recipients = ["@{run}@example.com"]
+        recipients = ["@{run}-3@example.com"]
         retriggering_period = {
           minutes = 10
         }
@@ -12364,7 +12364,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
@@ -12397,7 +12397,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 	)

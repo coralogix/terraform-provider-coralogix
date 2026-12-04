@@ -8,10 +8,8 @@ resource: rbac.v2.User
 # exists, so the hook rejects the change. The update flips the login modes instead.
 values:
   user_name: '"@{run}-user_name@coralogix.com"'
-  allowed_login_mode: '["ALLOWED_LOGIN_MODE_SSO"]'
 
 updatedValues:
   user_name: '"@{run}-user_name@coralogix.com"'
-  allowed_login_mode: '["ALLOWED_LOGIN_MODE_LOCAL"]'
 
 upgradeFrom: "3.26.0"

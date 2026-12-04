@@ -206,7 +206,7 @@ const fullConfig = `resource "coralogix_slo_v2" "test" {
   }
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "14_days"
   }
   target_threshold_percentage = 99.5
 }`
@@ -242,7 +242,7 @@ const updatedConfig = `resource "coralogix_slo_v2" "test" {
   }
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "14_days"
   }
   target_threshold_percentage = 99.5
 }`
@@ -265,7 +265,7 @@ const minimalConfig = `resource "coralogix_slo_v2" "test" {
   name = "@{run}-slo"
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "14_days"
   }
   target_threshold_percentage = 99.5
 }`
@@ -301,7 +301,7 @@ const upgradeFullConfig = `resource "coralogix_slo_v2" "test" {
   }
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "14_days"
   }
   target_threshold_percentage = 99.5
 }`
@@ -324,7 +324,7 @@ const upgradeMinimalConfig = `resource "coralogix_slo_v2" "test" {
   name = "@{run}-slo"
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "14_days"
   }
   target_threshold_percentage = 99.5
 }`
@@ -371,7 +371,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "14_days"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
@@ -388,7 +388,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "14_days"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
@@ -402,7 +402,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "14_days"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
 	)
@@ -419,7 +419,7 @@ func upgradeFullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "14_days"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
@@ -432,7 +432,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "14_days"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
@@ -691,7 +691,7 @@ const variant1Config = `resource "coralogix_slo_v2" "test" {
   }
   product_type = "apm"
   window = {
-    slo_time_frame = "7_days"
+    slo_time_frame = "1_day"
   }
   target_threshold_percentage = 99.5
 }
@@ -719,7 +719,7 @@ resource "coralogix_slo_v2" "test_2" {
   }
   description = "@{run}-description-2"
   labels = { team = "payments" }
-  name = "@{run}-slo"
+  name = "@{run}-2-slo"
   ownership_tags = {
     environment = {
       static_values = ["production"]
@@ -734,6 +734,150 @@ resource "coralogix_slo_v2" "test_2" {
   product_type = "apm"
   window = {
     slo_time_frame = "7_days"
+  }
+  target_threshold_percentage = 99.5
+}
+
+resource "coralogix_slo_v2" "test_3" {
+  sli = {
+    apm_sli = {
+      error_config = {}
+      filters = [
+        {
+          key = "http.status_code"
+          match_operator = "ends_with"
+          values = ["@{run}-values"]
+        },
+      ]
+      grouping_keys = ["http_method"]
+      services = ["@{env.CORALOGIX_SLO_V2_APM_SERVICE}"]
+    }
+  }
+  description = "@{run}-description-3"
+  labels = { team = "payments" }
+  name = "@{run}-3-slo"
+  ownership_tags = {
+    environment = {
+      static_values = ["production"]
+    }
+    service = {
+      label_keys = ["service_name"]
+    }
+    team = {
+      static_values = ["payments"]
+    }
+  }
+  product_type = "apm"
+  window = {
+    slo_time_frame = "21_days"
+  }
+  target_threshold_percentage = 99.5
+}
+
+resource "coralogix_slo_v2" "test_4" {
+  sli = {
+    apm_sli = {
+      error_config = {}
+      filters = [
+        {
+          key = "http.status_code"
+          match_operator = "ends_with"
+          values = ["@{run}-values"]
+        },
+      ]
+      grouping_keys = ["http_method"]
+      services = ["@{env.CORALOGIX_SLO_V2_APM_SERVICE}"]
+    }
+  }
+  description = "@{run}-description-4"
+  labels = { team = "payments" }
+  name = "@{run}-4-slo"
+  ownership_tags = {
+    environment = {
+      static_values = ["production"]
+    }
+    service = {
+      label_keys = ["service_name"]
+    }
+    team = {
+      static_values = ["payments"]
+    }
+  }
+  product_type = "apm"
+  window = {
+    slo_time_frame = "28_days"
+  }
+  target_threshold_percentage = 99.5
+}
+
+resource "coralogix_slo_v2" "test_5" {
+  sli = {
+    apm_sli = {
+      error_config = {}
+      filters = [
+        {
+          key = "http.status_code"
+          match_operator = "ends_with"
+          values = ["@{run}-values"]
+        },
+      ]
+      grouping_keys = ["http_method"]
+      services = ["@{env.CORALOGIX_SLO_V2_APM_SERVICE}"]
+    }
+  }
+  description = "@{run}-description-5"
+  labels = { team = "payments" }
+  name = "@{run}-5-slo"
+  ownership_tags = {
+    environment = {
+      static_values = ["production"]
+    }
+    service = {
+      label_keys = ["service_name"]
+    }
+    team = {
+      static_values = ["payments"]
+    }
+  }
+  product_type = "apm"
+  window = {
+    slo_time_frame = "30_days"
+  }
+  target_threshold_percentage = 99.5
+}
+
+resource "coralogix_slo_v2" "test_6" {
+  sli = {
+    apm_sli = {
+      error_config = {}
+      filters = [
+        {
+          key = "http.status_code"
+          match_operator = "ends_with"
+          values = ["@{run}-values"]
+        },
+      ]
+      grouping_keys = ["http_method"]
+      services = ["@{env.CORALOGIX_SLO_V2_APM_SERVICE}"]
+    }
+  }
+  description = "@{run}-description-6"
+  labels = { team = "payments" }
+  name = "@{run}-6-slo"
+  ownership_tags = {
+    environment = {
+      static_values = ["production"]
+    }
+    service = {
+      label_keys = ["service_name"]
+    }
+    team = {
+      static_values = ["payments"]
+    }
+  }
+  product_type = "apm"
+  window = {
+    slo_time_frame = "calendar_month"
   }
   target_threshold_percentage = 99.5
 }`
@@ -761,7 +905,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
-		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "1_day"),
 		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.filters.0.key", "http.status_code"),
@@ -771,11 +915,59 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.latency_config.threshold", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.latency_config.time_window", "5_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-2-slo")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "window.slo_time_frame", "7_days"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "target_threshold_percentage", "99.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.key", "http.status_code"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.match_operator", "ends_with"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-3-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "ownership_tags.service.label_keys.0", "service_name"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "product_type", "apm"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "window.slo_time_frame", "21_days"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "target_threshold_percentage", "99.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.key", "http.status_code"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.match_operator", "ends_with"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-4-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "ownership_tags.service.label_keys.0", "service_name"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "product_type", "apm"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "window.slo_time_frame", "28_days"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "target_threshold_percentage", "99.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.key", "http.status_code"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.match_operator", "ends_with"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-5-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "ownership_tags.service.label_keys.0", "service_name"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "product_type", "apm"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "window.slo_time_frame", "30_days"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "target_threshold_percentage", "99.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.key", "http.status_code"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.match_operator", "ends_with"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-6-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "ownership_tags.service.label_keys.0", "service_name"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "product_type", "apm"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "window.slo_time_frame", "calendar_month"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "target_threshold_percentage", "99.5"),
 	)
 }
