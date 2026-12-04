@@ -42,7 +42,8 @@ import (
 //
 // Environment:
 //   - CORALOGIX_SLO_V2_APM_SERVICE: an APM Service Catalog service (required, as in the v2 tests).
-//   - CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE: a service with span traffic. Latency tests skip without it.
+//   - CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE: a service with span traffic. A live run of a latency test
+//     fails without it, so a skip cannot hide the missing coverage.
 //   - CORALOGIX_SLO_MIGRATION_LATENCY_MS: a latency threshold in ms that is valid for that service.
 //     On span metrics it must be a bucket bound of the service. Default: 100.
 //   - CORALOGIX_SLO_MIGRATION_FILTER_KEY: the filter key. On an E2M account it must be a label of the
@@ -96,6 +97,16 @@ func testAccSLOMigrationCheckDestroy(s *terraform.State) error {
 	return testAccSLOV2CheckDestroy(s)
 }
 
+// testAccSLOMigrationLatencyPreCheck runs only in a live run. It fails when the latency service is
+// not set, so a green run always includes the latency tests.
+func testAccSLOMigrationLatencyPreCheck(t *testing.T) {
+	t.Helper()
+	testAccPreCheck(t)
+	if os.Getenv(sloMigrationLatencyServiceEnvVar) == "" {
+		t.Fatalf("%s must be set to an APM service with span traffic to run the SLO migration latency tests", sloMigrationLatencyServiceEnvVar)
+	}
+}
+
 // sloMigrationWorksSteps is the common lifecycle of a mirror: apply, empty second plan, import.
 func sloMigrationWorksSteps(config string, check resource.TestCheckFunc) []resource.TestStep {
 	return []resource.TestStep{
@@ -143,7 +154,7 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1Filters(t *testing.T) {
 		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
 			resource.TestCheckResourceAttr(sloMigrationV1Resource, "filters.#", "4"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.#", "4"),
-			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.0.key", key+"_is"),
+			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.0.key", key),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.0.match_operator", "is"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.0.values.#", "2"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.1.match_operator", "starts_with"),
@@ -158,14 +169,11 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1Filters(t *testing.T) {
 // created on every tenant.
 func TestAccCoralogixResourceSLOV2MigrationFromV1Latency(t *testing.T) {
 	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
 	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
 	config := testAccSLOMigrationLatencyConfig(service, ms)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccSLOV2CheckDestroy,
 		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
@@ -348,13 +356,10 @@ resource "coralogix_slo_v2" "new" {
 // CORALOGIX_SLO_MIGRATION_LATENCY_MS_LIST overrides the list, comma separated.
 func TestAccCoralogixResourceSLOV2MigrationFromV1LatencyThresholds(t *testing.T) {
 	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
 	for _, ms := range strings.Split(sloMigrationEnvOr("CORALOGIX_SLO_MIGRATION_LATENCY_MS_LIST", "200,500,1000"), ",") {
 		t.Run(ms+"ms", func(t *testing.T) {
 			resource.Test(t, resource.TestCase{
-				PreCheck:                 func() { testAccPreCheck(t) },
+				PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
 				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 				CheckDestroy:             testAccSLOV2CheckDestroy,
 				Steps: sloMigrationWorksSteps(testAccSLOMigrationLatencyConfig(service, ms),
@@ -369,9 +374,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1LatencyThresholds(t *testing.T)
 // windows. The test proves that both aggregations apply, plan clean and import. v2 only.
 func TestAccCoralogixResourceSLOV2MigrationFromV1WindowBasedLatency(t *testing.T) {
 	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
 	cases := []struct {
 		name, aggregation, window string
 	}{
@@ -401,7 +403,7 @@ resource "coralogix_slo_v2" "new" {
 }
 `, service, tc.aggregation, tc.window)
 			resource.Test(t, resource.TestCase{
-				PreCheck:                 func() { testAccPreCheck(t) },
+				PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
 				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 				CheckDestroy:             testAccSLOV2CheckDestroy,
 				Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
@@ -416,9 +418,6 @@ resource "coralogix_slo_v2" "new" {
 // A service usually has an error SLO and a latency SLO side by side.
 func TestAccCoralogixResourceSLOV2MigrationFromV1ErrorAndLatencyTogether(t *testing.T) {
 	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
 	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
 	config := testAccSLOMigrationV2OnlyConfig(service, "99", "7_days") + fmt.Sprintf(`
 resource "coralogix_slo_v2" "latency" {
@@ -437,7 +436,7 @@ resource "coralogix_slo_v2" "latency" {
 `, service, ms)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccSLOV2CheckDestroy,
 		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
@@ -612,6 +611,8 @@ resource "coralogix_slo_v2" "new" {
 `, service, period)
 }
 
+// testAccSLOMigrationFiltersConfig gives v1 a field per operator. v2 uses the one configured key for
+// all four filters: an E2M account accepts only real labels, so a v2 key cannot be made up.
 func testAccSLOMigrationFiltersConfig(service, key string) string {
 	return fmt.Sprintf(`
 resource "coralogix_slo" "old" {
@@ -640,10 +641,10 @@ resource "coralogix_slo_v2" "new" {
         selector = {
           services = [%[1]q]
           filters = [
-            { key = "%[2]s_is", values = ["a", "b"], match_operator = "is" },
-            { key = "%[2]s_starts", values = ["x"], match_operator = "starts_with" },
-            { key = "%[2]s_ends", values = ["y"], match_operator = "ends_with" },
-            { key = "%[2]s_includes", values = ["z"], match_operator = "includes" },
+            { key = "%[2]s", values = ["a", "b"], match_operator = "is" },
+            { key = "%[2]s", values = ["x"], match_operator = "starts_with" },
+            { key = "%[2]s", values = ["y"], match_operator = "ends_with" },
+            { key = "%[2]s", values = ["z"], match_operator = "includes" },
           ]
         }
         availability = {}
@@ -908,9 +909,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1CalendarMonth(t *testing.T) {
 // A customer changes an error SLO into a latency SLO and back. The ID must stay the same.
 func TestAccCoralogixResourceSLOV2MigrationFromV1ChangeSLIType(t *testing.T) {
 	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	if service == "" {
-		t.Skipf("%s is not set", sloMigrationLatencyServiceEnvVar)
-	}
 	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
 	var id string
 	remember := func(s *terraform.State) error {
@@ -927,7 +925,7 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1ChangeSLIType(t *testing.T) {
 	latencyConfig := testAccSLOMigrationLatencyConfig(service, ms)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccSLOV2CheckDestroy,
 		Steps: []resource.TestStep{
