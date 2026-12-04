@@ -8,7 +8,7 @@ The `coralogix_slo` resource and data source are deprecated. They manage an APM 
 
 `coralogix_slo_v2` creates a **new SLO**. It does not take over the old one. The new SLO has a new ID and starts with no history. You must rewrite the HCL by hand.
 
-Legend: ✅ works the same, ⚠️ works but behaves differently, 🔴 no equivalent today.
+Legend: ✅ works the same, ⚠️ works but behaves differently.
 
 ## What you can migrate
 
@@ -25,7 +25,7 @@ Legend: ✅ works the same, ⚠️ works but behaves differently, 🔴 no equiva
 | Create, update, import, destroy | The same | ✅ |
 | Data source `coralogix_slo` | Data source `coralogix_slo_v2` | ✅ |
 
-New in v2, with no v1 equivalent: targets with decimals (`99.9`, `99.99`; v1 allows whole numbers only) and the time frames `1_day`, `21_days`, `28_days` and `calendar_month`. The docs recommend 28 days for reporting. For a `30_days` or `7_days` v1 SLO, keep the same value in v2.
+Keep the v1 time frame: v2 has all three v1 values. New in v2, with no v1 equivalent: targets with decimals (`99.9`, `99.99`; v1 allows whole numbers only) and the time frames `1_day`, `21_days`, `28_days` and `calendar_month`.
 
 ## What you cannot migrate
 
@@ -118,6 +118,7 @@ selector = {
 Rules:
 
 - Set `match_operator` on **every** filter. v2 rejects one list that mixes filters with and without it.
+- Give every filter at least one value. v1 accepted a filter without `field_values`. v2 rejects it.
 - A v2 filter matches the text as it is. v1 put `starts_with`, `ends_with` and `includes` values into a regular expression. A value such as `a.b` can match more text in v1.
 - The filter key depends on your APM metric source:
   - **Span metrics:** keep the old `field` as the `key`. v2 does not check the key. A wrong key gives no error. Check in the UI that the filter matches the spans you expect.
