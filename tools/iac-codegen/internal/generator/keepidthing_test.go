@@ -71,29 +71,53 @@ func TestGoldenOutputKeepIDThing(t *testing.T) {
 	compileGenerated(t, out, input)
 }
 
-// The generator keeps only a string item id. An integer id is refused with a message that says so,
-// not rendered as code that fails to compile.
-func TestKeepIDThingRefusesAnIntegerItemID(t *testing.T) {
+// An item id that Update sends back may be a string, an int32, or an int64. The check of the iac
+// module refuses a float id with its reason, so the generator never renders code for it.
+func TestKeepIDThingRefusesAFloatItemID(t *testing.T) {
 	spec, err := os.ReadFile(filepath.Join("testdata", "keepidthing.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := strings.NewReplacer(
-		"id: {type: string, description: The server-assigned identifier of the entry.}", "id: {type: integer, format: int64, description: The server-assigned identifier of the entry.}",
-		"id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}", "id: {type: integer, format: int64, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}",
+		"id: {type: string, description: The server-assigned identifier of the entry.}", "id: {type: number, format: double, description: The server-assigned identifier of the entry.}",
+		"id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}", "id: {type: number, format: double, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}",
 	).Replace(string(spec))
+	err = generateKeepIDThingText(t, text)
+	if err == nil {
+		t.Fatal("a float item id is accepted")
+	}
+	if !strings.Contains(err.Error(), "FIELD_ECHO_ON_UPDATE_UNSUPPORTED") || !strings.Contains(err.Error(), "not a string or an integer") {
+		t.Fatalf("the error does not name the reason: %v", err)
+	}
+}
+
+// The collection of the items with an id is inside a list item: the stored member of a planned member
+// cannot be found there, so the generator refuses the id instead of leaving the description false.
+func TestKeepIDThingRefusesAnItemIDInsideAListItem(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "keepidthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(spec), "    UpdateKeepIDThingMember:\n      type: object\n      required: [name]\n      properties:\n",
+		"    UpdateKeepIDThingMember:\n      type: object\n      required: [name]\n      properties:\n        id: {type: string, description: The identifier of a stored member. Send it to keep the member. A member without an id is new.}\n", 1)
+	if text == string(spec) {
+		t.Fatal("the member component was not found")
+	}
+	err = generateKeepIDThingText(t, text)
+	if err == nil || !strings.Contains(err.Error(), "inside a list, set, or map item") {
+		t.Fatalf("an item id inside a list item is not refused with its reason: %v", err)
+	}
+}
+
+// generateKeepIDThingText generates the KeepIDThing resource from spec text.
+func generateKeepIDThingText(t *testing.T, text string) error {
+	t.Helper()
 	input, loadDir := copiedSyntheticInput(t)
 	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "keepidthings.go"), []byte(keepIDThingAccessor), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	input.OpenAPI = []byte(text)
-	err = generateFromInput(Options{Resource: "KeepIDThing", OutputDir: filepath.Join(t.TempDir(), "out")}, input, loadDir)
-	if err == nil {
-		t.Fatal("an integer item id is accepted")
-	}
-	if !strings.Contains(err.Error(), "keeps only a string item id") {
-		t.Fatalf("the error does not name the reason: %v", err)
-	}
+	return generateFromInput(Options{Resource: "KeepIDThing", OutputDir: filepath.Join(t.TempDir(), "out")}, input, loadDir)
 }
 
 // An item has one id that Update sends back. A second one would stay unknown and never be sent, so

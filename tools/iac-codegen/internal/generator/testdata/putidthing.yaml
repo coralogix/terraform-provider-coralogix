@@ -1,0 +1,137 @@
+# A new resource that is replaced by a PUT, with no update mask, whose list and set items carry an id
+# that the server assigns. Create cannot send the id. The Replace call takes it back: an item that
+# sends a stored id keeps it, and an item without an id is new. The ids are a string (the entries), an
+# int64 (the slots, a set), and an int32 (the lanes).
+openapi: 3.1.0
+info: {title: put id things, version: 1.0.0}
+paths:
+  /put-id-things/v1:
+    post:
+      tags: [Put ID Things Service]
+      operationId: PutIDThingsService_CreatePutIDThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Put ID Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                entries: {type: array, items: {$ref: '#/components/schemas/CreatePutIDThingEntry'}, description: The entries of the thing.}
+                slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/CreatePutIDThingSlot'}, description: The slots of the thing.}
+                lanes: {type: array, items: {$ref: '#/components/schemas/CreatePutIDThingLane'}, description: The lanes of the thing.}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PutIDThing'}
+  /put-id-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Put ID Things Service]
+      operationId: PutIDThingsService_GetPutIDThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PutIDThing'}
+    put:
+      tags: [Put ID Things Service]
+      operationId: PutIDThingsService_ReplacePutIDThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Replace Put ID Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                entries: {type: array, items: {$ref: '#/components/schemas/ReplacePutIDThingEntry'}, description: The entries of the thing.}
+                slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/ReplacePutIDThingSlot'}, description: The slots of the thing.}
+                lanes: {type: array, items: {$ref: '#/components/schemas/ReplacePutIDThingLane'}, description: The lanes of the thing.}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PutIDThing'}
+    delete:
+      tags: [Put ID Things Service]
+      operationId: PutIDThingsService_DeletePutIDThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeletePutIDThingResponse'}
+components:
+  schemas:
+    DeletePutIDThingResponse:
+      type: object
+    PutIDThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        entries: {type: array, items: {$ref: '#/components/schemas/PutIDThingEntry'}, description: The entries of the thing.}
+        slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/PutIDThingSlot'}, description: The slots of the thing.}
+        lanes: {type: array, items: {$ref: '#/components/schemas/PutIDThingLane'}, description: The lanes of the thing.}
+    PutIDThingEntry:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier of the entry.}
+        name: {type: string, minLength: 1, description: The name of the entry.}
+    CreatePutIDThingEntry:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the entry.}
+    ReplacePutIDThingEntry:
+      type: object
+      required: [name]
+      properties:
+        id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the entry.}
+    PutIDThingSlot:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: integer, format: int64, description: The server-assigned identifier of the slot.}
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    CreatePutIDThingSlot:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    ReplacePutIDThingSlot:
+      type: object
+      required: [name]
+      properties:
+        id: {type: integer, format: int64, description: The identifier of a stored slot. Send it to keep the slot. A slot without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    PutIDThingLane:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: integer, format: int32, description: The server-assigned identifier of the lane.}
+        name: {type: string, minLength: 1, description: The name of the lane.}
+    CreatePutIDThingLane:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the lane.}
+    ReplacePutIDThingLane:
+      type: object
+      required: [name]
+      properties:
+        id: {type: integer, format: int32, description: The identifier of a stored lane. Send it to keep the lane. A lane without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the lane.}

@@ -221,8 +221,8 @@ func TestUpdateMaskIgnoresUnknownIDs(t *testing.T) {
 	}
 }
 
-// A list inside the item of another list has no stable place in the state, so its items get no id,
-// and the request is still valid.
+// A list inside the item of another list has no stable place in the state, so the contract gives its
+// Update items no id, and the request is still valid.
 func TestUpdateSendsNoIDInsideAListItem(t *testing.T) {
 	plan := stored()
 	plan.group = "g2"
@@ -230,8 +230,8 @@ func TestUpdateSendsNoIDInsideAListItem(t *testing.T) {
 	if mask != "groups" {
 		t.Fatalf("mask = %q", mask)
 	}
-	if got := body.Groups[0].Members; len(got) != 1 || got[0].Id != nil {
-		t.Fatalf("members = %+v, want one member with no id", got)
+	if got := body.Groups[0].Members; len(got) != 1 {
+		t.Fatalf("members = %+v, want one member", got)
 	}
 }
 
@@ -278,6 +278,14 @@ func stateWithEntries(t *testing.T, entries types.List) context.Context {
 	return withStoredState(context.Background(), tfsdk.State{Schema: s, Raw: rawOf(t, m)})
 }
 
+// idText is the text of a stored string id that storedItemIDs returned, or "" for none.
+func idText(v attr.Value) string {
+	if s, ok := v.(types.String); ok {
+		return s.ValueString()
+	}
+	return ""
+}
+
 // An item with a value that the plan does not know yet takes the stored item that is left after the
 // items with the same values took theirs: it cannot take the stored item of an exact match.
 func TestUpdateMatchesExactItemsBeforeItemsWithUnknownValues(t *testing.T) {
@@ -289,7 +297,7 @@ func TestUpdateMatchesExactItemsBeforeItemsWithUnknownValues(t *testing.T) {
 		KeepIDThingEntryModel{Id: types.StringUnknown(), Name: str("a"), Note: types.StringUnknown()},
 		KeepIDThingEntryModel{Id: types.StringUnknown(), Name: str("a"), Note: str("high")})
 	got := storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
-	if len(got) != 2 || got[0] == nil || *got[0] != "e2" || got[1] == nil || *got[1] != "e1" {
+	if len(got) != 2 || idText(got[0]) != "e2" || idText(got[1]) != "e1" {
 		t.Fatalf("ids = %v, want e2 for the item with the unknown note and e1 for the exact match", got)
 	}
 }
@@ -307,7 +315,7 @@ func TestUpdateReassignsItemsWithUnknownValues(t *testing.T) {
 		KeepIDThingEntryModel{Id: unknown, Name: unknown, Note: str("high")},
 		KeepIDThingEntryModel{Id: unknown, Name: str("a"), Note: unknown})
 	got := storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
-	if len(got) != 2 || got[0] == nil || *got[0] != "e2" || got[1] == nil || *got[1] != "e1" {
+	if len(got) != 2 || idText(got[0]) != "e2" || idText(got[1]) != "e1" {
 		t.Fatalf("ids = %v, want e2 and e1", got)
 	}
 	// An item with the same values as a stored item keeps it, also when another item could take it.
@@ -315,7 +323,7 @@ func TestUpdateReassignsItemsWithUnknownValues(t *testing.T) {
 		KeepIDThingEntryModel{Id: unknown, Name: unknown, Note: str("high")},
 		KeepIDThingEntryModel{Id: unknown, Name: str("b"), Note: str("high")})
 	got = storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
-	if len(got) != 2 || got[0] == nil || *got[0] != "e1" || got[1] == nil || *got[1] != "e2" {
+	if len(got) != 2 || idText(got[0]) != "e1" || idText(got[1]) != "e2" {
 		t.Fatalf("ids = %v, want e1 for the item with the unknown name and e2 for the exact match", got)
 	}
 	// An item that fits no stored item gets no id.
@@ -323,7 +331,7 @@ func TestUpdateReassignsItemsWithUnknownValues(t *testing.T) {
 		KeepIDThingEntryModel{Id: unknown, Name: str("z"), Note: unknown},
 		KeepIDThingEntryModel{Id: unknown, Name: str("a"), Note: str("high")})
 	got = storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
-	if len(got) != 2 || got[0] != nil || got[1] == nil || *got[1] != "e1" {
+	if len(got) != 2 || got[0] != nil || idText(got[1]) != "e1" {
 		t.Fatalf("ids = %v, want none and e1", got)
 	}
 }

@@ -572,8 +572,8 @@ func expandUpdateKeepIDThingRequest(ctx context.Context, p path.Path, m *KeepIDT
 		// The server keeps an item that sends a stored id. An item with the values of a stored item
 		// sends that id, so an update does not give a new id to an item that did not change.
 		for i, id := range storedItemIDs(ctx, p.AtName("entries"), m.Entries, "id") {
-			if id != nil && i < len(items) {
-				items[i].Id = types.StringValue(*id)
+			if v, ok := id.(types.String); ok && i < len(items) {
+				items[i].Id = v
 			}
 		}
 		out.Entries = make([]keep_id_things_service.UpdateKeepIDThingEntry, 0, len(items))
@@ -585,8 +585,8 @@ func expandUpdateKeepIDThingRequest(ctx context.Context, p path.Path, m *KeepIDT
 		// The server keeps an item that sends a stored id. An item with the values of a stored item
 		// sends that id, so an update does not give a new id to an item that did not change.
 		for i, id := range storedItemIDs(ctx, p.AtName("slots"), m.Slots, "id") {
-			if id != nil && i < len(items) {
-				items[i].Id = types.StringValue(*id)
+			if v, ok := id.(types.String); ok && i < len(items) {
+				items[i].Id = v
 			}
 		}
 		out.Slots = make([]keep_id_things_service.UpdateKeepIDThingSlot, 0, len(items))
@@ -634,8 +634,8 @@ func expandUpdateKeepIDThingSettings(ctx context.Context, p path.Path, m *KeepID
 		// The server keeps an item that sends a stored id. An item with the values of a stored item
 		// sends that id, so an update does not give a new id to an item that did not change.
 		for i, id := range storedItemIDs(ctx, p.AtName("rules"), m.Rules, "id") {
-			if id != nil && i < len(items) {
-				items[i].Id = types.StringValue(*id)
+			if v, ok := id.(types.String); ok && i < len(items) {
+				items[i].Id = v
 			}
 		}
 		out.Rules = make([]keep_id_things_service.UpdateKeepIDThingRule, 0, len(items))
@@ -663,13 +663,6 @@ func expandUpdateKeepIDThingGroup(ctx context.Context, p path.Path, m *KeepIDThi
 	out := &keep_id_things_service.UpdateKeepIDThingGroup{}
 	out.Name = valueOf(expandString(m.Name))
 	if items := expandElements[KeepIDThingMemberModel](ctx, p.AtName("members"), m.Members, diags); items != nil {
-		// The server keeps an item that sends a stored id. An item with the values of a stored item
-		// sends that id, so an update does not give a new id to an item that did not change.
-		for i, id := range storedItemIDs(ctx, p.AtName("members"), m.Members, "id") {
-			if id != nil && i < len(items) {
-				items[i].Id = types.StringValue(*id)
-			}
-		}
 		out.Members = make([]keep_id_things_service.UpdateKeepIDThingMember, 0, len(items))
 		for i := range items {
 			out.Members = append(out.Members, *expandUpdateKeepIDThingMember(ctx, p.AtName("members").AtListIndex(i), &items[i], diags))
@@ -683,7 +676,6 @@ func expandUpdateKeepIDThingMember(ctx context.Context, p path.Path, m *KeepIDTh
 		return nil
 	}
 	out := &keep_id_things_service.UpdateKeepIDThingMember{}
-	out.Id = expandString(m.Id)
 	out.Name = valueOf(expandString(m.Name))
 	return out
 }
@@ -867,16 +859,16 @@ type itemValues interface {
 }
 
 // storedItemIDs returns, for each planned item of the collection at p, the stored id of the item
-// with the same values, or nil. An item matches by its values, not by its position, so an item that
+// with the same values (a types.String, types.Int32, or types.Int64), or nil. An item matches by its values, not by its position, so an item that
 // moves, or that follows an added or a removed one, keeps its id, and an item that changes gets a
 // new one. Each stored id is used once. A collection inside a list, set, or map item has no stable
 // place in the state, so its items get no id.
-func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr string) []*string {
+func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr string) []attr.Value {
 	if planned.IsNull() || planned.IsUnknown() {
 		return nil
 	}
 	items := planned.Elements()
-	out := make([]*string, len(items))
+	out := make([]attr.Value, len(items))
 	state, ok := ctx.Value(storedStateKey{}).(tfData)
 	if !ok || state == nil {
 		return out
@@ -910,8 +902,7 @@ func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr 
 		if !ok || old.IsNull() || old.IsUnknown() || !sameItemValues(obj, old, idAttr, wildcard) {
 			return false
 		}
-		id, ok := old.Attributes()[idAttr].(types.String)
-		return ok && !id.IsNull() && !id.IsUnknown() && id.ValueString() != ""
+		return usableItemID(old.Attributes()[idAttr])
 	}
 	holder := make([]int, len(storedItems))
 	exact := make([]bool, len(storedItems))
@@ -955,10 +946,23 @@ func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr 
 		if i < 0 {
 			continue
 		}
-		id := storedItems[j].(types.Object).Attributes()[idAttr].(types.String).ValueString()
-		out[i] = &id
+		out[i] = storedItems[j].(types.Object).Attributes()[idAttr]
 	}
 	return out
+}
+
+// usableItemID reports whether a stored item id can be sent: it is known and not the zero value that
+// the API reads as no id.
+func usableItemID(id attr.Value) bool {
+	switch v := id.(type) {
+	case types.String:
+		return !v.IsNull() && !v.IsUnknown() && v.ValueString() != ""
+	case types.Int32:
+		return !v.IsNull() && !v.IsUnknown() && v.ValueInt32() != 0
+	case types.Int64:
+		return !v.IsNull() && !v.IsUnknown() && v.ValueInt64() != 0
+	}
+	return false
 }
 
 // sameItemValues reports whether the planned item has the values of the stored item, except the id.

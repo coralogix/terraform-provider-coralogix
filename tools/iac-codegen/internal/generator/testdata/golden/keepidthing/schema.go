@@ -114,7 +114,7 @@ func Schema() schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
 										Computed:            true,
-										MarkdownDescription: "The server-assigned identifier of the member. An update keeps the id of an item whose values do not change.",
+										MarkdownDescription: "The server-assigned identifier of the member.",
 									},
 									"name": schema.StringAttribute{
 										Required: true,

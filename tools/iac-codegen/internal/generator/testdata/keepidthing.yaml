@@ -2,7 +2,8 @@
 # id. Update takes it back: an item that sends a stored id keeps it, and an item without an id is new.
 # So the Update item components have an optional id that is not read-only, the Create item components
 # have none, and the response requires it. The entries are a list, the slots are a set, and the rules
-# are a list inside an object. The members are a list inside the item of the groups list.
+# are a list inside an object. The members are a list inside the item of the groups list: their Update
+# component has no id, because the generator cannot find the stored member of a planned one there.
 openapi: 3.1.0
 info: {title: keep id things, version: 1.0.0}
 paths:
@@ -194,5 +195,4 @@ components:
       type: object
       required: [name]
       properties:
-        id: {type: string, description: The identifier of a stored member. Send it to keep the member. A member without an id is new.}
         name: {type: string, minLength: 1, description: The name of the member.}

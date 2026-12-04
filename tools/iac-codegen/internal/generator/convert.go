@@ -1038,6 +1038,9 @@ func buildConvWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 	if err := checkDistributions(out); err != nil {
 		return nil, err
 	}
+	if err := checkEchoIDPlaces(out.Objects); err != nil {
+		return nil, err
+	}
 	for _, f := range r.Fields {
 		appendCreateField(out, r, f, b.fixedRequest(r.Name, f.Name), b.file)
 	}
@@ -3897,8 +3900,8 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 		cf.TFName = name
 		cf.FlattenOnly = cf.Conv != "fixed" && responseOnly
 		if f.EchoesOnUpdate() {
-			if cf.Conv != convString {
-				return fmt.Errorf("%s: the generator keeps only a string item id on update, not %s", f.Name, cf.Conv)
+			if cf.Conv != convString && cf.Conv != convInt32 && cf.Conv != convInt64 {
+				return fmt.Errorf("%s: the generator keeps only a string, int32, or int64 item id on update, not %s", f.Name, cf.Conv)
 			}
 			if findEchoID(obj.Fields) != nil {
 				return fmt.Errorf("%s: the item has more than one id that Update sends back; the generator keeps one", f.Name)
