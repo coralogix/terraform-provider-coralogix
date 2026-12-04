@@ -1,0 +1,198 @@
+# A new resource whose list and set items carry an id that the server assigns. Create cannot send the
+# id. Update takes it back: an item that sends a stored id keeps it, and an item without an id is new.
+# So the Update item components have an optional id that is not read-only, the Create item components
+# have none, and the response requires it. The entries are a list, the slots are a set, and the rules
+# are a list inside an object. The members are a list inside the item of the groups list.
+openapi: 3.1.0
+info: {title: keep id things, version: 1.0.0}
+paths:
+  /keep-id-things/v1:
+    post:
+      tags: [Keep ID Things Service]
+      operationId: KeepIDThingsService_CreateKeepIDThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Keep ID Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                entries: {type: array, items: {$ref: '#/components/schemas/CreateKeepIDThingEntry'}, description: The entries of the thing.}
+                slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/CreateKeepIDThingSlot'}, description: The slots of the thing.}
+                settings: {$ref: '#/components/schemas/CreateKeepIDThingSettings'}
+                groups: {type: array, items: {$ref: '#/components/schemas/CreateKeepIDThingGroup'}, description: The groups of the thing.}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KeepIDThing'}
+  /keep-id-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Keep ID Things Service]
+      operationId: KeepIDThingsService_GetKeepIDThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KeepIDThing'}
+    patch:
+      tags: [Keep ID Things Service]
+      operationId: KeepIDThingsService_UpdateKeepIDThing
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Update Keep ID Thing Request
+              type: object
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing., x-coralogix-presence: true}
+                entries: {type: array, items: {$ref: '#/components/schemas/UpdateKeepIDThingEntry'}, description: The entries of the thing.}
+                slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/UpdateKeepIDThingSlot'}, description: The slots of the thing.}
+                settings: {$ref: '#/components/schemas/UpdateKeepIDThingSettings'}
+                groups: {type: array, items: {$ref: '#/components/schemas/UpdateKeepIDThingGroup'}, description: The groups of the thing.}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/KeepIDThing'}
+    delete:
+      tags: [Keep ID Things Service]
+      operationId: KeepIDThingsService_DeleteKeepIDThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteKeepIDThingResponse'}
+components:
+  schemas:
+    DeleteKeepIDThingResponse:
+      type: object
+    KeepIDThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        entries: {type: array, items: {$ref: '#/components/schemas/KeepIDThingEntry'}, description: The entries of the thing.}
+        slots: {type: array, uniqueItems: true, x-coralogix-collection: set, items: {$ref: '#/components/schemas/KeepIDThingSlot'}, description: The slots of the thing.}
+        settings: {$ref: '#/components/schemas/KeepIDThingSettings'}
+        groups: {type: array, items: {$ref: '#/components/schemas/KeepIDThingGroup'}, description: The groups of the thing.}
+    KeepIDThingEntry:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier of the entry.}
+        name: {type: string, minLength: 1, description: The name of the entry.}
+        note: {type: string, x-coralogix-presence: true, description: A note.}
+    CreateKeepIDThingEntry:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the entry.}
+        note: {type: string, x-coralogix-presence: true, description: A note.}
+    UpdateKeepIDThingEntry:
+      type: object
+      required: [name]
+      properties:
+        id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the entry.}
+        note: {type: string, x-coralogix-presence: true, description: A note.}
+    KeepIDThingSlot:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier of the slot.}
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    CreateKeepIDThingSlot:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    UpdateKeepIDThingSlot:
+      type: object
+      required: [name]
+      properties:
+        id: {type: string, description: The identifier of a stored slot. Send it to keep the slot. A slot without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the slot.}
+    KeepIDThingSettings:
+      type: object
+      description: The settings of the thing.
+      properties:
+        rules: {type: array, items: {$ref: '#/components/schemas/KeepIDThingRule'}, description: The rules of the thing.}
+    CreateKeepIDThingSettings:
+      type: object
+      description: The settings of the thing.
+      properties:
+        rules: {type: array, items: {$ref: '#/components/schemas/CreateKeepIDThingRule'}, description: The rules of the thing.}
+    UpdateKeepIDThingSettings:
+      type: object
+      description: The settings of the thing.
+      properties:
+        rules: {type: array, items: {$ref: '#/components/schemas/UpdateKeepIDThingRule'}, description: The rules of the thing.}
+    KeepIDThingRule:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier of the rule.}
+        name: {type: string, minLength: 1, description: The name of the rule.}
+    CreateKeepIDThingRule:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the rule.}
+    UpdateKeepIDThingRule:
+      type: object
+      required: [name]
+      properties:
+        id: {type: string, description: The identifier of a stored rule. Send it to keep the rule. A rule without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the rule.}
+    KeepIDThingGroup:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the group.}
+        members: {type: array, items: {$ref: '#/components/schemas/KeepIDThingMember'}, description: The members of the group.}
+    CreateKeepIDThingGroup:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the group.}
+        members: {type: array, items: {$ref: '#/components/schemas/CreateKeepIDThingMember'}, description: The members of the group.}
+    UpdateKeepIDThingGroup:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the group.}
+        members: {type: array, items: {$ref: '#/components/schemas/UpdateKeepIDThingMember'}, description: The members of the group.}
+    KeepIDThingMember:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier of the member.}
+        name: {type: string, minLength: 1, description: The name of the member.}
+    CreateKeepIDThingMember:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1, description: The name of the member.}
+    UpdateKeepIDThingMember:
+      type: object
+      required: [name]
+      properties:
+        id: {type: string, description: The identifier of a stored member. Send it to keep the member. A member without an id is new.}
+        name: {type: string, minLength: 1, description: The name of the member.}

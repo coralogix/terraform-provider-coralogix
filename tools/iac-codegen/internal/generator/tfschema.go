@@ -341,6 +341,9 @@ func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*
 	return out, nil
 }
 
+// echoIDNote is added to the description of an item id that Update sends back.
+const echoIDNote = "An update keeps the id of an item whose values do not change."
+
 // serverFilledNote is added to the description of a server-filled attribute: the cost of Computed
 // is that deleting the line from the configuration no longer clears the value.
 const serverFilledNote = "When it is omitted, the server fills in a value. Removing it from the configuration keeps the stored value: set its values to change them."
@@ -1875,6 +1878,11 @@ func (b *tfBuilder) plainAttributes(p attrPath, t *model.Type) ([]*tfAttr, []tfM
 		switch f.Behavior {
 		case model.Computed:
 			markComputed(a)
+		case model.EchoOnUpdate:
+			// The server assigns the id. Only Update sends it back, from the state, so the
+			// attribute is computed and the user cannot set it.
+			markComputed(a)
+			a.Description = strings.TrimSpace(a.Description + " " + echoIDNote)
 		case model.Immutable:
 			b.requiresReplace(a, child.dotted())
 		}
@@ -2675,7 +2683,7 @@ func (s sentSet) add(t *model.Type) {
 	}
 	s.add(t.Elem)
 	for _, f := range t.Fields {
-		if !responseOnly(f.Behavior) {
+		if !responseOnly(f.Behavior) || f.EchoesOnUpdate() {
 			s[t.Schema+"."+f.Name] = true
 		}
 		s.add(f.Type)

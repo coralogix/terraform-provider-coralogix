@@ -138,7 +138,7 @@ var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SD
 	"ReadNullAsValue", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
-	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "RequestValueBy", "Carried", "refPath", "Zero"}
+	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}
 
 // convObjectRead and convObjectNeutral classify the fields of convObject as tfAttrRead does. The rest
 // regroups fields, or reports an unsupported arm on a read, which a manifest cannot say.

@@ -2,6 +2,7 @@
 
 #### provider
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. No existing resource changes.
+- CHORE: The resource generator keeps the server ids of list and set items on update, for a new generated resource whose Update item component takes the id back: an item that does not change sends its stored id, so the server does not reissue it. No existing resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.

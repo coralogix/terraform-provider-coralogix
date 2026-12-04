@@ -1,0 +1,262 @@
+package keepidthing
+
+import (
+	"context"
+	"slices"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
+
+	"example.com/iac-test-sdk/go/openapi/gen/keep_id_things_service"
+)
+
+// An item of a list or a set: the stored id and the name.
+type item struct{ id, name string }
+
+// idMode says what the ids of the items are: the stored ones (the state), unknown (the plan, because
+// the server assigns them), or null (the configuration, because the user never sets one).
+type idMode int
+
+const (
+	idStored idMode = iota
+	idUnknown
+	idNull
+)
+
+func (m idMode) value(id string) types.String {
+	switch m {
+	case idStored:
+		return types.StringValue(id)
+	case idUnknown:
+		return types.StringUnknown()
+	}
+	return types.StringNull()
+}
+
+type thing struct {
+	name           string
+	entries, slots []item
+	rules          []item
+	group          string
+	members        []item
+}
+
+func must[T any](t *testing.T, v T, diags interface{ HasError() bool }) T {
+	t.Helper()
+	if diags.HasError() {
+		t.Fatalf("%v", diags)
+	}
+	return v
+}
+
+func (th thing) model(t *testing.T, mode idMode) KeepIDThingModel {
+	t.Helper()
+	ctx := context.Background()
+	var entries []KeepIDThingEntryModel
+	for _, i := range th.entries {
+		entries = append(entries, KeepIDThingEntryModel{Id: mode.value(i.id), Name: types.StringValue(i.name), Note: types.StringNull()})
+	}
+	var slots []KeepIDThingSlotModel
+	for _, i := range th.slots {
+		slots = append(slots, KeepIDThingSlotModel{Id: mode.value(i.id), Name: types.StringValue(i.name)})
+	}
+	var rules []KeepIDThingRuleModel
+	for _, i := range th.rules {
+		rules = append(rules, KeepIDThingRuleModel{Id: mode.value(i.id), Name: types.StringValue(i.name)})
+	}
+	var members []KeepIDThingMemberModel
+	for _, i := range th.members {
+		members = append(members, KeepIDThingMemberModel{Id: mode.value(i.id), Name: types.StringValue(i.name)})
+	}
+	entryList, d1 := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: keepIDThingEntryAttrTypes()}, entries)
+	slotSet, d2 := types.SetValueFrom(ctx, types.ObjectType{AttrTypes: keepIDThingSlotAttrTypes()}, slots)
+	ruleList, d3 := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: keepIDThingRuleAttrTypes()}, rules)
+	memberList, d4 := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: keepIDThingMemberAttrTypes()}, members)
+	groupList, d5 := types.ListValueFrom(ctx, types.ObjectType{AttrTypes: keepIDThingGroupAttrTypes()},
+		[]KeepIDThingGroupModel{{Name: types.StringValue(th.group), Members: must(t, memberList, d4)}})
+	id := types.StringValue("t1")
+	if mode == idNull {
+		id = types.StringNull()
+	}
+	return KeepIDThingModel{
+		Id: id, Name: types.StringValue(th.name),
+		Entries: must(t, entryList, d1), Slots: must(t, slotSet, d2),
+		Settings: &KeepIDThingSettingsModel{Rules: must(t, ruleList, d3)},
+		Groups:   must(t, groupList, d5),
+	}
+}
+
+func rawOf(t *testing.T, m KeepIDThingModel) tftypes.Value {
+	t.Helper()
+	ctx := context.Background()
+	s := Schema()
+	plan := tfsdk.Plan{Schema: s, Raw: tftypes.NewValue(s.Type().TerraformType(ctx), nil)}
+	if diags := plan.Set(ctx, &m); diags.HasError() {
+		t.Fatal(diags)
+	}
+	return plan.Raw
+}
+
+// request returns the Update body and mask for a state and a plan.
+func request(t *testing.T, state, plan thing) (*keep_id_things_service.UpdateKeepIDThingRequest, string) {
+	t.Helper()
+	s := Schema()
+	body, mask, diags := updateRequest(context.Background(),
+		tfsdk.Config{Schema: s, Raw: rawOf(t, plan.model(t, idNull))},
+		tfsdk.Plan{Schema: s, Raw: rawOf(t, plan.model(t, idUnknown))},
+		tfsdk.State{Schema: s, Raw: rawOf(t, state.model(t, idStored))})
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	return body, mask
+}
+
+func stored() thing {
+	return thing{
+		name:    "n",
+		entries: []item{{"e1", "a"}, {"e2", "b"}, {"e3", "c"}},
+		slots:   []item{{"s1", "x"}, {"s2", "y"}},
+		rules:   []item{{"r1", "p"}, {"r2", "q"}},
+		group:   "g",
+		members: []item{{"m1", "u"}},
+	}
+}
+
+func names(items ...string) []item {
+	var out []item
+	for _, n := range items {
+		out = append(out, item{name: n})
+	}
+	return out
+}
+
+// entryIDs returns "id/name" for each entry of the body: the id is empty when the body sends none.
+func entryIDs(body *keep_id_things_service.UpdateKeepIDThingRequest) []string {
+	var out []string
+	for _, e := range body.Entries {
+		id := ""
+		if e.Id != nil {
+			id = *e.Id
+		}
+		out = append(out, id+"/"+e.Name)
+	}
+	return out
+}
+
+// The update changes one entry, one slot, and one rule. The items that it does not change keep the
+// stored id, and the changed ones send none, so the server gives them a new id.
+func TestUpdateKeepsIDsOfItemsThatDoNotChange(t *testing.T) {
+	plan := stored()
+	plan.entries = names("a", "b2", "c")
+	plan.slots = names("x", "z")
+	plan.rules = names("p", "q2")
+	body, mask := request(t, stored(), plan)
+	if mask != "entries,slots,settings" {
+		t.Fatalf("mask = %q", mask)
+	}
+	if got, want := entryIDs(body), []string{"e1/a", "/b2", "e3/c"}; !slices.Equal(got, want) {
+		t.Fatalf("entries = %v, want %v", got, want)
+	}
+	ids := map[string]string{}
+	for _, s := range body.Slots {
+		if s.Id != nil {
+			ids[s.Name] = *s.Id
+		}
+	}
+	if len(ids) != 1 || ids["x"] != "s1" {
+		t.Fatalf("slots = %v, want only x with s1", ids)
+	}
+	rs := body.Settings.Rules
+	if rs[0].Id == nil || *rs[0].Id != "r1" || rs[1].Id != nil {
+		t.Fatalf("rules = %+v, want r1 for p and no id for q2", rs)
+	}
+}
+
+// An id follows its item, not its position.
+func TestUpdateMatchesItemsByValuesNotPosition(t *testing.T) {
+	for name, tc := range map[string]struct {
+		plan []item
+		want []string
+	}{
+		"reorder": {names("c", "a", "b"), []string{"e3/c", "e1/a", "e2/b"}},
+		"insert":  {names("n", "a", "b", "c"), []string{"/n", "e1/a", "e2/b", "e3/c"}},
+		"delete":  {names("b", "c"), []string{"e2/b", "e3/c"}},
+		"swap":    {names("b", "a"), []string{"e2/b", "e1/a"}},
+		"replace": {names("c", "d"), []string{"e3/c", "/d"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			plan := stored()
+			plan.entries = tc.plan
+			body, _ := request(t, stored(), plan)
+			if got := entryIDs(body); !slices.Equal(got, tc.want) {
+				t.Fatalf("entries = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+// Two items with the same values take the two stored ids once each: the server refuses a repeated id.
+func TestUpdateUsesEachStoredIDOnce(t *testing.T) {
+	state := stored()
+	state.entries = []item{{"e1", "a"}, {"e2", "a"}}
+	plan := stored()
+	plan.entries = names("a", "a", "a")
+	body, _ := request(t, state, plan)
+	if got, want := entryIDs(body), []string{"e1/a", "e2/a", "/a"}; !slices.Equal(got, want) {
+		t.Fatalf("entries = %v, want %v", got, want)
+	}
+}
+
+// A change of another field does not put the items in the mask: the ids are unknown in the plan, and
+// the mask does not compare them.
+func TestUpdateMaskIgnoresUnknownIDs(t *testing.T) {
+	plan := stored()
+	plan.name = "renamed"
+	if _, mask := request(t, stored(), plan); mask != "name" {
+		t.Fatalf("mask = %q, want name", mask)
+	}
+}
+
+// A list inside the item of another list has no stable place in the state, so its items get no id,
+// and the request is still valid.
+func TestUpdateSendsNoIDInsideAListItem(t *testing.T) {
+	plan := stored()
+	plan.group = "g2"
+	body, mask := request(t, stored(), plan)
+	if mask != "groups" {
+		t.Fatalf("mask = %q", mask)
+	}
+	if got := body.Groups[0].Members; len(got) != 1 || got[0].Id != nil {
+		t.Fatalf("members = %+v, want one member with no id", got)
+	}
+}
+
+// Without the stored state, expand sends no id.
+func TestExpandSendsNoIDWithoutState(t *testing.T) {
+	th := stored()
+	th.entries = names("a")
+	m := th.model(t, idUnknown)
+	body, diags := expandUpdate(context.Background(), &m)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	if got := body.Entries; len(got) != 1 || got[0].Id != nil {
+		t.Fatalf("entries = %+v", got)
+	}
+}
+
+// Create has no id to send: its item type has none.
+func TestCreateSendsNoID(t *testing.T) {
+	th := stored()
+	th.entries = names("a")
+	m := th.model(t, idUnknown)
+	body, diags := expandCreate(context.Background(), &m)
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	if got := body.Entries; len(got) != 1 || got[0].Name != "a" {
+		t.Fatalf("entries = %+v", got)
+	}
+}

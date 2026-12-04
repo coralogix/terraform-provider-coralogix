@@ -485,6 +485,10 @@ type convField struct {
 	ListFold *foldList
 	// ClientID: expand makes a UUID for an unknown value (clientID: uuid).
 	ClientID bool
+	// EchoID: the id of an item that only the Update request and the response have (the model
+	// behavior echo-on-update). The server keeps the item that an Update sends a stored id for, so
+	// the list that holds the item gives each item the stored id of the item with the same values.
+	EchoID bool
 	// Dist and ItemID are set on a distributed field (distributeTo): the attribute of the object that
 	// holds the items of a list of the resource. ItemID is the field of the object that names them.
 	Dist   *convDistribution
@@ -3892,6 +3896,12 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 		}
 		cf.TFName = name
 		cf.FlattenOnly = cf.Conv != "fixed" && responseOnly
+		if f.EchoesOnUpdate() {
+			if cf.Conv != convString {
+				return fmt.Errorf("%s: the generator keeps only a string item id on update, not %s", f.Name, cf.Conv)
+			}
+			cf.EchoID = true
+		}
 		if parents := b.file.NestedParents(t.Schema, f.Name); len(parents) != 0 {
 			// An inline line moved the field out of its object: the Go expression goes through it.
 			if err := b.nestedInlineParent(obj, sdkPath, t.Model != "", parents, cf, f.Attrs.Required && scalarKind(f.Type)); err != nil {

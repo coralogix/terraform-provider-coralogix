@@ -1023,6 +1023,120 @@ type elements interface {
 	ElementsAs(ctx context.Context, target interface{}, allowUnhandled bool) diag.Diagnostics
 }
 
+{{if .Conv.EchoIDs -}}
+// storedStateKey is the context key of the state that Update reads the stored item ids from.
+type storedStateKey struct{}
+
+// withStoredState returns ctx with the state of the resource. Expand sends the stored id of an item
+// that Update does not change, so the server keeps the item and its id.
+func withStoredState(ctx context.Context, state tfData) context.Context {
+	return context.WithValue(ctx, storedStateKey{}, state)
+}
+
+// itemValues is a types.Set or a types.List of objects.
+type itemValues interface {
+	IsNull() bool
+	IsUnknown() bool
+	Elements() []attr.Value
+}
+
+// storedItemIDs returns, for each planned item of the collection at p, the stored id of the item
+// with the same values, or nil. An item matches by its values, not by its position, so an item that
+// moves, or that follows an added or a removed one, keeps its id, and an item that changes gets a
+// new one. Each stored id is used once. A collection inside a list, set, or map item has no stable
+// place in the state, so its items get no id.
+func storedItemIDs(ctx context.Context, p path.Path, planned itemValues, idAttr string) []*string {
+	if planned.IsNull() || planned.IsUnknown() {
+		return nil
+	}
+	items := planned.Elements()
+	out := make([]*string, len(items))
+	state, ok := ctx.Value(storedStateKey{}).(tfData)
+	if !ok || state == nil {
+		return out
+	}
+	for _, step := range p.Steps() {
+		if _, isName := step.(path.PathStepAttributeName); !isName {
+			return out
+		}
+	}
+	var stored attr.Value
+	if state.GetAttribute(ctx, p, &stored).HasError() || stored == nil || stored.IsNull() || stored.IsUnknown() {
+		return out
+	}
+	var storedItems []attr.Value
+	switch v := stored.(type) {
+	case types.List:
+		storedItems = v.Elements()
+	case types.Set:
+		storedItems = v.Elements()
+	default:
+		return out
+	}
+	taken := make([]bool, len(storedItems))
+	for i, item := range items {
+		obj, ok := item.(types.Object)
+		if !ok || obj.IsNull() || obj.IsUnknown() {
+			continue
+		}
+		for j, candidate := range storedItems {
+			if taken[j] {
+				continue
+			}
+			old, ok := candidate.(types.Object)
+			if !ok || old.IsNull() || old.IsUnknown() || !sameItemValues(obj, old, idAttr) {
+				continue
+			}
+			id, ok := old.Attributes()[idAttr].(types.String)
+			if !ok || id.IsNull() || id.IsUnknown() || id.ValueString() == "" {
+				continue
+			}
+			taken[j] = true
+			value := id.ValueString()
+			out[i] = &value
+			break
+		}
+	}
+	return out
+}
+
+// sameItemValues reports whether the planned item has the values of the stored item, except the id.
+// A value that the plan does not know yet is a server value (the plan of a computed attribute), so it
+// does not tell the items apart. A configured value is known at apply time.
+func sameItemValues(planned, stored types.Object, idAttr string) bool {
+	for name, want := range planned.Attributes() {
+		if name == idAttr {
+			continue
+		}
+		have, ok := stored.Attributes()[name]
+		if !ok || !sameValue(want, have) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameValue(planned, stored attr.Value) bool {
+	if planned.IsUnknown() {
+		return true
+	}
+	if p, ok := planned.(types.Object); ok {
+		s, ok := stored.(types.Object)
+		if !ok || p.IsNull() != s.IsNull() || s.IsUnknown() {
+			return false
+		}
+		for name, want := range p.Attributes() {
+			have, ok := s.Attributes()[name]
+			if !ok || !sameValue(want, have) {
+				return false
+			}
+		}
+		return true
+	}
+	return planned.Equal(stored)
+}
+
+{{end -}}
 // expandElements returns the elements of v. It returns nil for a null
 // value, and a non-nil slice for an empty value.
 func expandElements[T any](ctx context.Context, p path.Path, v elements, diags *diag.Diagnostics) []T {
@@ -2666,6 +2780,15 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	{{- end}}
 {{- else if eq .Conv "objects"}}
 	if items := expandElements[{{.Object.Model}}](ctx, {{$p}}, m.{{.Model}}, diags); items != nil {
+		{{- with .Object.EchoIDField}}
+		// The server keeps an item that sends a stored id. An item with the values of a stored item
+		// sends that id, so an update does not give a new id to an item that did not change.
+		for i, id := range storedItemIDs(ctx, {{$p}}, m.{{$.Model}}, {{printf "%q" .TFName}}) {
+			if id != nil && i < len(items) {
+				items[i].{{.Model}} = types.StringValue(*id)
+			}
+		}
+		{{- end}}
 		{{.Dst}} = make([]{{.SDKType}}, 0, len(items))
 		for i := range items {
 			{{- if eq .Collection "Set"}}
