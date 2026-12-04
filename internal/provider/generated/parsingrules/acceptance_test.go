@@ -623,6 +623,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format"
             field_format_standard = "javaSDF"
+            timezone = "Europe/London"
           }
         },
         {
@@ -701,6 +702,7 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             source_field = "text"
             time_format = "@{run}-time_format-9"
             field_format_standard = "golang"
+            timezone = "Europe/London"
           }
         },
         {
@@ -887,6 +889,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.time_format", render(run, "@{run}-time_format")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.field_format_standard", "javaSDF"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.extract_timestamp.timezone", "Europe/London"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.1.json_extract.name", render(run, "@{run}-name-2")),
@@ -934,6 +937,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.source_field", "text"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.time_format", render(run, "@{run}-time_format-9")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.field_format_standard", "golang"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.8.extract_timestamp.timezone", "Europe/London"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.description", render(run, "@{run}-description-10")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.9.extract_timestamp.name", render(run, "@{run}-name-10")),
