@@ -3900,6 +3900,9 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 			if cf.Conv != convString {
 				return fmt.Errorf("%s: the generator keeps only a string item id on update, not %s", f.Name, cf.Conv)
 			}
+			if findEchoID(obj.Fields) != nil {
+				return fmt.Errorf("%s: the item has more than one id that Update sends back; the generator keeps one", f.Name)
+			}
 			cf.EchoID = true
 		}
 		if parents := b.file.NestedParents(t.Schema, f.Name); len(parents) != 0 {

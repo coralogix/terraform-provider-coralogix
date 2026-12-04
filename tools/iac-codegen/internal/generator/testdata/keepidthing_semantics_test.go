@@ -5,6 +5,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -258,5 +260,68 @@ func TestCreateSendsNoID(t *testing.T) {
 	}
 	if got := body.Entries; len(got) != 1 || got[0].Name != "a" {
 		t.Fatalf("entries = %+v", got)
+	}
+}
+
+func entryObjects(t *testing.T, models ...KeepIDThingEntryModel) types.List {
+	t.Helper()
+	v, diags := types.ListValueFrom(context.Background(), types.ObjectType{AttrTypes: keepIDThingEntryAttrTypes()}, models)
+	return must(t, v, diags)
+}
+
+// stateWithEntries returns the context that holds a state with the entries.
+func stateWithEntries(t *testing.T, entries types.List) context.Context {
+	t.Helper()
+	m := stored().model(t, idStored)
+	m.Entries = entries
+	s := Schema()
+	return withStoredState(context.Background(), tfsdk.State{Schema: s, Raw: rawOf(t, m)})
+}
+
+// An item with a value that the plan does not know yet takes the stored item that is left after the
+// items with the same values took theirs: it cannot take the stored item of an exact match.
+func TestUpdateMatchesExactItemsBeforeItemsWithUnknownValues(t *testing.T) {
+	str := types.StringValue
+	state := entryObjects(t,
+		KeepIDThingEntryModel{Id: str("e1"), Name: str("a"), Note: str("high")},
+		KeepIDThingEntryModel{Id: str("e2"), Name: str("a"), Note: str("low")})
+	planned := entryObjects(t,
+		KeepIDThingEntryModel{Id: types.StringUnknown(), Name: str("a"), Note: types.StringUnknown()},
+		KeepIDThingEntryModel{Id: types.StringUnknown(), Name: str("a"), Note: str("high")})
+	got := storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
+	if len(got) != 2 || got[0] == nil || *got[0] != "e2" || got[1] == nil || *got[1] != "e1" {
+		t.Fatalf("ids = %v, want e2 for the item with the unknown note and e1 for the exact match", got)
+	}
+}
+
+// A list, a set, or a map inside an item compares its elements, so an unknown server value inside
+// it does not hide an item that did not change.
+func TestSameValueLooksInsideCollections(t *testing.T) {
+	obj := func(id types.String, name string) attr.Value {
+		return types.ObjectValueMust(map[string]attr.Type{"id": types.StringType, "name": types.StringType},
+			map[string]attr.Value{"id": id, "name": types.StringValue(name)})
+	}
+	elem := types.ObjectType{AttrTypes: map[string]attr.Type{"id": types.StringType, "name": types.StringType}}
+	planned := map[string]attr.Value{
+		"list": types.ListValueMust(elem, []attr.Value{obj(types.StringUnknown(), "x")}),
+		"set":  types.SetValueMust(elem, []attr.Value{obj(types.StringUnknown(), "x"), obj(types.StringUnknown(), "y")}),
+		"map":  types.MapValueMust(elem, map[string]attr.Value{"k": obj(types.StringUnknown(), "x")}),
+	}
+	known := map[string]attr.Value{
+		"list": types.ListValueMust(elem, []attr.Value{obj(types.StringValue("1"), "x")}),
+		"set":  types.SetValueMust(elem, []attr.Value{obj(types.StringValue("2"), "y"), obj(types.StringValue("1"), "x")}),
+		"map":  types.MapValueMust(elem, map[string]attr.Value{"k": obj(types.StringValue("1"), "x")}),
+	}
+	for name, want := range planned {
+		if !sameValue(want, known[name], true) {
+			t.Errorf("%s: an unknown server value hides an unchanged item", name)
+		}
+		if sameValue(want, known[name], false) {
+			t.Errorf("%s: an unknown value matches without the wildcard", name)
+		}
+	}
+	changed := types.ListValueMust(elem, []attr.Value{obj(types.StringValue("1"), "z")})
+	if sameValue(planned["list"], changed, true) {
+		t.Error("a changed value inside a list still matches")
 	}
 }

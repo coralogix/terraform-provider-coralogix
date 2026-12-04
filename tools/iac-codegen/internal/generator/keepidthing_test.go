@@ -55,11 +55,11 @@ func TestGoldenOutputKeepIDThing(t *testing.T) {
 		t.Fatalf("golden output differs; run go test ./internal/generator -run TestGoldenOutputKeepIDThing -update:\n%s", diff)
 	}
 	schema := readGenerated(t, out, "schema.go")
-	if n := len(computedLine.FindAllString(schema, -1)); n < 4 {
-		t.Errorf("schema.go has %d computed attributes, want the id and the four item ids", n)
+	if n := len(computedLine.FindAllString(schema, -1)); n != 5 {
+		t.Errorf("schema.go has %d computed attributes, want the resource id and the four item ids", n)
 	}
-	if strings.Contains(schema, "UseStateForUnknown") && strings.Count(schema, "UseStateForUnknown") != 1 {
-		t.Error("an item id has a plan modifier: it would echo the id of another item after a change")
+	if n := strings.Count(schema, "PlanModifiers:"); n != 1 {
+		t.Errorf("schema.go has %d plan modifiers, want one, on the resource id: an item id with a modifier would keep the id of another item after a change", n)
 	}
 	semantics, err := os.ReadFile(filepath.Join("testdata", "keepidthing_semantics_test.go"))
 	if err != nil {
@@ -93,5 +93,30 @@ func TestKeepIDThingRefusesAnIntegerItemID(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "keeps only a string item id") {
 		t.Fatalf("the error does not name the reason: %v", err)
+	}
+}
+
+// An item has one id that Update sends back. A second one would stay unknown and never be sent, so
+// the generator refuses it instead of dropping it.
+func TestKeepIDThingRefusesASecondItemID(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "keepidthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.NewReplacer(
+		"        id: {type: string, description: The server-assigned identifier of the entry.}\n",
+		"        id: {type: string, description: The server-assigned identifier of the entry.}\n        code: {type: string, description: A second server-assigned identifier.}\n",
+		"        id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}\n",
+		"        id: {type: string, description: The identifier of a stored entry. Send it to keep the entry. An entry without an id is new.}\n        code: {type: string, description: A second identifier.}\n",
+	).Replace(string(spec))
+	text = strings.Replace(text, "    KeepIDThingEntry:\n      type: object\n      required: [id, name]", "    KeepIDThingEntry:\n      type: object\n      required: [id, name, code]", 1)
+	input, loadDir := copiedSyntheticInput(t)
+	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "keepidthings.go"), []byte(keepIDThingAccessor), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	input.OpenAPI = []byte(text)
+	err = generateFromInput(Options{Resource: "KeepIDThing", OutputDir: filepath.Join(t.TempDir(), "out")}, input, loadDir)
+	if err == nil || !strings.Contains(err.Error(), "more than one id that Update sends back") {
+		t.Fatalf("a second item id is not refused with its reason: %v", err)
 	}
 }
