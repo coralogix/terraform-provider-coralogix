@@ -294,6 +294,40 @@ func TestUpdateMatchesExactItemsBeforeItemsWithUnknownValues(t *testing.T) {
 	}
 }
 
+// Two items with unknown values can fit the same stored items. The first one must not keep the stored
+// item that the second one needs when it fits another: the assignment is reconsidered, so no unchanged
+// item loses its id.
+func TestUpdateReassignsItemsWithUnknownValues(t *testing.T) {
+	str, unknown := types.StringValue, types.StringUnknown()
+	state := entryObjects(t,
+		KeepIDThingEntryModel{Id: str("e1"), Name: str("a"), Note: str("high")},
+		KeepIDThingEntryModel{Id: str("e2"), Name: str("b"), Note: str("high")})
+	// The first item fits both stored items, the second one fits only e1.
+	planned := entryObjects(t,
+		KeepIDThingEntryModel{Id: unknown, Name: unknown, Note: str("high")},
+		KeepIDThingEntryModel{Id: unknown, Name: str("a"), Note: unknown})
+	got := storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
+	if len(got) != 2 || got[0] == nil || *got[0] != "e2" || got[1] == nil || *got[1] != "e1" {
+		t.Fatalf("ids = %v, want e2 and e1", got)
+	}
+	// An item with the same values as a stored item keeps it, also when another item could take it.
+	planned = entryObjects(t,
+		KeepIDThingEntryModel{Id: unknown, Name: unknown, Note: str("high")},
+		KeepIDThingEntryModel{Id: unknown, Name: str("b"), Note: str("high")})
+	got = storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
+	if len(got) != 2 || got[0] == nil || *got[0] != "e1" || got[1] == nil || *got[1] != "e2" {
+		t.Fatalf("ids = %v, want e1 for the item with the unknown name and e2 for the exact match", got)
+	}
+	// An item that fits no stored item gets no id.
+	planned = entryObjects(t,
+		KeepIDThingEntryModel{Id: unknown, Name: str("z"), Note: unknown},
+		KeepIDThingEntryModel{Id: unknown, Name: str("a"), Note: str("high")})
+	got = storedItemIDs(stateWithEntries(t, state), path.Root("entries"), planned, "id")
+	if len(got) != 2 || got[0] != nil || got[1] == nil || *got[1] != "e1" {
+		t.Fatalf("ids = %v, want none and e1", got)
+	}
+}
+
 // A list, a set, or a map inside an item compares its elements, so an unknown server value inside
 // it does not hide an item that did not change.
 func TestSameValueLooksInsideCollections(t *testing.T) {
