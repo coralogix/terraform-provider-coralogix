@@ -1608,14 +1608,14 @@ func flattenCaseLifecycle(ctx context.Context, p path.Path, v *case_settings_ser
 		return nil
 	}
 	out := &CaseLifecycleModel{}
-	out.AlertSuppressionStrategy = flattenEnum(v.AlertSuppressionStrategy, "ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED")
+	out.AlertSuppressionStrategy = flattenEnum(&v.AlertSuppressionStrategy, "ALERT_SUPPRESSION_STRATEGY_UNSPECIFIED")
 	out.AutoClose = types.ObjectNull(autoCloseConfigAttrTypes())
 	if nested := flattenAutoCloseConfig(ctx, p.AtName("auto_close"), &v.AutoClose, diags); nested != nil {
 		value, valueDiags := types.ObjectValueFrom(ctx, autoCloseConfigAttrTypes(), *nested)
 		diags.Append(valueDiags...)
 		out.AutoClose = value
 	}
-	out.AutoResolve = flattenAutoResolveConfig(ctx, p.AtName("auto_resolve"), v.AutoResolve, diags)
+	out.AutoResolve = flattenAutoResolveConfig(ctx, p.AtName("auto_resolve"), &v.AutoResolve, diags)
 	out.CaseReactivationSettings = flattenCaseReactivationSettings(ctx, p.AtName("case_reactivation_settings"), v.CaseReactivationSettings, diags)
 	out.Kpi = types.ObjectNull(caseKPIsAttrTypes())
 	if nested := flattenCaseKPIs(ctx, p.AtName("kpi"), &v.Kpi, diags); nested != nil {
@@ -1641,8 +1641,8 @@ func flattenCaseLifecycle(ctx context.Context, p path.Path, v *case_settings_ser
 		diags.Append(valueDiags...)
 		out.ResolutionCodes = value
 	}
-	out.ResolutionSnoozePeriod = types.StringPointerValue(v.ResolutionSnoozePeriod)
-	out.SuppressionPeriod = types.StringPointerValue(v.SuppressionPeriod)
+	out.ResolutionSnoozePeriod = types.StringPointerValue(&v.ResolutionSnoozePeriod)
+	out.SuppressionPeriod = types.StringPointerValue(&v.SuppressionPeriod)
 	return out
 }
 

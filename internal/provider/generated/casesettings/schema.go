@@ -230,7 +230,7 @@ func Schema() schema.Schema {
 								MarkdownDescription: "Escalation rules. Each rule applies to cases at its fromPriority; at most one rule per fromPriority. An empty list means no escalation rule is configured.",
 							},
 						},
-						MarkdownDescription: "Configuration for automatic priority escalation of unacknowledged cases. Omitted when not configured, either never set or cleared; otherwise returned as last written. On update, omitting this field clears the stored configuration; when present it replaces the stored configuration wholesale. When it is omitted, the server fills in a value. Removing it from the configuration keeps the stored value: set its values to change them.",
+						MarkdownDescription: "Configuration for automatic priority escalation of unacknowledged cases. Optional in requests: when it is omitted, the system stores the default {enabled: false}, so no case is escalated. Always present in responses. On update, omitting this field resets the stored configuration to that default; when present it replaces the stored configuration wholesale. When it is omitted, the server fills in a value. Removing it from the configuration keeps the stored value: set its values to change them.",
 					},
 					"priority_updates_settings": schema.SingleNestedAttribute{
 						Optional: true,
