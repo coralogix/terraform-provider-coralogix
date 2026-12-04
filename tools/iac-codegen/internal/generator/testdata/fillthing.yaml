@@ -3,7 +3,8 @@
 # have components of their own, where the same fields are optional. The retention, the tags, and the
 # modes are such fields: an object, a list, and a set. The plain object is not in the response's
 # required list, so it stays plain optional. The rules are a list, and the retention of a rule is
-# required by the response too, but an item is no place for the rule: it stays plain optional.
+# optional in the response too, so it stays plain optional. A response that required it would make the
+# generator refuse the contract: an item is no place for the rule (see TestServerFilledRefusals).
 # The advanced object is optional and not required by the response, and its window is filled in by
 # the server: the window is a filled field under a parent that the state can hold as null.
 openapi: 3.1.0
@@ -145,7 +146,7 @@ components:
         label: {type: string, x-coralogix-presence: true, description: The label.}
     FillThingRule:
       type: object
-      required: [name, retention]
+      required: [name]
       properties:
         name: {type: string, minLength: 1, description: The name of the rule.}
         retention: {$ref: '#/components/schemas/FillThingRetention'}

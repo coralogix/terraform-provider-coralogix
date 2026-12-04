@@ -31,6 +31,11 @@ func generateFillThing(t *testing.T) (string, source.Input, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return generateFillThingSpec(t, spec)
+}
+
+func generateFillThingSpec(t *testing.T, spec []byte) (string, source.Input, error) {
+	t.Helper()
 	input, loadDir := copiedSyntheticInput(t)
 	if err := os.WriteFile(filepath.Join(loadDir, "internal", "clientset", "fillthings.go"), []byte(fillThingAccessor), 0o644); err != nil {
 		t.Fatal(err)
@@ -163,5 +168,90 @@ func checkFilledSchema(t *testing.T, schema string) {
 		if strings.Contains(first[1], "Computed") {
 			t.Errorf("%q is Computed, want plain Optional", strings.TrimSpace(header))
 		}
+	}
+}
+
+// A field that the server fills in is refused at check time where the schema cannot keep the stored
+// value, so that no contract ships a plain Optional attribute that fails the apply with "was null,
+// but now ...". A field inside a list item, and a top-level field (the contract check already does),
+// are such places.
+func TestServerFilledRefusals(t *testing.T) {
+	base, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name, code, location string
+		edits                [][2]string
+	}{
+		{
+			name: "list item", code: "FIELD_SERVER_FILLED_UNSUPPORTED", location: "rules[].retention",
+			// The response requires the retention of a rule, and the request components do not.
+			edits: [][2]string{{"      required: [name]\n      properties:\n        name: {type: string, minLength: 1, description: The name of the rule.}\n        retention: {$ref: '#/components/schemas/FillThingRetention'}\n    FillThingRuleInput",
+				"      required: [name, retention]\n      properties:\n        name: {type: string, minLength: 1, description: The name of the rule.}\n        retention: {$ref: '#/components/schemas/FillThingRetention'}\n    FillThingRuleInput"}},
+		},
+		{
+			name: "top level", code: "FIELD_SERVER_DEFAULT_UNDECLARED", location: "FillThing.extra",
+			edits: [][2]string{
+				{"      required: [id, name, settings]\n      properties:\n        id: {type: string, description: The server-assigned identifier.}",
+					"      required: [id, name, settings, extra]\n      properties:\n        extra: {$ref: '#/components/schemas/FillThingRetention'}\n        id: {type: string, description: The server-assigned identifier.}"},
+				{"                settings: {$ref: '#/components/schemas/CreateFillThingSettings'}\n      responses:",
+					"                settings: {$ref: '#/components/schemas/CreateFillThingSettings'}\n                extra: {$ref: '#/components/schemas/FillThingRetention'}\n      responses:"},
+				{"                settings: {$ref: '#/components/schemas/UpdateFillThingSettings'}\n      responses:",
+					"                settings: {$ref: '#/components/schemas/UpdateFillThingSettings'}\n                extra: {$ref: '#/components/schemas/FillThingRetention'}\n      responses:"},
+			},
+		},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			spec := string(base)
+			for _, e := range c.edits {
+				if !strings.Contains(spec, e[0]) {
+					t.Fatalf("the fixture has no text %q", e[0])
+				}
+				spec = strings.Replace(spec, e[0], e[1], 1)
+			}
+			_, _, err := generateFillThingSpec(t, []byte(spec))
+			if err == nil || !strings.Contains(err.Error(), c.code) || !strings.Contains(err.Error(), c.location) {
+				t.Fatalf("want %s at %s, got %v", c.code, c.location, err)
+			}
+		})
+	}
+}
+
+// A field that the server would fill in is refused inside a oneOf and inside a map or set item too,
+// and the path names the place.
+func TestServerFilledReportNamesPlace(t *testing.T) {
+	filled := func(name string) *model.Field {
+		return &model.Field{
+			Name:     name,
+			Type:     &model.Type{Kind: model.Object},
+			Behavior: model.Normal,
+			Attrs:    model.Attrs{Required: true},
+			Create:   &model.Attrs{},
+			Update:   &model.Attrs{},
+		}
+	}
+	item := &model.Type{Kind: model.Object, Fields: []*model.Field{filled("inner")}}
+	arm := &model.Type{Kind: model.Object, Fields: []*model.Field{filled("inner")}}
+	r := &model.Resource{Name: "Thing", Fields: []*model.ResourceField{
+		{Name: "byKey", Type: &model.Type{Kind: model.Map, Elem: item}},
+		{Name: "choice", Type: &model.Type{Kind: model.OneOf, Fields: []*model.Field{{Name: "armOne", Type: arm}}}},
+	}}
+	report := markServerFilled(r)
+	want := map[string]string{
+		"components.schemas.Thing.byKey[].inner":       "a list, set, or map item",
+		"components.schemas.Thing.choice.armOne.inner": "a oneOf",
+	}
+	if len(report) != len(want) {
+		t.Fatalf("want %d issues, got %v", len(want), report)
+	}
+	for _, i := range report {
+		place, ok := want[i.Location]
+		if !ok || i.Code != "FIELD_SERVER_FILLED_UNSUPPORTED" || !strings.Contains(i.Message, place) {
+			t.Errorf("unexpected issue %+v", i)
+		}
+	}
+	if item.Fields[0].Attrs.Computed || arm.Fields[0].Attrs.Computed {
+		t.Error("a refused field is marked server-filled")
 	}
 }

@@ -680,7 +680,7 @@ func flattenFillThingRule(ctx context.Context, p path.Path, v *fill_things_servi
 	}
 	out := &FillThingRuleModel{}
 	out.Name = types.StringPointerValue(&v.Name)
-	out.Retention = flattenFillThingRetention(ctx, p.AtName("retention"), &v.Retention, diags)
+	out.Retention = flattenFillThingRetention(ctx, p.AtName("retention"), v.Retention, diags)
 	return out
 }
 

@@ -15,7 +15,7 @@ type FillThingPlain struct {
 
 type FillThingRule struct {
 	Name      string
-	Retention FillThingRetention
+	Retention *FillThingRetention
 }
 
 type FillThingRuleInput struct {
