@@ -4,8 +4,12 @@
 package fillthing
 
 import (
+	"context"
+
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
@@ -15,6 +19,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 // Schema is the Terraform schema of the resource.
@@ -47,8 +52,12 @@ func Schema() schema.Schema {
 						Attributes: map[string]schema.Attribute{
 							"days": schema.Int32Attribute{
 								Optional: true,
+								Computed: true,
 								Validators: []validator.Int32{
 									int32validator.AtLeast(1),
+								},
+								PlanModifiers: []planmodifier.Int32{
+									serverDefaultModifier{value: types.Int32Value(30)},
 								},
 								MarkdownDescription: "The number of days.",
 							},
@@ -95,8 +104,12 @@ func Schema() schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"days": schema.Int32Attribute{
 										Optional: true,
+										Computed: true,
 										Validators: []validator.Int32{
 											int32validator.AtLeast(1),
+										},
+										PlanModifiers: []planmodifier.Int32{
+											serverDefaultModifier{value: types.Int32Value(30)},
 										},
 										MarkdownDescription: "The number of days.",
 									},
@@ -122,8 +135,12 @@ func Schema() schema.Schema {
 									Attributes: map[string]schema.Attribute{
 										"days": schema.Int32Attribute{
 											Optional: true,
+											Computed: true,
 											Validators: []validator.Int32{
 												int32validator.AtLeast(1),
+											},
+											PlanModifiers: []planmodifier.Int32{
+												serverDefaultModifier{value: types.Int32Value(30)},
 											},
 											MarkdownDescription: "The number of days.",
 										},
@@ -144,4 +161,90 @@ func Schema() schema.Schema {
 // ConfigValidators are the resource validators.
 func ConfigValidators() []resource.ConfigValidator {
 	return []resource.ConfigValidator{}
+}
+
+// serverDefaultModifier distinguishes removal from a steady server default.
+// It never inserts the default into configuration or an API request. When a
+// user removes a different value, it makes the plan unknown. Update then sends
+// the field in the update mask without a body value, and the API resets it.
+type serverDefaultModifier struct{ value attr.Value }
+
+func (m serverDefaultModifier) Description(context.Context) string {
+	return "Resets a removed value to the server default."
+}
+
+func (m serverDefaultModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+// ancestorUnconfigured reports whether the configuration leaves out an object, list, or map that
+// holds the attribute on the path p. The attribute is then in the plan because a server-filled
+// ancestor keeps the state value, so a null configuration of the attribute is no removal.
+func ancestorUnconfigured(config tftypes.Value, p path.Path) bool {
+	v := config
+	steps := p.Steps()
+	for i := 0; i < len(steps)-1; i++ {
+		if !v.IsKnown() {
+			return false
+		}
+		switch step := steps[i].(type) {
+		case path.PathStepAttributeName:
+			var attrs map[string]tftypes.Value
+			next, ok := tftypes.Value{}, false
+			if v.As(&attrs) == nil {
+				next, ok = attrs[string(step)]
+			}
+			if !ok {
+				return false
+			}
+			v = next
+		case path.PathStepElementKeyInt:
+			var elems []tftypes.Value
+			if v.As(&elems) != nil || int(step) < 0 || int(step) >= len(elems) {
+				return false
+			}
+			v = elems[step]
+		case path.PathStepElementKeyString:
+			var elems map[string]tftypes.Value
+			next, ok := tftypes.Value{}, false
+			if v.As(&elems) == nil {
+				next, ok = elems[string(step)]
+			}
+			if !ok {
+				return false
+			}
+			v = next
+		default:
+			return false
+		}
+		if v.IsNull() {
+			return true
+		}
+	}
+	return false
+}
+
+func serverDefaultPlan(config, state, declared attr.Value) (unknown, preserve bool) {
+	if config.IsUnknown() || !config.IsNull() || state.IsNull() || state.IsUnknown() {
+		return false, false
+	}
+	if state.Equal(declared) {
+		return false, true
+	}
+	return true, false
+}
+
+func (m serverDefaultModifier) PlanModifyInt32(_ context.Context, req planmodifier.Int32Request, resp *planmodifier.Int32Response) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	if ancestorUnconfigured(req.Config.Raw, req.Path) {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.Int32Unknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
 }

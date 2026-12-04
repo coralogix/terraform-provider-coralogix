@@ -6,7 +6,8 @@
 # optional in the response too, so it stays plain optional. A response that required it would make the
 # generator refuse the contract: an item is no place for the rule (see TestServerFilledRefusals).
 # The advanced object is optional and not required by the response, and its window is filled in by
-# the server: the window is a filled field under a parent that the state can hold as null.
+# the server: the window is a filled field under a parent that the state can hold as null. The days of a
+# retention have a server default, so the default sits inside the filled retention object.
 openapi: 3.1.0
 info: {title: fill things, version: 1.0.0}
 paths:
@@ -138,7 +139,7 @@ components:
       type: object
       description: How long the thing keeps its data.
       properties:
-        days: {type: integer, format: int32, minimum: 1, description: The number of days.}
+        days: {type: integer, format: int32, minimum: 1, default: 30, description: The number of days.}
     FillThingPlain:
       type: object
       description: A note that the server does not fill in.

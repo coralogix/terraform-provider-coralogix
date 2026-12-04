@@ -4,6 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -157,5 +160,98 @@ func TestCreateLeavesServerFilledChildOut(t *testing.T) {
 	}
 	if got := body.Settings.Advanced; got == nil || got.Window != nil {
 		t.Fatalf("the request does not leave the window out: %+v", got)
+	}
+}
+
+// retentionDays plans the server default modifier of the days of the retention, for a state that
+// holds 15 days (the default is 30) and a configuration with the given retention.
+func retentionDays(t *testing.T, retention types.Object) types.Int32 {
+	t.Helper()
+	s := Schema()
+	days := int32(15)
+	stateRetention, diags := types.ObjectValueFrom(context.Background(), fillThingRetentionAttrTypes(), FillThingRetentionModel{Days: types.Int32PointerValue(&days)})
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	state := FillThingModel{Id: types.StringValue("1"), Name: types.StringValue("n"), Settings: settings(stateRetention, types.ListNull(types.StringType), types.SetNull(types.StringType))}
+	config := FillThingModel{Id: types.StringNull(), Name: types.StringValue("n"), Settings: settings(retention, types.ListNull(types.StringType), types.SetNull(types.StringType))}
+	req := planmodifier.Int32Request{
+		Path:        path.Root("settings").AtName("retention").AtName("days"),
+		Config:      tfsdk.Config{Schema: s, Raw: rawOf(t, config)},
+		ConfigValue: types.Int32Null(),
+		Plan:        tfsdk.Plan{Schema: s, Raw: rawOf(t, state)},
+		PlanValue:   types.Int32Value(15),
+		State:       tfsdk.State{Schema: s, Raw: rawOf(t, state)},
+		StateValue:  types.Int32Value(15),
+	}
+	resp := &planmodifier.Int32Response{PlanValue: req.PlanValue}
+	serverDefaultModifier{value: types.Int32Value(30)}.PlanModifyInt32(context.Background(), req, resp)
+	return resp.PlanValue
+}
+
+// The configuration leaves the retention out, so the plan has its days from the state, and a null
+// configuration of the days is no removal: the plan keeps the stored value in place of an unknown
+// one that would reset it to the default.
+func TestServerDefaultKeepsStateUnderAnUnconfiguredFilledObject(t *testing.T) {
+	got := retentionDays(t, types.ObjectNull(fillThingRetentionAttrTypes()))
+	if got.IsUnknown() || got.ValueInt32() != 15 {
+		t.Fatalf("the days of an unconfigured retention plan %v, want the stored 15", got)
+	}
+}
+
+// The configuration sets the retention and leaves the days out: that is a removal, so the plan is
+// unknown and the update resets the days to the default.
+func TestServerDefaultResetsARemovedValueInAConfiguredObject(t *testing.T) {
+	retention, diags := types.ObjectValueFrom(context.Background(), fillThingRetentionAttrTypes(), FillThingRetentionModel{Days: types.Int32Null()})
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	if got := retentionDays(t, retention); !got.IsUnknown() {
+		t.Fatalf("the days that the configuration removes plan %v, want unknown", got)
+	}
+}
+
+func modifyPlan(t *testing.T, config, plan, state FillThingModel) tftypesValue {
+	t.Helper()
+	s := Schema()
+	req := resource.ModifyPlanRequest{
+		Config: tfsdk.Config{Schema: s, Raw: rawOf(t, config)},
+		Plan:   tfsdk.Plan{Schema: s, Raw: rawOf(t, plan)},
+		State:  tfsdk.State{Schema: s, Raw: rawOf(t, state)},
+	}
+	resp := &resource.ModifyPlanResponse{Plan: req.Plan}
+	(&Resource{}).ModifyPlan(context.Background(), req, resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatal(resp.Diagnostics)
+	}
+	return tftypesValue{planned: resp.Plan.Raw, state: req.State.Raw}
+}
+
+type tftypesValue struct{ planned, state tftypes.Value }
+
+// Terraform proposes null for a server-filled object that the configuration leaves out and whose
+// attributes the configuration can set, so the framework plans every unset computed value unknown,
+// also when nothing changes. The plan keeps the state for them, so the next plan is empty.
+func TestModifyPlanKeepsStateWhenNothingChanges(t *testing.T) {
+	state := FillThingModel{Id: types.StringValue("1"), Name: types.StringValue("n"), Settings: storedSettings(t, "")}
+	plan := state
+	plan.Id = types.StringUnknown()
+	config := FillThingModel{Id: types.StringNull(), Name: types.StringValue("n"), Settings: nullSettings()}
+	got := modifyPlan(t, config, plan, state)
+	if !got.planned.Equal(got.state) {
+		t.Fatalf("an update that changes nothing plans %v, want the state", got.planned)
+	}
+}
+
+// A configured change keeps the unknown computed values: the server sets them on the update.
+func TestModifyPlanKeepsUnknownsOfARealChange(t *testing.T) {
+	state := FillThingModel{Id: types.StringValue("1"), Name: types.StringValue("n"), Settings: storedSettings(t, "")}
+	plan := state
+	plan.Id = types.StringUnknown()
+	plan.Name = types.StringValue("changed")
+	config := FillThingModel{Id: types.StringNull(), Name: types.StringValue("changed"), Settings: nullSettings()}
+	got := modifyPlan(t, config, plan, state)
+	if got.planned.Equal(got.state) {
+		t.Fatal("a configured change plans no change")
 	}
 }

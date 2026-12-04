@@ -83,6 +83,21 @@ var filledAttrs = map[string]bool{
 	"settings.advanced.window": true,
 }
 
+// defaultAttrs are the nested attributes with a server default, by path. A
+// request does not send an unknown value of one, so the server stores the default.
+var defaultAttrs = map[string]attr.Value{
+	"settings.retention.days":       types.Int32Value(30),
+	"settings.advanced.window.days": types.Int32Value(30),
+	"settings.rules.retention.days": types.Int32Value(30),
+}
+
+// defaultObjects are the objects that hold an attribute with a server default, by path.
+var defaultObjects = map[string]bool{
+	"settings.advanced.window": true,
+	"settings.retention":       true,
+	"settings.rules.retention": true,
+}
+
 // requestValue returns v with a null value for each attribute that the server
 // sets. When the resource changes, Terraform plans these attributes as
 // unknown. A request does not send them, so a change check and an
@@ -96,7 +111,7 @@ func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diag
 		attrTypes := v.AttributeTypes(ctx)
 		out := make(map[string]attr.Value, len(attrTypes))
 		for name, child := range v.Attributes() {
-			if serverAttrs[at+"."+name] || filledAttrs[at+"."+name] && child.IsUnknown() {
+			if serverAttrs[at+"."+name] || filledAttrs[at+"."+name] && child.IsUnknown() || defaultAttrs[at+"."+name] != nil && child.IsUnknown() {
 				out[name] = nullValue(ctx, attrTypes[name], diags)
 			} else {
 				out[name] = requestValue(ctx, at+"."+name, child, diags)
@@ -225,11 +240,14 @@ var oneOfArms = map[string]bool{}
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
-	"id":                       true,
-	"settings.retention":       true,
-	"settings.tags":            true,
-	"settings.modes":           true,
-	"settings.advanced.window": true,
+	"id":                            true,
+	"settings.retention":            true,
+	"settings.retention.days":       true,
+	"settings.tags":                 true,
+	"settings.modes":                true,
+	"settings.advanced.window":      true,
+	"settings.advanced.window.days": true,
+	"settings.rules.retention.days": true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -270,6 +288,10 @@ func keepPriorEmpty(ctx context.Context, prior tfData, state *tfsdk.State) diag.
 // returns v, with the same rule applied to the attributes of an object and to
 // the elements of a list or map.
 func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Diagnostics) attr.Value {
+	// A read can leave out a nested value that equals its declared server default.
+	if d := defaultAttrs[at]; d != nil && v.IsNull() && p != nil && p.Equal(d) {
+		return p
+	}
 	if keepAPIValue(at, v, p) {
 		return v
 	}
@@ -438,7 +460,10 @@ func emptyNormal(at string, v attr.Value) attr.Value {
 }
 
 // emptyValue reports whether v is null, an empty list, set, or map, or an
-// object outside a oneOf arm whose attributes are all empty.
+// object outside a oneOf arm whose attributes are all empty. The service fills
+// an omitted object that holds an attribute with a server default, so an
+// attribute that is "" or that equals its declared server default is empty
+// inside that object.
 func emptyValue(at string, v attr.Value) bool {
 	if v.IsNull() {
 		return true
@@ -458,13 +483,23 @@ func emptyValue(at string, v attr.Value) bool {
 			return false
 		}
 		for name, child := range v.Attributes() {
-			if !emptyValue(at+"."+name, child) {
+			if !emptyValue(at+"."+name, child) && !(defaultObjects[at] && defaultValue(at+"."+name, child)) {
 				return false
 			}
 		}
 		return true
 	}
 	return false
+}
+
+// defaultValue reports whether child, an attribute of an object at path at, is
+// "" or its declared server default.
+func defaultValue(at string, child attr.Value) bool {
+	if d := defaultAttrs[at]; d != nil && child.Equal(d) {
+		return true
+	}
+	s, ok := child.(types.String)
+	return ok && !s.IsNull() && !s.IsUnknown() && s.ValueString() == ""
 }
 
 func expandCreateFillThingRequest(ctx context.Context, p path.Path, m *FillThingModel, diags *diag.Diagnostics) *fill_things_service.CreateFillThingRequest {
@@ -515,10 +550,6 @@ func flattenFillThingRetention(ctx context.Context, p path.Path, v *fill_things_
 	}
 	out := &FillThingRetentionModel{}
 	out.Days = types.Int32PointerValue(v.Days)
-	// A configuration cannot hold the zero value, so a read of it is an omitted value.
-	if out.Days.ValueInt32() == 0 {
-		out.Days = types.Int32Null()
-	}
 	return out
 }
 
