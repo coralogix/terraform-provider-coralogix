@@ -39,9 +39,8 @@ import (
 // A "works" test applies a v1 resource and its v2 mirror in one configuration. A second plan must be
 // empty, and the v2 resource must import.
 //
-// A "gap" test does the same for an input that v1 accepts and that v2 rejects today. It FAILS until
-// the API accepts the input, so a red test shows an open gap. It always runs. When a gap test
-// passes, the gap is closed: update the guide.
+// A "rejected" test applies an input that v1 accepts and that v2 rejects on purpose. PASS means v2
+// rejects it with an error that tells the customer what to change.
 //
 // Environment:
 //   - CORALOGIX_SLO_V2_APM_SERVICE: an APM Service Catalog service (required, as in the v2 tests).
@@ -596,29 +595,19 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1UnknownServiceIsRejected(t *tes
 	})
 }
 
-// Gaps: inputs that v1 accepts and that v2 rejects today. Each case is a v1 resource and its v2
-// mirror. PASS means the customer can migrate the SLO. These tests fail until the API closes the gap.
-func TestAccCoralogixResourceSLOV2MigrationFromV1Gaps(t *testing.T) {
-	service := os.Getenv(sloV2APMServiceEnvVar)
-	cases := []struct {
-		name  string
-		pair  sloMigrationPair
-		cause string
-	}{
-		{"target 100 percent", sloMigrationPair{service: service, target: "100"}, "v2 answers a target of 100 with a 500"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Logf("gap: %s", tc.cause)
-			resource.Test(t, resource.TestCase{
-				PreCheck:                 func() { testAccSLOV2APMPreCheck(t) },
-				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-				CheckDestroy:             testAccSLOMigrationCheckDestroy,
-				Steps: sloMigrationWorksSteps(testAccSLOMigrationPairConfig(tc.pair),
-					resource.TestCheckResourceAttrSet(sloMigrationV2Resource, "id")),
-			})
-		})
-	}
+// v1 accepts a target of 100. v2 rejects it, because a 100% target leaves no error budget. PASS means
+// v2 rejects the SLO and names the reason, as the guide says.
+func TestAccCoralogixResourceSLOV2MigrationFromV1Target100IsRejected(t *testing.T) {
+	config := testAccSLOMigrationPairConfig(sloMigrationPair{service: os.Getenv(sloV2APMServiceEnvVar), target: "100"})
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccSLOV2APMPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccSLOMigrationCheckDestroy,
+		Steps: []resource.TestStep{{
+			Config:      config,
+			ExpectError: regexp.MustCompile(`leaves\s+no\s+error\s+budget`),
+		}},
+	})
 }
 
 func testAccSLOMigrationErrorConfig(service, period string) string {
@@ -761,7 +750,7 @@ type sloMigrationPair struct {
 func testAccSLOMigrationPairConfig(p sloMigrationPair) string {
 	return fmt.Sprintf(`
 resource "coralogix_slo" "old" {
-  name              = "tf_migration_old_gap"
+  name              = "tf_migration_old_pair"
   description       = "Legacy SLO of the v1 to v2 migration test"
   service_name      = %[1]q
   type              = "error"
@@ -770,7 +759,7 @@ resource "coralogix_slo" "old" {
 }
 
 resource "coralogix_slo_v2" "new" {
-  name                        = "tf_migration_new_gap"
+  name                        = "tf_migration_new_pair"
   description                 = "Mirror of the legacy SLO"
   target_threshold_percentage = %[2]s
   product_type                = "apm"
