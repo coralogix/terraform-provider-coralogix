@@ -10,20 +10,7 @@ resource: AlertDef
 
 values:
   name: '"@{run}-alert"'
-  case_settings.enrichment_queries[].query: '"source logs | limit 1"'
-  incidents_settings.retriggering_period.minutes: "10"
-  notification_group.webhooks_settings[].retriggering_period.minutes: "10"
   notification_group.webhooks_settings[].recipients: '["@{run}@example.com"]'
-
-  # The API accepts whole minutes only.
-  type_definition.logs_threshold.no_data_policy.auto_retire_seconds: "60"
-  type_definition.metric_threshold.no_data_policy.auto_retire_seconds: "60"
-  # A whole number: the API stores this threshold as a whole number.
-  type_definition.tracing_threshold.rules[].condition.span_amount: "1"
-
-updatedValues:
-  incidents_settings.retriggering_period.minutes: "20"
-  notification_group.webhooks_settings[].retriggering_period.minutes: "20"
 
 skip:
   # Arms that sort before logs_immediate: a preview, and an alert that refers to other alerts.

@@ -1,17 +1,49 @@
 # Unreleased
 
+#### resource/coralogix_action
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_api_key
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_custom_role
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_global_router
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_quota_allocation_rule_set
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_slo_v2
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_tco_policies_logs
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_tco_policies_rum
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_tco_policies_traces
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_view
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
 #### data-source/coralogix_parsing_rules
 - FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
 
 #### resource/coralogix_parsing_rules
 - FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204080839-368ede667c52`.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
 
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.

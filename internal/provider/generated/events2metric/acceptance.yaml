@@ -3,7 +3,6 @@ resource: E2M
 
 values:
   name: '"@{run}-e2m"'
-  logs_query.lucene: '"remote_addr_enriched:/.*/"'
   logs_query.severities: '["Debug", "Error"]'
   # Keyed by the base metric name, which the API keeps unique per account. The aggregations cover a
   # plain one and both oneOf arms.

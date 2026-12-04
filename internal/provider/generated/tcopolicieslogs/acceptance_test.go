@@ -200,6 +200,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.name", resourceAddress, "policies.0.name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.priority", resourceAddress, "policies.0.priority"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.daily_quota_percentage"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority", resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "policies.0.subsystems.rule_type", resourceAddress, "policies.0.subsystems.rule_type"),
 	)
@@ -214,6 +215,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority", "high"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.subsystems.rule_type", "includes"),
 	)
@@ -228,6 +230,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority", "high"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.subsystems.rule_type", "includes"),
 	)
@@ -520,6 +523,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.quota_based_priority_override.usage_tiers.0.priority", "high"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.0.subsystems.rule_type", "is_not"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.applications.rule_type", "starts_with"),
@@ -528,6 +532,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.priority", "low"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.0.daily_quota_percentage", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.quota_based_priority_override.usage_tiers.0.priority", "high"),
 		resource.TestCheckResourceAttr(resourceAddress, "policies.1.subsystems.rule_type", "includes"),
 	)

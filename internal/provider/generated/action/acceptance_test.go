@@ -154,6 +154,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "applications.#", resourceAddress, "applications.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "dpxl_filter", resourceAddress, "dpxl_filter"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "is_hidden", resourceAddress, "is_hidden"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "is_private", resourceAddress, "is_private"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
@@ -170,6 +171,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "dpxl_filter", "<v1> $d.severity == 'ERROR'"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_hidden", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_private", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
@@ -186,6 +188,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
+		resource.TestCheckResourceAttr(resourceAddress, "dpxl_filter", "<v1> $d.severity == 'ERROR'"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_hidden", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_private", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
@@ -451,6 +454,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "dpxl_filter", "<v1> $d.severity == 'ERROR'"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_hidden", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_private", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),

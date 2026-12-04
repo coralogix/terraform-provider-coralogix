@@ -777,6 +777,16 @@ const variant1Config = `resource "coralogix_parsing_rules" "test" {
             json_key = "@{run}-json_key-4"
           }
         },
+        {
+          json_extract = {
+            description = "@{run}-description-5"
+            active = true
+            name = "@{run}-name-5"
+            destination_field_text = "text"
+            destination_field = "text"
+            json_key = "@{run}-json_key-5"
+          }
+        },
       ]
     },
   ]
@@ -957,7 +967,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.time_format", render(run, "@{run}-time_format-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.11.extract_timestamp.field_format_standard", "microTS"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.active", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.#", "4"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.#", "5"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.0.extract_timestamp.name", render(run, "@{run}-name")),
@@ -979,6 +989,12 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.name", render(run, "@{run}-name-4")),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.destination_field", "severity"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.3.json_extract.json_key", render(run, "@{run}-json_key-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.name", render(run, "@{run}-name-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.destination_field_text", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.destination_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.1.rules.4.json_extract.json_key", render(run, "@{run}-json_key-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "creator", render(run, "@{run}-creator-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "active", "false"),

@@ -351,8 +351,11 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "sli.apm_sli.filters.0.values.0", resourceAddress, "sli.apm_sli.filters.0.values.0"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "ownership_tags.service.label_keys.#", resourceAddress, "ownership_tags.service.label_keys.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "ownership_tags.service.label_keys.0", resourceAddress, "ownership_tags.service.label_keys.0"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "product_type", resourceAddress, "product_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "window.slo_time_frame", resourceAddress, "window.slo_time_frame"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "target_threshold_percentage", resourceAddress, "target_threshold_percentage"),
 	)
 }
 
@@ -365,8 +368,11 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
 
@@ -379,8 +385,11 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
 
@@ -394,6 +403,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
 	)
 }
@@ -406,8 +416,11 @@ func upgradeFullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.filters.0.values.0", render(run, "@{run}-values")),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
 
@@ -420,6 +433,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 	)
 }
 
@@ -744,8 +758,11 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "sli.apm_sli.latency_config.time_window", "1_minute"),
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress, "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress, "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress, "target_threshold_percentage", "99.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.filters.0.key", "http.status_code"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.filters.0.match_operator", "ends_with"),
@@ -755,7 +772,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "sli.apm_sli.latency_config.time_window", "5_minutes"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-slo")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "ownership_tags.service.label_keys.0", "service_name"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "product_type", "apm"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "window.slo_time_frame", "7_days"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "target_threshold_percentage", "99.5"),
 	)
 }

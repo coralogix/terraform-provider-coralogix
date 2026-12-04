@@ -160,6 +160,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.query", render(run, "@{run}-query")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
+		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_LOGS"),
 	)
 }
@@ -172,6 +173,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.query", render(run, "@{run}-query-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
+		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_LOGS"),
 	)
 }
@@ -179,6 +181,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_compact_mode", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_LOGS"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "folder_id"),
@@ -384,6 +387,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.query", render(run, "@{run}-query")),
 		resource.TestCheckResourceAttr(resourceAddress, "search_query.syntax_type", "SYNTAX_TYPE_DATAPRIME"),
+		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_TEMPLATES"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "filters.filters.0.name", render(run, "@{run}-name")),
@@ -391,6 +395,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "search_query.query", render(run, "@{run}-query-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "view_type", "VIEW_TYPE_ARCHIVE_LOGS"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "filters.filters.0.name", render(run, "@{run}-name")),
@@ -398,6 +403,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "search_query.query", render(run, "@{run}-query-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "view_type", "VIEW_TYPE_ARCHIVE_TEMPLATES"),
 	)
 }

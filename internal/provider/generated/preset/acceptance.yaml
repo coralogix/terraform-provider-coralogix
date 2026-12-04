@@ -5,8 +5,6 @@ resource: Preset
 
 values:
   entity_type: '"alerts"'
-  config_overrides[].condition_type.match_entity_type_and_sub_type.entity_sub_type: '"logsImmediateResolved"'
-  config_overrides[].message_config.fields[].field_name: '"body"'
   config_overrides[].message_config.fields[].template: '"{}"'
 
 # payload_type names an output schema. The parent id generic_https_empty is not one, and the

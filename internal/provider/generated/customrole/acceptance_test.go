@@ -130,10 +130,12 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "parent_role", resourceAddress, "parent_role"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "permissions.#", resourceAddress, "permissions.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "parent_role", resourceAddress, "parent_role"),
+		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "permissions.#", resourceAddress, "permissions.#"),
 	)
 }
 
@@ -142,6 +144,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_role", "Standard User"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
 	)
 }
 
@@ -150,6 +153,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_role", "Standard User"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "2"),
 	)
 }
 
@@ -158,6 +162,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_role", "Standard User"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
 	)
 }
 
@@ -166,6 +171,7 @@ func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_role", "Standard User"),
+		resource.TestCheckResourceAttr(resourceAddress, "permissions.#", "1"),
 	)
 }
 

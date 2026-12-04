@@ -19,7 +19,6 @@ prerequisites: |
   }
 
 values:
-  rules[].condition: '"alertDef.priority == \"P1\""'
   rules[].targets[].connector_id: coralogix_connector.http.id
   fallback_targets[].target.connector_id: coralogix_connector.http.id
   # Label values become meta labels, which the API never deletes and limits per tenant, so a value

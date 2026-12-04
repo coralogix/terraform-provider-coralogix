@@ -9,7 +9,6 @@ values:
   policies[].severities: '["info", "error"]'
   policies[].applications.names: '["@{run}-app"]'
   policies[].subsystems.names: '["@{run}-sub"]'
-  policies[].quota_based_priority_override.usage_tiers[].daily_quota_percentage: "50"
   policies[].quota_based_priority_override.usage_tiers[].priority: '"medium"'
 
 updatedValues:

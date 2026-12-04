@@ -10,7 +10,6 @@ values:
   policies[].services.names: '["@{run}-svc"]'
   policies[].actions.names: '["@{run}-action"]'
   policies[].tags: '{ "tags.region" = { names = ["eu"] } }'
-  policies[].quota_based_priority_override.usage_tiers[].daily_quota_percentage: "50"
   policies[].quota_based_priority_override.usage_tiers[].priority: '"high"'
 
 updatedValues:
