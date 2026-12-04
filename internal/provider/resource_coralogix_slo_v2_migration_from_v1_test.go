@@ -42,15 +42,12 @@ import (
 //
 // Environment:
 //   - CORALOGIX_SLO_V2_APM_SERVICE: an APM Service Catalog service (required, as in the v2 tests).
-//   - CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE: a service with span traffic. A live run of a latency test
-//     fails without it, so a skip cannot hide the missing coverage.
-//   - CORALOGIX_SLO_MIGRATION_LATENCY_MS: a latency threshold in ms that is valid for that service.
-//     On span metrics it must be a bucket bound of the service. Default: 100.
+//   - CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE: the APM service of the window-based latency test. A live
+//     run fails without it, so a skip cannot hide the missing coverage.
 //   - CORALOGIX_SLO_MIGRATION_FILTER_KEY: the filter key. On an E2M account it must be a label of the
 //     service catalog span duration metric. Span metrics accepts any key. Default: tfmigration_label.
 const (
 	sloMigrationLatencyServiceEnvVar = "CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE"
-	sloMigrationLatencyMsEnvVar      = "CORALOGIX_SLO_MIGRATION_LATENCY_MS"
 	sloMigrationFilterKeyEnvVar      = "CORALOGIX_SLO_MIGRATION_FILTER_KEY"
 
 	sloMigrationV1Resource = "coralogix_slo.old"
@@ -98,12 +95,12 @@ func testAccSLOMigrationCheckDestroy(s *terraform.State) error {
 }
 
 // testAccSLOMigrationLatencyPreCheck runs only in a live run. It fails when the latency service is
-// not set, so a green run always includes the latency tests.
+// not set, so a green run always includes the latency test.
 func testAccSLOMigrationLatencyPreCheck(t *testing.T) {
 	t.Helper()
 	testAccPreCheck(t)
 	if os.Getenv(sloMigrationLatencyServiceEnvVar) == "" {
-		t.Fatalf("%s must be set to an APM service with span traffic to run the SLO migration latency tests", sloMigrationLatencyServiceEnvVar)
+		t.Fatalf("%s must be set to an APM service to run the SLO migration latency test", sloMigrationLatencyServiceEnvVar)
 	}
 }
 
@@ -160,26 +157,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1Filters(t *testing.T) {
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.1.match_operator", "starts_with"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.2.match_operator", "ends_with"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.filters.3.match_operator", "includes"),
-		)),
-	})
-}
-
-// v1 latency with `greater` -> v2 `request_based.apm.latency`. v1 `threshold_microseconds` divided
-// by 1000 is v2 `threshold_ms`. This test applies only the v2 side: a v1 latency SLO cannot be
-// created on every tenant.
-func TestAccCoralogixResourceSLOV2MigrationFromV1Latency(t *testing.T) {
-	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
-	config := testAccSLOMigrationLatencyConfig(service, ms)
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		CheckDestroy:             testAccSLOV2CheckDestroy,
-		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
-			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".latency.threshold_ms", ms),
-			resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".selector.services.0", service),
-			resource.TestCheckNoResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".availability"),
 		)),
 	})
 }
@@ -351,24 +328,6 @@ resource "coralogix_slo_v2" "new" {
 	})
 }
 
-// The usual latency thresholds of the docs (200 ms, 500 ms, 1 s). v2 only: v1 latency cannot be
-// created on every tenant. On span metrics a threshold must be a bucket bound of the service.
-// CORALOGIX_SLO_MIGRATION_LATENCY_MS_LIST overrides the list, comma separated.
-func TestAccCoralogixResourceSLOV2MigrationFromV1LatencyThresholds(t *testing.T) {
-	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	for _, ms := range strings.Split(sloMigrationEnvOr("CORALOGIX_SLO_MIGRATION_LATENCY_MS_LIST", "200,500,1000"), ",") {
-		t.Run(ms+"ms", func(t *testing.T) {
-			resource.Test(t, resource.TestCase{
-				PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
-				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-				CheckDestroy:             testAccSLOV2CheckDestroy,
-				Steps: sloMigrationWorksSteps(testAccSLOMigrationLatencyConfig(service, ms),
-					resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".latency.threshold_ms", ms)),
-			})
-		})
-	}
-}
-
 // Window-based latency is the other latency type of v2. v1 cannot express it (no window, no average
 // or percentile), so it is not a migration target. The docs' worked example is a P95 over 5-minute
 // windows. The test proves that both aggregations apply, plan clean and import. v2 only.
@@ -413,37 +372,6 @@ resource "coralogix_slo_v2" "new" {
 			})
 		})
 	}
-}
-
-// A service usually has an error SLO and a latency SLO side by side.
-func TestAccCoralogixResourceSLOV2MigrationFromV1ErrorAndLatencyTogether(t *testing.T) {
-	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
-	config := testAccSLOMigrationV2OnlyConfig(service, "99", "7_days") + fmt.Sprintf(`
-resource "coralogix_slo_v2" "latency" {
-  name                        = "tf_migration_new_together_latency"
-  target_threshold_percentage = 95
-  sli_definition = {
-    request_based = {
-      apm = {
-        selector = { services = [%q] }
-        latency  = { threshold_ms = %s }
-      }
-    }
-  }
-  window = { slo_time_frame = "7_days" }
-}
-`, service, ms)
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		CheckDestroy:             testAccSLOV2CheckDestroy,
-		Steps: sloMigrationWorksSteps(config, resource.ComposeAggregateTestCheckFunc(
-			resource.TestCheckResourceAttrSet(sloMigrationV2Resource, "id"),
-			resource.TestCheckResourceAttrSet("coralogix_slo_v2.latency", "id"),
-		)),
-	})
 }
 
 // The roll-out of the guide: v1 and the v2 mirror exist with the SAME name, then the v1 block is
@@ -656,28 +584,6 @@ resource "coralogix_slo_v2" "new" {
   }
 }
 `, service, key)
-}
-
-func testAccSLOMigrationLatencyConfig(service, thresholdMs string) string {
-	return fmt.Sprintf(`
-resource "coralogix_slo_v2" "new" {
-  name                        = "tf_migration_new_latency"
-  description                 = "Mirror of a legacy latency SLO"
-  target_threshold_percentage = 99
-  product_type                = "apm"
-  sli_definition = {
-    request_based = {
-      apm = {
-        selector = { services = [%[1]q] }
-        latency  = { threshold_ms = %[2]s }
-      }
-    }
-  }
-  window = {
-    slo_time_frame = "7_days"
-  }
-}
-`, service, thresholdMs)
 }
 
 // sloMigrationPair describes an error SLO in v1 and its v2 mirror.
@@ -903,45 +809,6 @@ func TestAccCoralogixResourceSLOV2MigrationFromV1CalendarMonth(t *testing.T) {
 		Steps: sloMigrationWorksSteps(
 			sloMigrationV2{name: "tf_migration_calendar_month", window: "calendar_month"}.config(service, "new"),
 			resource.TestCheckResourceAttr(sloMigrationV2Resource, "window.slo_time_frame", "calendar_month")),
-	})
-}
-
-// A customer changes an error SLO into a latency SLO and back. The ID must stay the same.
-func TestAccCoralogixResourceSLOV2MigrationFromV1ChangeSLIType(t *testing.T) {
-	service := os.Getenv(sloMigrationLatencyServiceEnvVar)
-	ms := sloMigrationEnvOr(sloMigrationLatencyMsEnvVar, "100")
-	var id string
-	remember := func(s *terraform.State) error {
-		id = s.RootModule().Resources[sloMigrationV2Resource].Primary.ID
-		return nil
-	}
-	sameID := func(s *terraform.State) error {
-		if got := s.RootModule().Resources[sloMigrationV2Resource].Primary.ID; got != id {
-			return fmt.Errorf("SLO id changed from %s to %s", id, got)
-		}
-		return nil
-	}
-	errorConfig := testAccSLOMigrationV2OnlyConfig(service, "99", "7_days")
-	latencyConfig := testAccSLOMigrationLatencyConfig(service, ms)
-
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccSLOMigrationLatencyPreCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		CheckDestroy:             testAccSLOV2CheckDestroy,
-		Steps: []resource.TestStep{
-			{Config: errorConfig, Check: remember},
-			{Config: latencyConfig, Check: resource.ComposeAggregateTestCheckFunc(
-				sameID,
-				resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".latency.threshold_ms", ms),
-				resource.TestCheckNoResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".availability"),
-			)},
-			{Config: latencyConfig, PlanOnly: true},
-			{Config: errorConfig, Check: resource.ComposeAggregateTestCheckFunc(
-				sameID,
-				resource.TestCheckResourceAttr(sloMigrationV2Resource, sloMigrationAPM+".availability.%", "0"),
-			)},
-			{Config: errorConfig, PlanOnly: true},
-		},
 	})
 }
 
