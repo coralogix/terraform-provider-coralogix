@@ -81,7 +81,7 @@ func Schema() schema.Schema {
 						MarkdownDescription: "Version of each `field_values_wo` entry, keyed by the same field name. Increment a value to send a rotated secret: Terraform holds no copy of a write-only value, so it cannot notice that one changed. These versions are kept in state and are not secret.",
 					},
 				},
-				MarkdownDescription: "Configuration for a specific output schema of a connector",
+				MarkdownDescription: "The connector config. Omitted in the `BASIC` List view.",
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
