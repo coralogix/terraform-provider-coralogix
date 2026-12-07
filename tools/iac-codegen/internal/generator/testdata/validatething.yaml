@@ -1,0 +1,90 @@
+# A new resource whose Create and Update take the AIP-163 validate_only query parameter. With it set
+# to true, the API runs every check of the real call and stores nothing. The generated ModifyPlan
+# sends the planned write with it, so a request that the API rejects fails the plan.
+openapi: 3.1.0
+info: {title: validate things, version: 1.0.0}
+paths:
+  /validate-things/v1:
+    post:
+      tags: [Validate Things Service]
+      operationId: ValidateThingsService_CreateValidateThing
+      parameters:
+        - {name: validate_only, in: query, schema: {type: boolean}, description: When true, the API runs every check and stores nothing.}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Validate Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+                kind: {type: string, minLength: 1, description: The kind of the thing. Only Create sets it.}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateThing'}
+  /validate-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Validate Things Service]
+      operationId: ValidateThingsService_GetValidateThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateThing'}
+    patch:
+      tags: [Validate Things Service]
+      operationId: ValidateThingsService_UpdateValidateThing
+      parameters:
+        - name: update_mask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+        - {name: validate_only, in: query, schema: {type: boolean}, description: When true, the API runs every check and stores nothing.}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Update Validate Thing Request
+              type: object
+              required: []
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing., x-coralogix-presence: true}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateThing'}
+    delete:
+      tags: [Validate Things Service]
+      operationId: ValidateThingsService_DeleteValidateThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteValidateThingResponse'}
+components:
+  schemas:
+    ValidateThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        description: {type: string, description: A note that can be cleared.}
+        kind: {type: string, minLength: 1, description: The kind of the thing. Only Create sets it.}
+    DeleteValidateThingResponse:
+      type: object
+      properties: {}

@@ -78,3 +78,9 @@ func (ApiAlwaysThingsServiceGetAlwaysThingRequest) Execute() (*AlwaysThing, *htt
 func (ApiAlwaysThingsServiceUpdateAlwaysThingRequest) Execute() (*AlwaysThing, *http.Response, error) {
 	return nil, nil, nil
 }
+
+// ValidateOnly sets the AIP-163 validate_only query parameter of the Update call.
+func (r ApiAlwaysThingsServiceUpdateAlwaysThingRequest) ValidateOnly(validateOnly bool) ApiAlwaysThingsServiceUpdateAlwaysThingRequest {
+	_ = validateOnly
+	return r
+}

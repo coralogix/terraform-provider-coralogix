@@ -85,6 +85,11 @@ type Resource struct {
 // so a resource that is used without the overlay package does not silently skip them.
 type Hooks struct {
 	// BeforeWrite mutates the expanded request body before the API call.
+{{- if .ValidatePlan}}
+	// It also runs during the plan, on the body of the validate_only request (validate.go). A hook
+	// with a side effect, such as an API call that is not a read, skips it when PlanCheck(ctx) is
+	// true.
+{{- end}}
 	BeforeWrite func(context.Context, tfsdk.Config, tfsdk.Plan, *tfsdk.State, any) diag.Diagnostics
 	// AfterRead mutates state after flatten. prior is the plan after Create or
 	// Update, or the state before Read.
@@ -162,12 +167,33 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 func (r *Resource) ConfigValidators(context.Context) []resource.ConfigValidator {
 	return ConfigValidators()
 }
+{{- if and .ValidatePlan (not $.EqualityPlan) (not (and .Existing $.ModifyPlanHook))}}
+
+var _ resource.ResourceWithModifyPlan = (*Resource)(nil)
+
+// ModifyPlan checks the planned write with the API, unless the plan destroys the resource.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.validatePlan(ctx, req, resp)
+}
+{{- end}}
 {{- if .Existing}}
 
 {{- if and $.ModifyPlanHook (not $.EqualityPlan)}}
 
 var _ resource.ResourceWithModifyPlan = (*Resource)(nil)
-
+{{if .ValidatePlan}}
+// ModifyPlan runs the ModifyPlan hook, if there is one, and then checks the planned write with the
+// API, unless the plan destroys the resource.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	if r.hooks.ModifyPlan != nil {
+		r.hooks.ModifyPlan(ctx, req, resp)
+	}
+	r.validatePlan(ctx, req, resp)
+}
+{{- else}}
 // ModifyPlan runs the ModifyPlan hook, if there is one, unless the plan destroys the resource.
 func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() || r.hooks.ModifyPlan == nil {
@@ -175,6 +201,7 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 	}
 	r.hooks.ModifyPlan(ctx, req, resp)
 }
+{{- end}}
 {{- end}}
 
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {

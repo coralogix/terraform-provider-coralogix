@@ -119,3 +119,15 @@ func (ApiConfigThingsServiceReplaceConfigThingRequest) Execute() (*ConfigThing, 
 func (ApiConfigThingsServiceDeleteConfigThingRequest) Execute() (map[string]interface{}, *http.Response, error) {
 	return nil, nil, nil
 }
+
+// ValidateOnly sets the AIP-163 validate_only query parameter of the Create call.
+func (r ApiConfigThingsServiceCreateConfigThingRequest) ValidateOnly(validateOnly bool) ApiConfigThingsServiceCreateConfigThingRequest {
+	_ = validateOnly
+	return r
+}
+
+// ValidateOnly sets the AIP-163 validate_only query parameter of the Replace call.
+func (r ApiConfigThingsServiceReplaceConfigThingRequest) ValidateOnly(validateOnly bool) ApiConfigThingsServiceReplaceConfigThingRequest {
+	_ = validateOnly
+	return r
+}

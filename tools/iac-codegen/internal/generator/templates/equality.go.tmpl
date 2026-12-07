@@ -340,6 +340,10 @@ func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanReques
 		r.hooks.ModifyPlan(ctx, req, resp)
 	}
 {{- end}}
+{{- if .CRUD.ValidatePlan}}
+	// The API check runs last, on the plan that every step above leaves.
+	r.validatePlan(ctx, req, resp)
+{{- end}}
 }
 
 // onlyUnsetUnknowns reports whether plan is state, except for unknown values where config has no
