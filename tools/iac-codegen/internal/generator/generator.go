@@ -425,6 +425,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	if len(report) != 0 {
 		return nil, &EligibilityError{Report: report}
 	}
+	file, policy = withUpdateIDFromContract(doc, component, operationIDs, file, policy)
 	// source is the file as written. file has a copy of a component for each place that inlines a field.
 	source := file
 	if file != nil {

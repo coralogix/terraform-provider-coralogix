@@ -831,9 +831,14 @@ type ExtraAttribute struct {
 	InUpdate bool `yaml:"inUpdate"`
 	// MaskPaths are the update mask paths that a handwritten BeforeWrite hook sends for this
 	// attribute, on an Update that is a PATCH with an update mask: when the attribute changes, the
-	// mask names these API fields, and the hook puts their values in the body. They are API field
-	// names that no attribute shows (a skipped field), such as the fields that a Terraform-only
-	// object stands for. A field that the body leaves out is cleared by the server.
+	// mask names these API fields, and the hook puts their values in the body. A path is an API
+	// field that no attribute shows (a skipped field), such as the fields that a Terraform-only
+	// object stands for, or a field that an attribute shows too, when the hook adds to its value.
+	// A field that the body leaves out is cleared by the server.
+	//
+	// An attribute can have both inUpdate and maskPaths. The kind of the Update picks one: inUpdate
+	// for an Update that replaces the resource, maskPaths for a PATCH. The same file then serves an
+	// API that moves from PUT to PATCH.
 	MaskPaths []string `yaml:"maskPaths"`
 	// WriteOnly: Terraform sends the value and does not store it.
 	WriteOnly bool `yaml:"writeOnly"`
@@ -1627,8 +1632,8 @@ var maskPathPattern = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 
 // checkExtraOfResource checks the extra attributes that only the resource can have. The state keeps
 // the value of a set of objects, and the mask is the one of the resource, so neither works on a
-// nested component. A mask path names an API field that a skip line of the resource removed, and
-// there must be a mask to send it in.
+// nested component. A mask path is a plain API field name, and there must be a mask to send it in.
+// The generator checks that the Update has the field.
 func (f *File) checkExtraOfResource(component, name string, extra ExtraAttribute, t Type) error {
 	location := fmt.Sprintf("types.%s.extraAttributes.%s", component, name)
 	if extra.IsSetOfObjects() && component != f.Resource {
@@ -1646,9 +1651,6 @@ func (f *File) checkExtraOfResource(component, name string, extra ExtraAttribute
 	for _, p := range extra.MaskPaths {
 		if !maskPathPattern.MatchString(p) {
 			return fmt.Errorf("%s: maskPaths has %q, which is no plain field name", location, p)
-		}
-		if line, ok := t.Fields[p]; !ok || !line.Skip {
-			return fmt.Errorf("%s: maskPaths names %q, which needs a line with skip: true on the field of the resource: the mask names a field that no attribute shows", location, p)
 		}
 	}
 	return nil
@@ -2038,8 +2040,8 @@ func (e ExtraAttribute) checkMode(nested bool) error {
 		return err
 	}
 	if len(e.MaskPaths) != 0 {
-		if e.InUpdate || e.WriteOnly || e.Computed && !e.Optional {
-			return errors.New("maskPaths cannot be combined with inUpdate or writeOnly, and the attribute is set by the user")
+		if e.WriteOnly || e.Computed && !e.Optional {
+			return errors.New("maskPaths cannot be combined with writeOnly, and the attribute is set by the user")
 		}
 		for i, p := range e.MaskPaths {
 			if p == "" || slices.Contains(e.MaskPaths[:i], p) {

@@ -79,6 +79,9 @@ func updateMask(ctx context.Context, config, plan, state tfData) ([]string, diag
 {{- if .HasGroups}}
 	mask = dropSwitchedArms(mask, "", maskFields, maskGroups, planValues, stateValues)
 {{- end}}
+{{- if .SharedMaskPaths}}
+	mask = uniquePaths(mask)
+{{- end}}
 	return mask, diags
 }
 
@@ -197,7 +200,27 @@ func updateMask(ctx context.Context, config, plan, state tfData) ([]string, diag
 {{- if .HasGroups}}
 	mask = dropSwitchedArms(mask, "", maskFields, maskGroups, planValues, stateValues)
 {{- end}}
+{{- if .SharedMaskPaths}}
+	mask = uniquePaths(mask)
+{{- end}}
 	return mask, diags
+}
+{{- end}}
+
+{{- if .SharedMaskPaths}}
+
+// uniquePaths returns mask without a repeated path, and without a path below another path of mask.
+// An extra attribute and an attribute of the API can name the same field: the body holds the value
+// of both, and the server sets the whole field.
+func uniquePaths(mask []string) []string {
+	var out []string
+	for _, m := range mask {
+		below := slices.ContainsFunc(mask, func(o string) bool { return strings.HasPrefix(m, o+".") })
+		if !below && !slices.Contains(out, m) {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 {{- end}}
 
@@ -299,6 +322,9 @@ func createRequest(ctx context.Context, config, plan tfData) (*{{.SDKName}}.{{.U
 		mask = append(mask, f.api)
 {{- end}}
 	}
+{{- if .SharedMaskPaths}}
+	mask = uniquePaths(mask)
+{{- end}}
 	if diags.HasError() || len(mask) == 0 {
 		return nil, "", diags
 	}

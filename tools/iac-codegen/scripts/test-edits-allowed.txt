@@ -104,3 +104,8 @@ tools/iac-codegen/internal/generator/iac_value_requires_test.go	// A forced obje
 tools/iac-codegen/internal/generator/iac_value_requires_test.go	// name is left out, in the full config too. Attributes that a kept attribute requires stay, so a
 tools/iac-codegen/internal/generator/iac_value_requires_test.go	// value_requires knob below the object still forces its sibling.
 tools/iac-codegen/internal/generator/iac_value_requires_test.go	mustNotContain(t, "full", data.Full.Config, `other =`)
+# An extra attribute may have both inUpdate and maskPaths (the kind of the Update picks one), and a
+# mask path may name a field that an attribute shows. The two cases asserted the old refusals.
+# movething_test.go covers the new rules.
+tools/iac-codegen/internal/generator/flatthing_test.go	{"a mask path that an attribute has already", []string{"maskPaths: [allowed, denied, samples]", "maskPaths: [name]"}, "needs a line with skip: true"},
+tools/iac-codegen/internal/generator/flatthing_test.go	{"a mask path with inUpdate", []string{"maskPaths: [allowed, denied, samples]", "maskPaths: [allowed]\n        inUpdate: true"}, "cannot be combined with inUpdate"},

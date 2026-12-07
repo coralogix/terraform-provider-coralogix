@@ -16,6 +16,7 @@ package notifications
 
 import (
 	"context"
+	"fmt"
 
 	connectors "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/connectors_service"
 
@@ -54,13 +55,40 @@ func mergeWriteOnlyFieldsIntoRequest(ctx context.Context, config tfsdk.Config, b
 	if diags.HasError() {
 		return diags
 	}
-	switch req := body.(type) {
-	case *connectors.CreateConnectorRequest:
-		mergeSecretFields(&req.Connector, values)
-	case *connectors.ReplaceConnectorRequest:
-		mergeSecretFields(&req.Connector, values)
+	connector, err := connectorOf(body)
+	if err != nil {
+		diags.AddAttributeError(path.Root("connector_config").AtName("field_values_wo"), "Cannot send write-only values", err.Error())
+		return diags
 	}
+	mergeSecretFields(connector, values)
 	return diags
+}
+
+// connectorBody is the connector in a request body: the Create and the Replace body wrap a
+// Connector, and the Update body (a PATCH) holds the fields itself. The SDK types share these
+// accessors, so the hooks do not name a request type, which changes when the API changes its
+// Update.
+type connectorBody interface {
+	GetConnectorConfig() connectors.ConnectorConfig
+	SetConnectorConfig(connectors.ConnectorConfig)
+	GetConfigOverrides() []connectors.EntityTypeConfigOverrides
+	SetConfigOverrides([]connectors.EntityTypeConfigOverrides)
+}
+
+// connectorOf returns the connector in body: the body itself, or the connector that it wraps. A body
+// of another type is an error, so that a write-only value is never dropped without a word.
+func connectorOf(body any) (connectorBody, error) {
+	switch b := body.(type) {
+	case connectorBody:
+		return b, nil
+	case interface {
+		GetConnectorOk() (*connectors.Connector, bool)
+	}:
+		if c, ok := b.GetConnectorOk(); ok {
+			return c, nil
+		}
+	}
+	return nil, fmt.Errorf("the request body %T holds no connector, so the provider cannot send the write-only values", body)
 }
 
 func restoreWriteOnlyAfterRead(ctx context.Context, state *tfsdk.State, prior any) diag.Diagnostics {

@@ -1,0 +1,92 @@
+# movething-put.yaml after the API moved to a PATCH: the id is in the path, and an update mask
+# accepts dotted paths. The PUT is gone, as a deprecated operation leaves the published spec.
+openapi: 3.1.0
+info: {title: move things, version: 1.0.0}
+paths:
+  /move-things/v1:
+    post:
+      tags: [Move Things Service]
+      operationId: MoveThingsService_CreateMoveThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Move Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                settings: {type: array, items: {type: string}, description: The settings of the thing. A hook adds the secret settings.}
+                config: {$ref: '#/components/schemas/MoveThingConfig'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MoveThing'}
+  /move-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Move Things Service]
+      operationId: MoveThingsService_GetMoveThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MoveThing'}
+    patch:
+      tags: [Move Things Service]
+      operationId: MoveThingsService_UpdateMoveThing
+      parameters:
+        - name: updateMask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_.]*(,[A-Za-z_][A-Za-z0-9_.]*)*$'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Update Move Thing Request
+              type: object
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                settings: {type: array, items: {type: string}, description: The settings of the thing. A hook adds the secret settings.}
+                config: {$ref: '#/components/schemas/MoveThingConfig'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MoveThing'}
+    delete:
+      tags: [Move Things Service]
+      operationId: MoveThingsService_DeleteMoveThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteMoveThingResponse'}
+components:
+  schemas:
+    DeleteMoveThingResponse:
+      type: object
+    MoveThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, minLength: 1, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        settings: {type: array, items: {type: string}, description: The settings of the thing. A hook adds the secret settings.}
+        config: {$ref: '#/components/schemas/MoveThingConfig'}
+    MoveThingConfig:
+      type: object
+      description: The configuration of the thing.
+      required: [fields]
+      properties:
+        fields: {type: array, minItems: 1, items: {type: string}, description: The fields of the configuration. A hook adds the secret fields.}
+        mode: {type: string, description: The mode of the configuration.}

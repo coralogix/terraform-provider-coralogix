@@ -182,13 +182,11 @@ func omitWriteOnlyFields(ctx context.Context, fields types.Set, writeOnlyFields 
 	return out, diags
 }
 
-func mergeSecretFields(api *connectors.Connector, secretFields map[string]string) {
+func mergeSecretFields(api connectorBody, secretFields map[string]string) {
 	if api == nil || len(secretFields) == 0 {
 		return
 	}
-	if api.ConnectorConfig == nil {
-		api.ConnectorConfig = &connectors.ConnectorConfig{}
-	}
+	config := api.GetConnectorConfig()
 	names := make([]string, 0, len(secretFields))
 	for name := range secretFields {
 		names = append(names, name)
@@ -196,11 +194,12 @@ func mergeSecretFields(api *connectors.Connector, secretFields map[string]string
 	sort.Strings(names)
 	for _, name := range names {
 		fieldName, value := name, secretFields[name]
-		api.ConnectorConfig.Fields = append(api.ConnectorConfig.Fields, connectors.NotificationCenterConnectorConfigField{
+		config.Fields = append(config.Fields, connectors.NotificationCenterConnectorConfigField{
 			FieldName: fieldName,
 			Value:     &value,
 		})
 	}
+	api.SetConnectorConfig(config)
 }
 
 type connectorWriteOnlyFieldsValidator struct{}
