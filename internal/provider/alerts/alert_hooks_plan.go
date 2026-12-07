@@ -75,16 +75,16 @@ var armsWithConfiguredGroupBy = []string{
 // recompute it on every update, and the others (slo_threshold, tracing_threshold, flow) keep the state value and
 // leave it unknown until the state holds one.
 var groupByInput = map[string][]string{
-	"metric_threshold": {"type_definition", "metric_threshold", "metric_filter", "promql"},
-	"metric_anomaly":   {"type_definition", "metric_anomaly", "metric_filter", "promql"},
-	"logs_new_value":   {"type_definition", "logs_new_value", "rules"},
+	"logs_new_value": {"type_definition", "logs_new_value", "rules"},
 }
 
 // armsInferredOnUpdate are the arms of groupByArms whose group_by the API infers again on every create and
 // update that sends none: analytics_threshold infers the keys from the DataPrime query, and derives
-// use_rows_as_permutations from them. The plan does not predict the inference: an unconfigured value is
-// unknown when the alert changes, so the update sends none, and the state value when it does not.
-var armsInferredOnUpdate = []string{"analytics_threshold"}
+// use_rows_as_permutations from them; metric_threshold and metric_anomaly infer them from the PromQL, also for
+// an alert saved before the API parsed its query shape, so a state that holds null gets the keys on the
+// first update, whatever that update changes. The plan does not predict the inference: an unconfigured value
+// is unknown when the alert changes, so the update sends none, and the state value when it does not.
+var armsInferredOnUpdate = []string{"metric_threshold", "metric_anomaly", "analytics_threshold"}
 
 // armsWithReturnedGroupBy are the arms of groupByArms that have no groupByInput and are not inferred on
 // update: the API may return a group_by for them that the configuration does not have.
@@ -99,10 +99,10 @@ func armsWithReturnedGroupBy() []string {
 }
 
 // planGroupBy plans group_by when the configuration leaves it out:
-//   - metric_threshold, metric_anomaly (the promql) and logs_new_value (the rules): the API derives
-//     group_by from them, so a change makes it unknown and no change keeps the state;
-//   - analytics_threshold (armsInferredOnUpdate): the API infers group_by on every update, so it is unknown
-//     when the alert changes and the state value when it does not;
+//   - logs_new_value (the rules): the API derives group_by from them, so a change makes it unknown and no
+//     change keeps the state;
+//   - metric_threshold, metric_anomaly, analytics_threshold (armsInferredOnUpdate): the API infers group_by
+//     on every update, so it is unknown when the alert changes and the state value when it does not;
 //   - slo_threshold, tracing_threshold, flow: the API may return a group_by that the configuration does not
 //     have, so it is unknown until the state holds one;
 //   - any other type: the planned value is the configured one, null.
@@ -182,7 +182,18 @@ func alertUnchanged(ctx context.Context, req resource.ModifyPlanRequest, plan tf
 		return false, nil
 	}
 	var diags diag.Diagnostics
-	for _, p := range []path.Path{rowsAsPermutationsPath, path.Root("group_by")} {
+	var typeDefinition types.Object
+	diags.Append(plan.GetAttribute(ctx, path.Root("type_definition"), &typeDefinition)...)
+	if diags.HasError() {
+		return false, diags
+	}
+	// Setting an attribute below a null arm would create the arm, so use_rows_as_permutations is only taken
+	// from the state for the alert type that has it.
+	inferred := []path.Path{path.Root("group_by")}
+	if armIsSet(typeDefinition, "analytics_threshold") {
+		inferred = append([]path.Path{rowsAsPermutationsPath}, inferred...)
+	}
+	for _, p := range inferred {
 		var config, state attr.Value
 		diags.Append(req.Config.GetAttribute(ctx, p, &config)...)
 		diags.Append(req.State.GetAttribute(ctx, p, &state)...)
