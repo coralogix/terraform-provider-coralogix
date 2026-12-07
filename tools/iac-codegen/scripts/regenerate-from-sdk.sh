@@ -7,6 +7,9 @@
 # Usage: regenerate-from-sdk.sh <SDK ref: commit SHA, tag, or branch>
 # Prints the Terraform name of each changed resource, one per line, and nothing when the
 # generated code is unchanged. TFGEN can name a prebuilt generator.
+# When the pin moves and no generated resource changes or fails, it adds a provider changelog
+# entry for the pin alone: handwritten resources, such as the dashboard JSON, read API data with
+# the SDK types, so a new pin alone can deliver an API field.
 # A resource that the generator fails on keeps its committed files, and the regeneration goes on
 # with the others. Its Terraform name goes to stderr and, one per line, to the file that
 # FAILED_RESOURCES_FILE names.
@@ -71,8 +74,19 @@ done <"$work/resources"
 
 failed=${FAILED_RESOURCES_FILE:-$work/failed}
 : >"$failed"
+
+# pin_only_entry adds the provider changelog entry of a new pin that changes no generated resource.
+# A failed resource keeps its committed files, which the new pin does not match, so it adds none.
+pin_only_entry() {
+  if [[ $version != "$previous" && ! -s $failed ]]; then
+    "$scripts/add-changelog-entry.sh" CHANGELOG.md "#### provider" \
+      "- CHORE: Pin Management SDK \`$version\`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the \`content_json\` of \`coralogix_dashboard\`, use this version."
+  fi
+}
+
 if [[ ! -s "$work/selected" ]]; then
   printf '%s\n' 'No generated resource uses a changed SDK service.' >&2
+  pin_only_entry
   exit 0
 fi
 while read -r resource out name; do
@@ -173,5 +187,8 @@ while read -r name; do
       "- CHORE: Regenerate from the API contract of Management SDK \`$version\`."
   fi
 done <"$work/changed"
+if [[ ! -s "$work/changed" ]]; then
+  pin_only_entry
+fi
 
 cat "$work/changed"
