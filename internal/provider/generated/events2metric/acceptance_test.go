@@ -125,7 +125,7 @@ const fullConfig = `resource "coralogix_events2metric" "test" {
     severities = ["Debug", "Error"]
     subsystems = ["@{run}-subsystems"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } }, "@{run}_plain" = { source_field = "location_geopoint", aggregations = { histogram = { enable = false } } } }
   metric_labels = { key = "@{run}-metric_labels" }
   name = "@{run}-e2m"
   permutations = {
@@ -141,7 +141,7 @@ const updatedConfig = `resource "coralogix_events2metric" "test" {
     severities = ["Debug", "Error"]
     subsystems = ["@{run}-subsystems-updated"]
   }
-  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } }, "@{run}_plain" = { source_field = "location_geopoint", aggregations = { histogram = { enable = false } } } }
   metric_labels = { key = "@{run}-metric_labels-updated" }
   name = "@{run}-e2m"
   permutations = {

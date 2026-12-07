@@ -27,9 +27,10 @@ types:
       id: {readOnly: true, markdownDescription: ""}
       name:
         markdownDescription: "Events2Metric name. Events2Metric names have to be unique per account."
+        # Any text: an events2metric made in the UI can have spaces, and a name check that rejects
+        # them blocks the import of such a resource. The API names the metrics (target_metric_name).
         validators:
           - lengthAtLeast: 1
-          - regexMatches: {pattern: '^[A-Za-z\d_:-]*$', message: 'Invalid metric name, name may only contain ASCII letters and digits, as well as underscores and colons.'}
       # The API keeps a stored description that a replace omits, so a removed one is sent as "".
       description: {markdownDescription: "Events2Metric description.", sendNullAsEmpty: true, readEmptyAs: "null"}
       dataSource: {markdownDescription: "Data source in `<namespace>/<dataset_name>` format. If not set, defaults to the standard logs/spans stream."}
@@ -143,7 +144,9 @@ types:
       targetMetricName: {readOnly: true, useNonNullStateForUnknown: true, markdownDescription: ""}
       none: {skip: true}
       samples: {unwrap: true, name: type, markdownDescription: "Can be one of [\"Max\" \"Min\"].", validators: [{enumExceptZero: true}]}
-      histogram: {unwrap: true, name: buckets, markdownDescription: ""}
+      # The API stores a histogram without buckets for a metric field that never had any, so an
+      # import writes none. Create sends no buckets then.
+      histogram: {unwrap: true, name: buckets, schemaOptional: true, markdownDescription: ""}
 
   E2MPermutations:
     fields:

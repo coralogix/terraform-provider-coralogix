@@ -192,12 +192,9 @@ Read-Only:
 <a id="nestedatt--metric_fields--aggregations--histogram"></a>
 ### Nested Schema for `metric_fields.aggregations.histogram`
 
-Required:
-
-- `buckets` (List of Number)
-
 Optional:
 
+- `buckets` (List of Number)
 - `enable` (Boolean)
 
 Read-Only:

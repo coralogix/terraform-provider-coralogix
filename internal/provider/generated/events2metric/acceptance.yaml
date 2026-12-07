@@ -5,8 +5,8 @@ values:
   name: '"@{run}-e2m"'
   logs_query.severities: '["Debug", "Error"]'
   # Keyed by the base metric name, which the API keeps unique per account. The aggregations cover a
-  # plain one and both oneOf arms.
-  metric_fields: '{ "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }'
+  # plain one and both oneOf arms; the second field has a histogram with no buckets, as an import writes it.
+  metric_fields: '{ "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } }, "@{run}_plain" = { source_field = "location_geopoint", aggregations = { histogram = { enable = false } } } }'
 
 # spans_query needs span source fields (duration or tags.*), and data_source a dataset that the
 # account has provisioned; the logs query covers the rest of the resource.

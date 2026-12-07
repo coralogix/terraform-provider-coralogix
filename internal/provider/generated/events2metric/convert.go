@@ -244,10 +244,9 @@ var computedAttrs = map[string]bool{
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
 var requiredAttrs = map[string]bool{
-	"metric_fields.aggregations.histogram.buckets": true,
-	"metric_fields.aggregations.samples.type":      true,
-	"metric_fields.source_field":                   true,
-	"name":                                         true,
+	"metric_fields.aggregations.samples.type": true,
+	"metric_fields.source_field":              true,
+	"name":                                    true,
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
