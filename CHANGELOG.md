@@ -16,6 +16,10 @@
 #### resource/coralogix_custom_role
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
+#### resource/coralogix_events2metric
+- FIX: `name` accepts any text, spaces included. The name check rejected an events2metric made in the UI with a space in its name, so `terraform plan` failed after an import.
+- FIX: `metric_fields[*].aggregations.histogram.buckets` is optional. The API returns a histogram with no buckets for a metric field that has none, so an imported configuration omits it, and `terraform plan` failed with "Missing Configuration for Required Attribute".
+
 #### resource/coralogix_global_router
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
