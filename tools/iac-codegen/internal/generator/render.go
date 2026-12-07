@@ -73,6 +73,7 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 	if data.Conv, err = buildConvWith(r, refs, file); err != nil {
 		return nil, err
 	}
+	markReadNew(data.Conv, data.Attributes, file)
 	if data.CRUD, err = buildCRUDWith(r, refs, file); err != nil {
 		return nil, err
 	}

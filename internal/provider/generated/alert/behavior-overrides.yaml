@@ -27,6 +27,8 @@ getHooks: true
 readAfterWrite: true
 dataSource: {}
 typeName: alert
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 schema:
   version: 3
   upgrade:

@@ -43,6 +43,16 @@ func coralogixCustomerSupportAccessFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_"))), true
 }
 
+// coralogixCustomerSupportAccessToNewAPI returns the API value of a Terraform value that coralogixCustomerSupportAccessFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func coralogixCustomerSupportAccessToNewAPI(v string) (string, bool) {
+	api := "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_" + strings.ToUpper(v)
+	if s, ok := coralogixCustomerSupportAccessFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
 // left out of the request, and the server supplies it, as the released resource did.
 func validateRequestValue(_ path.Path, _, _ attr.Value, _ bool, _ *diag.Diagnostics) {}
@@ -351,7 +361,7 @@ func expandCreateCompanyIPAccessSettingsRequest(ctx context.Context, p path.Path
 		return nil
 	}
 	out := &ip_access_service.CreateCompanyIPAccessSettingsRequest{}
-	out.EnableCoralogixCustomerSupportAccess = expandEnumMapped(p.AtName("enable_coralogix_customer_support_access"), m.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessToAPI, diags)
+	out.EnableCoralogixCustomerSupportAccess = expandEnumMapped(p.AtName("enable_coralogix_customer_support_access"), m.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessToAPI, coralogixCustomerSupportAccessToNewAPI, diags)
 	if items := expandElements[IpAccessModel](ctx, p.AtName("ip_access"), m.IpAccess, diags); items != nil {
 		out.IpAccess = make([]ip_access_service.IpAccess, 0, len(items))
 		for i := range items {
@@ -396,7 +406,7 @@ func expandReplaceCompanyIPAccessSettingsRequest(ctx context.Context, p path.Pat
 		return nil
 	}
 	out := &ip_access_service.ReplaceCompanyIPAccessSettingsRequest{}
-	out.EnableCoralogixCustomerSupportAccess = expandEnumMapped(p.AtName("enable_coralogix_customer_support_access"), m.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessToAPI, diags)
+	out.EnableCoralogixCustomerSupportAccess = expandEnumMapped(p.AtName("enable_coralogix_customer_support_access"), m.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessToAPI, coralogixCustomerSupportAccessToNewAPI, diags)
 	if items := expandElements[IpAccessModel](ctx, p.AtName("ip_access"), m.IpAccess, diags); items != nil {
 		out.IpAccess = make([]ip_access_service.IpAccess, 0, len(items))
 		for i := range items {
@@ -561,12 +571,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

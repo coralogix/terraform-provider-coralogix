@@ -5,6 +5,8 @@
 resource: GetCompanyPoliciesResponse
 mode: existing
 typeName: tco_policies_logs
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 
 markdownDescription: "Coralogix TCO-Policies-List. For more information - https://coralogix.com/docs/tco-optimizer-api."
 

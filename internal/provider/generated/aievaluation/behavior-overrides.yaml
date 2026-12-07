@@ -1,5 +1,7 @@
 resource: AiEvaluation
 mode: existing
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 
 markdownDescription: "Coralogix AI evaluation."
 

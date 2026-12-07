@@ -1,6 +1,8 @@
 # Generator overrides for coralogix_configuration_group.
 resource: ConfigurationGroup
 mode: existing
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 markdownDescription: 'Coralogix Fleet Management configuration group: the OpenTelemetry Collector configurations that matching agents receive. Its family is either `raw` (collector configurations you write) or `preset` (generated from a configuration template). Destroy archives the group. **Note:** This resource is in Beta stage.'
 schema:
   version: 0

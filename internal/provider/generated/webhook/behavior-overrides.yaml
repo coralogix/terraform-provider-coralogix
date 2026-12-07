@@ -1,6 +1,8 @@
 resource: OutgoingWebhook
 mode: existing
 typeName: webhook
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 markdownDescription: Coralogix webhook. For more info please review - https://coralogix.com/docs/coralogix-Webhook-extension/.
 afterFlatten: true
 validators:

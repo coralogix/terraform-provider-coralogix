@@ -78,6 +78,16 @@ func noDataPolicyStateFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(v)), true
 }
 
+// noDataPolicyStateToNewAPI returns the API value of a Terraform value that noDataPolicyStateFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func noDataPolicyStateToNewAPI(v string) (string, bool) {
+	api := strings.ToUpper(v)
+	if s, ok := noDataPolicyStateFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // analyticsThresholdOperatorToAPI maps the Terraform values of the enum to its API values.
 var analyticsThresholdOperatorToAPI = map[string]alert_definitions_service.AnalyticsThresholdOperator{
 	"MORE_THAN":           alert_definitions_service.AnalyticsThresholdOperator("ANALYTICS_THRESHOLD_OPERATOR_MORE_THAN_OR_UNSPECIFIED"),
@@ -126,6 +136,16 @@ var alertDefPriorityFromAPI = map[alert_definitions_service.AlertDefPriority]str
 // value that the API added after this provider was generated.
 func alertDefPriorityFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(v)), true
+}
+
+// alertDefPriorityToNewAPI returns the API value of a Terraform value that alertDefPriorityFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func alertDefPriorityToNewAPI(v string) (string, bool) {
+	api := strings.ToUpper(v)
+	if s, ok := alertDefPriorityFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
 }
 
 // alertDefCaseAutoResolveModeToAPI maps the Terraform values of the enum to its API values.
@@ -236,6 +256,16 @@ var notifyOnFromAPI = map[alert_definitions_service.NotifyOn]string{
 // value that the API added after this provider was generated.
 func notifyOnFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(v)), true
+}
+
+// notifyOnToNewAPI returns the API value of a Terraform value that notifyOnFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func notifyOnToNewAPI(v string) (string, bool) {
+	api := strings.ToUpper(v)
+	if s, ok := notifyOnFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
 }
 
 // logFilterOperationTypeToAPI maps the Terraform values of the enum to its API values.
@@ -1495,7 +1525,7 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 		out.AlertDefProperties.NotificationGroup = expandAlertDefNotificationGroup(ctx, p.AtName("notification_group"), &nested, diags)
 	}
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
-	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
+	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, alertDefPriorityToNewAPI, diags)
 	switch {
 	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsResultCount != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT")
@@ -1551,7 +1581,7 @@ func expandActivitySchedule(ctx context.Context, p path.Path, m *ActivitySchedul
 		return nil
 	}
 	out := &alert_definitions_service.ActivitySchedule{}
-	out.DayOfWeek = expandEnumsMapped(ctx, p.AtName("days_of_week"), m.DayOfWeek, dayOfWeekToAPI, true, diags)
+	out.DayOfWeek = expandEnumsMapped(ctx, p.AtName("days_of_week"), m.DayOfWeek, dayOfWeekToAPI, nil, true, diags)
 	if v := m.EndTime; !v.IsNull() && !v.IsUnknown() {
 		if hours, minutes, ok := parseTimeOfDay(p.AtName("end_time"), v.ValueString(), diags); ok {
 			out.EndTime = &alert_definitions_service.TimeOfDay{Hours: &hours, Minutes: &minutes}
@@ -1614,7 +1644,7 @@ func expandAnalyticsResultCountType(ctx context.Context, p path.Path, m *Analyti
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		out.NoDataPolicy = expandNoDataPolicy(ctx, p.AtName("no_data_policy"), &nested, diags)
 	}
-	out.Operator = expandEnumMapped(p.AtName("operator"), m.Operator, analyticsThresholdOperatorToAPI, diags)
+	out.Operator = expandEnumMapped(p.AtName("operator"), m.Operator, analyticsThresholdOperatorToAPI, nil, diags)
 	if items := expandElements[AnalyticsResultCountRuleModel](ctx, p.AtName("rules"), m.Rules, diags); items != nil {
 		out.Rules = make([]alert_definitions_service.AnalyticsResultCountRule, 0, len(items))
 		for i := range items {
@@ -1676,7 +1706,7 @@ func expandNoDataPolicy(ctx context.Context, p path.Path, m *NoDataPolicyModel, 
 	}
 	out := &alert_definitions_service.NoDataPolicy{}
 	out.AutoRetireSeconds = expandInt64AsInt32(p.AtName("auto_retire_seconds"), m.AutoRetireSeconds, diags)
-	out.State = expandEnumMapped(p.AtName("state"), m.State, noDataPolicyStateToAPI, diags)
+	out.State = expandEnumMapped(p.AtName("state"), m.State, noDataPolicyStateToAPI, noDataPolicyStateToNewAPI, diags)
 	return out
 }
 
@@ -1756,7 +1786,7 @@ func expandAlertDefOverride(ctx context.Context, p path.Path, m *AlertDefOverrid
 		return nil
 	}
 	out := &alert_definitions_service.AlertDefOverride{}
-	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
+	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, alertDefPriorityToNewAPI, diags)
 	return out
 }
 
@@ -1810,7 +1840,7 @@ func expandAnalyticsThresholdType(ctx context.Context, p path.Path, m *Analytics
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		out.NoDataPolicy = expandNoDataPolicy(ctx, p.AtName("no_data_policy"), &nested, diags)
 	}
-	out.Operator = expandEnumMapped(p.AtName("operator"), m.Operator, analyticsThresholdOperatorToAPI, diags)
+	out.Operator = expandEnumMapped(p.AtName("operator"), m.Operator, analyticsThresholdOperatorToAPI, nil, diags)
 	if items := expandElements[AnalyticsThresholdRuleModel](ctx, p.AtName("rules"), m.Rules, diags); items != nil {
 		out.Rules = make([]alert_definitions_service.AnalyticsThresholdRule, 0, len(items))
 		for i := range items {
@@ -1908,7 +1938,7 @@ func expandAlertDefCaseSettings(ctx context.Context, p path.Path, m *AlertDefCas
 		return nil
 	}
 	out := &alert_definitions_service.AlertDefCaseSettings{}
-	out.AutoResolveMode = expandEnumMapped(p.AtName("auto_resolve_mode"), m.AutoResolveMode, alertDefCaseAutoResolveModeToAPI, diags)
+	out.AutoResolveMode = expandEnumMapped(p.AtName("auto_resolve_mode"), m.AutoResolveMode, alertDefCaseAutoResolveModeToAPI, nil, diags)
 	if items := expandElements[AlertDefCaseDestinationModel](ctx, p.AtName("destinations"), m.Destinations, diags); items != nil {
 		out.Destinations = make([]alert_definitions_service.AlertDefCaseDestination, 0, len(items))
 		for i := range items {
@@ -2035,7 +2065,7 @@ func expandAlertDefCaseEnrichmentQuery(ctx context.Context, p path.Path, m *Aler
 	}
 	out := &alert_definitions_service.AlertDefCaseEnrichmentQuery{}
 	out.Query = valueOf(expandString(m.Query))
-	out.Type = expandEnumMapped(p.AtName("type"), m.Type, alertDefCaseEnrichmentQueryTypeToAPI, diags)
+	out.Type = expandEnumMapped(p.AtName("type"), m.Type, alertDefCaseEnrichmentQueryTypeToAPI, nil, diags)
 	return out
 }
 
@@ -2276,7 +2306,7 @@ func expandFlowStages(ctx context.Context, p path.Path, m *FlowStagesModel, diag
 		out.FlowStagesGroups = wrapFlowStagesGroups(inner)
 	}
 	out.TimeframeMs = expandInt64Wire(m.TimeframeMs)
-	out.TimeframeType = expandEnumMapped(p.AtName("timeframe_type"), m.TimeframeType, timeframeTypeToAPI, diags)
+	out.TimeframeType = expandEnumMapped(p.AtName("timeframe_type"), m.TimeframeType, timeframeTypeToAPI, nil, diags)
 	return out
 }
 
@@ -2320,8 +2350,8 @@ func expandFlowStagesGroup(ctx context.Context, p path.Path, m *FlowStagesGroupM
 			out.AlertDefs = append(out.AlertDefs, *expandFlowStagesGroupsAlertDefs(ctx, p.AtName("alert_defs"), &items[i], diags))
 		}
 	}
-	out.AlertsOp = expandEnumMapped(p.AtName("alerts_op"), m.AlertsOp, alertsOpToAPI, diags)
-	out.NextOp = expandEnumMapped(p.AtName("next_op"), m.NextOp, nextOpToAPI, diags)
+	out.AlertsOp = expandEnumMapped(p.AtName("alerts_op"), m.AlertsOp, alertsOpToAPI, nil, diags)
+	out.NextOp = expandEnumMapped(p.AtName("next_op"), m.NextOp, nextOpToAPI, nil, diags)
 	return out
 }
 
@@ -2384,7 +2414,7 @@ func expandAlertDefIncidentSettings(ctx context.Context, p path.Path, m *AlertDe
 	}
 	out := &alert_definitions_service.AlertDefIncidentSettings{}
 	expandAlertDefIncidentSettingsRetriggeringPeriod(ctx, p.AtName("retriggering_period"), m.RetriggeringPeriod, out, diags)
-	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, diags)
+	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, nil, diags)
 	return out
 }
 
@@ -2566,7 +2596,7 @@ func expandLabelFilters(ctx context.Context, p path.Path, m *LabelFiltersModel, 
 			out.ApplicationName = append(out.ApplicationName, *expandLabelFilterType(ctx, p.AtName("application_name"), &items[i], diags))
 		}
 	}
-	out.Severities = expandEnumsMapped(ctx, p.AtName("severities"), m.Severities, logSeverityToAPI, true, diags)
+	out.Severities = expandEnumsMapped(ctx, p.AtName("severities"), m.Severities, logSeverityToAPI, nil, true, diags)
 	if items := expandElements[LabelFilterTypeModel](ctx, p.AtName("subsystem_name"), m.SubsystemName, diags); items != nil {
 		out.SubsystemName = make([]alert_definitions_service.LabelFilterType, 0, len(items))
 		for i := range items {
@@ -2618,7 +2648,7 @@ func expandLabelFilterType(ctx context.Context, p path.Path, m *LabelFilterTypeM
 		return nil
 	}
 	out := &alert_definitions_service.LabelFilterType{}
-	out.Operation = expandEnumMapped(p.AtName("operation"), m.Operation, logFilterOperationTypeToAPI, diags)
+	out.Operation = expandEnumMapped(p.AtName("operation"), m.Operation, logFilterOperationTypeToAPI, nil, diags)
 	out.Value = expandString(m.Value)
 	return out
 }
@@ -2672,7 +2702,7 @@ func expandLogsAnomalyCondition(ctx context.Context, p path.Path, m *LogsAnomaly
 	out.MinimumThreshold = expandFloat64(m.MinimumThreshold)
 	{
 		var inner *alert_definitions_service.LogsTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapLogsTimeWindow(inner)
 	}
 	return out
@@ -2812,7 +2842,7 @@ func expandLogsNewValueCondition(ctx context.Context, p path.Path, m *LogsNewVal
 	out.KeypathToTrack = expandString(m.KeypathToTrack)
 	{
 		var inner *alert_definitions_service.LogsNewValueTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsNewValueTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsNewValueTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapLogsNewValueTimeWindow(inner)
 	}
 	return out
@@ -2850,7 +2880,7 @@ func expandLogsRatioThresholdType(ctx context.Context, p path.Path, m *LogsRatio
 	}
 	out.DenominatorAlias = expandString(m.DenominatorAlias)
 	out.EvaluationDelayMs = expandInt32(m.EvaluationDelayMs)
-	out.GroupByFor = expandEnumMapped(p.AtName("group_by_for"), m.GroupByFor, logsRatioGroupByForToAPI, diags)
+	out.GroupByFor = expandEnumMapped(p.AtName("group_by_for"), m.GroupByFor, logsRatioGroupByForToAPI, nil, diags)
 	out.IgnoreInfinity = expandBool(m.IgnoreInfinity)
 	out.NotificationPayloadFilter = expandStringsSet[string](ctx, p.AtName("notification_payload_filter"), m.NotificationPayloadFilter, diags)
 	if v := m.Numerator; !v.IsNull() && !v.IsUnknown() {
@@ -2949,11 +2979,11 @@ func expandLogsRatioCondition(ctx context.Context, p path.Path, m *LogsRatioCond
 		return nil
 	}
 	out := &alert_definitions_service.LogsRatioCondition{}
-	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsRatioConditionTypeToAPI, diags)
+	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsRatioConditionTypeToAPI, nil, diags)
 	out.Threshold = expandFloat64(m.Threshold)
 	{
 		var inner *alert_definitions_service.LogsRatioTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsRatioTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsRatioTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapLogsRatioTimeWindow(inner)
 	}
 	return out
@@ -2986,7 +3016,7 @@ func expandV3UndetectedValuesManagement(ctx context.Context, p path.Path, m *V3U
 		return nil
 	}
 	out := &alert_definitions_service.V3UndetectedValuesManagement{}
-	out.AutoRetireTimeframe = expandEnumMapped(p.AtName("auto_retire_timeframe"), m.AutoRetireTimeframe, v3AutoRetireTimeframeToAPI, diags)
+	out.AutoRetireTimeframe = expandEnumMapped(p.AtName("auto_retire_timeframe"), m.AutoRetireTimeframe, v3AutoRetireTimeframeToAPI, nil, diags)
 	out.TriggerUndetectedValues = expandBool(m.TriggerUndetectedValues)
 	return out
 }
@@ -3111,11 +3141,11 @@ func expandLogsThresholdCondition(ctx context.Context, p path.Path, m *LogsThres
 		return nil
 	}
 	out := &alert_definitions_service.LogsThresholdCondition{}
-	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsThresholdConditionTypeToAPI, diags)
+	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsThresholdConditionTypeToAPI, nil, diags)
 	out.Threshold = expandFloat64(m.Threshold)
 	{
 		var inner *alert_definitions_service.LogsTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapLogsTimeWindow(inner)
 	}
 	return out
@@ -3237,8 +3267,8 @@ func expandLogsTimeRelativeCondition(ctx context.Context, p path.Path, m *LogsTi
 		return nil
 	}
 	out := &alert_definitions_service.LogsTimeRelativeCondition{}
-	out.ComparedTo = expandEnumMapped(p.AtName("compared_to"), m.ComparedTo, logsTimeRelativeComparedToToAPI, diags)
-	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsTimeRelativeConditionTypeToAPI, diags)
+	out.ComparedTo = expandEnumMapped(p.AtName("compared_to"), m.ComparedTo, logsTimeRelativeComparedToToAPI, nil, diags)
+	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, logsTimeRelativeConditionTypeToAPI, nil, diags)
 	out.Threshold = expandFloat64(m.Threshold)
 	return out
 }
@@ -3345,7 +3375,7 @@ func expandLogsUniqueCountCondition(ctx context.Context, p path.Path, m *LogsUni
 	out.MaxUniqueCount = expandInt64Wire(m.MaxUniqueCount)
 	{
 		var inner *alert_definitions_service.LogsUniqueValueTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsUniqueValueTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, logsUniqueValueTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapLogsUniqueValueTimeWindow(inner)
 	}
 	return out
@@ -3461,7 +3491,7 @@ func expandMetricAnomalyCondition(ctx context.Context, p path.Path, m *MetricAno
 		return nil
 	}
 	out := &alert_definitions_service.MetricAnomalyCondition{}
-	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, metricAnomalyConditionTypeToAPI, diags)
+	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, metricAnomalyConditionTypeToAPI, nil, diags)
 	out.ForOverPct = expandInt64(m.ForOverPct)
 	out.MinNonNullValuesPct = expandInt64(m.MinNonNullValuesPct)
 	if v := m.OfTheLast; !v.IsNull() && !v.IsUnknown() {
@@ -3622,7 +3652,7 @@ func expandMetricThresholdCondition(ctx context.Context, p path.Path, m *MetricT
 		return nil
 	}
 	out := &alert_definitions_service.MetricThresholdCondition{}
-	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, metricThresholdConditionTypeToAPI, diags)
+	out.ConditionType = expandEnumMapped(p.AtName("condition_type"), m.ConditionType, metricThresholdConditionTypeToAPI, nil, diags)
 	out.ForOverPct = expandInt64(m.ForOverPct)
 	if v := m.OfTheLast; !v.IsNull() && !v.IsUnknown() {
 		// A spelling of the enum is the enum arm. Any other text is the string arm.
@@ -3737,7 +3767,7 @@ func expandNotificationDestination(ctx context.Context, p path.Path, m *Notifica
 	}
 	out := &alert_definitions_service.NotificationDestination{}
 	out.ConnectorId = expandString(m.ConnectorId)
-	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, diags)
+	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, nil, diags)
 	out.PresetId = expandString(m.PresetId)
 	{
 		var inner *alert_definitions_service.V3SourceOverrides
@@ -3871,7 +3901,7 @@ func expandNotificationRouter(ctx context.Context, p path.Path, m *NotificationR
 	}
 	out := &alert_definitions_service.NotificationRouter{}
 	out.Id = expandString(m.Id)
-	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, diags)
+	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, nil, diags)
 	return out
 }
 
@@ -3909,7 +3939,7 @@ func expandAlertDefWebhooksSettings(ctx context.Context, p path.Path, m *AlertDe
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		expandAlertDefWebhooksSettingsRetriggeringPeriod(ctx, p.AtName("retriggering_period"), &nested, out, diags)
 	}
-	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, diags)
+	out.NotifyOn = expandEnumMapped(p.AtName("notify_on"), m.NotifyOn, notifyOnToAPI, notifyOnToNewAPI, diags)
 	if out.Integration != nil && modelNull(m.IntegrationId) && modelNull(m.Recipients) {
 		out.Integration = nil // an optional object that the configuration sets no attribute of is left out
 	}
@@ -4061,7 +4091,7 @@ func expandTimeDuration(ctx context.Context, p path.Path, m *TimeDurationModel, 
 	}
 	out := &alert_definitions_service.TimeDuration{}
 	out.Duration = expandUint64(p.AtName("duration"), m.Duration, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, durationUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, durationUnitToAPI, nil, diags)
 	return out
 }
 
@@ -4334,7 +4364,7 @@ func expandTracingFilterType(ctx context.Context, p path.Path, m *TracingFilterT
 		return nil
 	}
 	out := &alert_definitions_service.TracingFilterType{}
-	out.Operation = expandEnumMapped(p.AtName("operation"), m.Operation, tracingFilterOperationTypeToAPI, diags)
+	out.Operation = expandEnumMapped(p.AtName("operation"), m.Operation, tracingFilterOperationTypeToAPI, nil, diags)
 	out.Values = expandStringsSet[string](ctx, p.AtName("values"), m.Values, diags)
 	return out
 }
@@ -4464,7 +4494,7 @@ func expandTracingThresholdCondition(ctx context.Context, p path.Path, m *Tracin
 	out.SpanAmount = expandFloat64(m.SpanAmount)
 	{
 		var inner *alert_definitions_service.TracingTimeWindowValue
-		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, tracingTimeWindowValueToAPI, diags)
+		inner = expandEnumMapped(p.AtName("time_window"), m.TimeWindow, tracingTimeWindowValueToAPI, nil, diags)
 		out.TimeWindow = wrapTracingTimeWindow(inner)
 	}
 	return out
@@ -4523,7 +4553,7 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 		out.AlertDefProperties.NotificationGroup = expandAlertDefNotificationGroup(ctx, p.AtName("notification_group"), &nested, diags)
 	}
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
-	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
+	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, alertDefPriorityToNewAPI, diags)
 	switch {
 	case m.TypeDefinition != nil && m.TypeDefinition.AnalyticsResultCount != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT")
@@ -5066,12 +5096,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil
@@ -5105,8 +5152,8 @@ func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
-// the map lacks is an error. A set sends each value once.
-func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, set bool, diags *diag.Diagnostics) []T {
+// enumToAPI cannot map is an error. A set sends each value once.
+func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, toNewAPI func(string) (string, bool), set bool, diags *diag.Diagnostics) []T {
 	items := expandStrings[string](ctx, p, v, diags)
 	if items == nil {
 		return nil
@@ -5114,7 +5161,7 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	out := make([]T, 0, len(items))
 	seen := make(map[T]struct{}, len(items))
 	for i, item := range items {
-		e, ok := toAPI[item]
+		e, ok := enumToAPI(item, toAPI, toNewAPI)
 		if !ok {
 			at := p.AtListIndex(i)
 			if set {

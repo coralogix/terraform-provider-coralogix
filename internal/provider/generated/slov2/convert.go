@@ -87,6 +87,16 @@ func sloProductTypeFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SLO_PRODUCT_TYPE_"))), true
 }
 
+// sloProductTypeToNewAPI returns the API value of a Terraform value that sloProductTypeFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func sloProductTypeToNewAPI(v string) (string, bool) {
+	api := "SLO_PRODUCT_TYPE_" + strings.ToUpper(v)
+	if s, ok := sloProductTypeFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // comparisonOperatorToAPI maps the Terraform values of the enum to its API values.
 var comparisonOperatorToAPI = map[string]slos_service.ComparisonOperator{
 	"unspecified":            slos_service.ComparisonOperator("COMPARISON_OPERATOR_UNSPECIFIED"),
@@ -129,6 +139,16 @@ var missingDataStrategyFromAPI = map[slos_service.MissingDataStrategy]string{
 // value that the API added after this provider was generated.
 func missingDataStrategyFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "MISSING_DATA_STRATEGY_"))), true
+}
+
+// missingDataStrategyToNewAPI returns the API value of a Terraform value that missingDataStrategyFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func missingDataStrategyToNewAPI(v string) (string, bool) {
+	api := "MISSING_DATA_STRATEGY_" + strings.ToUpper(v)
+	if s, ok := missingDataStrategyFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
 }
 
 // sloTimeFrameToAPI maps the Terraform values of the enum to its API values.
@@ -680,7 +700,7 @@ func expandSlo1(ctx context.Context, p path.Path, m *SloModel, diags *diag.Diagn
 	out.Labels = expandStringMap[string](ctx, p.AtName("labels"), m.Labels, diags)
 	out.Name = valueOf(expandString(m.Name))
 	out.OwnershipTags = expandSloOwnershipTags(ctx, p.AtName("ownership_tags"), m.OwnershipTags, diags)
-	out.ProductType = expandEnumMapped(p.AtName("product_type"), m.ProductType, sloProductTypeToAPI, diags)
+	out.ProductType = expandEnumMapped(p.AtName("product_type"), m.ProductType, sloProductTypeToAPI, sloProductTypeToNewAPI, diags)
 	if v := m.SliDefinition; !v.IsNull() && !v.IsUnknown() {
 		var nested SliModel
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
@@ -757,7 +777,7 @@ func expandApmFilter(ctx context.Context, p path.Path, m *ApmFilterModel, diags 
 	}
 	out := &slos_service.ApmFilter{}
 	out.Key = valueOf(expandString(m.Key))
-	out.MatchOperator = expandEnumMapped(p.AtName("match_operator"), m.MatchOperator, apmFilterMatchOperatorToAPI, diags)
+	out.MatchOperator = expandEnumMapped(p.AtName("match_operator"), m.MatchOperator, apmFilterMatchOperatorToAPI, nil, diags)
 	out.Values = expandStrings[string](ctx, p.AtName("values"), m.Values, diags)
 	return out
 }
@@ -795,7 +815,7 @@ func expandApmLatencySli(ctx context.Context, p path.Path, m *ApmLatencySliModel
 	}
 	out.Quantile = expandApmLatencyQuantile(ctx, p.AtName("quantile"), m.Quantile, diags)
 	out.Threshold = expandFloat32(m.Threshold)
-	out.TimeWindow = valueOf(expandEnumMapped(p.AtName("time_window"), m.TimeWindow, windowSloWindowToAPI, diags))
+	out.TimeWindow = valueOf(expandEnumMapped(p.AtName("time_window"), m.TimeWindow, windowSloWindowToAPI, nil, diags))
 	return out
 }
 
@@ -1131,8 +1151,8 @@ func expandWindowBasedSli(ctx context.Context, p path.Path, m *WindowBasedSliMod
 	out := &slos_service.WindowBasedSli{}
 	out.Apm = expandApmWindowBasedSource(ctx, p.AtName("apm"), m.Apm, diags)
 	out.Custom = expandCustomWindowBasedSource(ctx, p.AtName("custom"), m.Custom, diags)
-	out.MissingDataStrategy = expandEnumMapped(p.AtName("missing_data_strategy"), m.MissingDataStrategy, missingDataStrategyToAPI, diags)
-	out.Window = valueOf(expandEnumMapped(p.AtName("window"), m.Window, windowSloWindowToAPI, diags))
+	out.MissingDataStrategy = expandEnumMapped(p.AtName("missing_data_strategy"), m.MissingDataStrategy, missingDataStrategyToAPI, missingDataStrategyToNewAPI, diags)
+	out.Window = valueOf(expandEnumMapped(p.AtName("window"), m.Window, windowSloWindowToAPI, nil, diags))
 	return out
 }
 
@@ -1250,7 +1270,7 @@ func expandCustomWindowBasedSource(ctx context.Context, p path.Path, m *CustomWi
 		return nil
 	}
 	out := &slos_service.CustomWindowBasedSource{}
-	out.ComparisonOperator = valueOf(expandEnumMapped(p.AtName("comparison_operator"), m.ComparisonOperator, comparisonOperatorToAPI, diags))
+	out.ComparisonOperator = valueOf(expandEnumMapped(p.AtName("comparison_operator"), m.ComparisonOperator, comparisonOperatorToAPI, nil, diags))
 	out.Query = valueOf(expandMetric(ctx, p.AtName("query"), m.Query, diags))
 	out.Threshold = valueOf(expandFloat32(m.Threshold))
 	return out
@@ -1280,7 +1300,7 @@ func expandSlo1Window(ctx context.Context, p path.Path, m *SloWindowModel, out *
 	if m == nil {
 		return
 	}
-	out.SloTimeFrame = valueOf(expandEnumMapped(p.AtName("slo_time_frame"), m.SloTimeFrame, sloTimeFrameToAPI, diags))
+	out.SloTimeFrame = valueOf(expandEnumMapped(p.AtName("slo_time_frame"), m.SloTimeFrame, sloTimeFrameToAPI, nil, diags))
 }
 
 func expandWindowBasedMetricSli(ctx context.Context, p path.Path, m *WindowBasedMetricSliModel, diags *diag.Diagnostics) *slos_service.WindowBasedMetricSli {
@@ -1288,11 +1308,11 @@ func expandWindowBasedMetricSli(ctx context.Context, p path.Path, m *WindowBased
 		return nil
 	}
 	out := &slos_service.WindowBasedMetricSli{}
-	out.ComparisonOperator = valueOf(expandEnumMapped(p.AtName("comparison_operator"), m.ComparisonOperator, comparisonOperatorToAPI, diags))
-	out.MissingDataStrategy = expandEnumMapped(p.AtName("missing_data_strategy"), m.MissingDataStrategy, missingDataStrategyToAPI, diags)
+	out.ComparisonOperator = valueOf(expandEnumMapped(p.AtName("comparison_operator"), m.ComparisonOperator, comparisonOperatorToAPI, nil, diags))
+	out.MissingDataStrategy = expandEnumMapped(p.AtName("missing_data_strategy"), m.MissingDataStrategy, missingDataStrategyToAPI, missingDataStrategyToNewAPI, diags)
 	out.Query = valueOf(expandMetric(ctx, p.AtName("query"), m.Query, diags))
 	out.Threshold = expandFloat32(m.Threshold)
-	out.Window = valueOf(expandEnumMapped(p.AtName("window"), m.Window, windowSloWindowToAPI, diags))
+	out.Window = valueOf(expandEnumMapped(p.AtName("window"), m.Window, windowSloWindowToAPI, nil, diags))
 	return out
 }
 
@@ -1338,7 +1358,7 @@ func expandSlo1Update(ctx context.Context, p path.Path, m *SloModel, diags *diag
 	out.Labels = expandStringMap[string](ctx, p.AtName("labels"), m.Labels, diags)
 	out.Name = valueOf(expandString(m.Name))
 	out.OwnershipTags = expandSloOwnershipTags(ctx, p.AtName("ownership_tags"), m.OwnershipTags, diags)
-	out.ProductType = expandEnumMapped(p.AtName("product_type"), m.ProductType, sloProductTypeToAPI, diags)
+	out.ProductType = expandEnumMapped(p.AtName("product_type"), m.ProductType, sloProductTypeToAPI, sloProductTypeToNewAPI, diags)
 	if v := m.SliDefinition; !v.IsNull() && !v.IsUnknown() {
 		var nested SliModel
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
@@ -1364,7 +1384,7 @@ func expandSlo1UpdateWindow(ctx context.Context, p path.Path, m *SloWindowModel,
 	if m == nil {
 		return
 	}
-	out.SloTimeFrame = valueOf(expandEnumMapped(p.AtName("slo_time_frame"), m.SloTimeFrame, sloTimeFrameToAPI, diags))
+	out.SloTimeFrame = valueOf(expandEnumMapped(p.AtName("slo_time_frame"), m.SloTimeFrame, sloTimeFrameToAPI, nil, diags))
 }
 
 func flattenSlo(ctx context.Context, p path.Path, v *slos_service.Slo, prior *SloModel, diags *diag.Diagnostics) *SloModel {
@@ -1611,12 +1631,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

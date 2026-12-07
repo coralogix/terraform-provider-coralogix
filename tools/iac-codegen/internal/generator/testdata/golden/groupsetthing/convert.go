@@ -803,11 +803,7 @@ func flattenGroupSetThingWindow(ctx context.Context, p path.Path, v *group_set_t
 	if v.RelativeWindow != nil {
 		arms++
 	}
-	switch {
-	case arms == 0:
-		// The API can answer an arm that this provider version does not know. The plan shows the difference.
-		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of absolute, relative. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
-	case arms > 1:
+	if arms != 1 {
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of absolute, relative; it must have exactly one.", arms))
 	}
 	return out
@@ -842,9 +838,7 @@ func flattenGroupSetThingRefresh(ctx context.Context, p path.Path, v *group_set_
 	case v.OneHour != nil:
 		out.Type = types.StringValue("hourly")
 	default:
-		// The API can answer an arm that this provider version does not know. The type reads as
-		// null, and the plan shows the difference.
-		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Off FiveMinutes OneHour. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Off FiveMinutes OneHour; it must have one.")
 	}
 	return out
 }

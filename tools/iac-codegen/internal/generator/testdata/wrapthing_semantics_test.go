@@ -335,17 +335,9 @@ func TestFoldedOneOfIsReadFromTheArmOfTheResponse(t *testing.T) {
 	if _, diags := flatten(context.Background(), &wrap_things_service.WrapThing{Id: "thing-1", Window: both}, nil); !diags.HasError() {
 		t.Fatal("a response with both arms: want an error")
 	}
-	// A value that the API added after the provider was generated reads in its plain spelling, with a
-	// warning, so the plan shows the difference instead of failing.
 	unknown := &wrap_things_service.Window{FixedValue: ptr(wrap_things_service.WindowValue("WINDOW_VALUE_HOURS_99"))}
-	got, diags := flatten(context.Background(), &wrap_things_service.WrapThing{Id: "thing-1", Window: unknown}, nil)
-	if diags.HasError() || diags.WarningsCount() != 1 || !got.Window.Equal(types.StringValue("window_value_hours_99")) {
-		t.Fatalf("a value newer than the provider: window = %s (%v), want window_value_hours_99 and one warning", got.Window, diags)
-	}
-	// A value that the resource rejects still fails the read.
-	rejected := &wrap_things_service.Window{FixedValue: ptr(wrap_things_service.WINDOWVALUE_WINDOW_VALUE_DAYS_7)}
-	if _, diags := flatten(context.Background(), &wrap_things_service.WrapThing{Id: "thing-1", Window: rejected}, nil); !diags.HasError() {
-		t.Fatal("a rejected value: want an error")
+	if _, diags := flatten(context.Background(), &wrap_things_service.WrapThing{Id: "thing-1", Window: unknown}, nil); !diags.HasError() {
+		t.Fatal("an enum value that the enums line lacks: want an error")
 	}
 }
 

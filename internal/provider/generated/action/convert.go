@@ -380,7 +380,7 @@ func expandActionsServiceCreateActionRequest(ctx context.Context, p path.Path, m
 	}
 	out.IsPrivate = expandBool(m.IsPrivate)
 	out.Name = expandString(m.Name)
-	out.SourceType = expandEnumMapped(p.AtName("source_type"), m.SourceType, v2SourceTypeToAPI, diags)
+	out.SourceType = expandEnumMapped(p.AtName("source_type"), m.SourceType, v2SourceTypeToAPI, nil, diags)
 	out.SubsystemNames = expandStringsSet[string](ctx, p.AtName("subsystems"), m.SubsystemNames, diags)
 	out.Url = expandString(m.Url)
 	if items := expandElements[UrlFieldModel](ctx, p.AtName("url_fields"), m.UrlFields, diags); items != nil {
@@ -440,7 +440,7 @@ func expandV2ActionUpdate(ctx context.Context, p path.Path, m *V2ActionModel, di
 	out.IsHidden = expandBool(m.IsHidden)
 	out.IsPrivate = expandBool(m.IsPrivate)
 	out.Name = expandString(m.Name)
-	out.SourceType = expandEnumMapped(p.AtName("source_type"), m.SourceType, v2SourceTypeToAPI, diags)
+	out.SourceType = expandEnumMapped(p.AtName("source_type"), m.SourceType, v2SourceTypeToAPI, nil, diags)
 	out.SubsystemNames = expandStringsSet[string](ctx, p.AtName("subsystems"), m.SubsystemNames, diags)
 	out.Url = expandString(m.Url)
 	if items := expandElements[UrlFieldModel](ctx, p.AtName("url_fields"), m.UrlFields, diags); items != nil {
@@ -649,12 +649,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

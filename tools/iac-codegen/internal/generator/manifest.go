@@ -138,13 +138,14 @@ var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SD
 	"ReadNullAsValue", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
-	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}
+	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero",
+	"component", "property", "SendNewEnum"}
 
 // convObjectRead and convObjectNeutral classify the fields of convObject as tfAttrRead does. The rest
 // regroups fields, or reports an unsupported arm on a read, which a manifest cannot say.
 var convObjectRead = []string{"Func", "Model", "SDK", "Fields", "Expand", "Flatten", "AttrTypes", "AttrTypesFunc"}
 
-var convObjectNeutral = []string{"NeedsPrior", "Same", "SameChecks", "ExtraFlatten", "DefaultArms", "Parents"}
+var convObjectNeutral = []string{"NeedsPrior", "Same", "SameChecks", "ExtraFlatten", "DefaultArms", "Parents", "ReadNew"}
 
 // unclassified returns the names of the fields of v (a struct or a pointer to one) that are set and
 // that read and neutral do not list.

@@ -653,7 +653,7 @@ func expandRuleGroupsServiceCreateRuleGroupRequest(ctx context.Context, p path.P
 			out := &item
 			{
 				var inner *rule_groups_service.Value
-				inner = expandEnumMapped(p.AtName("severities"), m.Severity, valueToAPI, diags)
+				inner = expandEnumMapped(p.AtName("severities"), m.Severity, valueToAPI, nil, diags)
 				out.Severity = wrapSeverityConstraint(inner)
 			}
 		}
@@ -898,7 +898,7 @@ func expandExtractTimestampParameters(ctx context.Context, p path.Path, m *Extra
 	}
 	out := &rule_groups_service.ExtractTimestampParameters{}
 	out.Format = valueOf(expandString(m.Format))
-	out.Standard = expandEnumMapped(p.AtName("field_format_standard"), m.Standard, formatStandardToAPI, diags)
+	out.Standard = expandEnumMapped(p.AtName("field_format_standard"), m.Standard, formatStandardToAPI, nil, diags)
 	out.Timezone = expandString(m.Timezone)
 	return out
 }
@@ -934,7 +934,7 @@ func expandJsonExtractParameters(ctx context.Context, p path.Path, m *JsonExtrac
 	}
 	out := &rule_groups_service.JsonExtractParameters{}
 	out.DestinationFieldText = expandString(m.DestinationFieldText)
-	out.DestinationFieldType = expandEnumMappedFold(p.AtName("destination_field"), m.DestinationFieldType, destinationFieldToAPI, diags)
+	out.DestinationFieldType = expandEnumMappedFold(p.AtName("destination_field"), m.DestinationFieldType, destinationFieldToAPI, nil, diags)
 	out.Rule = valueOf(expandString(m.Rule))
 	return out
 }
@@ -1206,7 +1206,7 @@ func expandRuleGroupsServiceCreateRuleGroupRequestUpdate(ctx context.Context, p 
 			out := &item
 			{
 				var inner *rule_groups_service.Value
-				inner = expandEnumMapped(p.AtName("severities"), m.Severity, valueToAPI, diags)
+				inner = expandEnumMapped(p.AtName("severities"), m.Severity, valueToAPI, nil, diags)
 				out.Severity = wrapSeverityConstraint(inner)
 			}
 		}
@@ -1264,8 +1264,6 @@ func flattenRuleGroup(ctx context.Context, p path.Path, v *rule_groups_service.R
 			arms++
 		}
 		if arms != 1 {
-			// An item without a known arm stays an error: the arm sets cannot hold it, so the plan
-			// would show no difference and the next replace would drop the item.
 			diags.AddAttributeError(path.Root("applications"), "Invalid response from server", fmt.Sprintf("Item %d of the response has %d of applications, severities, subsystems; it must have exactly one.", i, arms))
 		}
 	}
@@ -1853,12 +1851,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil
@@ -1867,7 +1882,7 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 }
 
 // expandEnumMappedFold is expandEnumMapped for a value that the configuration can write in any case.
-func expandEnumMappedFold[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+func expandEnumMappedFold[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
@@ -1878,6 +1893,9 @@ func expandEnumMappedFold[T ~string](p path.Path, v types.String, toAPI map[stri
 		if strings.EqualFold(name, v.ValueString()) {
 			return &e
 		}
+	}
+	if e, ok := enumToAPI(v.ValueString(), map[string]T(nil), toNewAPI); ok {
+		return &e
 	}
 	diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 	return nil

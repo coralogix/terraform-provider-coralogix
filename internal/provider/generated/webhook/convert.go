@@ -586,7 +586,7 @@ func expandGenericWebhookConfig(ctx context.Context, p path.Path, m *GenericWebh
 	}
 	out := &outgoing_webhooks_service.GenericWebhookConfig{}
 	out.Headers = expandStringMap[string](ctx, p.AtName("headers"), m.Headers, diags)
-	out.Method = valueOf(expandEnumMapped(p.AtName("method"), m.Method, methodTypeToAPI, diags))
+	out.Method = valueOf(expandEnumMapped(p.AtName("method"), m.Method, methodTypeToAPI, nil, diags))
 	out.Payload = expandString(m.Payload)
 	out.Uuid = expandString(m.Uuid)
 	return out
@@ -715,7 +715,7 @@ func expandAttachment(ctx context.Context, p path.Path, m *AttachmentModel, diag
 	}
 	out := &outgoing_webhooks_service.Attachment{}
 	out.IsActive = expandBool(m.IsActive)
-	out.Type = valueOf(expandEnumMapped(p.AtName("type"), m.Type, attachmentTypeToAPI, diags))
+	out.Type = valueOf(expandEnumMapped(p.AtName("type"), m.Type, attachmentTypeToAPI, nil, diags))
 	return out
 }
 
@@ -943,12 +943,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

@@ -37,12 +37,6 @@ var parseSeverityValueFromAPI = map[parse_things_service.ParseSeverityValue]stri
 	parse_things_service.ParseSeverityValue("SEVERITY_ERROR"):                "error",
 }
 
-// parseSeverityValueFromNewAPI returns the Terraform value of an API value that parseSeverityValueFromAPI lacks: a
-// value that the API added after this provider was generated.
-func parseSeverityValueFromNewAPI(v string) (types.String, bool) {
-	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SEVERITY_"))), true
-}
-
 // parsePickFieldToAPI maps the Terraform values of the enum to its API values.
 var parsePickFieldToAPI = map[string]parse_things_service.ParsePickField{
 	"category": parse_things_service.ParsePickField("PICK_FIELD_CATEGORY_OR_UNSPECIFIED"),
@@ -55,12 +49,6 @@ var parsePickFieldFromAPI = map[parse_things_service.ParsePickField]string{
 	parse_things_service.ParsePickField("PICK_FIELD_CATEGORY_OR_UNSPECIFIED"): "category",
 	parse_things_service.ParsePickField("PICK_FIELD_THREADID"):                "threadID",
 	parse_things_service.ParsePickField("PICK_FIELD_TEXT"):                    "text",
-}
-
-// parsePickFieldFromNewAPI returns the Terraform value of an API value that parsePickFieldFromAPI lacks: a
-// value that the API added after this provider was generated.
-func parsePickFieldFromNewAPI(v string) (types.String, bool) {
-	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "PICK_FIELD_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -686,7 +674,7 @@ func flattenParsePickParams(ctx context.Context, p path.Path, v *parse_things_se
 	}
 	out := &ParsePickParamsModel{}
 	out.Rule = types.StringPointerValue(v.Rule)
-	out.Field = flattenEnumMapped(p.AtName("field"), v.Field, parsePickFieldFromAPI, parsePickFieldFromNewAPI, diags)
+	out.Field = flattenEnumMapped(p.AtName("field"), v.Field, parsePickFieldFromAPI, diags)
 	if prior != nil {
 		// The value is case-insensitive, so the spelling of the plan or the state stays.
 		out.Field = keepPriorCase(prior.Field, out.Field)
@@ -785,8 +773,6 @@ func flattenParseThing(ctx context.Context, p path.Path, v *parse_things_service
 			arms++
 		}
 		if arms != 1 {
-			// An item without a known arm stays an error: the arm sets cannot hold it, so the plan
-			// would show no difference and the next replace would drop the item.
 			diags.AddAttributeError(path.Root("apps"), "Invalid response from server", fmt.Sprintf("Item %d of the response has %d of apps, severities; it must have exactly one.", i, arms))
 		}
 	}
@@ -818,7 +804,7 @@ func flattenParseThing(ctx context.Context, p path.Path, v *parse_things_service
 			out := &struct{ Severity types.String }{}
 			{
 				inner := unwrapParseSeverity(v.Severity)
-				out.Severity = flattenEnumMapped(p.AtName("severities"), inner, parseSeverityValueFromAPI, parseSeverityValueFromNewAPI, diags)
+				out.Severity = flattenEnumMapped(p.AtName("severities"), inner, parseSeverityValueFromAPI, diags)
 			}
 			if !out.Severity.IsNull() {
 				values = append(values, out.Severity.ValueString())
@@ -906,11 +892,7 @@ func flattenParseStep(ctx context.Context, p path.Path, v *parse_things_service.
 			arms++
 		}
 	}
-	switch {
-	case arms == 0 && oneOf != nil:
-		// The API can answer an arm that this provider version does not know. The plan shows the difference.
-		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of keep, drop_params, copy, pick. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
-	case arms != 1:
+	if arms != 1 {
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of keep, drop_params, copy, pick; it must have exactly one.", arms))
 	}
 	if oneOf == nil {
@@ -1213,29 +1195,17 @@ func keepPriorCase(prior, api types.String) types.String {
 	return api
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
-// read by fromNewAPI.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	if s, ok := fromAPI[*v]; ok {
-		return types.StringValue(s)
-	}
-	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
-}
-
-// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
-// after this provider was generated reads with a warning, so the plan shows the difference
-// instead of failing. A value that the resource rejects is an error.
-func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
-	s, ok := fromNewAPI(v)
+	s, ok := fromAPI[*v]
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
 		return types.StringNull()
 	}
-	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
-	return s
+	return types.StringValue(s)
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

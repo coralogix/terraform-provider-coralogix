@@ -851,14 +851,13 @@ func TestImportReadsAnInlinedTypedObject(t *testing.T) {
 	}
 }
 
-// A response that has the object but no arm in it reads with a warning, not a panic: the API can
-// answer an arm that this provider version does not know. The type reads as null, so the plan
-// shows the configured type as a change. The same for a response whose object holds no span field.
-func TestInlinedTypedObjectWithoutAnArmWarns(t *testing.T) {
+// A response that has the object but no arm in it is an error, not a panic: the type has nothing
+// to name. The same for a response whose object holds no span field at all.
+func TestInlinedTypedObjectWithoutAnArmIsAnError(t *testing.T) {
 	for name, value := range map[string]*typed_things_service.TypedSpanField{"empty span field": {}, "no span field": nil} {
 		resp, _ := readStored(t, typed_things_service.TypedThing{SpanValue: &typed_things_service.TypedSpanValue{Value: value}})
-		if resp.Diagnostics.HasError() || resp.Diagnostics.WarningsCount() == 0 {
-			t.Fatalf("%s: got %v, want a warning that says the response has no known arm, and no error", name, resp.Diagnostics)
+		if !resp.Diagnostics.HasError() {
+			t.Fatalf("%s: no error, want one that says the response has no arm", name)
 		}
 	}
 }

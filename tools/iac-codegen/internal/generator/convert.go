@@ -18,6 +18,9 @@ import (
 // and flatten (SDK response → Terraform model). Every SDK name comes from
 // the checked sdkRefs.
 type convData struct {
+	// ReadNew: the resource has readNewValues. The enum helpers take the functions that read and
+	// send a value that is newer than the provider.
+	ReadNew bool
 	// ExtraEquality are the kinds ("yaml", "json") of the equality lines of extra attributes. They
 	// are no API field, so no field of an object carries them.
 	ExtraEquality []string
@@ -179,6 +182,14 @@ type enumMap struct {
 	// NewValue is the Go expression of the Terraform value (a types.String) of an API value v that
 	// the contract did not have when the provider was generated.
 	NewValue string
+	// NewAPIValue is the Go expression of the API value of a Terraform value v that NewValue
+	// made, or "" when the spelling cannot be reversed.
+	NewAPIValue string
+	// SendsNew: a computed field of the enum sends a value that NewValue made back to the API.
+	SendsNew bool
+	// ReadNew: the resource has readNewValues, so flatten reads a value that the map lacks by
+	// NewValue, with a warning.
+	ReadNew bool
 }
 
 // newEnumValue returns the Go expression of the Terraform value of an API value v that is newer
@@ -204,6 +215,28 @@ func newEnumValue(over overrides.Enum) string {
 		s = "strings.ToLower(" + s + ")"
 	}
 	return "types.StringValue(" + s + ")"
+}
+
+// newEnumAPIValue returns the Go expression of the API value of a Terraform value v that
+// newEnumValue made, or "" when its spelling cannot be reversed (readRejectedAs). Enum values
+// of the contract are upper case, so the lower case reverses with strings.ToUpper.
+func newEnumAPIValue(over overrides.Enum) string {
+	switch {
+	case over.ReadRejectedAs != "":
+		return ""
+	case over.ReadRejected == overrides.ReadRejectedLower:
+		return "strings.ToUpper(v)"
+	case over.ReadRejected.On():
+		return "v"
+	}
+	s := "v"
+	if !over.Verbatim {
+		s = "strings.ToUpper(v)"
+	}
+	if over.TrimPrefix != "" {
+		s = fmt.Sprintf("%q + %s", over.TrimPrefix, s)
+	}
+	return s
 }
 
 // NullAPIValues are the API values that flatten reads as null: the zero value with zeroNull, and the
@@ -248,6 +281,9 @@ type maskField struct {
 
 // convObject is one pair of Terraform model struct and SDK struct.
 type convObject struct {
+	// ReadNew: the resource has readNewValues, so flatten warns, instead of failing, about a
+	// response with none of the known arms of a oneOf.
+	ReadNew bool
 	Func    string // function name suffix: expand<Func>, flatten<Func>
 	Model   string // Terraform model struct
 	SDK     string // SDK struct
@@ -471,6 +507,13 @@ type convField struct {
 	Projection *itemProjection
 	// refPath is the SDK ref path of the field, for the refs of the items of a projection.
 	refPath string
+	// component and property name the API field, to match the field with its Terraform attribute.
+	component, property string
+	// SendNewEnum: the attribute of an enum field is computed, so its plan can hold a value that the
+	// state read from the API and that the provider does not know. Expand sends that value back
+	// instead of failing. A field that is not computed plans the configuration, where a value
+	// that the map lacks is a mistake.
+	SendNewEnum bool
 	// ReadNullAsEmpty: flatten reads a missing string as "", and a missing list or set of objects
 	// as an empty collection.
 	ReadNullAsEmpty bool
@@ -1794,7 +1837,7 @@ func (b *convBuilder) enumMapFor(schema, sdkType string, t *model.Type) (*enumMa
 			return m, nil
 		}
 	}
-	m := &enumMap{Name: lowerFirst(camelize(schema)), SDKType: sdkType, NewValue: newEnumValue(over)}
+	m := &enumMap{Name: lowerFirst(camelize(schema)), SDKType: sdkType, NewValue: newEnumValue(over), NewAPIValue: newEnumAPIValue(over)}
 	if over.ZeroNull {
 		if t.EnumZero == "" {
 			return nil, fmt.Errorf("enum %s has no *_UNSPECIFIED zero value", schema)
@@ -2107,7 +2150,7 @@ func (b *convBuilder) fieldAt(refPath, component, name string, t *model.Type, co
 	if err != nil {
 		return nil, err
 	}
-	cf := &convField{TFName: terraformName(b.resource.Policy, component, name), Model: camelize(name), SDK: ref.Name, refPath: refPath}
+	cf := &convField{TFName: terraformName(b.resource.Policy, component, name), Model: camelize(name), SDK: ref.Name, refPath: refPath, component: component, property: name}
 	b.applyFieldLine(cf, component, name)
 	cf.ReadZeroAsNull, cf.Zero = t.ReadZeroAsNull, t.Zero
 	if b.resource.Policy.OptionalLine(component, name) && (strings.HasPrefix(ref.Want, "[]") || strings.HasPrefix(ref.Want, "map[")) {

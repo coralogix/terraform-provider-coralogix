@@ -53,6 +53,11 @@ type File struct {
 	// to null, because a nested value that the user can set looks as if the configuration wrote it.
 	// Without this key such an attribute shows "known after apply" on every plan.
 	KeepUnsetComputedState bool `yaml:"keepUnsetComputedState"`
+	// ReadNewValues reads an API value that is newer than the provider with a warning, instead of
+	// failing the refresh: an enum value that the enums line lacks, and a response with none of the
+	// known arms of a oneOf. The plan then shows the difference. A computed attribute of an enum also
+	// sends such a value from its state back to the API. A rejected value still fails the read.
+	ReadNewValues bool `yaml:"readNewValues"`
 	// ReadEmptyAs: "null" reads an empty list or set of objects or strings as null in every object of the
 	// resource, as a released resource did for the repeated fields of its API: the API cannot tell an
 	// empty list from a missing one, and a configuration that leaves the attribute out must plan no

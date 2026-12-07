@@ -520,15 +520,3 @@ func TestEmptyKeyedMapsReadAsNull(t *testing.T) {
 		t.Fatalf("items = %v, labels = %v, want both null", out.Items, out.Labels)
 	}
 }
-
-// A set of an enum reads a value that the API added after the provider was generated in its plain
-// spelling, with a warning, so the plan shows the difference instead of failing the refresh.
-func TestEnumSetReadsAValueNewerThanTheProvider(t *testing.T) {
-	var diags diag.Diagnostics
-	api := []echo_things_service.Level{echo_things_service.Level("LEVEL_LOW"), echo_things_service.Level("LEVEL_URGENT")}
-	got := flattenEnumsMappedSet(context.Background(), path.Root("levels"), api, levelFromAPI, levelFromNewAPI, &diags)
-	want, _ := types.SetValueFrom(context.Background(), types.StringType, []string{"Low", "level_urgent"})
-	if diags.HasError() || diags.WarningsCount() != 1 || !got.Equal(want) {
-		t.Fatalf("levels = %s (%v), want %s and one warning", got, diags, want)
-	}
-}

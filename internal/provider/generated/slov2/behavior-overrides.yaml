@@ -5,6 +5,8 @@
 resource: Slo
 mode: existing
 typeName: slo_v2
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 
 markdownDescription: "Coralogix New SLO. Read more about limits and details at https://coralogix.com/docs/user-guides/slos/introduction/"
 # The API fills sli and sliDefinition from each other, so the plan keeps both as they are when only

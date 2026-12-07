@@ -3,6 +3,8 @@ mode: existing
 markdownDescription: "Coralogix Custom Dashboard. For more info please review - https://coralogix.com/docs/user-guides/custom-dashboards/introduction/."
 enumValuesInDescription: true
 typeName: dashboard
+# A refresh reads an enum value or a oneOf arm that is newer than this provider with a warning.
+readNewValues: true
 readEmptyAs: "null"
 schema:
   version: 4

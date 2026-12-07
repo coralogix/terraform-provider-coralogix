@@ -51,6 +51,16 @@ func notificationCenterEntityTypeFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(v)), true
 }
 
+// notificationCenterEntityTypeToNewAPI returns the API value of a Terraform value that notificationCenterEntityTypeFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func notificationCenterEntityTypeToNewAPI(v string) (string, bool) {
+	api := strings.ToUpper(v)
+	if s, ok := notificationCenterEntityTypeFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
 // left out of the request, and the server supplies it, as the released resource did.
 func validateRequestValue(_ path.Path, _, _ attr.Value, _ bool, _ *diag.Diagnostics) {}
@@ -457,7 +467,7 @@ func expandFallbackTarget(ctx context.Context, p path.Path, m *FallbackTargetMod
 		return nil
 	}
 	out := &global_routers_service.FallbackTarget{}
-	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, diags))
+	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, nil, diags))
 	out.Target = valueOf(expandRoutingTarget(ctx, p.AtName("target"), m.Target, diags))
 	return out
 }
@@ -515,7 +525,7 @@ func expandRoutingRule(ctx context.Context, p path.Path, m *RoutingRuleModel, di
 	out := &global_routers_service.RoutingRule{}
 	out.Condition = valueOf(expandString(m.Condition))
 	out.CustomDetails = expandStringMap[string](ctx, p.AtName("custom_details"), m.CustomDetails, diags)
-	out.EntityType = expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, diags)
+	out.EntityType = expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, notificationCenterEntityTypeToNewAPI, diags)
 	out.Name = valueOf(expandString(m.Name))
 	if items := expandElements[RoutingTargetModel](ctx, p.AtName("targets"), m.Targets, diags); items != nil {
 		out.Targets = make([]global_routers_service.RoutingTarget, 0, len(items))
@@ -798,12 +808,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

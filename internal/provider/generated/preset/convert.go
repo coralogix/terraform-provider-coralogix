@@ -433,7 +433,7 @@ func expandPresetCreate(ctx context.Context, p path.Path, m *PresetModel, diags 
 	out := &presets_service.Preset{}
 	{
 		var inner *presets_service.AttachmentConfigPolicy
-		inner = expandEnumMapped(p.AtName("attachment_config"), m.AttachmentConfig, attachmentConfigPolicyToAPI, diags)
+		inner = expandEnumMapped(p.AtName("attachment_config"), m.AttachmentConfig, attachmentConfigPolicyToAPI, nil, diags)
 		out.AttachmentConfig = wrapAttachmentConfig(inner)
 	}
 	if items := expandElements[ConfigOverridesModel](ctx, p.AtName("config_overrides"), m.ConfigOverrides, diags); items != nil {
@@ -442,9 +442,9 @@ func expandPresetCreate(ctx context.Context, p path.Path, m *PresetModel, diags 
 			out.ConfigOverrides = append(out.ConfigOverrides, *expandConfigOverrides(ctx, p.AtName("config_overrides").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.ConnectorType = valueOf(expandEnumMapped(p.AtName("connector_type"), m.ConnectorType, notificationCenterConnectorTypeToAPI, diags))
+	out.ConnectorType = valueOf(expandEnumMapped(p.AtName("connector_type"), m.ConnectorType, notificationCenterConnectorTypeToAPI, nil, diags))
 	out.Description = expandString(m.Description)
-	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, diags))
+	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, nil, diags))
 	out.Id = expandString(m.Id)
 	out.Name = valueOf(expandString(m.Name))
 	out.ParentId = expandString(m.ParentId)
@@ -610,7 +610,7 @@ func expandPresetUpdate(ctx context.Context, p path.Path, m *PresetModel, diags 
 	out := &presets_service.Preset{}
 	{
 		var inner *presets_service.AttachmentConfigPolicy
-		inner = expandEnumMapped(p.AtName("attachment_config"), m.AttachmentConfig, attachmentConfigPolicyToAPI, diags)
+		inner = expandEnumMapped(p.AtName("attachment_config"), m.AttachmentConfig, attachmentConfigPolicyToAPI, nil, diags)
 		out.AttachmentConfig = wrapAttachmentConfig(inner)
 	}
 	if items := expandElements[ConfigOverridesModel](ctx, p.AtName("config_overrides"), m.ConfigOverrides, diags); items != nil {
@@ -619,9 +619,9 @@ func expandPresetUpdate(ctx context.Context, p path.Path, m *PresetModel, diags 
 			out.ConfigOverrides = append(out.ConfigOverrides, *expandConfigOverrides(ctx, p.AtName("config_overrides").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.ConnectorType = valueOf(expandEnumMapped(p.AtName("connector_type"), m.ConnectorType, notificationCenterConnectorTypeToAPI, diags))
+	out.ConnectorType = valueOf(expandEnumMapped(p.AtName("connector_type"), m.ConnectorType, notificationCenterConnectorTypeToAPI, nil, diags))
 	out.Description = expandString(m.Description)
-	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, diags))
+	out.EntityType = valueOf(expandEnumMapped(p.AtName("entity_type"), m.EntityType, notificationCenterEntityTypeToAPI, nil, diags))
 	out.Id = expandString(m.Id)
 	out.Name = valueOf(expandString(m.Name))
 	out.ParentId = expandString(m.ParentId)
@@ -835,12 +835,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil

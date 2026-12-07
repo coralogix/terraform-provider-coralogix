@@ -11,7 +11,6 @@ import (
 	"slices"
 	"sort"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -36,12 +35,6 @@ var sharedFrameFromAPI = map[shared_things_service.SharedFrame]string{
 	shared_things_service.SharedFrame("SHARED_FRAME_UNSPECIFIED"): "unspecified",
 	shared_things_service.SharedFrame("SHARED_FRAME_ONE_DAY"):     "one_day",
 	shared_things_service.SharedFrame("SHARED_FRAME_SEVEN_DAYS"):  "seven_days",
-}
-
-// sharedFrameFromNewAPI returns the Terraform value of an API value that sharedFrameFromAPI lacks: a
-// value that the API added after this provider was generated.
-func sharedFrameFromNewAPI(v string) (types.String, bool) {
-	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SHARED_FRAME_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -489,7 +482,7 @@ func flattenSharedThingWindow(ctx context.Context, p path.Path, v *shared_things
 		return nil
 	}
 	out := &SharedThingWindowModel{}
-	out.Frame = flattenEnumMapped(p.AtName("frame"), v.Frame, sharedFrameFromAPI, sharedFrameFromNewAPI, diags)
+	out.Frame = flattenEnumMapped(p.AtName("frame"), v.Frame, sharedFrameFromAPI, diags)
 	return out
 }
 
@@ -507,11 +500,7 @@ func flattenSharedThingMeasure(ctx context.Context, p path.Path, v *shared_thing
 	if v.ByRatio != nil {
 		arms++
 	}
-	switch {
-	case arms == 0:
-		// The API can answer an arm that this provider version does not know. The plan shows the difference.
-		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of by_count, by_ratio. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
-	case arms > 1:
+	if arms != 1 {
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of by_count, by_ratio; it must have exactly one.", arms))
 	}
 	return out
@@ -666,29 +655,17 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
-// read by fromNewAPI.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	if s, ok := fromAPI[*v]; ok {
-		return types.StringValue(s)
-	}
-	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
-}
-
-// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
-// after this provider was generated reads with a warning, so the plan shows the difference
-// instead of failing. A value that the resource rejects is an error.
-func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
-	s, ok := fromNewAPI(v)
+	s, ok := fromAPI[*v]
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
 		return types.StringNull()
 	}
-	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
-	return s
+	return types.StringValue(s)
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

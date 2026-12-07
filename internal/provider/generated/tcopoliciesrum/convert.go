@@ -97,6 +97,16 @@ func quotaV1SeverityFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SEVERITY_"))), true
 }
 
+// quotaV1SeverityToNewAPI returns the API value of a Terraform value that quotaV1SeverityFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func quotaV1SeverityToNewAPI(v string) (string, bool) {
+	api := "SEVERITY_" + strings.ToUpper(v)
+	if s, ok := quotaV1SeverityFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
 // left out of the request, and the server supplies it, as the released resource did.
 func validateRequestValue(_ path.Path, _, _ attr.Value, _ bool, _ *diag.Diagnostics) {}
@@ -508,14 +518,14 @@ func expandCreateRumPolicyRequest(ctx context.Context, p path.Path, m *PolicyMod
 	out.Policy.Description = expandString(m.Description)
 	out.Policy.Disabled = negateBool(expandBool(m.Enabled))
 	out.Policy.Name = valueOf(expandString(m.Name))
-	out.Policy.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, quotaV1PriorityToAPI, diags)
+	out.Policy.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, quotaV1PriorityToAPI, nil, diags)
 	{
 		var inner *policies_service.QuotaBased
 		inner = expandQuotaBased(ctx, p.AtName("quota_based_priority_override"), m.PriorityOverride, diags)
 		out.Policy.PriorityOverride = wrapPriorityOverride(inner)
 	}
 	out.RumRules.DpxlExpression = expandString(m.DpxlExpression)
-	out.RumRules.Severities = expandEnumsMapped(ctx, p.AtName("severities"), m.Severities, quotaV1SeverityToAPI, true, diags)
+	out.RumRules.Severities = expandEnumsMapped(ctx, p.AtName("severities"), m.Severities, quotaV1SeverityToAPI, quotaV1SeverityToNewAPI, true, diags)
 	out.Policy.SubsystemRule = expandQuotaV1Rule(ctx, p.AtName("subsystems"), m.SubsystemRule, diags)
 	return out
 }
@@ -526,7 +536,7 @@ func expandQuotaV1Rule(ctx context.Context, p path.Path, m *QuotaV1RuleModel, di
 	}
 	out := &policies_service.QuotaV1Rule{}
 	out.Name = joinStrings(ctx, p.AtName("names"), m.Name, ",", diags)
-	out.RuleTypeId = expandEnumMapped(p.AtName("rule_type"), m.RuleTypeId, ruleTypeIdToAPI, diags)
+	out.RuleTypeId = expandEnumMapped(p.AtName("rule_type"), m.RuleTypeId, ruleTypeIdToAPI, nil, diags)
 	return out
 }
 
@@ -589,7 +599,7 @@ func expandUsageTier(ctx context.Context, p path.Path, m *UsageTierModel, diags 
 	}
 	out := &policies_service.UsageTier{}
 	out.DailyQuotaPercentage = expandFloat64(m.DailyQuotaPercentage)
-	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, quotaV1PriorityToAPI, diags)
+	out.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, quotaV1PriorityToAPI, nil, diags)
 	return out
 }
 
@@ -919,12 +929,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil
@@ -958,8 +985,8 @@ func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
-// the map lacks is an error. A set sends each value once.
-func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, set bool, diags *diag.Diagnostics) []T {
+// enumToAPI cannot map is an error. A set sends each value once.
+func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, toNewAPI func(string) (string, bool), set bool, diags *diag.Diagnostics) []T {
 	items := expandStrings[string](ctx, p, v, diags)
 	if items == nil {
 		return nil
@@ -967,7 +994,7 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	out := make([]T, 0, len(items))
 	seen := make(map[T]struct{}, len(items))
 	for i, item := range items {
-		e, ok := toAPI[item]
+		e, ok := enumToAPI(item, toAPI, toNewAPI)
 		if !ok {
 			at := p.AtListIndex(i)
 			if set {

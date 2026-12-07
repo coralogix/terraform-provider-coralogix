@@ -78,6 +78,16 @@ func v1CommonDataModeTypeAnnotationFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DATA_MODE_TYPE_"))), true
 }
 
+// v1CommonDataModeTypeAnnotationToNewAPI returns the API value of a Terraform value that v1CommonDataModeTypeAnnotationFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func v1CommonDataModeTypeAnnotationToNewAPI(v string) (string, bool) {
+	api := "DATA_MODE_TYPE_" + strings.ToUpper(v)
+	if s, ok := v1CommonDataModeTypeAnnotationFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // datasetScopeToAPI maps the Terraform values of the enum to its API values.
 var datasetScopeToAPI = map[string]dashboard_service.DatasetScope{
 	"unspecified": dashboard_service.DatasetScope("DATASET_SCOPE_UNSPECIFIED"),
@@ -302,6 +312,16 @@ func widgetsBarValueDisplayFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "BAR_VALUE_DISPLAY_"))), true
 }
 
+// widgetsBarValueDisplayToNewAPI returns the API value of a Terraform value that widgetsBarValueDisplayFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func widgetsBarValueDisplayToNewAPI(v string) (string, bool) {
+	api := "BAR_VALUE_DISPLAY_" + strings.ToUpper(v)
+	if s, ok := widgetsBarValueDisplayFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // widgetsCommonDataModeTypeToAPI maps the Terraform values of the enum to its API values.
 var widgetsCommonDataModeTypeToAPI = map[string]dashboard_service.WidgetsCommonDataModeType{
 	"unspecified": dashboard_service.WidgetsCommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"),
@@ -374,6 +394,16 @@ func legendPlacementFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LEGEND_PLACEMENT_"))), true
 }
 
+// legendPlacementToNewAPI returns the API value of a Terraform value that legendPlacementFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func legendPlacementToNewAPI(v string) (string, bool) {
+	api := "LEGEND_PLACEMENT_" + strings.ToUpper(v)
+	if s, ok := legendPlacementFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // commonAggregationToAPI maps the Terraform values of the enum to its API values.
 var commonAggregationToAPI = map[string]dashboard_service.CommonAggregation{
 	"unspecified": dashboard_service.CommonAggregation("AGGREGATION_UNSPECIFIED"),
@@ -400,6 +430,16 @@ func commonAggregationFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "AGGREGATION_"))), true
 }
 
+// commonAggregationToNewAPI returns the API value of a Terraform value that commonAggregationFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func commonAggregationToNewAPI(v string) (string, bool) {
+	api := "AGGREGATION_" + strings.ToUpper(v)
+	if s, ok := commonAggregationFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // metricsQueryEditorModeToAPI maps the Terraform values of the enum to its API values.
 var metricsQueryEditorModeToAPI = map[string]dashboard_service.MetricsQueryEditorMode{
 	"unspecified": dashboard_service.MetricsQueryEditorMode("METRICS_QUERY_EDITOR_MODE_UNSPECIFIED"),
@@ -420,6 +460,16 @@ func metricsQueryEditorModeFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRICS_QUERY_EDITOR_MODE_"))), true
 }
 
+// metricsQueryEditorModeToNewAPI returns the API value of a Terraform value that metricsQueryEditorModeFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func metricsQueryEditorModeToNewAPI(v string) (string, bool) {
+	api := "METRICS_QUERY_EDITOR_MODE_" + strings.ToUpper(v)
+	if s, ok := metricsQueryEditorModeFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // promQLQueryTypeToAPI maps the Terraform values of the enum to its API values.
 var promQLQueryTypeToAPI = map[string]dashboard_service.PromQLQueryType{
 	"unspecified": dashboard_service.PromQLQueryType("PROM_QL_QUERY_TYPE_UNSPECIFIED"),
@@ -438,6 +488,16 @@ var promQLQueryTypeFromAPI = map[dashboard_service.PromQLQueryType]string{
 // value that the API added after this provider was generated.
 func promQLQueryTypeFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "PROM_QL_QUERY_TYPE_"))), true
+}
+
+// promQLQueryTypeToNewAPI returns the API value of a Terraform value that promQLQueryTypeFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func promQLQueryTypeToNewAPI(v string) (string, bool) {
+	api := "PROM_QL_QUERY_TYPE_" + strings.ToUpper(v)
+	if s, ok := promQLQueryTypeFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
 }
 
 // dimensionAggregationTypeToAPI maps the Terraform values of the enum to its API values.
@@ -598,6 +658,16 @@ func xAxisTimeFormatFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "X_AXIS_TIME_FORMAT_"))), true
 }
 
+// xAxisTimeFormatToNewAPI returns the API value of a Terraform value that xAxisTimeFormatFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func xAxisTimeFormatToNewAPI(v string) (string, bool) {
+	api := "X_AXIS_TIME_FORMAT_" + strings.ToUpper(v)
+	if s, ok := xAxisTimeFormatFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // orderDirectionToAPI maps the Terraform values of the enum to its API values.
 var orderDirectionToAPI = map[string]dashboard_service.OrderDirection{
 	"unspecified": dashboard_service.OrderDirection("ORDER_DIRECTION_UNSPECIFIED"),
@@ -710,6 +780,16 @@ func metricsSeriesLimitTypeFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRICS_SERIES_LIMIT_TYPE_"))), true
 }
 
+// metricsSeriesLimitTypeToNewAPI returns the API value of a Terraform value that metricsSeriesLimitTypeFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func metricsSeriesLimitTypeToNewAPI(v string) (string, bool) {
+	api := "METRICS_SERIES_LIMIT_TYPE_" + strings.ToUpper(v)
+	if s, ok := metricsSeriesLimitTypeFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
+}
+
 // legendByToAPI maps the Terraform values of the enum to its API values.
 var legendByToAPI = map[string]dashboard_service.LegendBy{
 	"unspecified": dashboard_service.LegendBy("LEGEND_BY_UNSPECIFIED"),
@@ -728,6 +808,16 @@ var legendByFromAPI = map[dashboard_service.LegendBy]string{
 // value that the API added after this provider was generated.
 func legendByFromNewAPI(v string) (types.String, bool) {
 	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LEGEND_BY_"))), true
+}
+
+// legendByToNewAPI returns the API value of a Terraform value that legendByFromNewAPI made. The
+// state of a computed attribute can hold such a value, and the plan carries it to the request.
+func legendByToNewAPI(v string) (string, bool) {
+	api := "LEGEND_BY_" + strings.ToUpper(v)
+	if s, ok := legendByFromNewAPI(api); !ok || s.ValueString() != v {
+		return "", false
+	}
+	return api, true
 }
 
 // thresholdTypeToAPI maps the Terraform values of the enum to its API values.
@@ -3575,7 +3665,7 @@ func expandAnnotation(ctx context.Context, p path.Path, m *AnnotationModel, diag
 		return nil
 	}
 	out := &dashboard_service.Annotation{}
-	out.Color = expandEnumMapped(p.AtName("color"), m.Color, annotationColorToAPI, diags)
+	out.Color = expandEnumMapped(p.AtName("color"), m.Color, annotationColorToAPI, nil, diags)
 	out.Description = expandString(m.Description)
 	out.Enabled = expandBool(m.Enabled)
 	out.Id = expandClientUUID(m.Id)
@@ -3720,7 +3810,7 @@ func expandDataprimeSource(ctx context.Context, p path.Path, m *DataprimeSourceM
 		return nil
 	}
 	out := &dashboard_service.DataprimeSource{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("label_fields"), m.LabelFields, diags); items != nil {
 		out.LabelFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -3728,7 +3818,7 @@ func expandDataprimeSource(ctx context.Context, p path.Path, m *DataprimeSourceM
 		}
 	}
 	out.MessageTemplate = expandString(m.MessageTemplate)
-	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, diags)
+	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.Query)
@@ -3779,7 +3869,7 @@ func expandObservationField(ctx context.Context, p path.Path, m *ObservationFiel
 	}
 	out := &dashboard_service.ObservationField{}
 	out.Keypath = expandStrings[string](ctx, p.AtName("keypath"), m.Keypath, diags)
-	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, diags)
+	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, nil, diags)
 	return out
 }
 
@@ -3971,7 +4061,7 @@ func expandWeeklyRecurrence(ctx context.Context, p path.Path, m *WeeklyRecurrenc
 		return nil
 	}
 	out := &dashboard_service.WeeklyRecurrence{}
-	out.DaysOfWeek = expandEnumsMapped(ctx, p.AtName("days_of_week"), m.DaysOfWeek, weekdayToAPI, false, diags)
+	out.DaysOfWeek = expandEnumsMapped(ctx, p.AtName("days_of_week"), m.DaysOfWeek, weekdayToAPI, nil, false, diags)
 	return out
 }
 
@@ -4077,7 +4167,7 @@ func expandLogsSource(ctx context.Context, p path.Path, m *LogsSourceModel, diag
 		return nil
 	}
 	out := &dashboard_service.LogsSource{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, v1CommonDataModeTypeAnnotationToNewAPI, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("label_fields"), m.LabelFields, diags); items != nil {
 		out.LabelFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -4241,7 +4331,7 @@ func expandManualSource(ctx context.Context, p path.Path, m *ManualSourceModel, 
 	}
 	out := &dashboard_service.ManualSource{}
 	out.MessageTemplate = expandString(m.MessageTemplate)
-	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, diags)
+	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, nil, diags)
 	out.Strategy = expandManualSourceStrategy(ctx, p.AtName("strategy"), m.Strategy, diags)
 	return out
 }
@@ -4298,7 +4388,7 @@ func expandManualSourceStrategyInstant(ctx context.Context, p path.Path, m *Manu
 	}
 	out := &dashboard_service.ManualSourceStrategyInstant{}
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.Value = expandFloat64(m.Value)
 	return out
 }
@@ -4330,7 +4420,7 @@ func expandManualSourceStrategyRange(ctx context.Context, p path.Path, m *Manual
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.EndValue = expandFloat64(m.EndValue)
 	out.StartValue = expandFloat64(m.StartValue)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	return out
 }
 
@@ -4363,7 +4453,7 @@ func expandMetricsSource(ctx context.Context, p path.Path, m *MetricsSourceModel
 	out.IntervalResolution = expandIntervalResolution(ctx, p.AtName("interval_resolution"), m.IntervalResolution, diags)
 	out.Labels = expandStrings[string](ctx, p.AtName("labels"), m.Labels, diags)
 	out.MessageTemplate = expandString(m.MessageTemplate)
-	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, diags)
+	out.Orientation = expandEnumMapped(p.AtName("orientation"), m.Orientation, annotationOrientationToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.PromqlQuery)
@@ -4525,7 +4615,7 @@ func expandSpansSource(ctx context.Context, p path.Path, m *SpansSourceModel, di
 		return nil
 	}
 	out := &dashboard_service.SpansSource{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeAnnotationToAPI, v1CommonDataModeTypeAnnotationToNewAPI, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("label_fields"), m.LabelFields, diags); items != nil {
 		out.LabelFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -5247,7 +5337,7 @@ func expandSpanField(ctx context.Context, p path.Path, m *SpanFieldModel, diags 
 	kind := m.Type.ValueString()
 	switch kind {
 	case "metadata":
-		out.MetadataField = expandEnumMapped(p.AtName("value"), m.Value, metadataFieldToAPI, diags)
+		out.MetadataField = expandEnumMapped(p.AtName("value"), m.Value, metadataFieldToAPI, nil, diags)
 	case "process_tag":
 		out.ProcessTagField = expandString(m.Value)
 	case "tag":
@@ -5299,8 +5389,8 @@ func expandSpanObservationField(ctx context.Context, p path.Path, m *SpanObserva
 	}
 	out := &dashboard_service.SpanObservationField{}
 	out.Keypath = expandStrings[string](ctx, p.AtName("keypath"), m.Keypath, diags)
-	out.RelationType = expandEnumMapped(p.AtName("relation_type"), m.RelationType, spanRelationTypeToAPI, diags)
-	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, diags)
+	out.RelationType = expandEnumMapped(p.AtName("relation_type"), m.RelationType, spanRelationTypeToAPI, nil, diags)
+	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, nil, diags)
 	return out
 }
 
@@ -5450,7 +5540,7 @@ func expandSectionOptions(ctx context.Context, p path.Path, m *SectionOptionsMod
 	out.Custom.Collapsed = expandBool(m.Collapsed)
 	{
 		var inner *dashboard_service.SectionPredefinedColor
-		inner = expandEnumMapped(p.AtName("color"), m.Color, sectionPredefinedColorToAPI, diags)
+		inner = expandEnumMapped(p.AtName("color"), m.Color, sectionPredefinedColorToAPI, nil, diags)
 		out.Custom.Color = wrapSectionColor(inner)
 	}
 	out.Custom.Description = expandString(m.Description)
@@ -5766,7 +5856,7 @@ func expandBarChart(ctx context.Context, p path.Path, m *BarChartModel, diags *d
 		return nil
 	}
 	out := &dashboard_service.BarChart{}
-	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, widgetsBarValueDisplayToAPI, diags)
+	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, widgetsBarValueDisplayToAPI, widgetsBarValueDisplayToNewAPI, diags)
 	if items := expandMap[SeriesColorOverrideModel](ctx, p.AtName("color_overrides"), m.ColorOverrides, diags); items != nil {
 		out.ColorOverrides = make(map[string]dashboard_service.SeriesColorOverride, len(items))
 		for k := range items {
@@ -5795,7 +5885,7 @@ func expandBarChart(ctx context.Context, p path.Path, m *BarChartModel, diags *d
 		out.ColorsBy = fold
 	}
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.GroupNameTemplate = expandString(m.GroupNameTemplate)
@@ -5803,12 +5893,12 @@ func expandBarChart(ctx context.Context, p path.Path, m *BarChartModel, diags *d
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
 	out.MaxBarsPerChart = expandInt64AsInt32(p.AtName("max_bars_per_chart"), m.MaxBarsPerChart, diags)
 	out.Query = expandBarChartQuery(ctx, p.AtName("query"), m.Query, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
-	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
+	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, nil, diags)
 	out.StackDefinition = expandBarChartStackDefinition(ctx, p.AtName("stack_definition"), m.StackDefinition, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.XAxis = expandXAxis(ctx, p.AtName("xaxis"), m.XAxis, diags)
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, xAxisTimeFormatToNewAPI, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	return out
@@ -5911,10 +6001,10 @@ func expandLegend(ctx context.Context, p path.Path, m *LegendModel, diags *diag.
 		return nil
 	}
 	out := &dashboard_service.Legend{}
-	out.Columns = expandEnumsMapped(ctx, p.AtName("columns"), m.Columns, legendColumnToAPI, false, diags)
+	out.Columns = expandEnumsMapped(ctx, p.AtName("columns"), m.Columns, legendColumnToAPI, nil, false, diags)
 	out.GroupByQuery = expandBool(m.GroupByQuery)
 	out.IsVisible = expandBool(m.IsVisible)
-	out.Placement = expandEnumMapped(p.AtName("placement"), m.Placement, legendPlacementToAPI, diags)
+	out.Placement = expandEnumMapped(p.AtName("placement"), m.Placement, legendPlacementToAPI, legendPlacementToNewAPI, diags)
 	return out
 }
 
@@ -6419,8 +6509,8 @@ func expandBarChartMetricsQuery(ctx context.Context, p path.Path, m *BarChartMet
 		return nil
 	}
 	out := &dashboard_service.BarChartMetricsQuery{}
-	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, diags)
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, commonAggregationToNewAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtBarChartMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -6433,7 +6523,7 @@ func expandBarChartMetricsQuery(ctx context.Context, p path.Path, m *BarChartMet
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, promQLQueryTypeToNewAPI, diags)
 	out.StackedGroupName = expandString(m.StackedGroupName)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
@@ -6682,8 +6772,8 @@ func expandDimensionAggregation(ctx context.Context, p path.Path, m *DimensionAg
 		return nil
 	}
 	out := &dashboard_service.DimensionAggregation{}
-	out.AggregationType = expandEnumMapped(p.AtName("aggregation_type"), m.AggregationType, dimensionAggregationTypeToAPI, diags)
-	out.DimensionField = expandEnumMapped(p.AtName("field"), m.DimensionField, dimensionFieldToAPI, diags)
+	out.AggregationType = expandEnumMapped(p.AtName("aggregation_type"), m.AggregationType, dimensionAggregationTypeToAPI, nil, diags)
+	out.DimensionField = expandEnumMapped(p.AtName("field"), m.DimensionField, dimensionFieldToAPI, nil, diags)
 	return out
 }
 
@@ -6702,8 +6792,8 @@ func expandMetricAggregation(ctx context.Context, p path.Path, m *MetricAggregat
 		return nil
 	}
 	out := &dashboard_service.MetricAggregation{}
-	out.AggregationType = expandEnumMapped(p.AtName("aggregation_type"), m.AggregationType, metricAggregationTypeToAPI, diags)
-	out.MetricField = expandEnumMapped(p.AtName("field"), m.MetricField, metricAggregationMetricFieldToAPI, diags)
+	out.AggregationType = expandEnumMapped(p.AtName("aggregation_type"), m.AggregationType, metricAggregationTypeToAPI, nil, diags)
+	out.MetricField = expandEnumMapped(p.AtName("field"), m.MetricField, metricAggregationMetricFieldToAPI, nil, diags)
 	return out
 }
 
@@ -6816,11 +6906,11 @@ func expandDataTable(ctx context.Context, p path.Path, m *DataTableModel, diags 
 			out.Columns = append(out.Columns, *expandDataTableColumn(ctx, p.AtName("columns").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.OrderBy = expandOrderingField(ctx, p.AtName("order_by"), m.OrderBy, diags)
 	out.Query = expandDataTableQuery(ctx, p.AtName("query"), m.Query, diags)
 	out.ResultsPerPage = expandInt64AsInt32(p.AtName("results_per_page"), m.ResultsPerPage, diags)
-	out.RowStyle = expandEnumMapped(p.AtName("row_style"), m.RowStyle, rowStyleToAPI, diags)
+	out.RowStyle = expandEnumMapped(p.AtName("row_style"), m.RowStyle, rowStyleToAPI, nil, diags)
 	return out
 }
 
@@ -6889,7 +6979,7 @@ func expandOrderingField(ctx context.Context, p path.Path, m *OrderingFieldModel
 	}
 	out := &dashboard_service.OrderingField{}
 	out.Field = expandString(m.Field)
-	out.OrderDirection = expandEnumMapped(p.AtName("order_direction"), m.OrderDirection, orderDirectionToAPI, diags)
+	out.OrderDirection = expandEnumMapped(p.AtName("order_direction"), m.OrderDirection, orderDirectionToAPI, nil, diags)
 	return out
 }
 
@@ -7140,7 +7230,7 @@ func expandDataTableMetricsQuery(ctx context.Context, p path.Path, m *DataTableM
 		return nil
 	}
 	out := &dashboard_service.DataTableMetricsQuery{}
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtDataTableMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -7152,7 +7242,7 @@ func expandDataTableMetricsQuery(ctx context.Context, p path.Path, m *DataTableM
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, nil, diags)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
 }
@@ -7379,7 +7469,7 @@ func expandWidgetsDynamic(ctx context.Context, p path.Path, m *WidgetsDynamicMod
 		return nil
 	}
 	out := &dashboard_service.WidgetsDynamic{}
-	out.Interpretation = expandEnumMapped(p.AtName("interpretation"), m.Interpretation, interpretationToAPI, diags)
+	out.Interpretation = expandEnumMapped(p.AtName("interpretation"), m.Interpretation, interpretationToAPI, nil, diags)
 	if items := expandElements[DynamicQueryDefinitionModel](ctx, p.AtName("query_definitions"), m.QueryDefinitions, diags); items != nil {
 		out.QueryDefinitions = make([]dashboard_service.DynamicQueryDefinition, 0, len(items))
 		for i := range items {
@@ -7497,7 +7587,7 @@ func expandDataprime(ctx context.Context, p path.Path, m *DataprimeModel, diags 
 		return nil
 	}
 	out := &dashboard_service.Dataprime{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.DataprimeQuery)
@@ -7537,7 +7627,7 @@ func expandLogs(ctx context.Context, p path.Path, m *LogsModel, diags *diag.Diag
 			out.Aggregation = append(out.Aggregation, *expandLogsAggregation(ctx, p.AtName("aggregations").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	if items := expandElements[FilterLogsFilterModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.FilterLogsFilter, 0, len(items))
 		for i := range items {
@@ -7610,14 +7700,14 @@ func expandMetrics(ctx context.Context, p path.Path, m *MetricsModel, diags *dia
 		return nil
 	}
 	out := &dashboard_service.Metrics{}
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
-	out.SeriesLimitType = expandEnumMapped(p.AtName("series_limit_type"), m.SeriesLimitType, metricsSeriesLimitTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, nil, diags)
+	out.SeriesLimitType = expandEnumMapped(p.AtName("series_limit_type"), m.SeriesLimitType, metricsSeriesLimitTypeToAPI, nil, diags)
 	return out
 }
 
@@ -7656,7 +7746,7 @@ func expandSpans(ctx context.Context, p path.Path, m *SpansModel, diags *diag.Di
 			out.Aggregation = append(out.Aggregation, *expandLogsAggregation(ctx, p.AtName("aggregations").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	if items := expandElements[SpansFilterModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.SpansFilter, 0, len(items))
 		for i := range items {
@@ -7839,20 +7929,20 @@ func expandVisualizationGauge(ctx context.Context, p path.Path, m *Visualization
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.DisplaySeriesName = expandBool(m.DisplaySeriesName)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, nil, diags)
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
 	out.ShowInnerArc = expandBool(m.ShowInnerArc)
 	out.ShowMinMax = expandBool(m.ShowMinMax)
 	out.ShowOuterArc = expandBool(m.ShowOuterArc)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
 			out.Thresholds = append(out.Thresholds, *expandCommonThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -8003,7 +8093,7 @@ func expandGeomap(ctx context.Context, p path.Path, m *GeomapModel, diags *diag.
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.MinMax = expandMinMax(ctx, p.AtName("min_max"), m.MinMax, diags)
 	out.Tooltip = expandGeomapTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	return out
 }
 
@@ -8112,8 +8202,8 @@ func expandGeomapColor(ctx context.Context, p path.Path, m *GeomapColorModel, di
 		return nil
 	}
 	out := &dashboard_service.GeomapColor{}
-	out.ColorRange = expandEnumMapped(p.AtName("color_range"), m.ColorRange, colorGradientTypeToAPI, diags)
-	out.Size = expandEnumMapped(p.AtName("size"), m.Size, colorSolidTypeToAPI, diags)
+	out.ColorRange = expandEnumMapped(p.AtName("color_range"), m.ColorRange, colorGradientTypeToAPI, nil, diags)
+	out.Size = expandEnumMapped(p.AtName("size"), m.Size, colorSolidTypeToAPI, nil, diags)
 	return out
 }
 
@@ -8376,15 +8466,15 @@ func expandHeatmap(ctx context.Context, p path.Path, m *HeatmapModel, diags *dia
 	out.AllowAbbreviation = expandBool(m.AllowAbbreviation)
 	out.ColorAxisMax = expandFloat64AsFloat32(m.ColorAxisMax)
 	out.ColorAxisMin = expandFloat64AsFloat32(m.ColorAxisMin)
-	out.ColorRange = expandEnumMapped(p.AtName("color_range"), m.ColorRange, colorGradientTypeToAPI, diags)
+	out.ColorRange = expandEnumMapped(p.AtName("color_range"), m.ColorRange, colorGradientTypeToAPI, nil, diags)
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
-	out.HistogramBucketUnit = expandEnumMapped(p.AtName("histogram_bucket_unit"), m.HistogramBucketUnit, heatmapHistogramBucketUnitToAPI, diags)
-	out.Preset = expandEnumMapped(p.AtName("preset"), m.Preset, heatmapColorPresetToAPI, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.HistogramBucketUnit = expandEnumMapped(p.AtName("histogram_bucket_unit"), m.HistogramBucketUnit, heatmapHistogramBucketUnitToAPI, nil, diags)
+	out.Preset = expandEnumMapped(p.AtName("preset"), m.Preset, heatmapColorPresetToAPI, nil, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.ShowNumbers = expandBool(m.ShowNumbers)
 	out.Tooltip = expandHeatmapTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("x_axis_fields"), m.XAxisFields, diags); items != nil {
 		out.XAxisFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -8392,7 +8482,7 @@ func expandHeatmap(ctx context.Context, p path.Path, m *HeatmapModel, diags *dia
 			out.XAxisFields = append(out.XAxisFields, *expandObservationField(ctx, p.AtName("x_axis_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("y_axis_fields"), m.YAxisFields, diags); items != nil {
 		out.YAxisFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -8521,17 +8611,17 @@ func expandHexagonBins(ctx context.Context, p path.Path, m *HexagonBinsModel, di
 	out.CustomUnit = expandString(m.CustomUnit)
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, nil, diags)
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
 			out.Thresholds = append(out.Thresholds, *expandCommonThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	return out
 }
@@ -8634,8 +8724,8 @@ func expandHorizontalBars(ctx context.Context, p path.Path, m *HorizontalBarsMod
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
 	out.MaxBarsPerChart = expandInt64AsInt32(p.AtName("max_bars_per_chart"), m.MaxBarsPerChart, diags)
 	out.MaxSlicesPerBar = expandInt64AsInt32(p.AtName("max_slices_per_bar"), m.MaxSlicesPerBar, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
-	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
+	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, nil, diags)
 	out.StackNameTemplate = expandString(m.StackNameTemplate)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("sub_category_fields"), m.SubCategoryFields, diags); items != nil {
 		out.SubCategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -8643,11 +8733,11 @@ func expandHorizontalBars(ctx context.Context, p path.Path, m *HorizontalBarsMod
 			out.SubCategoryFields = append(out.SubCategoryFields, *expandObservationField(ctx, p.AtName("sub_category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
-	out.YAxisViewBy = expandEnumMapped(p.AtName("y_axis_view_by"), m.YAxisViewBy, horizontalBarsYAxisViewByToAPI, diags)
+	out.YAxisViewBy = expandEnumMapped(p.AtName("y_axis_view_by"), m.YAxisViewBy, horizontalBarsYAxisViewByToAPI, nil, diags)
 	return out
 }
 
@@ -8803,12 +8893,12 @@ func expandHorizontalBarsMulti(ctx context.Context, p path.Path, m *HorizontalBa
 			out.QueryFieldSettings = append(out.QueryFieldSettings, *expandHorizontalBarsMultiQueryFieldSettings(ctx, p.AtName("query_field_settings").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SortOrder = expandVisualizationSortOrder(ctx, p.AtName("sort_order"), m.SortOrder, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
-	out.YAxisViewBy = expandEnumMapped(p.AtName("y_axis_view_by"), m.YAxisViewBy, horizontalBarsMultiYAxisViewByToAPI, diags)
+	out.YAxisViewBy = expandEnumMapped(p.AtName("y_axis_view_by"), m.YAxisViewBy, horizontalBarsMultiYAxisViewByToAPI, nil, diags)
 	return out
 }
 
@@ -8938,7 +9028,7 @@ func expandVisualizationSortOrder(ctx context.Context, p path.Path, m *Visualiza
 		return nil
 	}
 	out := &dashboard_service.VisualizationSortOrder{}
-	out.OrderDirection = expandEnumMapped(p.AtName("order_direction"), m.OrderDirection, orderDirectionToAPI, diags)
+	out.OrderDirection = expandEnumMapped(p.AtName("order_direction"), m.OrderDirection, orderDirectionToAPI, nil, diags)
 	out.Strategy = expandSortStrategy(ctx, p.AtName("strategy"), m.Strategy, diags)
 	return out
 }
@@ -9060,7 +9150,7 @@ func expandVisualizationPieChart(ctx context.Context, p path.Path, m *Visualizat
 			out.SubCategoryFields = append(out.SubCategoryFields, *expandObservationField(ctx, p.AtName("sub_category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	return out
 }
@@ -9143,7 +9233,7 @@ func expandVisualizationPieChartLabelDefinition(ctx context.Context, p path.Path
 	}
 	out := &dashboard_service.VisualizationPieChartLabelDefinition{}
 	out.IsVisible = expandBool(m.IsVisible)
-	out.LabelSource = expandEnumMapped(p.AtName("label_source"), m.LabelSource, visualizationPieChartLabelSourceToAPI, diags)
+	out.LabelSource = expandEnumMapped(p.AtName("label_source"), m.LabelSource, visualizationPieChartLabelSourceToAPI, nil, diags)
 	out.ShowName = expandBool(m.ShowName)
 	out.ShowPercentage = expandBool(m.ShowPercentage)
 	out.ShowValue = expandBool(m.ShowValue)
@@ -9189,18 +9279,18 @@ func expandStat(ctx context.Context, p path.Path, m *StatModel, diags *diag.Diag
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.DisplaySeriesName = expandBool(m.DisplaySeriesName)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, nil, diags)
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
-	out.ThresholdBy = expandEnumMapped(p.AtName("threshold_by"), m.ThresholdBy, commonThresholdByToAPI, diags)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdBy = expandEnumMapped(p.AtName("threshold_by"), m.ThresholdBy, commonThresholdByToAPI, nil, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
 			out.Thresholds = append(out.Thresholds, *expandCommonThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -9292,10 +9382,10 @@ func expandStatCard(ctx context.Context, p path.Path, m *StatCardModel, diags *d
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.Label = expandStatVisualElement(ctx, p.AtName("label"), m.Label, diags)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, nil, diags)
 	out.PrimaryValue = expandStatVisualElementAtStatCardPrimaryValue(ctx, p.AtName("primary_value"), m.PrimaryValue, diags)
 	out.Title = expandStatVisualElement(ctx, p.AtName("title"), m.Title, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -9361,7 +9451,7 @@ func expandColorLabelMapping(ctx context.Context, p path.Path, m *ColorLabelMapp
 		return nil
 	}
 	out := &dashboard_service.ColorLabelMapping{}
-	out.ColorBy = expandEnumMapped(p.AtName("color_by"), m.ColorBy, colorApplyTargetToAPI, diags)
+	out.ColorBy = expandEnumMapped(p.AtName("color_by"), m.ColorBy, colorApplyTargetToAPI, nil, diags)
 	out.Range = expandRangeMapping(ctx, p.AtName("range"), m.Range, diags)
 	out.Regex = expandRegexMapping(ctx, p.AtName("regex"), m.Regex, diags)
 	out.Value = expandColorLabelMappingValueMapping(ctx, p.AtName("value"), m.Value, diags)
@@ -9395,7 +9485,7 @@ func expandRangeMapping(ctx context.Context, p path.Path, m *RangeMappingModel, 
 	}
 	out := &dashboard_service.RangeMapping{}
 	out.MinMax = expandMinMax(ctx, p.AtName("min_max"), m.MinMax, diags)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
@@ -9472,7 +9562,7 @@ func expandMappingSection(ctx context.Context, p path.Path, m *MappingSectionMod
 		return nil
 	}
 	out := &dashboard_service.MappingSection{}
-	out.Color = expandEnumMapped(p.AtName("color"), m.Color, colorSolidTypeToAPI, diags)
+	out.Color = expandEnumMapped(p.AtName("color"), m.Color, colorSolidTypeToAPI, nil, diags)
 	out.MapTo = expandString(m.MapTo)
 	out.Value = expandString(m.Value)
 	return out
@@ -9765,7 +9855,7 @@ func expandObservationFieldAtTableColumnField(ctx context.Context, p path.Path, 
 		// The request requires the list or the map: an empty one, not null.
 		out.Keypath = make([]string, 0)
 	}
-	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, diags)
+	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, nil, diags)
 	return out
 }
 
@@ -9884,7 +9974,7 @@ func expandPropertyDefinition(ctx context.Context, p path.Path, m *PropertyDefin
 		return nil
 	}
 	out := &dashboard_service.PropertyDefinition{}
-	out.Alignment = expandEnumMapped(p.AtName("alignment"), m.Alignment, textAlignmentToAPI, diags)
+	out.Alignment = expandEnumMapped(p.AtName("alignment"), m.Alignment, textAlignmentToAPI, nil, diags)
 	out.ColumnDisplayName = expandString(m.ColumnDisplayName)
 	out.Link = expandPropertyLinks(ctx, p.AtName("link"), m.Link, diags)
 	out.RegexExtract = expandString(m.RegexExtract)
@@ -10007,7 +10097,7 @@ func expandPropertyThresholds(ctx context.Context, p path.Path, m *PropertyThres
 	out := &dashboard_service.PropertyThresholds{}
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
-	out.Type = expandEnumMapped(p.AtName("type"), m.Type, thresholdTypeToAPI, diags)
+	out.Type = expandEnumMapped(p.AtName("type"), m.Type, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdModel](ctx, p.AtName("values"), m.Values, diags); items != nil {
 		out.Values = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
@@ -10055,7 +10145,7 @@ func expandPropertyUnits(ctx context.Context, p path.Path, m *PropertyUnitsModel
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	return out
 }
 
@@ -10127,7 +10217,7 @@ func expandPropertyValuesMappingValueMapping(ctx context.Context, p path.Path, m
 	out := &dashboard_service.PropertyValuesMappingValueMapping{}
 	out.InputValue = expandString(m.InputValue)
 	out.ReplaceValue = expandString(m.ReplaceValue)
-	out.Type = expandEnumMapped(p.AtName("type"), m.Type, valuesMappingTypeToAPI, diags)
+	out.Type = expandEnumMapped(p.AtName("type"), m.Type, valuesMappingTypeToAPI, nil, diags)
 	return out
 }
 
@@ -10156,7 +10246,7 @@ func expandRuleScope(ctx context.Context, p path.Path, m *RuleScopeModel, diags 
 	}
 	out := &dashboard_service.RuleScope{}
 	out.Field = expandObservationFieldAtRuleScopeField(ctx, p.AtName("field"), m.Field, diags)
-	out.FieldType = expandEnumMapped(p.AtName("field_type"), m.FieldType, fieldDataTypeToAPI, diags)
+	out.FieldType = expandEnumMapped(p.AtName("field_type"), m.FieldType, fieldDataTypeToAPI, nil, diags)
 	out.Regex = expandString(m.Regex)
 	return out
 }
@@ -10190,7 +10280,7 @@ func expandObservationFieldAtRuleScopeField(ctx context.Context, p path.Path, m 
 		// The request requires the list or the map: an empty one, not null.
 		out.Keypath = make([]string, 0)
 	}
-	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, diags)
+	out.Scope = expandEnumMapped(p.AtName("scope"), m.Scope, datasetScopeToAPI, nil, diags)
 	return out
 }
 
@@ -10226,7 +10316,7 @@ func expandTableSettings(ctx context.Context, p path.Path, m *TableSettingsModel
 			out.ColumnWidths = append(out.ColumnWidths, *expandColumnWidthEntry(ctx, p.AtName("column_widths").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.RowStyle = expandEnumMapped(p.AtName("row_style"), m.RowStyle, rowStyleToAPI, diags)
+	out.RowStyle = expandEnumMapped(p.AtName("row_style"), m.RowStyle, rowStyleToAPI, nil, diags)
 	return out
 }
 
@@ -10287,7 +10377,7 @@ func expandTimeSeriesBars(ctx context.Context, p path.Path, m *TimeSeriesBarsMod
 	}
 	out := &dashboard_service.TimeSeriesBars{}
 	out.AllowAbbreviation = expandBool(m.AllowAbbreviation)
-	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, diags)
+	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("category_fields"), m.CategoryFields, diags); items != nil {
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -10307,19 +10397,19 @@ func expandTimeSeriesBars(ctx context.Context, p path.Path, m *TimeSeriesBarsMod
 	out.HashColors = expandBool(m.HashColors)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
 	out.MaxSlicesPerBar = expandInt64AsInt32(p.AtName("max_slices_per_bar"), m.MaxSlicesPerBar, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SeriesNameTemplate = expandString(m.SeriesNameTemplate)
-	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, diags)
+	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, nil, diags)
 	out.TemporalField = expandObservationField(ctx, p.AtName("temporal_field"), m.TemporalField, diags)
 	out.Tooltip = expandTimeSeriesTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
 			out.ValueFields = append(out.ValueFields, *expandObservationField(ctx, p.AtName("value_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	return out
@@ -10459,13 +10549,13 @@ func expandTimeSeriesLines(ctx context.Context, p path.Path, m *TimeSeriesLinesM
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.HashColors = expandBool(m.HashColors)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SeriesCountLimit = expandInt64Wire(m.SeriesCountLimit)
 	out.SeriesNameTemplate = expandString(m.SeriesNameTemplate)
-	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, visualizationStackedLineToAPI, diags)
+	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, visualizationStackedLineToAPI, nil, diags)
 	out.TemporalField = expandObservationField(ctx, p.AtName("temporal_field"), m.TemporalField, diags)
 	out.Tooltip = expandTimeSeriesTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.UseDataTimeRange = expandBool(m.UseDataTimeRange)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -10473,7 +10563,7 @@ func expandTimeSeriesLines(ctx context.Context, p path.Path, m *TimeSeriesLinesM
 			out.ValueFields = append(out.ValueFields, *expandObservationField(ctx, p.AtName("value_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	return out
@@ -10576,10 +10666,10 @@ func expandTimeSeriesLinesMulti(ctx context.Context, p path.Path, m *TimeSeriesL
 			out.QueryDisplaySettings = append(out.QueryDisplaySettings, *expandQueryDisplaySettings(ctx, p.AtName("query_display_settings").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, visualizationStackedLineToAPI, diags)
+	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, visualizationStackedLineToAPI, nil, diags)
 	out.Tooltip = expandTimeSeriesTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
 	out.UseDataTimeRange = expandBool(m.UseDataTimeRange)
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, nil, diags)
 	return out
 }
 
@@ -10650,11 +10740,11 @@ func expandQueryDisplaySettings(ctx context.Context, p path.Path, m *QueryDispla
 	out.DecimalPrecision = expandInt64AsInt32(p.AtName("decimal_precision"), m.DecimalPrecision, diags)
 	out.HashColors = expandBool(m.HashColors)
 	out.QueryId = valueOf(expandString(m.QueryId))
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SeriesCountLimit = expandInt64Wire(m.SeriesCountLimit)
 	out.SeriesNameTemplate = expandString(m.SeriesNameTemplate)
 	out.TemporalField = expandObservationField(ctx, p.AtName("temporal_field"), m.TemporalField, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("value_fields"), m.ValueFields, diags); items != nil {
 		out.ValueFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -10746,7 +10836,7 @@ func expandVerticalBars(ctx context.Context, p path.Path, m *VerticalBarsModel, 
 	}
 	out := &dashboard_service.VerticalBars{}
 	out.AllowAbbreviation = expandBool(m.AllowAbbreviation)
-	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, diags)
+	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("category_fields"), m.CategoryFields, diags); items != nil {
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -10787,8 +10877,8 @@ func expandVerticalBars(ctx context.Context, p path.Path, m *VerticalBarsModel, 
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
 	out.MaxBarsPerChart = expandInt64AsInt32(p.AtName("max_bars_per_chart"), m.MaxBarsPerChart, diags)
 	out.MaxSlicesPerBar = expandInt64AsInt32(p.AtName("max_slices_per_bar"), m.MaxSlicesPerBar, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
-	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
+	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, nil, diags)
 	out.StackNameTemplate = expandString(m.StackNameTemplate)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("sub_category_fields"), m.SubCategoryFields, diags); items != nil {
 		out.SubCategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
@@ -10796,7 +10886,7 @@ func expandVerticalBars(ctx context.Context, p path.Path, m *VerticalBarsModel, 
 			out.SubCategoryFields = append(out.SubCategoryFields, *expandObservationField(ctx, p.AtName("sub_category_fields").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.ValueField = expandObservationField(ctx, p.AtName("value_field"), m.ValueField, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
@@ -10907,7 +10997,7 @@ func expandVerticalBarsMulti(ctx context.Context, p path.Path, m *VerticalBarsMu
 	}
 	out := &dashboard_service.VerticalBarsMulti{}
 	out.AllowAbbreviation = expandBool(m.AllowAbbreviation)
-	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, diags)
+	out.BarValueDisplay = expandEnumMapped(p.AtName("bar_value_display"), m.BarValueDisplay, visualizationBarValueDisplayToAPI, nil, diags)
 	if items := expandElements[ObservationFieldModel](ctx, p.AtName("category_fields"), m.CategoryFields, diags); items != nil {
 		out.CategoryFields = make([]dashboard_service.ObservationField, 0, len(items))
 		for i := range items {
@@ -10953,9 +11043,9 @@ func expandVerticalBarsMulti(ctx context.Context, p path.Path, m *VerticalBarsMu
 			out.QueryFieldSettings = append(out.QueryFieldSettings, *expandVerticalBarsMultiQueryFieldSettings(ctx, p.AtName("query_field_settings").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SortOrder = expandVisualizationSortOrder(ctx, p.AtName("sort_order"), m.SortOrder, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	return out
@@ -11087,27 +11177,27 @@ func expandWidgetsGauge(ctx context.Context, p path.Path, m *WidgetsGaugeModel, 
 	out := &dashboard_service.WidgetsGauge{}
 	out.ArcDisplay = expandArcDisplay(ctx, p.AtName("arc_display"), m.ArcDisplay, diags)
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.DisplaySeriesName = expandBool(m.DisplaySeriesName)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, legendByToNewAPI, diags)
 	out.Max = expandFloat64(m.Max)
 	out.Min = expandFloat64(m.Min)
 	out.Query = expandGaugeQuery(ctx, p.AtName("query"), m.Query, diags)
 	out.ShowInnerArc = expandBool(m.ShowInnerArc)
 	out.ShowMinMax = expandBool(m.ShowMinMax)
 	out.ShowOuterArc = expandBool(m.ShowOuterArc)
-	out.ThresholdBy = expandEnumMapped(p.AtName("threshold_by"), m.ThresholdBy, gaugeThresholdByToAPI, diags)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdBy = expandEnumMapped(p.AtName("threshold_by"), m.ThresholdBy, gaugeThresholdByToAPI, nil, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[GaugeThresholdModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.GaugeThreshold, 0, len(items))
 		for i := range items {
 			out.Thresholds = append(out.Thresholds, *expandGaugeThreshold(ctx, p.AtName("thresholds").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, gaugeUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, gaugeUnitToAPI, nil, diags)
 	return out
 }
 
@@ -11325,8 +11415,8 @@ func expandGaugeMetricsQuery(ctx context.Context, p path.Path, m *GaugeMetricsQu
 		return nil
 	}
 	out := &dashboard_service.GaugeMetricsQuery{}
-	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, gaugeAggregationToAPI, diags)
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, gaugeAggregationToAPI, nil, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtGaugeMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -11338,7 +11428,7 @@ func expandGaugeMetricsQuery(ctx context.Context, p path.Path, m *GaugeMetricsQu
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, promQLQueryTypeToNewAPI, diags)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
 }
@@ -11534,22 +11624,22 @@ func expandHexagon(ctx context.Context, p path.Path, m *HexagonModel, diags *dia
 	}
 	out := &dashboard_service.Hexagon{}
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
-	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, diags)
+	out.LegendBy = expandEnumMapped(p.AtName("legend_by"), m.LegendBy, legendByToAPI, nil, diags)
 	out.Max = expandNumberAsFloat64(p.AtName("max"), m.Max, diags)
 	out.Min = expandNumberAsFloat64(p.AtName("min"), m.Min, diags)
 	out.Query = expandHexagonQuery(ctx, p.AtName("query"), m.Query, diags)
-	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, diags)
+	out.ThresholdType = expandEnumMapped(p.AtName("threshold_type"), m.ThresholdType, thresholdTypeToAPI, nil, diags)
 	if items := expandElements[CommonThresholdAtHexagonThresholdsModel](ctx, p.AtName("thresholds"), m.Thresholds, diags); items != nil {
 		out.Thresholds = make([]dashboard_service.CommonThreshold, 0, len(items))
 		for i := range items {
 			out.Thresholds = append(out.Thresholds, *expandCommonThresholdAtHexagonThresholds(ctx, p.AtName("thresholds"), &items[i], diags))
 		}
 	}
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	return out
 }
 
@@ -11763,8 +11853,8 @@ func expandHexagonMetricsQuery(ctx context.Context, p path.Path, m *HexagonMetri
 		return nil
 	}
 	out := &dashboard_service.HexagonMetricsQuery{}
-	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, diags)
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, nil, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtHexagonMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -11776,7 +11866,7 @@ func expandHexagonMetricsQuery(ctx context.Context, p path.Path, m *HexagonMetri
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, nil, diags)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
 }
@@ -12006,7 +12096,7 @@ func expandHorizontalBarChart(ctx context.Context, p path.Path, m *HorizontalBar
 		out.ColorsBy = fold
 	}
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.DisplayOnBar = expandBool(m.DisplayOnBar)
@@ -12015,10 +12105,10 @@ func expandHorizontalBarChart(ctx context.Context, p path.Path, m *HorizontalBar
 	out.Legend = expandLegend(ctx, p.AtName("legend"), m.Legend, diags)
 	out.MaxBarsPerChart = expandInt64AsInt32(p.AtName("max_bars_per_chart"), m.MaxBarsPerChart, diags)
 	out.Query = expandHorizontalBarChartQuery(ctx, p.AtName("query"), m.Query, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
-	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
+	out.SortBy = expandEnumMapped(p.AtName("sort_by"), m.SortBy, sortByTypeToAPI, nil, diags)
 	out.StackDefinition = expandHorizontalBarChartStackDefinition(ctx, p.AtName("stack_definition"), m.StackDefinition, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	if v := m.YAxisViewBy; !v.IsNull() && !v.IsUnknown() {
@@ -12304,8 +12394,8 @@ func expandHorizontalBarChartMetricsQuery(ctx context.Context, p path.Path, m *H
 		return nil
 	}
 	out := &dashboard_service.HorizontalBarChartMetricsQuery{}
-	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, diags)
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, commonAggregationToNewAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtHorizontalBarChartMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -12318,7 +12408,7 @@ func expandHorizontalBarChartMetricsQuery(ctx context.Context, p path.Path, m *H
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, promQLQueryTypeToNewAPI, diags)
 	out.StackedGroupName = expandString(m.StackedGroupName)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
@@ -12537,10 +12627,10 @@ func expandLineChart(ctx context.Context, p path.Path, m *LineChartModel, diags 
 			out.QueryDefinitions = append(out.QueryDefinitions, *expandLineChartQueryDefinition(ctx, p.AtName("query_definitions").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, lineChartStackedLineToAPI, diags)
+	out.StackedLine = expandEnumMapped(p.AtName("stacked_line"), m.StackedLine, lineChartStackedLineToAPI, nil, diags)
 	out.Tooltip = expandTooltip(ctx, p.AtName("tooltip"), m.Tooltip, diags)
 	out.UseDataTimeRange = expandBool(m.UseDataTimeRange)
-	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, diags)
+	out.XAxisTimeFormat = expandEnumMapped(p.AtName("x_axis_time_format"), m.XAxisTimeFormat, xAxisTimeFormatToAPI, xAxisTimeFormatToNewAPI, diags)
 	return out
 }
 
@@ -12605,7 +12695,7 @@ func expandLineChartQueryDefinition(ctx context.Context, p path.Path, m *LineCha
 	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.HashColors = expandBool(m.HashColors)
@@ -12615,10 +12705,10 @@ func expandLineChartQueryDefinition(ctx context.Context, p path.Path, m *LineCha
 	out.Name = expandString(m.Name)
 	out.Query = valueOf(expandLineChartQuery(ctx, p.AtName("query"), m.Query, diags))
 	out.Resolution = expandLineChartResolution(ctx, p.AtName("resolution"), m.Resolution, diags)
-	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, diags)
+	out.ScaleType = expandEnumMapped(p.AtName("scale_type"), m.ScaleType, scaleTypeToAPI, nil, diags)
 	out.SeriesCountLimit = expandInt64Wire(m.SeriesCountLimit)
 	out.SeriesNameTemplate = expandString(m.SeriesNameTemplate)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	out.YAxisMax = expandFloat64AsFloat32(m.YAxisMax)
 	out.YAxisMin = expandFloat64AsFloat32(m.YAxisMin)
 	return out
@@ -12871,7 +12961,7 @@ func expandLineChartMetricsQuery(ctx context.Context, p path.Path, m *LineChartM
 		return nil
 	}
 	out := &dashboard_service.LineChartMetricsQuery{}
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtLineChartMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -12883,7 +12973,7 @@ func expandLineChartMetricsQuery(ctx context.Context, p path.Path, m *LineChartM
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.SeriesLimitType = expandEnumMapped(p.AtName("series_limit_type"), m.SeriesLimitType, metricsSeriesLimitTypeToAPI, diags)
+	out.SeriesLimitType = expandEnumMapped(p.AtName("series_limit_type"), m.SeriesLimitType, metricsSeriesLimitTypeToAPI, metricsSeriesLimitTypeToNewAPI, diags)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
 }
@@ -13092,7 +13182,7 @@ func expandTooltip(ctx context.Context, p path.Path, m *TooltipModel, diags *dia
 	}
 	out := &dashboard_service.Tooltip{}
 	out.ShowLabels = expandBool(m.ShowLabels)
-	out.Type = expandEnumMapped(p.AtName("type"), m.Type, tooltipTypeToAPI, diags)
+	out.Type = expandEnumMapped(p.AtName("type"), m.Type, tooltipTypeToAPI, nil, diags)
 	return out
 }
 
@@ -13154,7 +13244,7 @@ func expandWidgetsPieChart(ctx context.Context, p path.Path, m *WidgetsPieChartM
 	}
 	out.ColorScheme = expandString(m.ColorScheme)
 	out.CustomUnit = expandString(m.CustomUnit)
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, widgetsCommonDataModeTypeToAPI, nil, diags)
 	out.Decimal = expandNumberAsInt32(p.AtName("decimal"), m.Decimal, diags)
 	out.DecimalPrecision = expandBool(m.DecimalPrecision)
 	out.GroupNameTemplate = expandString(m.GroupNameTemplate)
@@ -13167,7 +13257,7 @@ func expandWidgetsPieChart(ctx context.Context, p path.Path, m *WidgetsPieChartM
 	out.ShowLegend = expandBool(m.ShowLegend)
 	out.ShowTotal = expandBool(m.ShowTotal)
 	out.StackDefinition = expandPieChartStackDefinition(ctx, p.AtName("stack_definition"), m.StackDefinition, diags)
-	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, diags)
+	out.Unit = expandEnumMapped(p.AtName("unit"), m.Unit, commonUnitToAPI, nil, diags)
 	return out
 }
 
@@ -13233,7 +13323,7 @@ func expandWidgetsPieChartLabelDefinition(ctx context.Context, p path.Path, m *W
 	}
 	out := &dashboard_service.WidgetsPieChartLabelDefinition{}
 	out.IsVisible = expandBool(m.IsVisible)
-	out.LabelSource = expandEnumMapped(p.AtName("label_source"), m.LabelSource, widgetsPieChartLabelSourceToAPI, diags)
+	out.LabelSource = expandEnumMapped(p.AtName("label_source"), m.LabelSource, widgetsPieChartLabelSourceToAPI, nil, diags)
 	out.ShowName = expandBool(m.ShowName)
 	out.ShowPercentage = expandBool(m.ShowPercentage)
 	out.ShowValue = expandBool(m.ShowValue)
@@ -13440,8 +13530,8 @@ func expandPieChartMetricsQuery(ctx context.Context, p path.Path, m *PieChartMet
 		return nil
 	}
 	out := &dashboard_service.PieChartMetricsQuery{}
-	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, diags)
-	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, diags)
+	out.Aggregation = expandEnumMapped(p.AtName("aggregation"), m.Aggregation, commonAggregationToAPI, commonAggregationToNewAPI, diags)
+	out.EditorMode = expandEnumMapped(p.AtName("editor_mode"), m.EditorMode, metricsQueryEditorModeToAPI, metricsQueryEditorModeToNewAPI, diags)
 	if items := expandElements[MetricsFilterAtPieChartMetricsQueryFiltersModel](ctx, p.AtName("filters"), m.Filters, diags); items != nil {
 		out.Filters = make([]dashboard_service.MetricsFilter, 0, len(items))
 		for i := range items {
@@ -13454,7 +13544,7 @@ func expandPieChartMetricsQuery(ctx context.Context, p path.Path, m *PieChartMet
 		inner = expandString(m.PromqlQuery)
 		out.PromqlQuery = wrapPromQlQuery(inner)
 	}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, promQLQueryTypeToNewAPI, diags)
 	out.StackedGroupName = expandString(m.StackedGroupName)
 	out.TimeFrame = expandTimeFrameSelect(ctx, p.AtName("time_frame"), m.TimeFrame, diags)
 	return out
@@ -13785,9 +13875,9 @@ func expandMultiSelect(ctx context.Context, p path.Path, m *MultiSelectModel, di
 		}
 		out.Selection = fold
 	}
-	out.SelectionOptions.SelectionType = expandEnumMapped(p.AtName("selection_type"), m.SelectionType, selectionTypeToAPI, diags)
+	out.SelectionOptions.SelectionType = expandEnumMapped(p.AtName("selection_type"), m.SelectionType, selectionTypeToAPI, nil, diags)
 	out.Source = expandMultiSelectSource(ctx, p.AtName("source"), m.Source, diags)
-	out.ValuesOrderDirection = expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, diags)
+	out.ValuesOrderDirection = expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, nil, diags)
 	if out.SelectionOptions != nil && modelNull(m.SelectionType) {
 		out.SelectionOptions = nil // an optional object that the configuration sets no attribute of is left out
 	}
@@ -13928,7 +14018,7 @@ func expandMultiSelectQuerySource(ctx context.Context, p path.Path, m *MultiSele
 	}
 	out := &dashboard_service.MultiSelectQuerySource{}
 	out.Query = expandMultiSelectQuery(ctx, p.AtName("query"), m.Query, diags)
-	out.RefreshStrategy = expandEnumMapped(p.AtName("refresh_strategy"), m.RefreshStrategy, multiSelectRefreshStrategyToAPI, diags)
+	out.RefreshStrategy = expandEnumMapped(p.AtName("refresh_strategy"), m.RefreshStrategy, multiSelectRefreshStrategyToAPI, nil, diags)
 	out.ValueDisplayOptions = expandMultiSelectValueDisplayOptions(ctx, p.AtName("value_display_options"), m.ValueDisplayOptions, diags)
 	return out
 }
@@ -14459,7 +14549,7 @@ func expandQuerySpansQueryTypeFieldValue(ctx context.Context, p path.Path, m *Qu
 	kind := m.Type.ValueString()
 	switch kind {
 	case "metadata":
-		out.Value.MetadataField = expandEnumMapped(p.AtName("value"), m.Value, metadataFieldToAPI, diags)
+		out.Value.MetadataField = expandEnumMapped(p.AtName("value"), m.Value, metadataFieldToAPI, nil, diags)
 	case "process_tag":
 		out.Value.ProcessTagField = expandString(m.Value)
 	case "tag":
@@ -14547,7 +14637,7 @@ func expandVariableV2(ctx context.Context, p path.Path, m *VariableV2Model, diag
 	out.Description = expandString(m.Description)
 	out.DisplayFullRow = expandBool(m.DisplayFullRow)
 	out.DisplayName = valueOf(expandString(m.DisplayName))
-	out.DisplayType = valueOf(expandEnumMapped(p.AtName("display_type"), m.DisplayType, variableDisplayTypeV2ToAPI, diags))
+	out.DisplayType = valueOf(expandEnumMapped(p.AtName("display_type"), m.DisplayType, variableDisplayTypeV2ToAPI, nil, diags))
 	{
 		var inner *string
 		inner = expandClientUUID(m.Id)
@@ -14642,10 +14732,10 @@ func expandVariableSourceV2QuerySource(ctx context.Context, p path.Path, m *Vari
 	out.DataprimeQuery = expandQuerySourceDataprimeQuery(ctx, p.AtName("dataprime_query"), m.DataprimeQuery, diags)
 	out.LogsQuery = expandQuerySourceLogsQuery(ctx, p.AtName("logs_query"), m.LogsQuery, diags)
 	out.MetricsQuery = expandQuerySourceMetricsQuery(ctx, p.AtName("metrics_query"), m.MetricsQuery, diags)
-	out.RefreshStrategy = expandEnumMapped(p.AtName("refresh_strategy"), m.RefreshStrategy, variableSourceV2RefreshStrategyToAPI, diags)
+	out.RefreshStrategy = expandEnumMapped(p.AtName("refresh_strategy"), m.RefreshStrategy, variableSourceV2RefreshStrategyToAPI, nil, diags)
 	out.SpansQuery = expandQuerySourceSpansQuery(ctx, p.AtName("spans_query"), m.SpansQuery, diags)
 	out.ValueDisplayOptions = expandVariableSourceV2ValueDisplayOptions(ctx, p.AtName("value_display_options"), m.ValueDisplayOptions, diags)
-	out.ValuesOrderDirection = valueOf(expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, diags))
+	out.ValuesOrderDirection = valueOf(expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, nil, diags))
 	return out
 }
 
@@ -14766,7 +14856,7 @@ func expandQueryText(ctx context.Context, p path.Path, m *QueryTextModel, diags 
 		return nil
 	}
 	out := &dashboard_service.QueryText{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.Query)
@@ -15236,7 +15326,7 @@ func expandPromqlQuery(ctx context.Context, p path.Path, m *PromqlQueryModel, di
 		return nil
 	}
 	out := &dashboard_service.PromqlQuery{}
-	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, diags)
+	out.PromqlQueryType = expandEnumMapped(p.AtName("promql_query_type"), m.PromqlQueryType, promQLQueryTypeToAPI, nil, diags)
 	{
 		var inner *string
 		inner = expandString(m.Query)
@@ -15406,7 +15496,7 @@ func expandStaticSource(ctx context.Context, p path.Path, m *StaticSourceModel, 
 			out.Values = append(out.Values, *expandValueLabel(ctx, p.AtName("values").AtListIndex(i), &items[i], diags))
 		}
 	}
-	out.ValuesOrderDirection = valueOf(expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, diags))
+	out.ValuesOrderDirection = valueOf(expandEnumMapped(p.AtName("values_order_direction"), m.ValuesOrderDirection, orderDirectionToAPI, nil, diags))
 	return out
 }
 
@@ -15569,7 +15659,7 @@ func expandTextboxDefaultLuceneValue(ctx context.Context, p path.Path, m *Textbo
 		return nil
 	}
 	out := &dashboard_service.TextboxDefaultLuceneValue{}
-	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeToAPI, diags)
+	out.DataModeType = expandEnumMapped(p.AtName("data_mode_type"), m.DataModeType, v1CommonDataModeTypeToAPI, nil, diags)
 	out.Value = expandString(m.Value)
 	return out
 }
@@ -16047,7 +16137,7 @@ func expandDashboardAction(ctx context.Context, p path.Path, m *DashboardActionM
 	out := &dashboard_service.DashboardAction{}
 	out.Definition = &dashboard_service.ActionDefinition{}          // an inlined object: its fields are top-level attributes
 	out.Definition.CustomAction = &dashboard_service.CustomAction{} // an inlined object: its fields are top-level attributes
-	out.DataSource = expandEnumMapped(p.AtName("data_source"), m.DataSource, actionDataSourceTypeToAPI, diags)
+	out.DataSource = expandEnumMapped(p.AtName("data_source"), m.DataSource, actionDataSourceTypeToAPI, nil, diags)
 	out.Definition.CustomAction.Url = expandString(m.Url)
 	out.Id = expandClientUUID(m.Id)
 	out.Name = expandString(m.Name)
@@ -16765,12 +16855,29 @@ func flattenUint64(p path.Path, v *string, diags *diag.Diagnostics) types.Int64 
 	return types.Int64Value(int64(n))
 }
 
-// expandEnumMapped returns the API value of a Terraform value. A value that the map lacks is an error.
-func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, diags *diag.Diagnostics) *T {
+// enumToAPI returns the API value of a Terraform value. A value that the map lacks is sent only
+// through toNewAPI, which is set for a computed attribute: its plan can carry a state value that
+// the API returned and that is newer than the provider. For any other attribute, toNewAPI is nil.
+func enumToAPI[T ~string](v string, toAPI map[string]T, toNewAPI func(string) (string, bool)) (T, bool) {
+	if e, ok := toAPI[v]; ok {
+		return e, true
+	}
+	if toNewAPI != nil {
+		if api, ok := toNewAPI(v); ok {
+			return T(api), true
+		}
+	}
+	var zero T
+	return zero, false
+}
+
+// expandEnumMapped returns the API value of a Terraform value. A value that enumToAPI cannot map
+// is an error.
+func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T, toNewAPI func(string) (string, bool), diags *diag.Diagnostics) *T {
 	if v.IsNull() || v.IsUnknown() {
 		return nil
 	}
-	e, ok := toAPI[v.ValueString()]
+	e, ok := enumToAPI(v.ValueString(), toAPI, toNewAPI)
 	if !ok {
 		diags.AddAttributeError(p, "Unsupported value", fmt.Sprintf("The value %q is not supported.", v.ValueString()))
 		return nil
@@ -16804,8 +16911,8 @@ func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
-// the map lacks is an error. A set sends each value once.
-func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, set bool, diags *diag.Diagnostics) []T {
+// enumToAPI cannot map is an error. A set sends each value once.
+func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, toAPI map[string]T, toNewAPI func(string) (string, bool), set bool, diags *diag.Diagnostics) []T {
 	items := expandStrings[string](ctx, p, v, diags)
 	if items == nil {
 		return nil
@@ -16813,7 +16920,7 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	out := make([]T, 0, len(items))
 	seen := make(map[T]struct{}, len(items))
 	for i, item := range items {
-		e, ok := toAPI[item]
+		e, ok := enumToAPI(item, toAPI, toNewAPI)
 		if !ok {
 			at := p.AtListIndex(i)
 			if set {
