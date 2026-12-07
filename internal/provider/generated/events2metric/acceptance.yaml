@@ -15,3 +15,7 @@ skip:
   - data_source
 
 upgradeFrom: "3.21.0"
+# 3.21.0 requires histogram.buckets, so the config that it applies has none of the bucketless
+# histogram; this build then applies the full config.
+upgradeValues:
+  metric_fields: '{ "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }'

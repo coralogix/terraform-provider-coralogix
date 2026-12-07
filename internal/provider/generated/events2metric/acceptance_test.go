@@ -154,6 +154,40 @@ const minimalConfig = `resource "coralogix_events2metric" "test" {
   name = "@{run}-e2m"
 }`
 
+// upgradeFullConfig is the full config without the attributes that provider 3.21.0 does not have.
+const upgradeFullConfig = `resource "coralogix_events2metric" "test" {
+  description = "@{run}-description"
+  logs_query = {
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Debug", "Error"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}`
+
+// upgradeUpdatedConfig is the updated config with the upgradeValues of the acceptance file.
+const upgradeUpdatedConfig = `resource "coralogix_events2metric" "test" {
+  description = "@{run}-description-updated"
+  logs_query = {
+    applications = ["@{run}-applications-updated"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Debug", "Error"]
+    subsystems = ["@{run}-subsystems-updated"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels-updated" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 2
+  }
+}`
+
 // upgradeMinimalConfig is the minimal config plus the fields that the released provider needs.
 const upgradeMinimalConfig = `resource "coralogix_events2metric" "test" {
   logs_query = {}
@@ -214,6 +248,18 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-e2m")),
 		resource.TestCheckNoResourceAttr(resourceAddress, "data_source"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
+	)
+}
+
+func upgradeFullChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "metric_labels.key", render(run, "@{run}-metric_labels")),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-e2m")),
+		resource.TestCheckResourceAttr(resourceAddress, "permutations.limit", "1"),
 	)
 }
 
@@ -395,8 +441,8 @@ func TestAccCoralogixResourceEvents2metricGeneratedUpgrade(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck: func() { preCheck(t) },
-			Steps: upgradeSteps(run, fullConfig, fullChecks(run),
-				updatedConfig, updatedChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
+			Steps: upgradeSteps(run, upgradeFullConfig, upgradeFullChecks(run),
+				upgradeUpdatedConfig, updatedChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
 
@@ -405,7 +451,7 @@ func TestAccCoralogixResourceEvents2metricGeneratedUpgrade(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck: func() { preCheck(t) },
-			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), fullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
+			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), upgradeFullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
 }
