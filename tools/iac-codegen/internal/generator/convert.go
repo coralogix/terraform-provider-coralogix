@@ -174,6 +174,36 @@ type enumMap struct {
 	// ReadZero is the Terraform value that flatten gives the API zero value and a missing value
 	// (readZeroAs), or "".
 	ReadZero string
+	// FailValues are rejected API values without readRejected or readRejectedAs: their read fails.
+	FailValues []string
+	// NewValue is the Go expression of the Terraform value (a types.String) of an API value v that
+	// the contract did not have when the provider was generated.
+	NewValue string
+}
+
+// newEnumValue returns the Go expression of the Terraform value of an API value v that is newer
+// than the contract. It follows readRejectedAs and readRejected, which state how the released
+// resource read a value that it did not know. Otherwise it is the plain spelling of a new value:
+// the value without trimPrefix, in lower case unless verbatim.
+func newEnumValue(over overrides.Enum) string {
+	switch {
+	case over.ReadRejectedAs == "null":
+		return "types.StringNull()"
+	case over.ReadRejectedAs != "":
+		return fmt.Sprintf("types.StringValue(%q)", over.ReadRejectedAs)
+	case over.ReadRejected == overrides.ReadRejectedLower:
+		return "types.StringValue(strings.ToLower(v))"
+	case over.ReadRejected.On():
+		return "types.StringValue(v)"
+	}
+	s := "v"
+	if over.TrimPrefix != "" {
+		s = fmt.Sprintf("strings.TrimPrefix(v, %q)", over.TrimPrefix)
+	}
+	if !over.Verbatim {
+		s = "strings.ToLower(" + s + ")"
+	}
+	return "types.StringValue(" + s + ")"
 }
 
 // NullAPIValues are the API values that flatten reads as null: the zero value with zeroNull, and the
@@ -1764,7 +1794,7 @@ func (b *convBuilder) enumMapFor(schema, sdkType string, t *model.Type) (*enumMa
 			return m, nil
 		}
 	}
-	m := &enumMap{Name: lowerFirst(camelize(schema)), SDKType: sdkType}
+	m := &enumMap{Name: lowerFirst(camelize(schema)), SDKType: sdkType, NewValue: newEnumValue(over)}
 	if over.ZeroNull {
 		if t.EnumZero == "" {
 			return nil, fmt.Errorf("enum %s has no *_UNSPECIFIED zero value", schema)
@@ -1788,6 +1818,8 @@ func (b *convBuilder) enumMapFor(schema, sdkType string, t *model.Type) (*enumMa
 		for _, v := range over.Rejected {
 			m.Read = append(m.Read, enumMapValue{TF: over.RejectedTFValue(v), API: v})
 		}
+	default:
+		m.FailValues = slices.Clone(over.Rejected)
 	}
 	if over.CaseInsensitive {
 		// Expand folds the case of the configured value, so two values may not differ only in case.

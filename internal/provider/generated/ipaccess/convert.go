@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -34,6 +35,12 @@ var coralogixCustomerSupportAccessFromAPI = map[ip_access_service.CoralogixCusto
 	ip_access_service.CoralogixCustomerSupportAccess("CORALOGIX_CUSTOMER_SUPPORT_ACCESS_UNSPECIFIED"): "unspecified",
 	ip_access_service.CoralogixCustomerSupportAccess("CORALOGIX_CUSTOMER_SUPPORT_ACCESS_DISABLED"):    "disabled",
 	ip_access_service.CoralogixCustomerSupportAccess("CORALOGIX_CUSTOMER_SUPPORT_ACCESS_ENABLED"):     "enabled",
+}
+
+// coralogixCustomerSupportAccessFromNewAPI returns the Terraform value of an API value that coralogixCustomerSupportAccessFromAPI lacks: a
+// value that the API added after this provider was generated.
+func coralogixCustomerSupportAccessFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "CORALOGIX_CUSTOMER_SUPPORT_ACCESS_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -404,7 +411,7 @@ func flattenCompanyIpAccessSettings(ctx context.Context, p path.Path, v *ip_acce
 		return nil
 	}
 	out := &CompanyIpAccessSettingsModel{}
-	out.EnableCoralogixCustomerSupportAccess = flattenEnumMapped(p.AtName("enable_coralogix_customer_support_access"), v.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessFromAPI, diags)
+	out.EnableCoralogixCustomerSupportAccess = flattenEnumMapped(p.AtName("enable_coralogix_customer_support_access"), v.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessFromAPI, coralogixCustomerSupportAccessFromNewAPI, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.IpAccess = types.SetNull(types.ObjectType{AttrTypes: ipAccessAttrTypes()})
 	if v.IpAccess != nil {
@@ -567,17 +574,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

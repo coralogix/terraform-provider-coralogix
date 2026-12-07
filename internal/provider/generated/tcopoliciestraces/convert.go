@@ -42,6 +42,12 @@ var ruleTypeIdFromAPI = map[policies_service.RuleTypeId]string{
 	policies_service.RuleTypeId("RULE_TYPE_ID_INCLUDES"):    "includes",
 }
 
+// ruleTypeIdFromNewAPI returns the Terraform value of an API value that ruleTypeIdFromAPI lacks: a
+// value that the API added after this provider was generated.
+func ruleTypeIdFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "RULE_TYPE_ID_"))), true
+}
+
 // quotaV1PriorityToAPI maps the Terraform values of the enum to its API values.
 var quotaV1PriorityToAPI = map[string]policies_service.QuotaV1Priority{
 	"block":  policies_service.QuotaV1Priority("PRIORITY_TYPE_BLOCK"),
@@ -56,6 +62,12 @@ var quotaV1PriorityFromAPI = map[policies_service.QuotaV1Priority]string{
 	policies_service.QuotaV1Priority("PRIORITY_TYPE_LOW"):    "low",
 	policies_service.QuotaV1Priority("PRIORITY_TYPE_MEDIUM"): "medium",
 	policies_service.QuotaV1Priority("PRIORITY_TYPE_HIGH"):   "high",
+}
+
+// quotaV1PriorityFromNewAPI returns the Terraform value of an API value that quotaV1PriorityFromAPI lacks: a
+// value that the API added after this provider was generated.
+func quotaV1PriorityFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "PRIORITY_TYPE_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -512,7 +524,7 @@ func flattenQuotaV1Rule(ctx context.Context, p path.Path, v *policies_service.Qu
 	}
 	out := &QuotaV1RuleModel{}
 	out.Name = splitStrings(v.Name, ",")
-	out.RuleTypeId = flattenEnumMapped(p.AtName("rule_type"), v.RuleTypeId, ruleTypeIdFromAPI, diags)
+	out.RuleTypeId = flattenEnumMapped(p.AtName("rule_type"), v.RuleTypeId, ruleTypeIdFromAPI, ruleTypeIdFromNewAPI, diags)
 	return out
 }
 
@@ -579,7 +591,7 @@ func flattenUsageTier(ctx context.Context, p path.Path, v *policies_service.Usag
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.Priority = types.StringNull()
 	} else {
-		out.Priority = flattenEnumMapped(p.AtName("priority"), api, quotaV1PriorityFromAPI, diags)
+		out.Priority = flattenEnumMapped(p.AtName("priority"), api, quotaV1PriorityFromAPI, quotaV1PriorityFromNewAPI, diags)
 	}
 	return out
 }
@@ -606,7 +618,7 @@ func flattenTagRule(ctx context.Context, p path.Path, v *policies_service.TagRul
 		return nil
 	}
 	out := &TagRuleModel{}
-	out.RuleTypeId = flattenEnumMapped(p.AtName("rule_type"), &v.RuleTypeId, ruleTypeIdFromAPI, diags)
+	out.RuleTypeId = flattenEnumMapped(p.AtName("rule_type"), &v.RuleTypeId, ruleTypeIdFromAPI, ruleTypeIdFromNewAPI, diags)
 	out.TagValue = splitStrings(&v.TagValue, ",")
 	return out
 }
@@ -673,7 +685,7 @@ func flattenPolicy(ctx context.Context, p path.Path, v *policies_service.Policy,
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.Priority = types.StringNull()
 	} else {
-		out.Priority = flattenEnumMapped(p.AtName("priority"), api, quotaV1PriorityFromAPI, diags)
+		out.Priority = flattenEnumMapped(p.AtName("priority"), api, quotaV1PriorityFromAPI, quotaV1PriorityFromNewAPI, diags)
 	}
 	{
 		inner := unwrapPriorityOverride(v.PriorityOverride)
@@ -944,17 +956,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

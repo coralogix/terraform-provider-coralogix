@@ -35,6 +35,12 @@ var attachmentConfigPolicyFromAPI = map[presets_service.AttachmentConfigPolicy]s
 	presets_service.AttachmentConfigPolicy("DISABLED"): "DISABLED",
 }
 
+// attachmentConfigPolicyFromNewAPI returns the Terraform value of an API value that attachmentConfigPolicyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func attachmentConfigPolicyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(v), true
+}
+
 // notificationCenterConnectorTypeToAPI maps the Terraform values of the enum to its API values.
 var notificationCenterConnectorTypeToAPI = map[string]presets_service.NotificationCenterConnectorType{
 	"unspecified":         presets_service.NotificationCenterConnectorType("CONNECTOR_TYPE_UNSPECIFIED"),
@@ -67,6 +73,12 @@ var notificationCenterConnectorTypeFromAPI = map[presets_service.NotificationCen
 	presets_service.NotificationCenterConnectorType("IBM_EVENT_NOTIFICATIONS"):    "IBM_EVENT_NOTIFICATIONS",
 }
 
+// notificationCenterConnectorTypeFromNewAPI returns the Terraform value of an API value that notificationCenterConnectorTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func notificationCenterConnectorTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(v), true
+}
+
 // notificationCenterEntityTypeToAPI maps the Terraform values of the enum to its API values.
 var notificationCenterEntityTypeToAPI = map[string]presets_service.NotificationCenterEntityType{
 	"unspecified":        presets_service.NotificationCenterEntityType("ENTITY_TYPE_UNSPECIFIED"),
@@ -83,6 +95,12 @@ var notificationCenterEntityTypeFromAPI = map[presets_service.NotificationCenter
 	presets_service.NotificationCenterEntityType("TEST_NOTIFICATIONS"):      "test_notifications",
 	presets_service.NotificationCenterEntityType("CASES"):                   "cases",
 	presets_service.NotificationCenterEntityType("OLLY_SCHEDULED_TASKS"):    "OLLY_SCHEDULED_TASKS",
+}
+
+// notificationCenterEntityTypeFromNewAPI returns the Terraform value of an API value that notificationCenterEntityTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func notificationCenterEntityTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(v), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -624,7 +642,7 @@ func flattenPreset(ctx context.Context, p path.Path, v *presets_service.Preset, 
 		if inner == nil {
 			out.AttachmentConfig = types.StringValue("AUTO")
 		} else {
-			out.AttachmentConfig = flattenEnumMapped(p.AtName("attachment_config"), inner, attachmentConfigPolicyFromAPI, diags)
+			out.AttachmentConfig = flattenEnumMapped(p.AtName("attachment_config"), inner, attachmentConfigPolicyFromAPI, attachmentConfigPolicyFromNewAPI, diags)
 		}
 	}
 	out.ConfigOverrides = types.ListNull(types.ObjectType{AttrTypes: configOverridesAttrTypes()})
@@ -638,7 +656,7 @@ func flattenPreset(ctx context.Context, p path.Path, v *presets_service.Preset, 
 		}
 		out.ConfigOverrides = flattenList(ctx, types.ObjectType{AttrTypes: configOverridesAttrTypes()}, items, diags)
 	}
-	out.ConnectorType = flattenEnumMapped(p.AtName("connector_type"), &v.ConnectorType, notificationCenterConnectorTypeFromAPI, diags)
+	out.ConnectorType = flattenEnumMapped(p.AtName("connector_type"), &v.ConnectorType, notificationCenterConnectorTypeFromAPI, notificationCenterConnectorTypeFromNewAPI, diags)
 	out.Description = types.StringPointerValue(v.Description)
 	if out.Description.ValueString() == "" {
 		out.Description = types.StringNull()
@@ -648,7 +666,7 @@ func flattenPreset(ctx context.Context, p path.Path, v *presets_service.Preset, 
 			out.Description = types.StringValue("")
 		}
 	}
-	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), &v.EntityType, notificationCenterEntityTypeFromAPI, diags)
+	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), &v.EntityType, notificationCenterEntityTypeFromAPI, notificationCenterEntityTypeFromNewAPI, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(&v.Name)
 	out.ParentId = types.StringPointerValue(v.ParentId)
@@ -830,17 +848,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

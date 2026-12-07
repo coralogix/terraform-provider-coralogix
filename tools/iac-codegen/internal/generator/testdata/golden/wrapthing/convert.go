@@ -39,6 +39,17 @@ var windowValueFromAPI = map[wrap_things_service.WindowValue]string{
 	wrap_things_service.WindowValue("WINDOW_VALUE_HOURS_2"):                  "2_HOURS",
 }
 
+// windowValueFromNewAPI returns the Terraform value of an API value that windowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+// It returns false for a value that the resource rejects, whose read fails.
+func windowValueFromNewAPI(v string) (types.String, bool) {
+	switch v {
+	case "WINDOW_VALUE_DAYS_7":
+		return types.StringNull(), false
+	}
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // windowValuePanelToAPI maps the Terraform values of the enum to its API values.
 var windowValuePanelToAPI = map[string]wrap_things_service.WindowValue{
 	"unspecified": wrap_things_service.WindowValue("WINDOW_VALUE_MINUTES_1_OR_UNSPECIFIED"),
@@ -55,6 +66,12 @@ var windowValuePanelFromAPI = map[wrap_things_service.WindowValue]string{
 	wrap_things_service.WindowValue("WINDOW_VALUE_DAYS_7"):                   "unspecified",
 }
 
+// windowValuePanelFromNewAPI returns the Terraform value of an API value that windowValuePanelFromAPI lacks: a
+// value that the API added after this provider was generated.
+func windowValuePanelFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue("unspecified"), true
+}
+
 // windowValueSizeToAPI maps the Terraform values of the enum to its API values.
 var windowValueSizeToAPI = map[string]wrap_things_service.WindowValue{
 	"unspecified": wrap_things_service.WindowValue("WINDOW_VALUE_MINUTES_1_OR_UNSPECIFIED"),
@@ -67,6 +84,12 @@ var windowValueSizeFromAPI = map[wrap_things_service.WindowValue]string{
 	wrap_things_service.WindowValue("WINDOW_VALUE_MINUTES_1_OR_UNSPECIFIED"): "unspecified",
 	wrap_things_service.WindowValue("WINDOW_VALUE_MINUTES_5"):                "5_MINUTES",
 	wrap_things_service.WindowValue("WINDOW_VALUE_HOURS_2"):                  "2_HOURS",
+}
+
+// windowValueSizeFromNewAPI returns the Terraform value of an API value that windowValueSizeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func windowValueSizeFromNewAPI(v string) (types.String, bool) {
+	return types.StringNull(), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -702,13 +725,13 @@ func flattenWrapPanel(ctx context.Context, p path.Path, v *wrap_things_service.W
 	if v.Level == nil {
 		out.Level = types.StringValue("unspecified")
 	} else {
-		out.Level = flattenEnumMapped(p.AtName("level"), v.Level, windowValuePanelFromAPI, diags)
+		out.Level = flattenEnumMapped(p.AtName("level"), v.Level, windowValuePanelFromAPI, windowValuePanelFromNewAPI, diags)
 	}
 	if api := v.Size; api != nil && (*api == "WINDOW_VALUE_DAYS_7") {
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.Size = types.StringNull()
 	} else {
-		out.Size = flattenEnumMapped(p.AtName("size"), api, windowValueSizeFromAPI, diags)
+		out.Size = flattenEnumMapped(p.AtName("size"), api, windowValueSizeFromAPI, windowValueSizeFromNewAPI, diags)
 	}
 	out.PanelNotes = types.ListNull(types.ObjectType{AttrTypes: wrapNoteAttrTypes()})
 	if collected := distributedNotesOf(ctx); collected != nil {
@@ -1041,7 +1064,7 @@ func flattenWrapThing(ctx context.Context, p path.Path, v *wrap_things_service.W
 		case fold.FixedValue != nil && fold.CustomValue != nil:
 			diags.AddAttributeError(p.AtName("window"), "Invalid response from server", "The response has both a value of the enum and a text; it must have one.")
 		case fold.FixedValue != nil:
-			out.Window = flattenEnumMapped(p.AtName("window"), fold.FixedValue, windowValueFromAPI, diags)
+			out.Window = flattenEnumMapped(p.AtName("window"), fold.FixedValue, windowValueFromAPI, windowValueFromNewAPI, diags)
 		case fold.CustomValue != nil:
 			out.Window = types.StringValue(*fold.CustomValue)
 		}
@@ -1469,17 +1492,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

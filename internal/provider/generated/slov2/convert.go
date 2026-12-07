@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -42,6 +43,12 @@ var apmFilterMatchOperatorFromAPI = map[slos_service.ApmFilterMatchOperator]stri
 	slos_service.ApmFilterMatchOperator("APM_FILTER_MATCH_OPERATOR_INCLUDES"):    "includes",
 }
 
+// apmFilterMatchOperatorFromNewAPI returns the Terraform value of an API value that apmFilterMatchOperatorFromAPI lacks: a
+// value that the API added after this provider was generated.
+func apmFilterMatchOperatorFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "APM_FILTER_MATCH_OPERATOR_"))), true
+}
+
 // windowSloWindowToAPI maps the Terraform values of the enum to its API values.
 var windowSloWindowToAPI = map[string]slos_service.WindowSloWindow{
 	"unspecified": slos_service.WindowSloWindow("WINDOW_SLO_WINDOW_UNSPECIFIED"),
@@ -56,6 +63,12 @@ var windowSloWindowFromAPI = map[slos_service.WindowSloWindow]string{
 	slos_service.WindowSloWindow("WINDOW_SLO_WINDOW_5_MINUTES"):   "5_minutes",
 }
 
+// windowSloWindowFromNewAPI returns the Terraform value of an API value that windowSloWindowFromAPI lacks: a
+// value that the API added after this provider was generated.
+func windowSloWindowFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "WINDOW_SLO_WINDOW_"))), true
+}
+
 // sloProductTypeToAPI maps the Terraform values of the enum to its API values.
 var sloProductTypeToAPI = map[string]slos_service.SloProductType{
 	"unspecified": slos_service.SloProductType("SLO_PRODUCT_TYPE_UNSPECIFIED"),
@@ -66,6 +79,12 @@ var sloProductTypeToAPI = map[string]slos_service.SloProductType{
 var sloProductTypeFromAPI = map[slos_service.SloProductType]string{
 	slos_service.SloProductType("SLO_PRODUCT_TYPE_UNSPECIFIED"): "unspecified",
 	slos_service.SloProductType("SLO_PRODUCT_TYPE_APM"):         "apm",
+}
+
+// sloProductTypeFromNewAPI returns the Terraform value of an API value that sloProductTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func sloProductTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SLO_PRODUCT_TYPE_"))), true
 }
 
 // comparisonOperatorToAPI maps the Terraform values of the enum to its API values.
@@ -86,6 +105,12 @@ var comparisonOperatorFromAPI = map[slos_service.ComparisonOperator]string{
 	slos_service.ComparisonOperator("COMPARISON_OPERATOR_LESS_THAN_OR_EQUALS"):    "less_than_or_equals",
 }
 
+// comparisonOperatorFromNewAPI returns the Terraform value of an API value that comparisonOperatorFromAPI lacks: a
+// value that the API added after this provider was generated.
+func comparisonOperatorFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "COMPARISON_OPERATOR_"))), true
+}
+
 // missingDataStrategyToAPI maps the Terraform values of the enum to its API values.
 var missingDataStrategyToAPI = map[string]slos_service.MissingDataStrategy{
 	"uncounted": slos_service.MissingDataStrategy("MISSING_DATA_STRATEGY_UNCOUNTED"),
@@ -98,6 +123,12 @@ var missingDataStrategyFromAPI = map[slos_service.MissingDataStrategy]string{
 	slos_service.MissingDataStrategy("MISSING_DATA_STRATEGY_UNCOUNTED"): "uncounted",
 	slos_service.MissingDataStrategy("MISSING_DATA_STRATEGY_GOOD"):      "good",
 	slos_service.MissingDataStrategy("MISSING_DATA_STRATEGY_BAD"):       "bad",
+}
+
+// missingDataStrategyFromNewAPI returns the Terraform value of an API value that missingDataStrategyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func missingDataStrategyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "MISSING_DATA_STRATEGY_"))), true
 }
 
 // sloTimeFrameToAPI maps the Terraform values of the enum to its API values.
@@ -122,6 +153,12 @@ var sloTimeFrameFromAPI = map[slos_service.SloTimeFrame]string{
 	slos_service.SloTimeFrame("SLO_TIME_FRAME_28_DAYS"):        "28_days",
 	slos_service.SloTimeFrame("SLO_TIME_FRAME_30_DAYS"):        "30_days",
 	slos_service.SloTimeFrame("SLO_TIME_FRAME_CALENDAR_MONTH"): "calendar_month",
+}
+
+// sloTimeFrameFromNewAPI returns the Terraform value of an API value that sloTimeFrameFromAPI lacks: a
+// value that the API added after this provider was generated.
+func sloTimeFrameFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SLO_TIME_FRAME_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -731,7 +768,7 @@ func flattenApmFilter(ctx context.Context, p path.Path, v *slos_service.ApmFilte
 	}
 	out := &ApmFilterModel{}
 	out.Key = types.StringPointerValue(&v.Key)
-	out.MatchOperator = flattenEnumMapped(p.AtName("match_operator"), v.MatchOperator, apmFilterMatchOperatorFromAPI, diags)
+	out.MatchOperator = flattenEnumMapped(p.AtName("match_operator"), v.MatchOperator, apmFilterMatchOperatorFromAPI, apmFilterMatchOperatorFromNewAPI, diags)
 	out.Values = flattenStringsList(ctx, v.Values, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.Values) == 0 {
@@ -772,7 +809,7 @@ func flattenApmLatencySli(ctx context.Context, p path.Path, v *slos_service.ApmL
 	}
 	out.Quantile = flattenApmLatencyQuantile(ctx, p.AtName("quantile"), v.Quantile, diags)
 	out.Threshold = flattenFloat32(v.Threshold)
-	out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), &v.TimeWindow, windowSloWindowFromAPI, diags)
+	out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), &v.TimeWindow, windowSloWindowFromAPI, windowSloWindowFromNewAPI, diags)
 	return out
 }
 
@@ -1106,8 +1143,8 @@ func flattenWindowBasedSli(ctx context.Context, p path.Path, v *slos_service.Win
 	out := &WindowBasedSliModel{}
 	out.Apm = flattenApmWindowBasedSource(ctx, p.AtName("apm"), v.Apm, diags)
 	out.Custom = flattenCustomWindowBasedSource(ctx, p.AtName("custom"), v.Custom, diags)
-	out.MissingDataStrategy = flattenEnumMapped(p.AtName("missing_data_strategy"), v.MissingDataStrategy, missingDataStrategyFromAPI, diags)
-	out.Window = flattenEnumMapped(p.AtName("window"), &v.Window, windowSloWindowFromAPI, diags)
+	out.MissingDataStrategy = flattenEnumMapped(p.AtName("missing_data_strategy"), v.MissingDataStrategy, missingDataStrategyFromAPI, missingDataStrategyFromNewAPI, diags)
+	out.Window = flattenEnumMapped(p.AtName("window"), &v.Window, windowSloWindowFromAPI, windowSloWindowFromNewAPI, diags)
 	return out
 }
 
@@ -1224,7 +1261,7 @@ func flattenCustomWindowBasedSource(ctx context.Context, p path.Path, v *slos_se
 		return nil
 	}
 	out := &CustomWindowBasedSourceModel{}
-	out.ComparisonOperator = flattenEnumMapped(p.AtName("comparison_operator"), &v.ComparisonOperator, comparisonOperatorFromAPI, diags)
+	out.ComparisonOperator = flattenEnumMapped(p.AtName("comparison_operator"), &v.ComparisonOperator, comparisonOperatorFromAPI, comparisonOperatorFromNewAPI, diags)
 	out.Query = flattenMetric(ctx, p.AtName("query"), &v.Query, diags)
 	out.Threshold = flattenFloat32(&v.Threshold)
 	return out
@@ -1264,11 +1301,11 @@ func flattenWindowBasedMetricSli(ctx context.Context, p path.Path, v *slos_servi
 		return nil
 	}
 	out := &WindowBasedMetricSliModel{}
-	out.ComparisonOperator = flattenEnumMapped(p.AtName("comparison_operator"), &v.ComparisonOperator, comparisonOperatorFromAPI, diags)
-	out.MissingDataStrategy = flattenEnumMapped(p.AtName("missing_data_strategy"), v.MissingDataStrategy, missingDataStrategyFromAPI, diags)
+	out.ComparisonOperator = flattenEnumMapped(p.AtName("comparison_operator"), &v.ComparisonOperator, comparisonOperatorFromAPI, comparisonOperatorFromNewAPI, diags)
+	out.MissingDataStrategy = flattenEnumMapped(p.AtName("missing_data_strategy"), v.MissingDataStrategy, missingDataStrategyFromAPI, missingDataStrategyFromNewAPI, diags)
 	out.Query = flattenMetric(ctx, p.AtName("query"), &v.Query, diags)
 	out.Threshold = flattenFloat32(v.Threshold)
-	out.Window = flattenEnumMapped(p.AtName("window"), &v.Window, windowSloWindowFromAPI, diags)
+	out.Window = flattenEnumMapped(p.AtName("window"), &v.Window, windowSloWindowFromAPI, windowSloWindowFromNewAPI, diags)
 	return out
 }
 
@@ -1366,7 +1403,7 @@ func flattenSlo(ctx context.Context, p path.Path, v *slos_service.Slo, prior *Sl
 	out.Labels = flattenStringMap(ctx, v.Labels, diags)
 	out.Name = types.StringPointerValue(&v.Name)
 	out.OwnershipTags = flattenSloOwnershipTags(ctx, p.AtName("ownership_tags"), v.OwnershipTags, diags)
-	out.ProductType = flattenEnumMapped(p.AtName("product_type"), v.ProductType, sloProductTypeFromAPI, diags)
+	out.ProductType = flattenEnumMapped(p.AtName("product_type"), v.ProductType, sloProductTypeFromAPI, sloProductTypeFromNewAPI, diags)
 	out.SliDefinition = types.ObjectNull(sliAttrTypes())
 	if nested := flattenSli(ctx, p.AtName("sli_definition"), v.SliDefinition, diags); nested != nil {
 		value, valueDiags := types.ObjectValueFrom(ctx, sliAttrTypes(), *nested)
@@ -1424,7 +1461,7 @@ func flattenSloWindow(ctx context.Context, p path.Path, v *slos_service.Slo, dia
 		return nil
 	}
 	out := &SloWindowModel{}
-	out.SloTimeFrame = flattenEnumMapped(p.AtName("slo_time_frame"), &v.SloTimeFrame, sloTimeFrameFromAPI, diags)
+	out.SloTimeFrame = flattenEnumMapped(p.AtName("slo_time_frame"), &v.SloTimeFrame, sloTimeFrameFromAPI, sloTimeFrameFromNewAPI, diags)
 	return out
 }
 
@@ -1587,17 +1624,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

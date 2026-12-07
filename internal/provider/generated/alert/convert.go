@@ -12,6 +12,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -47,6 +48,12 @@ var dayOfWeekFromAPI = map[alert_definitions_service.DayOfWeek]string{
 	alert_definitions_service.DayOfWeek("DAY_OF_WEEK_SUNDAY"):                "Sunday",
 }
 
+// dayOfWeekFromNewAPI returns the Terraform value of an API value that dayOfWeekFromAPI lacks: a
+// value that the API added after this provider was generated.
+func dayOfWeekFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // noDataPolicyStateToAPI maps the Terraform values of the enum to its API values.
 var noDataPolicyStateToAPI = map[string]alert_definitions_service.NoDataPolicyState{
 	"UNSPECIFIED": alert_definitions_service.NoDataPolicyState("NO_DATA_POLICY_STATE_UNSPECIFIED"),
@@ -63,6 +70,12 @@ var noDataPolicyStateFromAPI = map[alert_definitions_service.NoDataPolicyState]s
 	alert_definitions_service.NoDataPolicyState("NO_DATA_POLICY_STATE_ALERTING"):    "ALERTING",
 	alert_definitions_service.NoDataPolicyState("NO_DATA_POLICY_STATE_KEEP_LAST"):   "KEEP_LAST",
 	alert_definitions_service.NoDataPolicyState("NO_DATA_POLICY_STATE_NO_DATA"):     "NO_DATA",
+}
+
+// noDataPolicyStateFromNewAPI returns the Terraform value of an API value that noDataPolicyStateFromAPI lacks: a
+// value that the API added after this provider was generated.
+func noDataPolicyStateFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // analyticsThresholdOperatorToAPI maps the Terraform values of the enum to its API values.
@@ -85,6 +98,12 @@ var analyticsThresholdOperatorFromAPI = map[alert_definitions_service.AnalyticsT
 	alert_definitions_service.AnalyticsThresholdOperator("ANALYTICS_THRESHOLD_OPERATOR_NOT_EQUALS"):               "NOT_EQUALS",
 }
 
+// analyticsThresholdOperatorFromNewAPI returns the Terraform value of an API value that analyticsThresholdOperatorFromAPI lacks: a
+// value that the API added after this provider was generated.
+func analyticsThresholdOperatorFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // alertDefPriorityToAPI maps the Terraform values of the enum to its API values.
 var alertDefPriorityToAPI = map[string]alert_definitions_service.AlertDefPriority{
 	"P5": alert_definitions_service.AlertDefPriority("ALERT_DEF_PRIORITY_P5_OR_UNSPECIFIED"),
@@ -103,6 +122,12 @@ var alertDefPriorityFromAPI = map[alert_definitions_service.AlertDefPriority]str
 	alert_definitions_service.AlertDefPriority("ALERT_DEF_PRIORITY_P1"):                "P1",
 }
 
+// alertDefPriorityFromNewAPI returns the Terraform value of an API value that alertDefPriorityFromAPI lacks: a
+// value that the API added after this provider was generated.
+func alertDefPriorityFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // alertDefCaseAutoResolveModeToAPI maps the Terraform values of the enum to its API values.
 var alertDefCaseAutoResolveModeToAPI = map[string]alert_definitions_service.AlertDefCaseAutoResolveMode{
 	"unspecified": alert_definitions_service.AlertDefCaseAutoResolveMode("ALERT_DEF_CASE_AUTO_RESOLVE_MODE_UNSPECIFIED"),
@@ -117,6 +142,12 @@ var alertDefCaseAutoResolveModeFromAPI = map[alert_definitions_service.AlertDefC
 	alert_definitions_service.AlertDefCaseAutoResolveMode("ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED"):    "disabled",
 }
 
+// alertDefCaseAutoResolveModeFromNewAPI returns the Terraform value of an API value that alertDefCaseAutoResolveModeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func alertDefCaseAutoResolveModeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // alertDefCaseEnrichmentQueryTypeToAPI maps the Terraform values of the enum to its API values.
 var alertDefCaseEnrichmentQueryTypeToAPI = map[string]alert_definitions_service.AlertDefCaseEnrichmentQueryType{
 	"unspecified": alert_definitions_service.AlertDefCaseEnrichmentQueryType("ALERT_DEF_CASE_ENRICHMENT_QUERY_TYPE_UNSPECIFIED"),
@@ -127,6 +158,12 @@ var alertDefCaseEnrichmentQueryTypeToAPI = map[string]alert_definitions_service.
 var alertDefCaseEnrichmentQueryTypeFromAPI = map[alert_definitions_service.AlertDefCaseEnrichmentQueryType]string{
 	alert_definitions_service.AlertDefCaseEnrichmentQueryType("ALERT_DEF_CASE_ENRICHMENT_QUERY_TYPE_UNSPECIFIED"): "unspecified",
 	alert_definitions_service.AlertDefCaseEnrichmentQueryType("ALERT_DEF_CASE_ENRICHMENT_QUERY_TYPE_DATAPRIME"):   "dataprime",
+}
+
+// alertDefCaseEnrichmentQueryTypeFromNewAPI returns the Terraform value of an API value that alertDefCaseEnrichmentQueryTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func alertDefCaseEnrichmentQueryTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // alertsOpToAPI maps the Terraform values of the enum to its API values.
@@ -141,6 +178,12 @@ var alertsOpFromAPI = map[alert_definitions_service.AlertsOp]string{
 	alert_definitions_service.AlertsOp("ALERTS_OP_OR"):                 "OR",
 }
 
+// alertsOpFromNewAPI returns the Terraform value of an API value that alertsOpFromAPI lacks: a
+// value that the API added after this provider was generated.
+func alertsOpFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // nextOpToAPI maps the Terraform values of the enum to its API values.
 var nextOpToAPI = map[string]alert_definitions_service.NextOp{
 	"AND": alert_definitions_service.NextOp("NEXT_OP_AND_OR_UNSPECIFIED"),
@@ -151,6 +194,12 @@ var nextOpToAPI = map[string]alert_definitions_service.NextOp{
 var nextOpFromAPI = map[alert_definitions_service.NextOp]string{
 	alert_definitions_service.NextOp("NEXT_OP_AND_OR_UNSPECIFIED"): "AND",
 	alert_definitions_service.NextOp("NEXT_OP_OR"):                 "OR",
+}
+
+// nextOpFromNewAPI returns the Terraform value of an API value that nextOpFromAPI lacks: a
+// value that the API added after this provider was generated.
+func nextOpFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // timeframeTypeToAPI maps the Terraform values of the enum to its API values.
@@ -165,6 +214,12 @@ var timeframeTypeFromAPI = map[alert_definitions_service.TimeframeType]string{
 	alert_definitions_service.TimeframeType("TIMEFRAME_TYPE_UP_TO"):       "Up To",
 }
 
+// timeframeTypeFromNewAPI returns the Terraform value of an API value that timeframeTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func timeframeTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // notifyOnToAPI maps the Terraform values of the enum to its API values.
 var notifyOnToAPI = map[string]alert_definitions_service.NotifyOn{
 	"Triggered Only":         alert_definitions_service.NotifyOn("NOTIFY_ON_TRIGGERED_ONLY_UNSPECIFIED"),
@@ -175,6 +230,12 @@ var notifyOnToAPI = map[string]alert_definitions_service.NotifyOn{
 var notifyOnFromAPI = map[alert_definitions_service.NotifyOn]string{
 	alert_definitions_service.NotifyOn("NOTIFY_ON_TRIGGERED_ONLY_UNSPECIFIED"): "Triggered Only",
 	alert_definitions_service.NotifyOn("NOTIFY_ON_TRIGGERED_AND_RESOLVED"):     "Triggered and Resolved",
+}
+
+// notifyOnFromNewAPI returns the Terraform value of an API value that notifyOnFromAPI lacks: a
+// value that the API added after this provider was generated.
+func notifyOnFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logFilterOperationTypeToAPI maps the Terraform values of the enum to its API values.
@@ -191,6 +252,12 @@ var logFilterOperationTypeFromAPI = map[alert_definitions_service.LogFilterOpera
 	alert_definitions_service.LogFilterOperationType("LOG_FILTER_OPERATION_TYPE_INCLUDES"):          "INCLUDES",
 	alert_definitions_service.LogFilterOperationType("LOG_FILTER_OPERATION_TYPE_ENDS_WITH"):         "ENDS_WITH",
 	alert_definitions_service.LogFilterOperationType("LOG_FILTER_OPERATION_TYPE_STARTS_WITH"):       "STARTS_WITH",
+}
+
+// logFilterOperationTypeFromNewAPI returns the Terraform value of an API value that logFilterOperationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logFilterOperationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logSeverityToAPI maps the Terraform values of the enum to its API values.
@@ -211,6 +278,12 @@ var logSeverityFromAPI = map[alert_definitions_service.LogSeverity]string{
 	alert_definitions_service.LogSeverity("LOG_SEVERITY_WARNING"):             "Warning",
 	alert_definitions_service.LogSeverity("LOG_SEVERITY_ERROR"):               "Error",
 	alert_definitions_service.LogSeverity("LOG_SEVERITY_CRITICAL"):            "Critical",
+}
+
+// logSeverityFromNewAPI returns the Terraform value of an API value that logSeverityFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logSeverityFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logsTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -245,6 +318,12 @@ var logsTimeWindowValueFromAPI = map[alert_definitions_service.LogsTimeWindowVal
 	alert_definitions_service.LogsTimeWindowValue("LOGS_TIME_WINDOW_VALUE_HOURS_36"):                 "36_HOURS",
 }
 
+// logsTimeWindowValueFromNewAPI returns the Terraform value of an API value that logsTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // logsAnomalyConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var logsAnomalyConditionTypeToAPI = map[string]alert_definitions_service.LogsAnomalyConditionType{
 	"MORE_THAN_USUAL": alert_definitions_service.LogsAnomalyConditionType("LOGS_ANOMALY_CONDITION_TYPE_MORE_THAN_USUAL_OR_UNSPECIFIED"),
@@ -253,6 +332,12 @@ var logsAnomalyConditionTypeToAPI = map[string]alert_definitions_service.LogsAno
 // logsAnomalyConditionTypeFromAPI maps the API values of the enum to its Terraform values.
 var logsAnomalyConditionTypeFromAPI = map[alert_definitions_service.LogsAnomalyConditionType]string{
 	alert_definitions_service.LogsAnomalyConditionType("LOGS_ANOMALY_CONDITION_TYPE_MORE_THAN_USUAL_OR_UNSPECIFIED"): "MORE_THAN_USUAL",
+}
+
+// logsAnomalyConditionTypeFromNewAPI returns the Terraform value of an API value that logsAnomalyConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsAnomalyConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logsNewValueTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -279,6 +364,12 @@ var logsNewValueTimeWindowValueFromAPI = map[alert_definitions_service.LogsNewVa
 	alert_definitions_service.LogsNewValueTimeWindowValue("LOGS_NEW_VALUE_TIME_WINDOW_VALUE_MONTHS_3"):                "3_MONTHS",
 }
 
+// logsNewValueTimeWindowValueFromNewAPI returns the Terraform value of an API value that logsNewValueTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsNewValueTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // logsRatioGroupByForToAPI maps the Terraform values of the enum to its API values.
 var logsRatioGroupByForToAPI = map[string]alert_definitions_service.LogsRatioGroupByFor{
 	"Both":             alert_definitions_service.LogsRatioGroupByFor("LOGS_RATIO_GROUP_BY_FOR_BOTH_OR_UNSPECIFIED"),
@@ -293,6 +384,12 @@ var logsRatioGroupByForFromAPI = map[alert_definitions_service.LogsRatioGroupByF
 	alert_definitions_service.LogsRatioGroupByFor("LOGS_RATIO_GROUP_BY_FOR_DENUMERATOR_ONLY"):    "Denominator Only",
 }
 
+// logsRatioGroupByForFromNewAPI returns the Terraform value of an API value that logsRatioGroupByForFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsRatioGroupByForFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // logsRatioConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var logsRatioConditionTypeToAPI = map[string]alert_definitions_service.LogsRatioConditionType{
 	"MORE_THAN": alert_definitions_service.LogsRatioConditionType("LOGS_RATIO_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"),
@@ -303,6 +400,12 @@ var logsRatioConditionTypeToAPI = map[string]alert_definitions_service.LogsRatio
 var logsRatioConditionTypeFromAPI = map[alert_definitions_service.LogsRatioConditionType]string{
 	alert_definitions_service.LogsRatioConditionType("LOGS_RATIO_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"): "MORE_THAN",
 	alert_definitions_service.LogsRatioConditionType("LOGS_RATIO_CONDITION_TYPE_LESS_THAN"):                "LESS_THAN",
+}
+
+// logsRatioConditionTypeFromNewAPI returns the Terraform value of an API value that logsRatioConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsRatioConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logsRatioTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -335,6 +438,12 @@ var logsRatioTimeWindowValueFromAPI = map[alert_definitions_service.LogsRatioTim
 	alert_definitions_service.LogsRatioTimeWindowValue("LOGS_RATIO_TIME_WINDOW_VALUE_HOURS_36"):                 "36_HOURS",
 }
 
+// logsRatioTimeWindowValueFromNewAPI returns the Terraform value of an API value that logsRatioTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsRatioTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // v3AutoRetireTimeframeToAPI maps the Terraform values of the enum to its API values.
 var v3AutoRetireTimeframeToAPI = map[string]alert_definitions_service.V3AutoRetireTimeframe{
 	"NEVER":      alert_definitions_service.V3AutoRetireTimeframe("AUTO_RETIRE_TIMEFRAME_NEVER_OR_UNSPECIFIED"),
@@ -359,6 +468,12 @@ var v3AutoRetireTimeframeFromAPI = map[alert_definitions_service.V3AutoRetireTim
 	alert_definitions_service.V3AutoRetireTimeframe("AUTO_RETIRE_TIMEFRAME_HOURS_24"):             "24_HOURS",
 }
 
+// v3AutoRetireTimeframeFromNewAPI returns the Terraform value of an API value that v3AutoRetireTimeframeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func v3AutoRetireTimeframeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // logsThresholdConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var logsThresholdConditionTypeToAPI = map[string]alert_definitions_service.LogsThresholdConditionType{
 	"MORE_THAN":  alert_definitions_service.LogsThresholdConditionType("LOGS_THRESHOLD_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"),
@@ -373,6 +488,12 @@ var logsThresholdConditionTypeFromAPI = map[alert_definitions_service.LogsThresh
 	alert_definitions_service.LogsThresholdConditionType("LOGS_THRESHOLD_CONDITION_TYPE_LESS_THAN"):                "LESS_THAN",
 	alert_definitions_service.LogsThresholdConditionType("LOGS_THRESHOLD_CONDITION_TYPE_EQUALS"):                   "EQUALS",
 	alert_definitions_service.LogsThresholdConditionType("LOGS_THRESHOLD_CONDITION_TYPE_NOT_EQUALS"):               "NOT_EQUALS",
+}
+
+// logsThresholdConditionTypeFromNewAPI returns the Terraform value of an API value that logsThresholdConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsThresholdConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logsTimeRelativeComparedToToAPI maps the Terraform values of the enum to its API values.
@@ -395,6 +516,12 @@ var logsTimeRelativeComparedToFromAPI = map[alert_definitions_service.LogsTimeRe
 	alert_definitions_service.LogsTimeRelativeComparedTo("LOGS_TIME_RELATIVE_COMPARED_TO_SAME_DAY_LAST_MONTH"):          "Same Day Last Month",
 }
 
+// logsTimeRelativeComparedToFromNewAPI returns the Terraform value of an API value that logsTimeRelativeComparedToFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsTimeRelativeComparedToFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // logsTimeRelativeConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var logsTimeRelativeConditionTypeToAPI = map[string]alert_definitions_service.LogsTimeRelativeConditionType{
 	"MORE_THAN": alert_definitions_service.LogsTimeRelativeConditionType("LOGS_TIME_RELATIVE_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"),
@@ -405,6 +532,12 @@ var logsTimeRelativeConditionTypeToAPI = map[string]alert_definitions_service.Lo
 var logsTimeRelativeConditionTypeFromAPI = map[alert_definitions_service.LogsTimeRelativeConditionType]string{
 	alert_definitions_service.LogsTimeRelativeConditionType("LOGS_TIME_RELATIVE_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"): "MORE_THAN",
 	alert_definitions_service.LogsTimeRelativeConditionType("LOGS_TIME_RELATIVE_CONDITION_TYPE_LESS_THAN"):                "LESS_THAN",
+}
+
+// logsTimeRelativeConditionTypeFromNewAPI returns the Terraform value of an API value that logsTimeRelativeConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsTimeRelativeConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // logsUniqueValueTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -441,6 +574,12 @@ var logsUniqueValueTimeWindowValueFromAPI = map[alert_definitions_service.LogsUn
 	alert_definitions_service.LogsUniqueValueTimeWindowValue("LOGS_UNIQUE_VALUE_TIME_WINDOW_VALUE_HOURS_36"):                "36_HOURS",
 }
 
+// logsUniqueValueTimeWindowValueFromNewAPI returns the Terraform value of an API value that logsUniqueValueTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logsUniqueValueTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // metricAnomalyConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var metricAnomalyConditionTypeToAPI = map[string]alert_definitions_service.MetricAnomalyConditionType{
 	"MORE_THAN": alert_definitions_service.MetricAnomalyConditionType("METRIC_ANOMALY_CONDITION_TYPE_MORE_THAN_USUAL_OR_UNSPECIFIED"),
@@ -451,6 +590,12 @@ var metricAnomalyConditionTypeToAPI = map[string]alert_definitions_service.Metri
 var metricAnomalyConditionTypeFromAPI = map[alert_definitions_service.MetricAnomalyConditionType]string{
 	alert_definitions_service.MetricAnomalyConditionType("METRIC_ANOMALY_CONDITION_TYPE_MORE_THAN_USUAL_OR_UNSPECIFIED"): "MORE_THAN",
 	alert_definitions_service.MetricAnomalyConditionType("METRIC_ANOMALY_CONDITION_TYPE_LESS_THAN_USUAL"):                "LESS_THAN",
+}
+
+// metricAnomalyConditionTypeFromNewAPI returns the Terraform value of an API value that metricAnomalyConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricAnomalyConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // metricTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -487,6 +632,12 @@ var metricTimeWindowValueFromAPI = map[alert_definitions_service.MetricTimeWindo
 	alert_definitions_service.MetricTimeWindowValue("METRIC_TIME_WINDOW_VALUE_HOURS_36"):                 "36_HOURS",
 }
 
+// metricTimeWindowValueFromNewAPI returns the Terraform value of an API value that metricTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // metricThresholdConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var metricThresholdConditionTypeToAPI = map[string]alert_definitions_service.MetricThresholdConditionType{
 	"MORE_THAN":           alert_definitions_service.MetricThresholdConditionType("METRIC_THRESHOLD_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"),
@@ -507,6 +658,12 @@ var metricThresholdConditionTypeFromAPI = map[alert_definitions_service.MetricTh
 	alert_definitions_service.MetricThresholdConditionType("METRIC_THRESHOLD_CONDITION_TYPE_NOT_EQUALS"):               "NOT_EQUALS",
 }
 
+// metricThresholdConditionTypeFromNewAPI returns the Terraform value of an API value that metricThresholdConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricThresholdConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // durationUnitToAPI maps the Terraform values of the enum to its API values.
 var durationUnitToAPI = map[string]alert_definitions_service.DurationUnit{
 	"UNSPECIFIED": alert_definitions_service.DurationUnit("DURATION_UNIT_UNSPECIFIED"),
@@ -517,6 +674,12 @@ var durationUnitToAPI = map[string]alert_definitions_service.DurationUnit{
 var durationUnitFromAPI = map[alert_definitions_service.DurationUnit]string{
 	alert_definitions_service.DurationUnit("DURATION_UNIT_UNSPECIFIED"): "UNSPECIFIED",
 	alert_definitions_service.DurationUnit("DURATION_UNIT_HOURS"):       "HOURS",
+}
+
+// durationUnitFromNewAPI returns the Terraform value of an API value that durationUnitFromAPI lacks: a
+// value that the API added after this provider was generated.
+func durationUnitFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // tracingFilterOperationTypeToAPI maps the Terraform values of the enum to its API values.
@@ -535,6 +698,12 @@ var tracingFilterOperationTypeFromAPI = map[alert_definitions_service.TracingFil
 	alert_definitions_service.TracingFilterOperationType("TRACING_FILTER_OPERATION_TYPE_ENDS_WITH"):         "ENDS_WITH",
 	alert_definitions_service.TracingFilterOperationType("TRACING_FILTER_OPERATION_TYPE_STARTS_WITH"):       "STARTS_WITH",
 	alert_definitions_service.TracingFilterOperationType("TRACING_FILTER_OPERATION_TYPE_IS_NOT"):            "IS_NOT",
+}
+
+// tracingFilterOperationTypeFromNewAPI returns the Terraform value of an API value that tracingFilterOperationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func tracingFilterOperationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // tracingTimeWindowValueToAPI maps the Terraform values of the enum to its API values.
@@ -569,6 +738,12 @@ var tracingTimeWindowValueFromAPI = map[alert_definitions_service.TracingTimeWin
 	alert_definitions_service.TracingTimeWindowValue("TRACING_TIME_WINDOW_VALUE_HOURS_36"):                 "36_HOURS",
 }
 
+// tracingTimeWindowValueFromNewAPI returns the Terraform value of an API value that tracingTimeWindowValueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func tracingTimeWindowValueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // tracingThresholdConditionTypeToAPI maps the Terraform values of the enum to its API values.
 var tracingThresholdConditionTypeToAPI = map[string]alert_definitions_service.TracingThresholdConditionType{
 	"MORE_THAN": alert_definitions_service.TracingThresholdConditionType("TRACING_THRESHOLD_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"),
@@ -577,6 +752,12 @@ var tracingThresholdConditionTypeToAPI = map[string]alert_definitions_service.Tr
 // tracingThresholdConditionTypeFromAPI maps the API values of the enum to its Terraform values.
 var tracingThresholdConditionTypeFromAPI = map[alert_definitions_service.TracingThresholdConditionType]string{
 	alert_definitions_service.TracingThresholdConditionType("TRACING_THRESHOLD_CONDITION_TYPE_MORE_THAN_OR_UNSPECIFIED"): "MORE_THAN",
+}
+
+// tracingThresholdConditionTypeFromNewAPI returns the Terraform value of an API value that tracingThresholdConditionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func tracingThresholdConditionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -1390,7 +1571,7 @@ func flattenActivitySchedule(ctx context.Context, p path.Path, v *alert_definiti
 		return nil
 	}
 	out := &ActivityScheduleModel{}
-	out.DayOfWeek = flattenEnumsMappedSet(ctx, p.AtName("days_of_week"), v.DayOfWeek, dayOfWeekFromAPI, diags)
+	out.DayOfWeek = flattenEnumsMappedSet(ctx, p.AtName("days_of_week"), v.DayOfWeek, dayOfWeekFromAPI, dayOfWeekFromNewAPI, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.DayOfWeek) == 0 {
 		out.DayOfWeek = types.SetNull(types.StringType)
@@ -1458,7 +1639,7 @@ func flattenAnalyticsResultCountType(ctx context.Context, p path.Path, v *alert_
 		diags.Append(valueDiags...)
 		out.NoDataPolicy = value
 	}
-	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, diags)
+	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, analyticsThresholdOperatorFromNewAPI, diags)
 	out.Rules = types.ListNull(types.ObjectType{AttrTypes: analyticsResultCountRuleAttrTypes()})
 	if len(v.Rules) != 0 {
 		items := make([]AnalyticsResultCountRuleModel, 0, len(v.Rules))
@@ -1505,7 +1686,7 @@ func flattenNoDataPolicy(ctx context.Context, p path.Path, v *alert_definitions_
 	}
 	out := &NoDataPolicyModel{}
 	out.AutoRetireSeconds = types.Int64PointerValue(int32AsInt64(v.AutoRetireSeconds))
-	out.State = flattenEnumMapped(p.AtName("state"), v.State, noDataPolicyStateFromAPI, diags)
+	out.State = flattenEnumMapped(p.AtName("state"), v.State, noDataPolicyStateFromAPI, noDataPolicyStateFromNewAPI, diags)
 	return out
 }
 
@@ -1584,7 +1765,7 @@ func flattenAlertDefOverride(ctx context.Context, p path.Path, v *alert_definiti
 		return nil
 	}
 	out := &AlertDefOverrideModel{}
-	out.Priority = flattenEnumMapped(p.AtName("priority"), v.Priority, alertDefPriorityFromAPI, diags)
+	out.Priority = flattenEnumMapped(p.AtName("priority"), v.Priority, alertDefPriorityFromAPI, alertDefPriorityFromNewAPI, diags)
 	return out
 }
 
@@ -1656,7 +1837,7 @@ func flattenAnalyticsThresholdType(ctx context.Context, p path.Path, v *alert_de
 		diags.Append(valueDiags...)
 		out.NoDataPolicy = value
 	}
-	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, diags)
+	out.Operator = flattenEnumMapped(p.AtName("operator"), v.Operator, analyticsThresholdOperatorFromAPI, analyticsThresholdOperatorFromNewAPI, diags)
 	out.Rules = types.ListNull(types.ObjectType{AttrTypes: analyticsThresholdRuleAttrTypes()})
 	if len(v.Rules) != 0 {
 		items := make([]AnalyticsThresholdRuleModel, 0, len(v.Rules))
@@ -1749,7 +1930,7 @@ func flattenAlertDefCaseSettings(ctx context.Context, p path.Path, v *alert_defi
 		return nil
 	}
 	out := &AlertDefCaseSettingsModel{}
-	out.AutoResolveMode = flattenEnumMapped(p.AtName("auto_resolve_mode"), v.AutoResolveMode, alertDefCaseAutoResolveModeFromAPI, diags)
+	out.AutoResolveMode = flattenEnumMapped(p.AtName("auto_resolve_mode"), v.AutoResolveMode, alertDefCaseAutoResolveModeFromAPI, alertDefCaseAutoResolveModeFromNewAPI, diags)
 	out.Destinations = types.ListNull(types.ObjectType{AttrTypes: alertDefCaseDestinationAttrTypes()})
 	if v.Destinations == nil {
 		out.Destinations = types.ListValueMust(types.ObjectType{AttrTypes: alertDefCaseDestinationAttrTypes()}, []attr.Value{})
@@ -1864,7 +2045,7 @@ func flattenAlertDefCaseEnrichmentQuery(ctx context.Context, p path.Path, v *ale
 	}
 	out := &AlertDefCaseEnrichmentQueryModel{}
 	out.Query = types.StringPointerValue(&v.Query)
-	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, alertDefCaseEnrichmentQueryTypeFromAPI, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, alertDefCaseEnrichmentQueryTypeFromAPI, alertDefCaseEnrichmentQueryTypeFromNewAPI, diags)
 	return out
 }
 
@@ -2116,7 +2297,7 @@ func flattenFlowStages(ctx context.Context, p path.Path, v *alert_definitions_se
 		}
 	}
 	out.TimeframeMs = flattenInt64Wire(p.AtName("timeframe_ms"), v.TimeframeMs, diags)
-	out.TimeframeType = flattenEnumMapped(p.AtName("timeframe_type"), v.TimeframeType, timeframeTypeFromAPI, diags)
+	out.TimeframeType = flattenEnumMapped(p.AtName("timeframe_type"), v.TimeframeType, timeframeTypeFromAPI, timeframeTypeFromNewAPI, diags)
 	return out
 }
 
@@ -2157,8 +2338,8 @@ func flattenFlowStagesGroup(ctx context.Context, p path.Path, v *alert_definitio
 		}
 		out.AlertDefs = flattenSet(ctx, types.ObjectType{AttrTypes: flowStagesGroupsAlertDefsAttrTypes()}, items, diags)
 	}
-	out.AlertsOp = flattenEnumMapped(p.AtName("alerts_op"), v.AlertsOp, alertsOpFromAPI, diags)
-	out.NextOp = flattenEnumMapped(p.AtName("next_op"), v.NextOp, nextOpFromAPI, diags)
+	out.AlertsOp = flattenEnumMapped(p.AtName("alerts_op"), v.AlertsOp, alertsOpFromAPI, alertsOpFromNewAPI, diags)
+	out.NextOp = flattenEnumMapped(p.AtName("next_op"), v.NextOp, nextOpFromAPI, nextOpFromNewAPI, diags)
 	return out
 }
 
@@ -2213,7 +2394,7 @@ func flattenAlertDefIncidentSettings(ctx context.Context, p path.Path, v *alert_
 	}
 	out := &AlertDefIncidentSettingsModel{}
 	out.RetriggeringPeriod = flattenAlertDefIncidentSettingsRetriggeringPeriod(ctx, p.AtName("retriggering_period"), v, diags)
-	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, diags)
+	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, notifyOnFromNewAPI, diags)
 	return out
 }
 
@@ -2408,7 +2589,7 @@ func flattenLabelFilters(ctx context.Context, p path.Path, v *alert_definitions_
 		}
 		out.ApplicationName = flattenSet(ctx, types.ObjectType{AttrTypes: labelFilterTypeAttrTypes()}, items, diags)
 	}
-	out.Severities = flattenEnumsMappedSet(ctx, p.AtName("severities"), v.Severities, logSeverityFromAPI, diags)
+	out.Severities = flattenEnumsMappedSet(ctx, p.AtName("severities"), v.Severities, logSeverityFromAPI, logSeverityFromNewAPI, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.Severities) == 0 {
 		out.Severities = types.SetNull(types.StringType)
@@ -2447,7 +2628,7 @@ func flattenLabelFilterType(ctx context.Context, p path.Path, v *alert_definitio
 		return nil
 	}
 	out := &LabelFilterTypeModel{}
-	out.Operation = flattenEnumMapped(p.AtName("operation"), v.Operation, logFilterOperationTypeFromAPI, diags)
+	out.Operation = flattenEnumMapped(p.AtName("operation"), v.Operation, logFilterOperationTypeFromAPI, logFilterOperationTypeFromNewAPI, diags)
 	out.Value = types.StringPointerValue(v.Value)
 	return out
 }
@@ -2505,9 +2686,9 @@ func flattenLogsAnomalyCondition(ctx context.Context, p path.Path, v *alert_defi
 	out.MinimumThreshold = types.Float64PointerValue(v.MinimumThreshold)
 	{
 		inner := unwrapLogsTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsTimeWindowValueFromAPI, logsTimeWindowValueFromNewAPI, diags)
 	}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsAnomalyConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsAnomalyConditionTypeFromAPI, logsAnomalyConditionTypeFromNewAPI, diags)
 	return out
 }
 
@@ -2645,7 +2826,7 @@ func flattenLogsNewValueCondition(ctx context.Context, p path.Path, v *alert_def
 	out.KeypathToTrack = types.StringPointerValue(v.KeypathToTrack)
 	{
 		inner := unwrapLogsNewValueTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsNewValueTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsNewValueTimeWindowValueFromAPI, logsNewValueTimeWindowValueFromNewAPI, diags)
 	}
 	return out
 }
@@ -2705,7 +2886,7 @@ func flattenLogsRatioThresholdType(ctx context.Context, p path.Path, v *alert_de
 	}
 	out.DenominatorAlias = types.StringPointerValue(v.DenominatorAlias)
 	out.EvaluationDelayMs = types.Int32PointerValue(v.EvaluationDelayMs)
-	out.GroupByFor = flattenEnumMapped(p.AtName("group_by_for"), v.GroupByFor, logsRatioGroupByForFromAPI, diags)
+	out.GroupByFor = flattenEnumMapped(p.AtName("group_by_for"), v.GroupByFor, logsRatioGroupByForFromAPI, logsRatioGroupByForFromNewAPI, diags)
 	out.IgnoreInfinity = types.BoolPointerValue(v.IgnoreInfinity)
 	out.NotificationPayloadFilter = flattenStringsSet(ctx, v.NotificationPayloadFilter, diags)
 	// The API returns an empty list for a list that the request did not send.
@@ -2783,11 +2964,11 @@ func flattenLogsRatioCondition(ctx context.Context, p path.Path, v *alert_defini
 		return nil
 	}
 	out := &LogsRatioConditionModel{}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsRatioConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsRatioConditionTypeFromAPI, logsRatioConditionTypeFromNewAPI, diags)
 	out.Threshold = types.Float64PointerValue(v.Threshold)
 	{
 		inner := unwrapLogsRatioTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsRatioTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsRatioTimeWindowValueFromAPI, logsRatioTimeWindowValueFromNewAPI, diags)
 	}
 	return out
 }
@@ -2815,7 +2996,7 @@ func flattenV3UndetectedValuesManagement(ctx context.Context, p path.Path, v *al
 		return nil
 	}
 	out := &V3UndetectedValuesManagementModel{}
-	out.AutoRetireTimeframe = flattenEnumMapped(p.AtName("auto_retire_timeframe"), v.AutoRetireTimeframe, v3AutoRetireTimeframeFromAPI, diags)
+	out.AutoRetireTimeframe = flattenEnumMapped(p.AtName("auto_retire_timeframe"), v.AutoRetireTimeframe, v3AutoRetireTimeframeFromAPI, v3AutoRetireTimeframeFromNewAPI, diags)
 	out.TriggerUndetectedValues = types.BoolPointerValue(v.TriggerUndetectedValues)
 	return out
 }
@@ -2945,11 +3126,11 @@ func flattenLogsThresholdCondition(ctx context.Context, p path.Path, v *alert_de
 		return nil
 	}
 	out := &LogsThresholdConditionModel{}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsThresholdConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsThresholdConditionTypeFromAPI, logsThresholdConditionTypeFromNewAPI, diags)
 	out.Threshold = types.Float64PointerValue(v.Threshold)
 	{
 		inner := unwrapLogsTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsTimeWindowValueFromAPI, logsTimeWindowValueFromNewAPI, diags)
 	}
 	return out
 }
@@ -3067,8 +3248,8 @@ func flattenLogsTimeRelativeCondition(ctx context.Context, p path.Path, v *alert
 		return nil
 	}
 	out := &LogsTimeRelativeConditionModel{}
-	out.ComparedTo = flattenEnumMapped(p.AtName("compared_to"), v.ComparedTo, logsTimeRelativeComparedToFromAPI, diags)
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsTimeRelativeConditionTypeFromAPI, diags)
+	out.ComparedTo = flattenEnumMapped(p.AtName("compared_to"), v.ComparedTo, logsTimeRelativeComparedToFromAPI, logsTimeRelativeComparedToFromNewAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, logsTimeRelativeConditionTypeFromAPI, logsTimeRelativeConditionTypeFromNewAPI, diags)
 	out.Threshold = types.Float64PointerValue(v.Threshold)
 	return out
 }
@@ -3178,7 +3359,7 @@ func flattenLogsUniqueCountCondition(ctx context.Context, p path.Path, v *alert_
 	out.MaxUniqueCount = flattenInt64Wire(p.AtName("max_unique_count"), v.MaxUniqueCount, diags)
 	{
 		inner := unwrapLogsUniqueValueTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsUniqueValueTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, logsUniqueValueTimeWindowValueFromAPI, logsUniqueValueTimeWindowValueFromNewAPI, diags)
 	}
 	return out
 }
@@ -3303,7 +3484,7 @@ func flattenMetricAnomalyCondition(ctx context.Context, p path.Path, v *alert_de
 		return nil
 	}
 	out := &MetricAnomalyConditionModel{}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, metricAnomalyConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, metricAnomalyConditionTypeFromAPI, metricAnomalyConditionTypeFromNewAPI, diags)
 	out.ForOverPct = types.Int64PointerValue(v.ForOverPct)
 	out.MinNonNullValuesPct = types.Int64PointerValue(v.MinNonNullValuesPct)
 	out.OfTheLast = types.StringNull()
@@ -3312,7 +3493,7 @@ func flattenMetricAnomalyCondition(ctx context.Context, p path.Path, v *alert_de
 		case fold.MetricTimeWindowSpecificValue != nil && fold.MetricTimeWindowDynamicDuration != nil:
 			diags.AddAttributeError(p.AtName("of_the_last"), "Invalid response from server", "The response has both a value of the enum and a text; it must have one.")
 		case fold.MetricTimeWindowSpecificValue != nil:
-			out.OfTheLast = flattenEnumMapped(p.AtName("of_the_last"), fold.MetricTimeWindowSpecificValue, metricTimeWindowValueFromAPI, diags)
+			out.OfTheLast = flattenEnumMapped(p.AtName("of_the_last"), fold.MetricTimeWindowSpecificValue, metricTimeWindowValueFromAPI, metricTimeWindowValueFromNewAPI, diags)
 		case fold.MetricTimeWindowDynamicDuration != nil:
 			out.OfTheLast = types.StringValue(*fold.MetricTimeWindowDynamicDuration)
 		}
@@ -3463,7 +3644,7 @@ func flattenMetricThresholdCondition(ctx context.Context, p path.Path, v *alert_
 		return nil
 	}
 	out := &MetricThresholdConditionModel{}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, metricThresholdConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, metricThresholdConditionTypeFromAPI, metricThresholdConditionTypeFromNewAPI, diags)
 	out.ForOverPct = types.Int64PointerValue(v.ForOverPct)
 	out.OfTheLast = types.StringNull()
 	if fold := v.OfTheLast; fold != nil {
@@ -3471,7 +3652,7 @@ func flattenMetricThresholdCondition(ctx context.Context, p path.Path, v *alert_
 		case fold.MetricTimeWindowSpecificValue != nil && fold.MetricTimeWindowDynamicDuration != nil:
 			diags.AddAttributeError(p.AtName("of_the_last"), "Invalid response from server", "The response has both a value of the enum and a text; it must have one.")
 		case fold.MetricTimeWindowSpecificValue != nil:
-			out.OfTheLast = flattenEnumMapped(p.AtName("of_the_last"), fold.MetricTimeWindowSpecificValue, metricTimeWindowValueFromAPI, diags)
+			out.OfTheLast = flattenEnumMapped(p.AtName("of_the_last"), fold.MetricTimeWindowSpecificValue, metricTimeWindowValueFromAPI, metricTimeWindowValueFromNewAPI, diags)
 		case fold.MetricTimeWindowDynamicDuration != nil:
 			out.OfTheLast = types.StringValue(*fold.MetricTimeWindowDynamicDuration)
 		}
@@ -3578,7 +3759,7 @@ func flattenNotificationDestination(ctx context.Context, p path.Path, v *alert_d
 	}
 	out := &NotificationDestinationModel{}
 	out.ConnectorId = types.StringPointerValue(v.ConnectorId)
-	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, diags)
+	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, notifyOnFromNewAPI, diags)
 	out.PresetId = types.StringPointerValue(v.PresetId)
 	{
 		inner := unwrapNotificationRouting(v.ResolvedRouteOverrides)
@@ -3700,7 +3881,7 @@ func flattenNotificationRouter(ctx context.Context, p path.Path, v *alert_defini
 	}
 	out := &NotificationRouterModel{}
 	out.Id = types.StringPointerValue(v.Id)
-	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, diags)
+	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, notifyOnFromNewAPI, diags)
 	return out
 }
 
@@ -3761,7 +3942,7 @@ func flattenAlertDefWebhooksSettings(ctx context.Context, p path.Path, v *alert_
 		diags.Append(valueDiags...)
 		out.RetriggeringPeriod = value
 	}
-	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, diags)
+	out.NotifyOn = flattenEnumMapped(p.AtName("notify_on"), v.NotifyOn, notifyOnFromAPI, notifyOnFromNewAPI, diags)
 	return out
 }
 
@@ -3890,7 +4071,7 @@ func flattenTimeDuration(ctx context.Context, p path.Path, v *alert_definitions_
 	}
 	out := &TimeDurationModel{}
 	out.Duration = flattenUint64(p.AtName("duration"), v.Duration, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, durationUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, durationUnitFromAPI, durationUnitFromNewAPI, diags)
 	return out
 }
 
@@ -4163,7 +4344,7 @@ func flattenTracingFilterType(ctx context.Context, p path.Path, v *alert_definit
 		return nil
 	}
 	out := &TracingFilterTypeModel{}
-	out.Operation = flattenEnumMapped(p.AtName("operation"), v.Operation, tracingFilterOperationTypeFromAPI, diags)
+	out.Operation = flattenEnumMapped(p.AtName("operation"), v.Operation, tracingFilterOperationTypeFromAPI, tracingFilterOperationTypeFromNewAPI, diags)
 	out.Values = flattenStringsSet(ctx, v.Values, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.Values) == 0 {
@@ -4297,9 +4478,9 @@ func flattenTracingThresholdCondition(ctx context.Context, p path.Path, v *alert
 	out.SpanAmount = types.Float64PointerValue(v.SpanAmount)
 	{
 		inner := unwrapTracingTimeWindow(v.TimeWindow)
-		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, tracingTimeWindowValueFromAPI, diags)
+		out.TimeWindow = flattenEnumMapped(p.AtName("time_window"), inner, tracingTimeWindowValueFromAPI, tracingTimeWindowValueFromNewAPI, diags)
 	}
-	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, tracingThresholdConditionTypeFromAPI, diags)
+	out.ConditionType = flattenEnumMapped(p.AtName("condition_type"), v.ConditionType, tracingThresholdConditionTypeFromAPI, tracingThresholdConditionTypeFromNewAPI, diags)
 	return out
 }
 
@@ -4468,7 +4649,7 @@ func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_serv
 		out.NotificationGroup = value
 	}
 	out.PhantomMode = types.BoolPointerValue(v.AlertDefProperties.PhantomMode)
-	out.Priority = flattenEnumMapped(p.AtName("priority"), v.AlertDefProperties.Priority, alertDefPriorityFromAPI, diags)
+	out.Priority = flattenEnumMapped(p.AtName("priority"), v.AlertDefProperties.Priority, alertDefPriorityFromAPI, alertDefPriorityFromNewAPI, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.AccessPolicy = types.StringNull()
 	return out
@@ -4556,7 +4737,11 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 	if v.AlertDefProperties.TracingThreshold != nil {
 		arms++
 	}
-	if arms != 1 {
+	switch {
+	case arms == 0:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of analytics_result_count, analytics_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, slo_threshold, tracing_immediate, tracing_threshold. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms > 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of analytics_result_count, analytics_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, slo_threshold, tracing_immediate, tracing_threshold; it must have exactly one.", arms))
 	}
 	return out
@@ -4894,17 +5079,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
@@ -4935,32 +5132,34 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	return out
 }
 
-// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is an error.
-func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) []string {
+// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is
+// read by fromNewAPI. A value that reads as null has no element.
+func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) []string {
 	out := make([]string, 0, len(v))
 	for i, e := range v {
-		s, ok := fromAPI[e]
-		if !ok {
-			diags.AddAttributeError(p.AtListIndex(i), "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(e)))
+		if s, ok := fromAPI[e]; ok {
+			out = append(out, s)
 			continue
 		}
-		out = append(out, s)
+		if s := flattenNewEnum(p.AtListIndex(i), string(e), fromNewAPI, diags); !s.IsNull() {
+			out = append(out, s.ValueString())
+		}
 	}
 	return out
 }
 
-func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.List {
+func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.List {
 	if v == nil {
 		return types.ListNull(types.StringType)
 	}
-	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
-func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.Set {
+func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.Set {
 	if v == nil {
 		return types.SetNull(types.StringType)
 	}
-	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

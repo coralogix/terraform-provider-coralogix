@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -46,6 +47,12 @@ var logs2metricsV2SeverityFromAPI = map[events2metrics_service.Logs2metricsV2Sev
 	events2metrics_service.Logs2metricsV2Severity("SEVERITY_CRITICAL"):    "Critical",
 }
 
+// logs2metricsV2SeverityFromNewAPI returns the Terraform value of an API value that logs2metricsV2SeverityFromAPI lacks: a
+// value that the API added after this provider was generated.
+func logs2metricsV2SeverityFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // sampleTypeToAPI maps the Terraform values of the enum to its API values.
 var sampleTypeToAPI = map[string]events2metrics_service.SampleType{
 	"unspecified": events2metrics_service.SampleType("SAMPLE_TYPE_UNSPECIFIED"),
@@ -58,6 +65,12 @@ var sampleTypeFromAPI = map[events2metrics_service.SampleType]string{
 	events2metrics_service.SampleType("SAMPLE_TYPE_UNSPECIFIED"): "unspecified",
 	events2metrics_service.SampleType("SAMPLE_TYPE_MIN"):         "Min",
 	events2metrics_service.SampleType("SAMPLE_TYPE_MAX"):         "Max",
+}
+
+// sampleTypeFromNewAPI returns the Terraform value of an API value that sampleTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func sampleTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -551,7 +564,7 @@ func flattenV2LogsQuery(ctx context.Context, p path.Path, v *events2metrics_serv
 		out.ApplicationnameFilters = types.SetNull(types.StringType)
 	}
 	out.Lucene = types.StringPointerValue(v.Lucene)
-	out.SeverityFilters = flattenEnumsMappedSet(ctx, p.AtName("severities"), v.SeverityFilters, logs2metricsV2SeverityFromAPI, diags)
+	out.SeverityFilters = flattenEnumsMappedSet(ctx, p.AtName("severities"), v.SeverityFilters, logs2metricsV2SeverityFromAPI, logs2metricsV2SeverityFromNewAPI, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.SeverityFilters) == 0 {
 		out.SeverityFilters = types.SetNull(types.StringType)
@@ -907,7 +920,7 @@ func flattenV2AggregationSamples(ctx context.Context, p path.Path, v *events2met
 	out.Enabled = types.BoolPointerValue(v.Enabled)
 	{
 		inner := unwrapE2MAggSamples(v.Samples)
-		out.Samples = flattenEnumMapped(p.AtName("type"), inner, sampleTypeFromAPI, diags)
+		out.Samples = flattenEnumMapped(p.AtName("type"), inner, sampleTypeFromAPI, sampleTypeFromNewAPI, diags)
 	}
 	out.TargetMetricName = types.StringPointerValue(&v.TargetMetricName)
 	return out
@@ -1379,17 +1392,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
@@ -1420,32 +1445,34 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	return out
 }
 
-// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is an error.
-func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) []string {
+// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is
+// read by fromNewAPI. A value that reads as null has no element.
+func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) []string {
 	out := make([]string, 0, len(v))
 	for i, e := range v {
-		s, ok := fromAPI[e]
-		if !ok {
-			diags.AddAttributeError(p.AtListIndex(i), "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(e)))
+		if s, ok := fromAPI[e]; ok {
+			out = append(out, s)
 			continue
 		}
-		out = append(out, s)
+		if s := flattenNewEnum(p.AtListIndex(i), string(e), fromNewAPI, diags); !s.IsNull() {
+			out = append(out, s.ValueString())
+		}
 	}
 	return out
 }
 
-func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.List {
+func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.List {
 	if v == nil {
 		return types.ListNull(types.StringType)
 	}
-	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
-func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.Set {
+func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.Set {
 	if v == nil {
 		return types.SetNull(types.StringType)
 	}
-	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

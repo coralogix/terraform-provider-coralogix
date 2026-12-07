@@ -51,6 +51,21 @@ var {{.Name}}FromAPI = map[{{$type}}]string{
 	{{$type}}({{printf "%q" .API}}): {{printf "%q" .TF}},
 {{- end}}
 }
+
+// {{.Name}}FromNewAPI returns the Terraform value of an API value that {{.Name}}FromAPI lacks: a
+// value that the API added after this provider was generated.
+{{- if .FailValues}}
+// It returns false for a value that the resource rejects, whose read fails.
+{{- end}}
+func {{.Name}}FromNewAPI(v string) (types.String, bool) {
+{{- if .FailValues}}
+	switch v {
+	case {{range $i, $f := .FailValues}}{{if $i}}, {{end}}{{printf "%q" $f}}{{end}}:
+		return types.StringNull(), false
+	}
+{{- end}}
+	return {{.NewValue}}, true
+}
 {{- end}}
 
 {{- if .AcceptUnknown}}
@@ -830,7 +845,11 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{if not .Local}}{{$s
 		arms++
 	}
 {{- end}}
-	if arms != 1 {
+	switch {
+	case arms == 0:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of {{range $i, $f := .Fields}}{{if $i}}, {{end}}{{$f.TFName}}{{end}}. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms > 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of {{range $i, $f := .Fields}}{{if $i}}, {{end}}{{$f.TFName}}{{end}}; it must have exactly one.", arms))
 	}
 {{- end}}
@@ -1479,17 +1498,29 @@ func keepPriorCase(prior, api types.String) types.String {
 }
 
 {{end -}}
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 {{- end}}
 {{- if .Conv.UsesEnumsMapped}}
@@ -1522,32 +1553,34 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	return out
 }
 
-// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is an error.
-func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) []string {
+// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is
+// read by fromNewAPI. A value that reads as null has no element.
+func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) []string {
 	out := make([]string, 0, len(v))
 	for i, e := range v {
-		s, ok := fromAPI[e]
-		if !ok {
-			diags.AddAttributeError(p.AtListIndex(i), "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(e)))
+		if s, ok := fromAPI[e]; ok {
+			out = append(out, s)
 			continue
 		}
-		out = append(out, s)
+		if s := flattenNewEnum(p.AtListIndex(i), string(e), fromNewAPI, diags); !s.IsNull() {
+			out = append(out, s.ValueString())
+		}
 	}
 	return out
 }
 
-func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.List {
+func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.List {
 	if v == nil {
 		return types.ListNull(types.StringType)
 	}
-	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
-func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.Set {
+func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.Set {
 	if v == nil {
 		return types.SetNull(types.StringType)
 	}
-	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 {{- end}}
 
@@ -3077,7 +3110,7 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.{{.Model}} = types.StringNull()
 	} else {
-		out.{{.Model}} = flattenEnumMapped({{$p}}, api, {{.EnumMap.Name}}FromAPI, diags)
+		out.{{.Model}} = flattenEnumMapped({{$p}}, api, {{.EnumMap.Name}}FromAPI, {{.EnumMap.Name}}FromNewAPI, diags)
 	}
 {{- else if and (eq .Conv "enum") .EnumMap}}
 	{{- $missing := .Missing}}{{if .EnumMap.ReadZero}}{{$missing = .EnumMap.ReadZero}}{{end}}
@@ -3085,10 +3118,10 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	if {{$v}} == nil {
 		out.{{.Model}} = types.StringValue({{printf "%q" $missing}})
 	} else {
-		out.{{.Model}} = flattenEnumMapped({{$p}}, {{$v}}, {{.EnumMap.Name}}FromAPI, diags)
+		out.{{.Model}} = flattenEnumMapped({{$p}}, {{$v}}, {{.EnumMap.Name}}FromAPI, {{.EnumMap.Name}}FromNewAPI, diags)
 	}
 	{{- else}}
-	out.{{.Model}} = flattenEnumMapped({{$p}}, {{$v}}, {{.EnumMap.Name}}FromAPI, diags)
+	out.{{.Model}} = flattenEnumMapped({{$p}}, {{$v}}, {{.EnumMap.Name}}FromAPI, {{.EnumMap.Name}}FromNewAPI, diags)
 	{{- end}}
 	{{- if .CaseInsensitive}}
 	if prior != nil {
@@ -3194,7 +3227,7 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		case fold.{{.StringFold.Enum.SDK}} != nil && fold.{{.StringFold.Str.SDK}} != nil:
 			diags.AddAttributeError({{$p}}, "Invalid response from server", "The response has both a value of the enum and a text; it must have one.")
 		case fold.{{.StringFold.Enum.SDK}} != nil:
-			out.{{.Model}} = flattenEnumMapped({{$p}}, fold.{{.StringFold.Enum.SDK}}, {{.StringFold.Enum.EnumMap.Name}}FromAPI, diags)
+			out.{{.Model}} = flattenEnumMapped({{$p}}, fold.{{.StringFold.Enum.SDK}}, {{.StringFold.Enum.EnumMap.Name}}FromAPI, {{.StringFold.Enum.EnumMap.Name}}FromNewAPI, diags)
 		case fold.{{.StringFold.Str.SDK}} != nil:
 			out.{{.Model}} = types.StringValue(*fold.{{.StringFold.Str.SDK}})
 		}
@@ -3211,7 +3244,7 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	}
 {{- else if eq .Conv "strings"}}
 	{{- if .EnumMap}}
-	out.{{.Model}} = flattenEnumsMapped{{.Collection}}(ctx, {{$p}}, {{.Src}}, {{.EnumMap.Name}}FromAPI, diags)
+	out.{{.Model}} = flattenEnumsMapped{{.Collection}}(ctx, {{$p}}, {{.Src}}, {{.EnumMap.Name}}FromAPI, {{.EnumMap.Name}}FromNewAPI, diags)
 	{{- else if .Enum}}
 	out.{{.Model}} = flattenEnums{{.Collection}}(ctx, {{$p}}, {{.Src}}, {{printf "%q" .EnumZero}}, diags)
 	{{- else if .Projection}}
@@ -3314,6 +3347,8 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 		}
 		{{- end}}
 		if arms != 1 {
+			// An item without a known arm stays an error: the arm sets cannot hold it, so the plan
+			// would show no difference and the next replace would drop the item.
 			diags.AddAttributeError(path.Root({{printf "%q" (index $f.Object.Fields 0).TFName}}), "Invalid response from server", fmt.Sprintf("Item %d of the response has %d of {{range $i, $a := $f.Object.Fields}}{{if $i}}, {{end}}{{$a.TFName}}{{end}}; it must have exactly one.", i, arms))
 		}
 	}
@@ -3479,7 +3514,11 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$carry.Pkg}}.{{.SDK
 		}
 {{- end}}
 	}
-	if arms != 1 {
+	switch {
+	case arms == 0 && oneOf != nil:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of {{range $i, $f := $carry.Field.Object.Fields}}{{if $i}}, {{end}}{{$f.TFName}}{{end}}. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms != 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of {{range $i, $f := $carry.Field.Object.Fields}}{{if $i}}, {{end}}{{$f.TFName}}{{end}}; it must have exactly one.", arms))
 	}
 {{- end}}
@@ -3652,7 +3691,7 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 	}
 {{- end}}
 {{- if .FlattenParents}}
-	// A response without the inlined object has no arm, which the switch below reports.
+	// A response without the inlined object has no arm, which the switch below warns about.
 	copied := *v
 	v = &copied
 {{- range .FlattenParents}}
@@ -3756,7 +3795,9 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 {{- end}}
 {{- end}}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of{{range $typed.Arms}} {{.SDK}}{{end}}; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of{{range $typed.Arms}} {{.SDK}}{{end}}. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 {{- range .Fields}}{{if .EmptyDefault}}
 	if out.{{.Model}}.IsNull() {

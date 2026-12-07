@@ -975,7 +975,11 @@ func flattenUnionWrapThingKind(ctx context.Context, p path.Path, v *union_wrap_t
 	if v.Thing.ArmC != nil {
 		arms++
 	}
-	if arms != 1 {
+	switch {
+	case arms == 0:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of arm_a, arm_b, arm_c. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms > 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of arm_a, arm_b, arm_c; it must have exactly one.", arms))
 	}
 	return out

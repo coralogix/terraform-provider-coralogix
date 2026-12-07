@@ -37,6 +37,12 @@ var thingKindFromAPI = map[custom_things_service.ThingKind]string{
 	custom_things_service.ThingKind("LEGACY"):                 "LEGACY",
 }
 
+// thingKindFromNewAPI returns the Terraform value of an API value that thingKindFromAPI lacks: a
+// value that the API added after this provider was generated.
+func thingKindFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(v), true
+}
+
 // attachmentPolicyToAPI maps the Terraform values of the enum to its API values.
 var attachmentPolicyToAPI = map[string]custom_things_service.AttachmentPolicy{
 	"AUTO":     custom_things_service.AttachmentPolicy("AUTO"),
@@ -49,6 +55,12 @@ var attachmentPolicyFromAPI = map[custom_things_service.AttachmentPolicy]string{
 	custom_things_service.AttachmentPolicy("AUTO"):     "AUTO",
 	custom_things_service.AttachmentPolicy("ENABLED"):  "ENABLED",
 	custom_things_service.AttachmentPolicy("DISABLED"): "DISABLED",
+}
+
+// attachmentPolicyFromNewAPI returns the Terraform value of an API value that attachmentPolicyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func attachmentPolicyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(v), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -513,7 +525,7 @@ func flattenCustomThing(ctx context.Context, p path.Path, v *custom_things_servi
 	out := &CustomThingModel{}
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(v.Name)
-	out.Origin = flattenEnumMapped(p.AtName("origin"), v.Origin, thingKindFromAPI, diags)
+	out.Origin = flattenEnumMapped(p.AtName("origin"), v.Origin, thingKindFromAPI, thingKindFromNewAPI, diags)
 	out.Notes = types.ListNull(types.ObjectType{AttrTypes: noteAttrTypes()})
 	if v.Notes == nil {
 		out.Notes = types.ListValueMust(types.ObjectType{AttrTypes: noteAttrTypes()}, []attr.Value{})
@@ -539,7 +551,7 @@ func flattenCustomThing(ctx context.Context, p path.Path, v *custom_things_servi
 		if inner == nil {
 			out.Attachment = types.StringValue("AUTO")
 		} else {
-			out.Attachment = flattenEnumMapped(p.AtName("attachment"), inner, attachmentPolicyFromAPI, diags)
+			out.Attachment = flattenEnumMapped(p.AtName("attachment"), inner, attachmentPolicyFromAPI, attachmentPolicyFromNewAPI, diags)
 		}
 	}
 	out.Condition = flattenCondition(ctx, p.AtName("condition"), v.Condition, diags)
@@ -711,17 +723,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -35,6 +36,12 @@ var quotaAllocationTypeFromAPI = map[quota_allocation_rule_set_service.QuotaAllo
 	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_UNSPECIFIED"):  "percentage",
 	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_PERCENTAGE"):   "percentage",
 	quota_allocation_rule_set_service.QuotaAllocationType("QUOTA_ALLOCATION_TYPE_LOCKED_UNITS"): "locked_units",
+}
+
+// quotaAllocationTypeFromNewAPI returns the Terraform value of an API value that quotaAllocationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func quotaAllocationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "QUOTA_ALLOCATION_TYPE_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -376,7 +383,7 @@ func flattenQuotaAllocationEntityTypeRule(ctx context.Context, p path.Path, v *q
 	if v.AllocationType == nil {
 		out.AllocationType = types.StringValue("percentage")
 	} else {
-		out.AllocationType = flattenEnumMapped(p.AtName("allocation_type"), v.AllocationType, quotaAllocationTypeFromAPI, diags)
+		out.AllocationType = flattenEnumMapped(p.AtName("allocation_type"), v.AllocationType, quotaAllocationTypeFromAPI, quotaAllocationTypeFromNewAPI, diags)
 	}
 	out.CanOverflow = types.BoolPointerValue(&v.CanOverflow)
 	out.Enabled = types.BoolPointerValue(&v.Enabled)
@@ -590,17 +597,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

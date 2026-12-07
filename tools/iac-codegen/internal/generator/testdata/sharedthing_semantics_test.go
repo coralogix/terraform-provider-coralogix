@@ -144,9 +144,10 @@ func TestReadWithoutAnIDFails(t *testing.T) {
 	}
 }
 
-// A response with none, or more than one, of the arms of a group that needs one fails the read:
-// the state would break the ExactlyOneOf of the arms.
-func TestReadWithoutAnArmFails(t *testing.T) {
+// A response with none of the arms of a group that needs one reads with a warning: the API can
+// answer an arm that this provider version does not know, and the plan then shows the configured
+// arm as a change. A response with more than one arm fails the read.
+func TestReadWithoutAKnownArmWarns(t *testing.T) {
 	ctx := context.Background()
 	id, name, frame := "thing-1", "a", shared_things_service.SHAREDFRAME_SHARED_FRAME_ONE_DAY
 	shared_things_service.Stored = shared_things_service.SharedThing{Id: &id, Name: &name, Frame: &frame}
@@ -155,11 +156,11 @@ func TestReadWithoutAnArmFails(t *testing.T) {
 	resp := &frameworkresource.ReadResponse{State: tfsdk.State{Schema: schemaResp.Schema, Raw: state}}
 	r.Read(ctx, frameworkresource.ReadRequest{State: tfsdk.State{Schema: schemaResp.Schema, Raw: state}}, resp)
 	found := false
-	for _, d := range resp.Diagnostics.Errors() {
-		found = found || d.Summary() == "Invalid response from server"
+	for _, d := range resp.Diagnostics.Warnings() {
+		found = found || d.Summary() == "Unknown API value"
 	}
-	if !found {
-		t.Fatalf("read of a response without an arm: want Invalid response from server, got %v", resp.Diagnostics)
+	if resp.Diagnostics.HasError() || !found {
+		t.Fatalf("read of a response without an arm: want the warning Unknown API value and no error, got %v", resp.Diagnostics)
 	}
 	ratio := float32(0.5)
 	shared_things_service.Stored.ByRatio = &shared_things_service.SharedRatio{Ratio: &ratio}

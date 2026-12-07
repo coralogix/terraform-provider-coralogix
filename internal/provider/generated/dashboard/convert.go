@@ -54,6 +54,12 @@ var annotationColorFromAPI = map[dashboard_service.AnnotationColor]string{
 	dashboard_service.AnnotationColor("ANNOTATION_COLOR_YELLOW"):  "yellow",
 }
 
+// annotationColorFromNewAPI returns the Terraform value of an API value that annotationColorFromAPI lacks: a
+// value that the API added after this provider was generated.
+func annotationColorFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ANNOTATION_COLOR_"))), true
+}
+
 // v1CommonDataModeTypeAnnotationToAPI maps the Terraform values of the enum to its API values.
 var v1CommonDataModeTypeAnnotationToAPI = map[string]dashboard_service.V1CommonDataModeType{
 	"unspecified": dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"),
@@ -64,6 +70,12 @@ var v1CommonDataModeTypeAnnotationToAPI = map[string]dashboard_service.V1CommonD
 var v1CommonDataModeTypeAnnotationFromAPI = map[dashboard_service.V1CommonDataModeType]string{
 	dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"): "unspecified",
 	dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_ARCHIVE"):          "archive",
+}
+
+// v1CommonDataModeTypeAnnotationFromNewAPI returns the Terraform value of an API value that v1CommonDataModeTypeAnnotationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func v1CommonDataModeTypeAnnotationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DATA_MODE_TYPE_"))), true
 }
 
 // datasetScopeToAPI maps the Terraform values of the enum to its API values.
@@ -82,6 +94,12 @@ var datasetScopeFromAPI = map[dashboard_service.DatasetScope]string{
 	dashboard_service.DatasetScope("DATASET_SCOPE_METADATA"):    "metadata",
 }
 
+// datasetScopeFromNewAPI returns the Terraform value of an API value that datasetScopeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func datasetScopeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DATASET_SCOPE_"))), true
+}
+
 // annotationOrientationToAPI maps the Terraform values of the enum to its API values.
 var annotationOrientationToAPI = map[string]dashboard_service.AnnotationOrientation{
 	"vertical":   dashboard_service.AnnotationOrientation("ANNOTATION_ORIENTATION_VERTICAL_UNSPECIFIED"),
@@ -92,6 +110,12 @@ var annotationOrientationToAPI = map[string]dashboard_service.AnnotationOrientat
 var annotationOrientationFromAPI = map[dashboard_service.AnnotationOrientation]string{
 	dashboard_service.AnnotationOrientation("ANNOTATION_ORIENTATION_VERTICAL_UNSPECIFIED"): "vertical",
 	dashboard_service.AnnotationOrientation("ANNOTATION_ORIENTATION_HORIZONTAL"):           "horizontal",
+}
+
+// annotationOrientationFromNewAPI returns the Terraform value of an API value that annotationOrientationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func annotationOrientationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ANNOTATION_ORIENTATION_"))), true
 }
 
 // weekdayToAPI maps the Terraform values of the enum to its API values.
@@ -116,6 +140,12 @@ var weekdayFromAPI = map[dashboard_service.Weekday]string{
 	dashboard_service.Weekday("WEEKDAY_FRIDAY"):      "friday",
 	dashboard_service.Weekday("WEEKDAY_SATURDAY"):    "saturday",
 	dashboard_service.Weekday("WEEKDAY_SUNDAY"):      "sunday",
+}
+
+// weekdayFromNewAPI returns the Terraform value of an API value that weekdayFromAPI lacks: a
+// value that the API added after this provider was generated.
+func weekdayFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "WEEKDAY_"))), true
 }
 
 // commonUnitToAPI maps the Terraform values of the enum to its API values.
@@ -170,6 +200,12 @@ var commonUnitFromAPI = map[dashboard_service.CommonUnit]string{
 	dashboard_service.CommonUnit("UNIT_DATETIME_ISO"):         "datetime_iso",
 }
 
+// commonUnitFromNewAPI returns the Terraform value of an API value that commonUnitFromAPI lacks: a
+// value that the API added after this provider was generated.
+func commonUnitFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "UNIT_"))), true
+}
+
 // metadataFieldToAPI maps the Terraform values of the enum to its API values.
 var metadataFieldToAPI = map[string]dashboard_service.MetadataField{
 	"unspecified":      dashboard_service.MetadataField("METADATA_FIELD_UNSPECIFIED"),
@@ -188,6 +224,12 @@ var metadataFieldFromAPI = map[dashboard_service.MetadataField]string{
 	dashboard_service.MetadataField("METADATA_FIELD_OPERATION_NAME"):   "operation_name",
 }
 
+// metadataFieldFromNewAPI returns the Terraform value of an API value that metadataFieldFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metadataFieldFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METADATA_FIELD_"))), true
+}
+
 // spanRelationTypeToAPI maps the Terraform values of the enum to its API values.
 var spanRelationTypeToAPI = map[string]dashboard_service.SpanRelationType{
 	"unspecified": dashboard_service.SpanRelationType("SPAN_RELATION_TYPE_NONE_UNSPECIFIED"),
@@ -202,6 +244,12 @@ var spanRelationTypeFromAPI = map[dashboard_service.SpanRelationType]string{
 	dashboard_service.SpanRelationType("SPAN_RELATION_TYPE_OTHER"):            "other",
 	dashboard_service.SpanRelationType("SPAN_RELATION_TYPE_PARENT"):           "parent",
 	dashboard_service.SpanRelationType("SPAN_RELATION_TYPE_ROOT"):             "root",
+}
+
+// spanRelationTypeFromNewAPI returns the Terraform value of an API value that spanRelationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func spanRelationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SPAN_RELATION_TYPE_"))), true
 }
 
 // sectionPredefinedColorToAPI maps the Terraform values of the enum to its API values.
@@ -226,6 +274,12 @@ var sectionPredefinedColorFromAPI = map[dashboard_service.SectionPredefinedColor
 	dashboard_service.SectionPredefinedColor("SECTION_PREDEFINED_COLOR_ORANGE"):  "orange",
 }
 
+// sectionPredefinedColorFromNewAPI returns the Terraform value of an API value that sectionPredefinedColorFromAPI lacks: a
+// value that the API added after this provider was generated.
+func sectionPredefinedColorFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SECTION_PREDEFINED_COLOR_"))), true
+}
+
 // widgetsBarValueDisplayToAPI maps the Terraform values of the enum to its API values.
 var widgetsBarValueDisplayToAPI = map[string]dashboard_service.WidgetsBarValueDisplay{
 	"unspecified": dashboard_service.WidgetsBarValueDisplay("BAR_VALUE_DISPLAY_UNSPECIFIED"),
@@ -242,6 +296,12 @@ var widgetsBarValueDisplayFromAPI = map[dashboard_service.WidgetsBarValueDisplay
 	dashboard_service.WidgetsBarValueDisplay("BAR_VALUE_DISPLAY_BOTH"):        "both",
 }
 
+// widgetsBarValueDisplayFromNewAPI returns the Terraform value of an API value that widgetsBarValueDisplayFromAPI lacks: a
+// value that the API added after this provider was generated.
+func widgetsBarValueDisplayFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "BAR_VALUE_DISPLAY_"))), true
+}
+
 // widgetsCommonDataModeTypeToAPI maps the Terraform values of the enum to its API values.
 var widgetsCommonDataModeTypeToAPI = map[string]dashboard_service.WidgetsCommonDataModeType{
 	"unspecified": dashboard_service.WidgetsCommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"),
@@ -252,6 +312,12 @@ var widgetsCommonDataModeTypeToAPI = map[string]dashboard_service.WidgetsCommonD
 var widgetsCommonDataModeTypeFromAPI = map[dashboard_service.WidgetsCommonDataModeType]string{
 	dashboard_service.WidgetsCommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"): "unspecified",
 	dashboard_service.WidgetsCommonDataModeType("DATA_MODE_TYPE_ARCHIVE"):          "archive",
+}
+
+// widgetsCommonDataModeTypeFromNewAPI returns the Terraform value of an API value that widgetsCommonDataModeTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func widgetsCommonDataModeTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DATA_MODE_TYPE_"))), true
 }
 
 // legendColumnToAPI maps the Terraform values of the enum to its API values.
@@ -278,6 +344,12 @@ var legendColumnFromAPI = map[dashboard_service.LegendColumn]string{
 	dashboard_service.LegendColumn("LEGEND_COLUMN_SIMPLE_VALUE"): "unspecified",
 }
 
+// legendColumnFromNewAPI returns the Terraform value of an API value that legendColumnFromAPI lacks: a
+// value that the API added after this provider was generated.
+func legendColumnFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue("unspecified"), true
+}
+
 // legendPlacementToAPI maps the Terraform values of the enum to its API values.
 var legendPlacementToAPI = map[string]dashboard_service.LegendPlacement{
 	"unspecified": dashboard_service.LegendPlacement("LEGEND_PLACEMENT_UNSPECIFIED"),
@@ -294,6 +366,12 @@ var legendPlacementFromAPI = map[dashboard_service.LegendPlacement]string{
 	dashboard_service.LegendPlacement("LEGEND_PLACEMENT_BOTTOM"):      "bottom",
 	dashboard_service.LegendPlacement("LEGEND_PLACEMENT_SIDE"):        "side",
 	dashboard_service.LegendPlacement("LEGEND_PLACEMENT_HIDDEN"):      "hidden",
+}
+
+// legendPlacementFromNewAPI returns the Terraform value of an API value that legendPlacementFromAPI lacks: a
+// value that the API added after this provider was generated.
+func legendPlacementFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LEGEND_PLACEMENT_"))), true
 }
 
 // commonAggregationToAPI maps the Terraform values of the enum to its API values.
@@ -316,6 +394,12 @@ var commonAggregationFromAPI = map[dashboard_service.CommonAggregation]string{
 	dashboard_service.CommonAggregation("AGGREGATION_SUM"):         "sum",
 }
 
+// commonAggregationFromNewAPI returns the Terraform value of an API value that commonAggregationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func commonAggregationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "AGGREGATION_"))), true
+}
+
 // metricsQueryEditorModeToAPI maps the Terraform values of the enum to its API values.
 var metricsQueryEditorModeToAPI = map[string]dashboard_service.MetricsQueryEditorMode{
 	"unspecified": dashboard_service.MetricsQueryEditorMode("METRICS_QUERY_EDITOR_MODE_UNSPECIFIED"),
@@ -328,6 +412,12 @@ var metricsQueryEditorModeFromAPI = map[dashboard_service.MetricsQueryEditorMode
 	dashboard_service.MetricsQueryEditorMode("METRICS_QUERY_EDITOR_MODE_UNSPECIFIED"): "unspecified",
 	dashboard_service.MetricsQueryEditorMode("METRICS_QUERY_EDITOR_MODE_TEXT"):        "text",
 	dashboard_service.MetricsQueryEditorMode("METRICS_QUERY_EDITOR_MODE_BUILDER"):     "builder",
+}
+
+// metricsQueryEditorModeFromNewAPI returns the Terraform value of an API value that metricsQueryEditorModeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricsQueryEditorModeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRICS_QUERY_EDITOR_MODE_"))), true
 }
 
 // promQLQueryTypeToAPI maps the Terraform values of the enum to its API values.
@@ -344,6 +434,12 @@ var promQLQueryTypeFromAPI = map[dashboard_service.PromQLQueryType]string{
 	dashboard_service.PromQLQueryType("PROM_QL_QUERY_TYPE_INSTANT"):     "instant",
 }
 
+// promQLQueryTypeFromNewAPI returns the Terraform value of an API value that promQLQueryTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func promQLQueryTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "PROM_QL_QUERY_TYPE_"))), true
+}
+
 // dimensionAggregationTypeToAPI maps the Terraform values of the enum to its API values.
 var dimensionAggregationTypeToAPI = map[string]dashboard_service.DimensionAggregationType{
 	"unspecified":  dashboard_service.DimensionAggregationType("DIMENSION_AGGREGATION_TYPE_UNSPECIFIED"),
@@ -358,6 +454,12 @@ var dimensionAggregationTypeFromAPI = map[dashboard_service.DimensionAggregation
 	dashboard_service.DimensionAggregationType("DIMENSION_AGGREGATION_TYPE_ERROR_COUNT"):  "error_count",
 }
 
+// dimensionAggregationTypeFromNewAPI returns the Terraform value of an API value that dimensionAggregationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func dimensionAggregationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DIMENSION_AGGREGATION_TYPE_"))), true
+}
+
 // dimensionFieldToAPI maps the Terraform values of the enum to its API values.
 var dimensionFieldToAPI = map[string]dashboard_service.DimensionField{
 	"unspecified": dashboard_service.DimensionField("DIMENSION_FIELD_UNSPECIFIED"),
@@ -368,6 +470,12 @@ var dimensionFieldToAPI = map[string]dashboard_service.DimensionField{
 var dimensionFieldFromAPI = map[dashboard_service.DimensionField]string{
 	dashboard_service.DimensionField("DIMENSION_FIELD_UNSPECIFIED"): "unspecified",
 	dashboard_service.DimensionField("DIMENSION_FIELD_TRACE_ID"):    "trace_id",
+}
+
+// dimensionFieldFromNewAPI returns the Terraform value of an API value that dimensionFieldFromAPI lacks: a
+// value that the API added after this provider was generated.
+func dimensionFieldFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DIMENSION_FIELD_"))), true
 }
 
 // metricAggregationTypeToAPI maps the Terraform values of the enum to its API values.
@@ -394,6 +502,12 @@ var metricAggregationTypeFromAPI = map[dashboard_service.MetricAggregationType]s
 	dashboard_service.MetricAggregationType("METRIC_AGGREGATION_TYPE_PERCENTILE_50"): "percentile_50",
 }
 
+// metricAggregationTypeFromNewAPI returns the Terraform value of an API value that metricAggregationTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricAggregationTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRIC_AGGREGATION_TYPE_"))), true
+}
+
 // metricAggregationMetricFieldToAPI maps the Terraform values of the enum to its API values.
 var metricAggregationMetricFieldToAPI = map[string]dashboard_service.MetricAggregationMetricField{
 	"unspecified": dashboard_service.MetricAggregationMetricField("METRIC_FIELD_UNSPECIFIED"),
@@ -404,6 +518,12 @@ var metricAggregationMetricFieldToAPI = map[string]dashboard_service.MetricAggre
 var metricAggregationMetricFieldFromAPI = map[dashboard_service.MetricAggregationMetricField]string{
 	dashboard_service.MetricAggregationMetricField("METRIC_FIELD_UNSPECIFIED"): "unspecified",
 	dashboard_service.MetricAggregationMetricField("METRIC_FIELD_DURATION"):    "duration",
+}
+
+// metricAggregationMetricFieldFromNewAPI returns the Terraform value of an API value that metricAggregationMetricFieldFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricAggregationMetricFieldFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRIC_FIELD_"))), true
 }
 
 // scaleTypeToAPI maps the Terraform values of the enum to its API values.
@@ -420,6 +540,12 @@ var scaleTypeFromAPI = map[dashboard_service.ScaleType]string{
 	dashboard_service.ScaleType("SCALE_TYPE_LOGARITHMIC"): "logarithmic",
 }
 
+// scaleTypeFromNewAPI returns the Terraform value of an API value that scaleTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func scaleTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SCALE_TYPE_"))), true
+}
+
 // sortByTypeToAPI maps the Terraform values of the enum to its API values.
 var sortByTypeToAPI = map[string]dashboard_service.SortByType{
 	"unspecified": dashboard_service.SortByType("SORT_BY_TYPE_UNSPECIFIED"),
@@ -432,6 +558,12 @@ var sortByTypeFromAPI = map[dashboard_service.SortByType]string{
 	dashboard_service.SortByType("SORT_BY_TYPE_UNSPECIFIED"): "unspecified",
 	dashboard_service.SortByType("SORT_BY_TYPE_VALUE"):       "value",
 	dashboard_service.SortByType("SORT_BY_TYPE_NAME"):        "name",
+}
+
+// sortByTypeFromNewAPI returns the Terraform value of an API value that sortByTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func sortByTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "SORT_BY_TYPE_"))), true
 }
 
 // xAxisTimeFormatToAPI maps the Terraform values of the enum to its API values.
@@ -460,6 +592,12 @@ var xAxisTimeFormatFromAPI = map[dashboard_service.XAxisTimeFormat]string{
 	dashboard_service.XAxisTimeFormat("X_AXIS_TIME_FORMAT_HH_MM_MM_DD"): "hh_mm_mm_dd",
 }
 
+// xAxisTimeFormatFromNewAPI returns the Terraform value of an API value that xAxisTimeFormatFromAPI lacks: a
+// value that the API added after this provider was generated.
+func xAxisTimeFormatFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "X_AXIS_TIME_FORMAT_"))), true
+}
+
 // orderDirectionToAPI maps the Terraform values of the enum to its API values.
 var orderDirectionToAPI = map[string]dashboard_service.OrderDirection{
 	"unspecified": dashboard_service.OrderDirection("ORDER_DIRECTION_UNSPECIFIED"),
@@ -474,6 +612,12 @@ var orderDirectionFromAPI = map[dashboard_service.OrderDirection]string{
 	dashboard_service.OrderDirection("ORDER_DIRECTION_ASC"):         "asc",
 	dashboard_service.OrderDirection("ORDER_DIRECTION_DESC"):        "desc",
 	dashboard_service.OrderDirection("ORDER_DIRECTION_NONE"):        "none",
+}
+
+// orderDirectionFromNewAPI returns the Terraform value of an API value that orderDirectionFromAPI lacks: a
+// value that the API added after this provider was generated.
+func orderDirectionFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ORDER_DIRECTION_"))), true
 }
 
 // rowStyleToAPI maps the Terraform values of the enum to its API values.
@@ -494,6 +638,12 @@ var rowStyleFromAPI = map[dashboard_service.RowStyle]string{
 	dashboard_service.RowStyle("ROW_STYLE_CONDENSED"):   "condensed",
 	dashboard_service.RowStyle("ROW_STYLE_JSON"):        "json",
 	dashboard_service.RowStyle("ROW_STYLE_LIST"):        "list",
+}
+
+// rowStyleFromNewAPI returns the Terraform value of an API value that rowStyleFromAPI lacks: a
+// value that the API added after this provider was generated.
+func rowStyleFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ROW_STYLE_"))), true
 }
 
 // interpretationToAPI maps the Terraform values of the enum to its API values.
@@ -534,6 +684,12 @@ var interpretationFromAPI = map[dashboard_service.Interpretation]string{
 	dashboard_service.Interpretation("INTERPRETATION_MULTI_VALUE_KPI_STAT_CARD"):            "multi_value_kpi_stat_card",
 }
 
+// interpretationFromNewAPI returns the Terraform value of an API value that interpretationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func interpretationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "INTERPRETATION_"))), true
+}
+
 // metricsSeriesLimitTypeToAPI maps the Terraform values of the enum to its API values.
 var metricsSeriesLimitTypeToAPI = map[string]dashboard_service.MetricsSeriesLimitType{
 	"unspecified":     dashboard_service.MetricsSeriesLimitType("METRICS_SERIES_LIMIT_TYPE_UNSPECIFIED"),
@@ -546,6 +702,12 @@ var metricsSeriesLimitTypeFromAPI = map[dashboard_service.MetricsSeriesLimitType
 	dashboard_service.MetricsSeriesLimitType("METRICS_SERIES_LIMIT_TYPE_UNSPECIFIED"):     "unspecified",
 	dashboard_service.MetricsSeriesLimitType("METRICS_SERIES_LIMIT_TYPE_BY_SERIES_COUNT"): "by_series_count",
 	dashboard_service.MetricsSeriesLimitType("METRICS_SERIES_LIMIT_TYPE_BY_POINT_COUNT"):  "by_point_count",
+}
+
+// metricsSeriesLimitTypeFromNewAPI returns the Terraform value of an API value that metricsSeriesLimitTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func metricsSeriesLimitTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METRICS_SERIES_LIMIT_TYPE_"))), true
 }
 
 // legendByToAPI maps the Terraform values of the enum to its API values.
@@ -562,6 +724,12 @@ var legendByFromAPI = map[dashboard_service.LegendBy]string{
 	dashboard_service.LegendBy("LEGEND_BY_GROUPS"):      "groups",
 }
 
+// legendByFromNewAPI returns the Terraform value of an API value that legendByFromAPI lacks: a
+// value that the API added after this provider was generated.
+func legendByFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LEGEND_BY_"))), true
+}
+
 // thresholdTypeToAPI maps the Terraform values of the enum to its API values.
 var thresholdTypeToAPI = map[string]dashboard_service.ThresholdType{
 	"unspecified": dashboard_service.ThresholdType("THRESHOLD_TYPE_UNSPECIFIED"),
@@ -574,6 +742,12 @@ var thresholdTypeFromAPI = map[dashboard_service.ThresholdType]string{
 	dashboard_service.ThresholdType("THRESHOLD_TYPE_UNSPECIFIED"): "unspecified",
 	dashboard_service.ThresholdType("THRESHOLD_TYPE_RELATIVE"):    "relative",
 	dashboard_service.ThresholdType("THRESHOLD_TYPE_ABSOLUTE"):    "absolute",
+}
+
+// thresholdTypeFromNewAPI returns the Terraform value of an API value that thresholdTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func thresholdTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "THRESHOLD_TYPE_"))), true
 }
 
 // colorGradientTypeToAPI maps the Terraform values of the enum to its API values.
@@ -602,6 +776,12 @@ var colorGradientTypeFromAPI = map[dashboard_service.ColorGradientType]string{
 	dashboard_service.ColorGradientType("COLOR_GRADIENT_TYPE_THRESHOLD_REVERSED"): "threshold_reversed",
 }
 
+// colorGradientTypeFromNewAPI returns the Terraform value of an API value that colorGradientTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func colorGradientTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "COLOR_GRADIENT_TYPE_"))), true
+}
+
 // colorSolidTypeToAPI maps the Terraform values of the enum to its API values.
 var colorSolidTypeToAPI = map[string]dashboard_service.ColorSolidType{
 	"unspecified": dashboard_service.ColorSolidType("COLOR_SOLID_TYPE_UNSPECIFIED"),
@@ -626,6 +806,12 @@ var colorSolidTypeFromAPI = map[dashboard_service.ColorSolidType]string{
 	dashboard_service.ColorSolidType("COLOR_SOLID_TYPE_MAGENTA"):     "magenta",
 	dashboard_service.ColorSolidType("COLOR_SOLID_TYPE_ORANGE"):      "orange",
 	dashboard_service.ColorSolidType("COLOR_SOLID_TYPE_YELLOW"):      "yellow",
+}
+
+// colorSolidTypeFromNewAPI returns the Terraform value of an API value that colorSolidTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func colorSolidTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "COLOR_SOLID_TYPE_"))), true
 }
 
 // heatmapHistogramBucketUnitToAPI maps the Terraform values of the enum to its API values.
@@ -662,6 +848,12 @@ var heatmapHistogramBucketUnitFromAPI = map[dashboard_service.HeatmapHistogramBu
 	dashboard_service.HeatmapHistogramBucketUnit("HEATMAP_HISTOGRAM_BUCKET_UNIT_GBYTES"):       "gbytes",
 }
 
+// heatmapHistogramBucketUnitFromNewAPI returns the Terraform value of an API value that heatmapHistogramBucketUnitFromAPI lacks: a
+// value that the API added after this provider was generated.
+func heatmapHistogramBucketUnitFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "HEATMAP_HISTOGRAM_BUCKET_UNIT_"))), true
+}
+
 // heatmapColorPresetToAPI maps the Terraform values of the enum to its API values.
 var heatmapColorPresetToAPI = map[string]dashboard_service.HeatmapColorPreset{
 	"unspecified":        dashboard_service.HeatmapColorPreset("HEATMAP_COLOR_PRESET_UNSPECIFIED"),
@@ -688,6 +880,12 @@ var heatmapColorPresetFromAPI = map[dashboard_service.HeatmapColorPreset]string{
 	dashboard_service.HeatmapColorPreset("HEATMAP_COLOR_PRESET_THRESHOLD_REVERSED"): "threshold_reversed",
 }
 
+// heatmapColorPresetFromNewAPI returns the Terraform value of an API value that heatmapColorPresetFromAPI lacks: a
+// value that the API added after this provider was generated.
+func heatmapColorPresetFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "HEATMAP_COLOR_PRESET_"))), true
+}
+
 // horizontalBarsYAxisViewByToAPI maps the Terraform values of the enum to its API values.
 var horizontalBarsYAxisViewByToAPI = map[string]dashboard_service.HorizontalBarsYAxisViewBy{
 	"unspecified": dashboard_service.HorizontalBarsYAxisViewBy("Y_AXIS_VIEW_BY_UNSPECIFIED"),
@@ -700,6 +898,12 @@ var horizontalBarsYAxisViewByFromAPI = map[dashboard_service.HorizontalBarsYAxis
 	dashboard_service.HorizontalBarsYAxisViewBy("Y_AXIS_VIEW_BY_UNSPECIFIED"): "unspecified",
 	dashboard_service.HorizontalBarsYAxisViewBy("Y_AXIS_VIEW_BY_CATEGORY"):    "category",
 	dashboard_service.HorizontalBarsYAxisViewBy("Y_AXIS_VIEW_BY_VALUE"):       "value",
+}
+
+// horizontalBarsYAxisViewByFromNewAPI returns the Terraform value of an API value that horizontalBarsYAxisViewByFromAPI lacks: a
+// value that the API added after this provider was generated.
+func horizontalBarsYAxisViewByFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "Y_AXIS_VIEW_BY_"))), true
 }
 
 // horizontalBarsMultiYAxisViewByToAPI maps the Terraform values of the enum to its API values.
@@ -716,6 +920,12 @@ var horizontalBarsMultiYAxisViewByFromAPI = map[dashboard_service.HorizontalBars
 	dashboard_service.HorizontalBarsMultiYAxisViewBy("Y_AXIS_VIEW_BY_VALUE"):       "value",
 }
 
+// horizontalBarsMultiYAxisViewByFromNewAPI returns the Terraform value of an API value that horizontalBarsMultiYAxisViewByFromAPI lacks: a
+// value that the API added after this provider was generated.
+func horizontalBarsMultiYAxisViewByFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "Y_AXIS_VIEW_BY_"))), true
+}
+
 // visualizationPieChartLabelSourceToAPI maps the Terraform values of the enum to its API values.
 var visualizationPieChartLabelSourceToAPI = map[string]dashboard_service.VisualizationPieChartLabelSource{
 	"unspecified": dashboard_service.VisualizationPieChartLabelSource("LABEL_SOURCE_UNSPECIFIED"),
@@ -730,6 +940,12 @@ var visualizationPieChartLabelSourceFromAPI = map[dashboard_service.Visualizatio
 	dashboard_service.VisualizationPieChartLabelSource("LABEL_SOURCE_STACK"):       "stack",
 }
 
+// visualizationPieChartLabelSourceFromNewAPI returns the Terraform value of an API value that visualizationPieChartLabelSourceFromAPI lacks: a
+// value that the API added after this provider was generated.
+func visualizationPieChartLabelSourceFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LABEL_SOURCE_"))), true
+}
+
 // commonThresholdByToAPI maps the Terraform values of the enum to its API values.
 var commonThresholdByToAPI = map[string]dashboard_service.CommonThresholdBy{
 	"unspecified": dashboard_service.CommonThresholdBy("THRESHOLD_BY_UNSPECIFIED"),
@@ -742,6 +958,12 @@ var commonThresholdByFromAPI = map[dashboard_service.CommonThresholdBy]string{
 	dashboard_service.CommonThresholdBy("THRESHOLD_BY_UNSPECIFIED"): "unspecified",
 	dashboard_service.CommonThresholdBy("THRESHOLD_BY_VALUE"):       "value",
 	dashboard_service.CommonThresholdBy("THRESHOLD_BY_BACKGROUND"):  "background",
+}
+
+// commonThresholdByFromNewAPI returns the Terraform value of an API value that commonThresholdByFromAPI lacks: a
+// value that the API added after this provider was generated.
+func commonThresholdByFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "THRESHOLD_BY_"))), true
 }
 
 // colorApplyTargetToAPI maps the Terraform values of the enum to its API values.
@@ -760,6 +982,12 @@ var colorApplyTargetFromAPI = map[dashboard_service.ColorApplyTarget]string{
 	dashboard_service.ColorApplyTarget("COLOR_APPLY_TARGET_ROW"):         "row",
 }
 
+// colorApplyTargetFromNewAPI returns the Terraform value of an API value that colorApplyTargetFromAPI lacks: a
+// value that the API added after this provider was generated.
+func colorApplyTargetFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "COLOR_APPLY_TARGET_"))), true
+}
+
 // textAlignmentToAPI maps the Terraform values of the enum to its API values.
 var textAlignmentToAPI = map[string]dashboard_service.TextAlignment{
 	"unspecified": dashboard_service.TextAlignment("TEXT_ALIGNMENT_UNSPECIFIED"),
@@ -776,6 +1004,12 @@ var textAlignmentFromAPI = map[dashboard_service.TextAlignment]string{
 	dashboard_service.TextAlignment("TEXT_ALIGNMENT_RIGHT"):       "right",
 }
 
+// textAlignmentFromNewAPI returns the Terraform value of an API value that textAlignmentFromAPI lacks: a
+// value that the API added after this provider was generated.
+func textAlignmentFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "TEXT_ALIGNMENT_"))), true
+}
+
 // valuesMappingTypeToAPI maps the Terraform values of the enum to its API values.
 var valuesMappingTypeToAPI = map[string]dashboard_service.ValuesMappingType{
 	"unspecified": dashboard_service.ValuesMappingType("VALUES_MAPPING_TYPE_UNSPECIFIED"),
@@ -788,6 +1022,12 @@ var valuesMappingTypeFromAPI = map[dashboard_service.ValuesMappingType]string{
 	dashboard_service.ValuesMappingType("VALUES_MAPPING_TYPE_UNSPECIFIED"): "unspecified",
 	dashboard_service.ValuesMappingType("VALUES_MAPPING_TYPE_VALUE"):       "value",
 	dashboard_service.ValuesMappingType("VALUES_MAPPING_TYPE_REGEX"):       "regex",
+}
+
+// valuesMappingTypeFromNewAPI returns the Terraform value of an API value that valuesMappingTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func valuesMappingTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "VALUES_MAPPING_TYPE_"))), true
 }
 
 // fieldDataTypeToAPI maps the Terraform values of the enum to its API values.
@@ -818,6 +1058,12 @@ var fieldDataTypeFromAPI = map[dashboard_service.FieldDataType]string{
 	dashboard_service.FieldDataType("FIELD_DATA_TYPE_ENUM"):        "enum",
 }
 
+// fieldDataTypeFromNewAPI returns the Terraform value of an API value that fieldDataTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func fieldDataTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "FIELD_DATA_TYPE_"))), true
+}
+
 // visualizationBarValueDisplayToAPI maps the Terraform values of the enum to its API values.
 var visualizationBarValueDisplayToAPI = map[string]dashboard_service.VisualizationBarValueDisplay{
 	"unspecified": dashboard_service.VisualizationBarValueDisplay("BAR_VALUE_DISPLAY_UNSPECIFIED"),
@@ -834,6 +1080,12 @@ var visualizationBarValueDisplayFromAPI = map[dashboard_service.VisualizationBar
 	dashboard_service.VisualizationBarValueDisplay("BAR_VALUE_DISPLAY_BOTH"):        "both",
 }
 
+// visualizationBarValueDisplayFromNewAPI returns the Terraform value of an API value that visualizationBarValueDisplayFromAPI lacks: a
+// value that the API added after this provider was generated.
+func visualizationBarValueDisplayFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "BAR_VALUE_DISPLAY_"))), true
+}
+
 // visualizationStackedLineToAPI maps the Terraform values of the enum to its API values.
 var visualizationStackedLineToAPI = map[string]dashboard_service.VisualizationStackedLine{
 	"unspecified": dashboard_service.VisualizationStackedLine("STACKED_LINE_UNSPECIFIED"),
@@ -846,6 +1098,12 @@ var visualizationStackedLineFromAPI = map[dashboard_service.VisualizationStacked
 	dashboard_service.VisualizationStackedLine("STACKED_LINE_UNSPECIFIED"): "unspecified",
 	dashboard_service.VisualizationStackedLine("STACKED_LINE_ABSOLUTE"):    "absolute",
 	dashboard_service.VisualizationStackedLine("STACKED_LINE_RELATIVE"):    "relative",
+}
+
+// visualizationStackedLineFromNewAPI returns the Terraform value of an API value that visualizationStackedLineFromAPI lacks: a
+// value that the API added after this provider was generated.
+func visualizationStackedLineFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "STACKED_LINE_"))), true
 }
 
 // gaugeAggregationToAPI maps the Terraform values of the enum to its API values.
@@ -868,6 +1126,12 @@ var gaugeAggregationFromAPI = map[dashboard_service.GaugeAggregation]string{
 	dashboard_service.GaugeAggregation("AGGREGATION_SUM"):         "sum",
 }
 
+// gaugeAggregationFromNewAPI returns the Terraform value of an API value that gaugeAggregationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func gaugeAggregationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "AGGREGATION_"))), true
+}
+
 // gaugeThresholdByToAPI maps the Terraform values of the enum to its API values.
 var gaugeThresholdByToAPI = map[string]dashboard_service.GaugeThresholdBy{
 	"unspecified": dashboard_service.GaugeThresholdBy("THRESHOLD_BY_UNSPECIFIED"),
@@ -880,6 +1144,12 @@ var gaugeThresholdByFromAPI = map[dashboard_service.GaugeThresholdBy]string{
 	dashboard_service.GaugeThresholdBy("THRESHOLD_BY_UNSPECIFIED"): "unspecified",
 	dashboard_service.GaugeThresholdBy("THRESHOLD_BY_VALUE"):       "value",
 	dashboard_service.GaugeThresholdBy("THRESHOLD_BY_BACKGROUND"):  "background",
+}
+
+// gaugeThresholdByFromNewAPI returns the Terraform value of an API value that gaugeThresholdByFromAPI lacks: a
+// value that the API added after this provider was generated.
+func gaugeThresholdByFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "THRESHOLD_BY_"))), true
 }
 
 // gaugeUnitToAPI maps the Terraform values of the enum to its API values.
@@ -936,6 +1206,12 @@ var gaugeUnitFromAPI = map[dashboard_service.GaugeUnit]string{
 	dashboard_service.GaugeUnit("UNIT_DATETIME_ISO"):         "datetime_iso",
 }
 
+// gaugeUnitFromNewAPI returns the Terraform value of an API value that gaugeUnitFromAPI lacks: a
+// value that the API added after this provider was generated.
+func gaugeUnitFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "UNIT_"))), true
+}
+
 // lineChartStackedLineToAPI maps the Terraform values of the enum to its API values.
 var lineChartStackedLineToAPI = map[string]dashboard_service.LineChartStackedLine{
 	"unspecified": dashboard_service.LineChartStackedLine("STACKED_LINE_UNSPECIFIED"),
@@ -948,6 +1224,12 @@ var lineChartStackedLineFromAPI = map[dashboard_service.LineChartStackedLine]str
 	dashboard_service.LineChartStackedLine("STACKED_LINE_UNSPECIFIED"): "unspecified",
 	dashboard_service.LineChartStackedLine("STACKED_LINE_ABSOLUTE"):    "absolute",
 	dashboard_service.LineChartStackedLine("STACKED_LINE_RELATIVE"):    "relative",
+}
+
+// lineChartStackedLineFromNewAPI returns the Terraform value of an API value that lineChartStackedLineFromAPI lacks: a
+// value that the API added after this provider was generated.
+func lineChartStackedLineFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "STACKED_LINE_"))), true
 }
 
 // tooltipTypeToAPI maps the Terraform values of the enum to its API values.
@@ -964,6 +1246,12 @@ var tooltipTypeFromAPI = map[dashboard_service.TooltipType]string{
 	dashboard_service.TooltipType("TOOLTIP_TYPE_SINGLE"):      "single",
 }
 
+// tooltipTypeFromNewAPI returns the Terraform value of an API value that tooltipTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func tooltipTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "TOOLTIP_TYPE_"))), true
+}
+
 // widgetsPieChartLabelSourceToAPI maps the Terraform values of the enum to its API values.
 var widgetsPieChartLabelSourceToAPI = map[string]dashboard_service.WidgetsPieChartLabelSource{
 	"unspecified": dashboard_service.WidgetsPieChartLabelSource("LABEL_SOURCE_UNSPECIFIED"),
@@ -978,6 +1266,12 @@ var widgetsPieChartLabelSourceFromAPI = map[dashboard_service.WidgetsPieChartLab
 	dashboard_service.WidgetsPieChartLabelSource("LABEL_SOURCE_STACK"):       "stack",
 }
 
+// widgetsPieChartLabelSourceFromNewAPI returns the Terraform value of an API value that widgetsPieChartLabelSourceFromAPI lacks: a
+// value that the API added after this provider was generated.
+func widgetsPieChartLabelSourceFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "LABEL_SOURCE_"))), true
+}
+
 // selectionTypeToAPI maps the Terraform values of the enum to its API values.
 var selectionTypeToAPI = map[string]dashboard_service.SelectionType{
 	"multi":  dashboard_service.SelectionType("SELECTION_TYPE_MULTI"),
@@ -988,6 +1282,12 @@ var selectionTypeToAPI = map[string]dashboard_service.SelectionType{
 var selectionTypeFromAPI = map[dashboard_service.SelectionType]string{
 	dashboard_service.SelectionType("SELECTION_TYPE_MULTI"):  "multi",
 	dashboard_service.SelectionType("SELECTION_TYPE_SINGLE"): "single",
+}
+
+// selectionTypeFromNewAPI returns the Terraform value of an API value that selectionTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func selectionTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringNull(), true
 }
 
 // multiSelectRefreshStrategyToAPI maps the Terraform values of the enum to its API values.
@@ -1002,6 +1302,12 @@ var multiSelectRefreshStrategyFromAPI = map[dashboard_service.MultiSelectRefresh
 	dashboard_service.MultiSelectRefreshStrategy("REFRESH_STRATEGY_UNSPECIFIED"):          "unspecified",
 	dashboard_service.MultiSelectRefreshStrategy("REFRESH_STRATEGY_ON_DASHBOARD_LOAD"):    "on_dashboard_load",
 	dashboard_service.MultiSelectRefreshStrategy("REFRESH_STRATEGY_ON_TIME_FRAME_CHANGE"): "on_time_frame_change",
+}
+
+// multiSelectRefreshStrategyFromNewAPI returns the Terraform value of an API value that multiSelectRefreshStrategyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func multiSelectRefreshStrategyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "REFRESH_STRATEGY_"))), true
 }
 
 // variableDisplayTypeV2ToAPI maps the Terraform values of the enum to its API values.
@@ -1020,6 +1326,12 @@ var variableDisplayTypeV2FromAPI = map[dashboard_service.VariableDisplayTypeV2]s
 	dashboard_service.VariableDisplayTypeV2("VARIABLE_DISPLAY_TYPE_V2_NOTHING"):     "nothing",
 }
 
+// variableDisplayTypeV2FromNewAPI returns the Terraform value of an API value that variableDisplayTypeV2FromAPI lacks: a
+// value that the API added after this provider was generated.
+func variableDisplayTypeV2FromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "VARIABLE_DISPLAY_TYPE_V2_"))), true
+}
+
 // v1CommonDataModeTypeToAPI maps the Terraform values of the enum to its API values.
 var v1CommonDataModeTypeToAPI = map[string]dashboard_service.V1CommonDataModeType{
 	"high":    dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"),
@@ -1032,6 +1344,12 @@ var v1CommonDataModeTypeFromAPI = map[dashboard_service.V1CommonDataModeType]str
 	dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_ARCHIVE"):          "archive",
 }
 
+// v1CommonDataModeTypeFromNewAPI returns the Terraform value of an API value that v1CommonDataModeTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func v1CommonDataModeTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DATA_MODE_TYPE_"))), true
+}
+
 // variableSourceV2RefreshStrategyToAPI maps the Terraform values of the enum to its API values.
 var variableSourceV2RefreshStrategyToAPI = map[string]dashboard_service.VariableSourceV2RefreshStrategy{
 	"on_dashboard_load":    dashboard_service.VariableSourceV2RefreshStrategy("REFRESH_STRATEGY_ON_DASHBOARD_LOAD"),
@@ -1042,6 +1360,12 @@ var variableSourceV2RefreshStrategyToAPI = map[string]dashboard_service.Variable
 var variableSourceV2RefreshStrategyFromAPI = map[dashboard_service.VariableSourceV2RefreshStrategy]string{
 	dashboard_service.VariableSourceV2RefreshStrategy("REFRESH_STRATEGY_ON_DASHBOARD_LOAD"):    "on_dashboard_load",
 	dashboard_service.VariableSourceV2RefreshStrategy("REFRESH_STRATEGY_ON_TIME_FRAME_CHANGE"): "on_time_frame_change",
+}
+
+// variableSourceV2RefreshStrategyFromNewAPI returns the Terraform value of an API value that variableSourceV2RefreshStrategyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func variableSourceV2RefreshStrategyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "REFRESH_STRATEGY_"))), true
 }
 
 // actionDataSourceTypeToAPI maps the Terraform values of the enum to its API values.
@@ -1058,6 +1382,12 @@ var actionDataSourceTypeFromAPI = map[dashboard_service.ActionDataSourceType]str
 	dashboard_service.ActionDataSourceType("ACTION_DATA_SOURCE_TYPE_SPANS"):     "spans",
 	dashboard_service.ActionDataSourceType("ACTION_DATA_SOURCE_TYPE_METRICS"):   "metrics",
 	dashboard_service.ActionDataSourceType("ACTION_DATA_SOURCE_TYPE_DATAPRIME"): "dataprime",
+}
+
+// actionDataSourceTypeFromNewAPI returns the Terraform value of an API value that actionDataSourceTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func actionDataSourceTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ACTION_DATA_SOURCE_TYPE_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -3264,7 +3594,7 @@ func flattenAnnotation(ctx context.Context, p path.Path, v *dashboard_service.An
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.Color = types.StringNull()
 	} else {
-		out.Color = flattenEnumMapped(p.AtName("color"), api, annotationColorFromAPI, diags)
+		out.Color = flattenEnumMapped(p.AtName("color"), api, annotationColorFromAPI, annotationColorFromNewAPI, diags)
 	}
 	out.Description = types.StringPointerValue(v.Description)
 	out.Enabled = types.BoolPointerValue(v.Enabled)
@@ -3413,7 +3743,7 @@ func flattenDataprimeSource(ctx context.Context, p path.Path, v *dashboard_servi
 		return nil
 	}
 	out := &DataprimeSourceModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, v1CommonDataModeTypeAnnotationFromNewAPI, diags)
 	out.LabelFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.LabelFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.LabelFields))
@@ -3423,7 +3753,7 @@ func flattenDataprimeSource(ctx context.Context, p path.Path, v *dashboard_servi
 		out.LabelFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
 	out.MessageTemplate = types.StringPointerValue(v.MessageTemplate)
-	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, diags)
+	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, annotationOrientationFromNewAPI, diags)
 	{
 		inner := unwrapCommonDataprimeQuery(v.Query)
 		out.Query = types.StringPointerValue(inner)
@@ -3463,7 +3793,7 @@ func flattenObservationField(ctx context.Context, p path.Path, v *dashboard_serv
 	if len(v.Keypath) == 0 {
 		out.Keypath = types.ListNull(types.StringType)
 	}
-	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, diags)
+	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, datasetScopeFromNewAPI, diags)
 	return out
 }
 
@@ -3650,7 +3980,7 @@ func flattenWeeklyRecurrence(ctx context.Context, p path.Path, v *dashboard_serv
 		return nil
 	}
 	out := &WeeklyRecurrenceModel{}
-	out.DaysOfWeek = flattenEnumsMappedList(ctx, p.AtName("days_of_week"), v.DaysOfWeek, weekdayFromAPI, diags)
+	out.DaysOfWeek = flattenEnumsMappedList(ctx, p.AtName("days_of_week"), v.DaysOfWeek, weekdayFromAPI, weekdayFromNewAPI, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.DaysOfWeek) == 0 {
 		out.DaysOfWeek = types.ListNull(types.StringType)
@@ -3769,7 +4099,7 @@ func flattenLogsSource(ctx context.Context, p path.Path, v *dashboard_service.Lo
 		return nil
 	}
 	out := &LogsSourceModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, v1CommonDataModeTypeAnnotationFromNewAPI, diags)
 	out.LabelFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.LabelFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.LabelFields))
@@ -3922,7 +4252,7 @@ func flattenManualSource(ctx context.Context, p path.Path, v *dashboard_service.
 	}
 	out := &ManualSourceModel{}
 	out.MessageTemplate = types.StringPointerValue(v.MessageTemplate)
-	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, diags)
+	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, annotationOrientationFromNewAPI, diags)
 	out.Strategy = flattenManualSourceStrategy(ctx, p.AtName("strategy"), v.Strategy, diags)
 	return out
 }
@@ -3979,7 +4309,7 @@ func flattenManualSourceStrategyInstant(ctx context.Context, p path.Path, v *das
 	}
 	out := &ManualSourceStrategyInstantModel{}
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.Value = types.Float64PointerValue(v.Value)
 	return out
 }
@@ -4012,7 +4342,7 @@ func flattenManualSourceStrategyRange(ctx context.Context, p path.Path, v *dashb
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.EndValue = types.Float64PointerValue(v.EndValue)
 	out.StartValue = types.Float64PointerValue(v.StartValue)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	return out
 }
 
@@ -4055,7 +4385,7 @@ func flattenMetricsSource(ctx context.Context, p path.Path, v *dashboard_service
 		out.Labels = types.ListNull(types.StringType)
 	}
 	out.MessageTemplate = types.StringPointerValue(v.MessageTemplate)
-	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, diags)
+	out.Orientation = flattenEnumMapped(p.AtName("orientation"), v.Orientation, annotationOrientationFromAPI, annotationOrientationFromNewAPI, diags)
 	{
 		inner := unwrapPromQlQuery(v.PromqlQuery)
 		out.PromqlQuery = types.StringPointerValue(inner)
@@ -4217,7 +4547,7 @@ func flattenSpansSource(ctx context.Context, p path.Path, v *dashboard_service.S
 		return nil
 	}
 	out := &SpansSourceModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeAnnotationFromAPI, v1CommonDataModeTypeAnnotationFromNewAPI, diags)
 	out.LabelFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.LabelFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.LabelFields))
@@ -4625,7 +4955,9 @@ func flattenFilterOperator(ctx context.Context, p path.Path, v *dashboard_servic
 			out.Values = arm.Selection.Values
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Equals NotEquals; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Equals NotEquals. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -4712,7 +5044,9 @@ func flattenEqualsSelection(ctx context.Context, p path.Path, v *dashboard_servi
 			out.Values = arm.Values
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of All List; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of All List. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -4809,7 +5143,9 @@ func flattenNotEqualsSelection(ctx context.Context, p path.Path, v *dashboard_se
 			out.Values = arm.Values
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of List; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of List. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -4930,12 +5266,12 @@ func flattenSpanField(ctx context.Context, p path.Path, v *dashboard_service.Spa
 	out := &SpanFieldModel{}
 	{
 		v := &dashboard_service.SpanField{}
-		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, metadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, metadataFieldFromAPI, metadataFieldFromNewAPI, diags)
 	}
 	switch {
 	case v.MetadataField != nil:
 		out.Type = types.StringValue("metadata")
-		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, metadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, metadataFieldFromAPI, metadataFieldFromNewAPI, diags)
 	case v.ProcessTagField != nil:
 		out.Type = types.StringValue("process_tag")
 		out.Value = types.StringPointerValue(v.ProcessTagField)
@@ -4943,7 +5279,9 @@ func flattenSpanField(ctx context.Context, p path.Path, v *dashboard_service.Spa
 		out.Type = types.StringValue("tag")
 		out.Value = types.StringPointerValue(v.TagField)
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of MetadataField ProcessTagField TagField; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of MetadataField ProcessTagField TagField. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -4976,8 +5314,8 @@ func flattenSpanObservationField(ctx context.Context, p path.Path, v *dashboard_
 	if len(v.Keypath) == 0 {
 		out.Keypath = types.ListNull(types.StringType)
 	}
-	out.RelationType = flattenEnumMapped(p.AtName("relation_type"), v.RelationType, spanRelationTypeFromAPI, diags)
-	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, diags)
+	out.RelationType = flattenEnumMapped(p.AtName("relation_type"), v.RelationType, spanRelationTypeFromAPI, spanRelationTypeFromNewAPI, diags)
+	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, datasetScopeFromNewAPI, diags)
 	return out
 }
 
@@ -5145,7 +5483,7 @@ func flattenSectionOptions(ctx context.Context, p path.Path, v *dashboard_servic
 			// The zero value, or a value that the resource does not accept, means that the API has no value.
 			out.Color = types.StringNull()
 		} else {
-			out.Color = flattenEnumMapped(p.AtName("color"), api, sectionPredefinedColorFromAPI, diags)
+			out.Color = flattenEnumMapped(p.AtName("color"), api, sectionPredefinedColorFromAPI, sectionPredefinedColorFromNewAPI, diags)
 		}
 	}
 	out.Description = types.StringPointerValue(v.Custom.Description)
@@ -5484,7 +5822,7 @@ func flattenBarChart(ctx context.Context, p path.Path, v *dashboard_service.BarC
 	if v.BarValueDisplay == nil {
 		out.BarValueDisplay = types.StringValue("unspecified")
 	} else {
-		out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, widgetsBarValueDisplayFromAPI, diags)
+		out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, widgetsBarValueDisplayFromAPI, widgetsBarValueDisplayFromNewAPI, diags)
 	}
 	out.ColorOverrides = types.MapNull(types.ObjectType{AttrTypes: seriesColorOverrideAttrTypes()})
 	// The API returns an empty map for no items; proto3 cannot tell it from a missing one.
@@ -5513,7 +5851,7 @@ func flattenBarChart(ctx context.Context, p path.Path, v *dashboard_service.BarC
 		}
 	}
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.GroupNameTemplate = types.StringPointerValue(v.GroupNameTemplate)
@@ -5521,15 +5859,15 @@ func flattenBarChart(ctx context.Context, p path.Path, v *dashboard_service.BarC
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
 	out.MaxBarsPerChart = types.Int64PointerValue(int32AsInt64(v.MaxBarsPerChart))
 	out.Query = flattenBarChartQuery(ctx, p.AtName("query"), v.Query, diags)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
-	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
+	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, sortByTypeFromNewAPI, diags)
 	out.StackDefinition = flattenBarChartStackDefinition(ctx, p.AtName("stack_definition"), v.StackDefinition, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.XAxis = flattenXAxis(ctx, p.AtName("xaxis"), v.XAxis, diags)
 	if v.XAxisTimeFormat == nil {
 		out.XAxisTimeFormat = types.StringValue("unspecified")
 	} else {
-		out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+		out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	}
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
@@ -5585,7 +5923,7 @@ func flattenLegend(ctx context.Context, p path.Path, v *dashboard_service.Legend
 		return nil
 	}
 	out := &LegendModel{}
-	out.Columns = flattenEnumsMappedList(ctx, p.AtName("columns"), v.Columns, legendColumnFromAPI, diags)
+	out.Columns = flattenEnumsMappedList(ctx, p.AtName("columns"), v.Columns, legendColumnFromAPI, legendColumnFromNewAPI, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.Columns) == 0 {
 		out.Columns = types.ListNull(types.StringType)
@@ -5595,7 +5933,7 @@ func flattenLegend(ctx context.Context, p path.Path, v *dashboard_service.Legend
 	if v.Placement == nil {
 		out.Placement = types.StringValue("unspecified")
 	} else {
-		out.Placement = flattenEnumMapped(p.AtName("placement"), v.Placement, legendPlacementFromAPI, diags)
+		out.Placement = flattenEnumMapped(p.AtName("placement"), v.Placement, legendPlacementFromAPI, legendPlacementFromNewAPI, diags)
 	}
 	return out
 }
@@ -5938,7 +6276,9 @@ func flattenLogsAggregation(ctx context.Context, p path.Path, v *dashboard_servi
 			out.ObservationField = arm.ObservationField
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Average Count CountDistinct Max Min Percentile Sum; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Average Count CountDistinct Max Min Percentile Sum. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -6107,12 +6447,12 @@ func flattenBarChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard_
 	if v.Aggregation == nil {
 		out.Aggregation = types.StringValue("unspecified")
 	} else {
-		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, diags)
+		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, commonAggregationFromNewAPI, diags)
 	}
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtBarChartMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -6134,7 +6474,7 @@ func flattenBarChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard_
 	if v.PromqlQueryType == nil {
 		out.PromqlQueryType = types.StringValue("unspecified")
 	} else {
-		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	}
 	out.StackedGroupName = types.StringPointerValue(v.StackedGroupName)
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
@@ -6322,7 +6662,9 @@ func flattenSpansAggregation(ctx context.Context, p path.Path, v *dashboard_serv
 			out.DimensionField = arm.MetricField
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of DimensionAggregation MetricAggregation; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of DimensionAggregation MetricAggregation. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -6350,8 +6692,8 @@ func flattenDimensionAggregation(ctx context.Context, p path.Path, v *dashboard_
 		return nil
 	}
 	out := &DimensionAggregationModel{}
-	out.AggregationType = flattenEnumMapped(p.AtName("aggregation_type"), v.AggregationType, dimensionAggregationTypeFromAPI, diags)
-	out.DimensionField = flattenEnumMapped(p.AtName("field"), v.DimensionField, dimensionFieldFromAPI, diags)
+	out.AggregationType = flattenEnumMapped(p.AtName("aggregation_type"), v.AggregationType, dimensionAggregationTypeFromAPI, dimensionAggregationTypeFromNewAPI, diags)
+	out.DimensionField = flattenEnumMapped(p.AtName("field"), v.DimensionField, dimensionFieldFromAPI, dimensionFieldFromNewAPI, diags)
 	return out
 }
 
@@ -6370,8 +6712,8 @@ func flattenMetricAggregation(ctx context.Context, p path.Path, v *dashboard_ser
 		return nil
 	}
 	out := &MetricAggregationModel{}
-	out.AggregationType = flattenEnumMapped(p.AtName("aggregation_type"), v.AggregationType, metricAggregationTypeFromAPI, diags)
-	out.MetricField = flattenEnumMapped(p.AtName("field"), v.MetricField, metricAggregationMetricFieldFromAPI, diags)
+	out.AggregationType = flattenEnumMapped(p.AtName("aggregation_type"), v.AggregationType, metricAggregationTypeFromAPI, metricAggregationTypeFromNewAPI, diags)
+	out.MetricField = flattenEnumMapped(p.AtName("field"), v.MetricField, metricAggregationMetricFieldFromAPI, metricAggregationMetricFieldFromNewAPI, diags)
 	return out
 }
 
@@ -6495,11 +6837,11 @@ func flattenDataTable(ctx context.Context, p path.Path, v *dashboard_service.Dat
 		}
 		out.Columns = flattenList(ctx, types.ObjectType{AttrTypes: dataTableColumnAttrTypes()}, items, diags)
 	}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.OrderBy = flattenOrderingField(ctx, p.AtName("order_by"), v.OrderBy, diags)
 	out.Query = flattenDataTableQuery(ctx, p.AtName("query"), v.Query, diags)
 	out.ResultsPerPage = types.Int64PointerValue(int32AsInt64(v.ResultsPerPage))
-	out.RowStyle = flattenEnumMapped(p.AtName("row_style"), v.RowStyle, rowStyleFromAPI, diags)
+	out.RowStyle = flattenEnumMapped(p.AtName("row_style"), v.RowStyle, rowStyleFromAPI, rowStyleFromNewAPI, diags)
 	return out
 }
 
@@ -6557,7 +6899,7 @@ func flattenOrderingField(ctx context.Context, p path.Path, v *dashboard_service
 	}
 	out := &OrderingFieldModel{}
 	out.Field = types.StringPointerValue(v.Field)
-	out.OrderDirection = flattenEnumMapped(p.AtName("order_direction"), v.OrderDirection, orderDirectionFromAPI, diags)
+	out.OrderDirection = flattenEnumMapped(p.AtName("order_direction"), v.OrderDirection, orderDirectionFromAPI, orderDirectionFromNewAPI, diags)
 	return out
 }
 
@@ -6823,7 +7165,7 @@ func flattenDataTableMetricsQuery(ctx context.Context, p path.Path, v *dashboard
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtDataTableMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -6837,7 +7179,7 @@ func flattenDataTableMetricsQuery(ctx context.Context, p path.Path, v *dashboard
 		inner := unwrapPromQlQuery(v.PromqlQuery)
 		out.PromqlQuery = types.StringPointerValue(inner)
 	}
-	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
 	return out
 }
@@ -7060,7 +7402,7 @@ func flattenWidgetsDynamic(ctx context.Context, p path.Path, v *dashboard_servic
 		diags.AddError("Unsupported Dashboard Widget Definition", "The dynamic widget uses a visualization variant this provider version cannot represent as typed HCL. Manage this dashboard with `content_json` until that visualization is supported.")
 	}
 	out := &WidgetsDynamicModel{}
-	out.Interpretation = flattenEnumMapped(p.AtName("interpretation"), v.Interpretation, interpretationFromAPI, diags)
+	out.Interpretation = flattenEnumMapped(p.AtName("interpretation"), v.Interpretation, interpretationFromAPI, interpretationFromNewAPI, diags)
 	out.QueryDefinitions = types.ListNull(types.ObjectType{AttrTypes: dynamicQueryDefinitionAttrTypes()})
 	if len(v.QueryDefinitions) != 0 {
 		items := make([]DynamicQueryDefinitionModel, 0, len(v.QueryDefinitions))
@@ -7169,7 +7511,7 @@ func flattenDataprime(ctx context.Context, p path.Path, v *dashboard_service.Dat
 		return nil
 	}
 	out := &DataprimeModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	{
 		inner := unwrapCommonDataprimeQuery(v.DataprimeQuery)
 		out.DataprimeQuery = types.StringPointerValue(inner)
@@ -7229,7 +7571,7 @@ func flattenLogs(ctx context.Context, p path.Path, v *dashboard_service.Logs, di
 		}
 		out.Aggregation = flattenList(ctx, types.ObjectType{AttrTypes: logsAggregationAttrTypes()}, items, diags)
 	}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: filterLogsFilterAttrTypes()})
 	if len(v.Filters) != 0 {
 		items := make([]FilterLogsFilterModel, 0, len(v.Filters))
@@ -7284,13 +7626,13 @@ func flattenMetrics(ctx context.Context, p path.Path, v *dashboard_service.Metri
 		return nil
 	}
 	out := &MetricsModel{}
-	out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+	out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	{
 		inner := unwrapPromQlQuery(v.PromqlQuery)
 		out.PromqlQuery = types.StringPointerValue(inner)
 	}
-	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
-	out.SeriesLimitType = flattenEnumMapped(p.AtName("series_limit_type"), v.SeriesLimitType, metricsSeriesLimitTypeFromAPI, diags)
+	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
+	out.SeriesLimitType = flattenEnumMapped(p.AtName("series_limit_type"), v.SeriesLimitType, metricsSeriesLimitTypeFromAPI, metricsSeriesLimitTypeFromNewAPI, diags)
 	return out
 }
 
@@ -7348,7 +7690,7 @@ func flattenSpans(ctx context.Context, p path.Path, v *dashboard_service.Spans, 
 		}
 		out.Aggregation = flattenList(ctx, types.ObjectType{AttrTypes: logsAggregationAttrTypes()}, items, diags)
 	}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: spansFilterAttrTypes()})
 	if len(v.Filters) != 0 {
 		items := make([]SpansFilterModel, 0, len(v.Filters))
@@ -7540,13 +7882,13 @@ func flattenVisualizationGauge(ctx context.Context, p path.Path, v *dashboard_se
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.DisplaySeriesName = types.BoolPointerValue(v.DisplaySeriesName)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
 	out.ShowInnerArc = types.BoolPointerValue(v.ShowInnerArc)
 	out.ShowMinMax = types.BoolPointerValue(v.ShowMinMax)
 	out.ShowOuterArc = types.BoolPointerValue(v.ShowOuterArc)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: commonThresholdAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]CommonThresholdModel, 0, len(v.Thresholds))
@@ -7555,7 +7897,7 @@ func flattenVisualizationGauge(ctx context.Context, p path.Path, v *dashboard_se
 		}
 		out.Thresholds = flattenList(ctx, types.ObjectType{AttrTypes: commonThresholdAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
@@ -7678,7 +8020,7 @@ func flattenGeomap(ctx context.Context, p path.Path, v *dashboard_service.Geomap
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.MinMax = flattenMinMax(ctx, p.AtName("min_max"), v.MinMax, diags)
 	out.Tooltip = flattenGeomapTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	return out
 }
 
@@ -7780,8 +8122,8 @@ func flattenGeomapColor(ctx context.Context, p path.Path, v *dashboard_service.G
 		return nil
 	}
 	out := &GeomapColorModel{}
-	out.ColorRange = flattenEnumMapped(p.AtName("color_range"), v.ColorRange, colorGradientTypeFromAPI, diags)
-	out.Size = flattenEnumMapped(p.AtName("size"), v.Size, colorSolidTypeFromAPI, diags)
+	out.ColorRange = flattenEnumMapped(p.AtName("color_range"), v.ColorRange, colorGradientTypeFromAPI, colorGradientTypeFromNewAPI, diags)
+	out.Size = flattenEnumMapped(p.AtName("size"), v.Size, colorSolidTypeFromAPI, colorSolidTypeFromNewAPI, diags)
 	return out
 }
 
@@ -8074,15 +8416,15 @@ func flattenHeatmap(ctx context.Context, p path.Path, v *dashboard_service.Heatm
 	if prior != nil {
 		out.ColorAxisMin = keepPriorFloat32(prior.ColorAxisMin, out.ColorAxisMin)
 	}
-	out.ColorRange = flattenEnumMapped(p.AtName("color_range"), v.ColorRange, colorGradientTypeFromAPI, diags)
+	out.ColorRange = flattenEnumMapped(p.AtName("color_range"), v.ColorRange, colorGradientTypeFromAPI, colorGradientTypeFromNewAPI, diags)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
-	out.HistogramBucketUnit = flattenEnumMapped(p.AtName("histogram_bucket_unit"), v.HistogramBucketUnit, heatmapHistogramBucketUnitFromAPI, diags)
-	out.Preset = flattenEnumMapped(p.AtName("preset"), v.Preset, heatmapColorPresetFromAPI, diags)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.HistogramBucketUnit = flattenEnumMapped(p.AtName("histogram_bucket_unit"), v.HistogramBucketUnit, heatmapHistogramBucketUnitFromAPI, heatmapHistogramBucketUnitFromNewAPI, diags)
+	out.Preset = flattenEnumMapped(p.AtName("preset"), v.Preset, heatmapColorPresetFromAPI, heatmapColorPresetFromNewAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.ShowNumbers = types.BoolPointerValue(v.ShowNumbers)
 	out.Tooltip = flattenHeatmapTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	out.XAxisFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.XAxisFields) != 0 {
@@ -8092,7 +8434,7 @@ func flattenHeatmap(ctx context.Context, p path.Path, v *dashboard_service.Heatm
 		}
 		out.XAxisFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	out.YAxisFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.YAxisFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.YAxisFields))
@@ -8211,10 +8553,10 @@ func flattenHexagonBins(ctx context.Context, p path.Path, v *dashboard_service.H
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: commonThresholdAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]CommonThresholdModel, 0, len(v.Thresholds))
@@ -8223,7 +8565,7 @@ func flattenHexagonBins(ctx context.Context, p path.Path, v *dashboard_service.H
 		}
 		out.Thresholds = flattenList(ctx, types.ObjectType{AttrTypes: commonThresholdAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	return out
 }
@@ -8357,8 +8699,8 @@ func flattenHorizontalBars(ctx context.Context, p path.Path, v *dashboard_servic
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
 	out.MaxBarsPerChart = types.Int64PointerValue(int32AsInt64(v.MaxBarsPerChart))
 	out.MaxSlicesPerBar = types.Int64PointerValue(int32AsInt64(v.MaxSlicesPerBar))
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
-	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
+	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, sortByTypeFromNewAPI, diags)
 	out.StackNameTemplate = types.StringPointerValue(v.StackNameTemplate)
 	out.SubCategoryFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.SubCategoryFields) != 0 {
@@ -8368,7 +8710,7 @@ func flattenHorizontalBars(ctx context.Context, p path.Path, v *dashboard_servic
 		}
 		out.SubCategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
@@ -8378,7 +8720,7 @@ func flattenHorizontalBars(ctx context.Context, p path.Path, v *dashboard_servic
 	if prior != nil {
 		out.YAxisMin = keepPriorFloat32(prior.YAxisMin, out.YAxisMin)
 	}
-	out.YAxisViewBy = flattenEnumMapped(p.AtName("y_axis_view_by"), v.YAxisViewBy, horizontalBarsYAxisViewByFromAPI, diags)
+	out.YAxisViewBy = flattenEnumMapped(p.AtName("y_axis_view_by"), v.YAxisViewBy, horizontalBarsYAxisViewByFromAPI, horizontalBarsYAxisViewByFromNewAPI, diags)
 	return out
 }
 
@@ -8525,9 +8867,9 @@ func flattenHorizontalBarsMulti(ctx context.Context, p path.Path, v *dashboard_s
 		}
 		out.QueryFieldSettings = flattenList(ctx, types.ObjectType{AttrTypes: horizontalBarsMultiQueryFieldSettingsAttrTypes()}, items, diags)
 	}
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SortOrder = flattenVisualizationSortOrder(ctx, p.AtName("sort_order"), v.SortOrder, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -8536,7 +8878,7 @@ func flattenHorizontalBarsMulti(ctx context.Context, p path.Path, v *dashboard_s
 	if prior != nil {
 		out.YAxisMin = keepPriorFloat32(prior.YAxisMin, out.YAxisMin)
 	}
-	out.YAxisViewBy = flattenEnumMapped(p.AtName("y_axis_view_by"), v.YAxisViewBy, horizontalBarsMultiYAxisViewByFromAPI, diags)
+	out.YAxisViewBy = flattenEnumMapped(p.AtName("y_axis_view_by"), v.YAxisViewBy, horizontalBarsMultiYAxisViewByFromAPI, horizontalBarsMultiYAxisViewByFromNewAPI, diags)
 	return out
 }
 
@@ -8606,7 +8948,7 @@ func flattenVisualizationSortOrder(ctx context.Context, p path.Path, v *dashboar
 		return nil
 	}
 	out := &VisualizationSortOrderModel{}
-	out.OrderDirection = flattenEnumMapped(p.AtName("order_direction"), v.OrderDirection, orderDirectionFromAPI, diags)
+	out.OrderDirection = flattenEnumMapped(p.AtName("order_direction"), v.OrderDirection, orderDirectionFromAPI, orderDirectionFromNewAPI, diags)
 	out.Strategy = flattenSortStrategy(ctx, p.AtName("strategy"), v.Strategy, diags)
 	return out
 }
@@ -8767,7 +9109,7 @@ func flattenVisualizationPieChart(ctx context.Context, p path.Path, v *dashboard
 		}
 		out.SubCategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	return out
 }
@@ -8814,7 +9156,7 @@ func flattenVisualizationPieChartLabelDefinition(ctx context.Context, p path.Pat
 	}
 	out := &VisualizationPieChartLabelDefinitionModel{}
 	out.IsVisible = types.BoolPointerValue(v.IsVisible)
-	out.LabelSource = flattenEnumMapped(p.AtName("label_source"), v.LabelSource, visualizationPieChartLabelSourceFromAPI, diags)
+	out.LabelSource = flattenEnumMapped(p.AtName("label_source"), v.LabelSource, visualizationPieChartLabelSourceFromAPI, visualizationPieChartLabelSourceFromNewAPI, diags)
 	out.ShowName = types.BoolPointerValue(v.ShowName)
 	out.ShowPercentage = types.BoolPointerValue(v.ShowPercentage)
 	out.ShowValue = types.BoolPointerValue(v.ShowValue)
@@ -8887,11 +9229,11 @@ func flattenStat(ctx context.Context, p path.Path, v *dashboard_service.Stat, di
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.DisplaySeriesName = types.BoolPointerValue(v.DisplaySeriesName)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
-	out.ThresholdBy = flattenEnumMapped(p.AtName("threshold_by"), v.ThresholdBy, commonThresholdByFromAPI, diags)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdBy = flattenEnumMapped(p.AtName("threshold_by"), v.ThresholdBy, commonThresholdByFromAPI, commonThresholdByFromNewAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: commonThresholdAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]CommonThresholdModel, 0, len(v.Thresholds))
@@ -8900,7 +9242,7 @@ func flattenStat(ctx context.Context, p path.Path, v *dashboard_service.Stat, di
 		}
 		out.Thresholds = flattenList(ctx, types.ObjectType{AttrTypes: commonThresholdAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
@@ -8982,10 +9324,10 @@ func flattenStatCard(ctx context.Context, p path.Path, v *dashboard_service.Stat
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.Label = flattenStatVisualElement(ctx, p.AtName("label"), v.Label, diags)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	out.PrimaryValue = flattenStatVisualElementAtStatCardPrimaryValue(ctx, p.AtName("primary_value"), v.PrimaryValue, diags)
 	out.Title = flattenStatVisualElement(ctx, p.AtName("title"), v.Title, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.ValueFields))
@@ -9031,7 +9373,7 @@ func flattenColorLabelMapping(ctx context.Context, p path.Path, v *dashboard_ser
 		return nil
 	}
 	out := &ColorLabelMappingModel{}
-	out.ColorBy = flattenEnumMapped(p.AtName("color_by"), v.ColorBy, colorApplyTargetFromAPI, diags)
+	out.ColorBy = flattenEnumMapped(p.AtName("color_by"), v.ColorBy, colorApplyTargetFromAPI, colorApplyTargetFromNewAPI, diags)
 	out.Range = flattenRangeMapping(ctx, p.AtName("range"), v.Range, diags)
 	out.Regex = flattenRegexMapping(ctx, p.AtName("regex"), v.Regex, diags)
 	out.Value = flattenColorLabelMappingValueMapping(ctx, p.AtName("value"), v.Value, diags)
@@ -9069,7 +9411,7 @@ func flattenRangeMapping(ctx context.Context, p path.Path, v *dashboard_service.
 	}
 	out := &RangeMappingModel{}
 	out.MinMax = flattenMinMax(ctx, p.AtName("min_max"), v.MinMax, diags)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: commonThresholdAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]CommonThresholdModel, 0, len(v.Thresholds))
@@ -9141,7 +9483,7 @@ func flattenMappingSection(ctx context.Context, p path.Path, v *dashboard_servic
 		return nil
 	}
 	out := &MappingSectionModel{}
-	out.Color = flattenEnumMapped(p.AtName("color"), v.Color, colorSolidTypeFromAPI, diags)
+	out.Color = flattenEnumMapped(p.AtName("color"), v.Color, colorSolidTypeFromAPI, colorSolidTypeFromNewAPI, diags)
 	out.MapTo = types.StringPointerValue(v.MapTo)
 	out.Value = types.StringPointerValue(v.Value)
 	return out
@@ -9437,7 +9779,7 @@ func flattenObservationFieldAtTableColumnField(ctx context.Context, p path.Path,
 	if len(v.Keypath) == 0 {
 		out.Keypath = types.ListNull(types.StringType)
 	}
-	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, diags)
+	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, datasetScopeFromNewAPI, diags)
 	return out
 }
 
@@ -9558,7 +9900,7 @@ func flattenPropertyDefinition(ctx context.Context, p path.Path, v *dashboard_se
 		return nil
 	}
 	out := &PropertyDefinitionModel{}
-	out.Alignment = flattenEnumMapped(p.AtName("alignment"), v.Alignment, textAlignmentFromAPI, diags)
+	out.Alignment = flattenEnumMapped(p.AtName("alignment"), v.Alignment, textAlignmentFromAPI, textAlignmentFromNewAPI, diags)
 	out.ColumnDisplayName = types.StringPointerValue(v.ColumnDisplayName)
 	out.Link = flattenPropertyLinks(ctx, p.AtName("link"), v.Link, diags)
 	out.RegexExtract = types.StringPointerValue(v.RegexExtract)
@@ -9682,7 +10024,7 @@ func flattenPropertyThresholds(ctx context.Context, p path.Path, v *dashboard_se
 	out := &PropertyThresholdsModel{}
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
-	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, thresholdTypeFromAPI, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Values = types.ListNull(types.ObjectType{AttrTypes: commonThresholdAttrTypes()})
 	if len(v.Values) != 0 {
 		items := make([]CommonThresholdModel, 0, len(v.Values))
@@ -9727,7 +10069,7 @@ func flattenPropertyUnits(ctx context.Context, p path.Path, v *dashboard_service
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	return out
 }
 
@@ -9796,7 +10138,7 @@ func flattenPropertyValuesMappingValueMapping(ctx context.Context, p path.Path, 
 	out := &PropertyValuesMappingValueMappingModel{}
 	out.InputValue = types.StringPointerValue(v.InputValue)
 	out.ReplaceValue = types.StringPointerValue(v.ReplaceValue)
-	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, valuesMappingTypeFromAPI, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, valuesMappingTypeFromAPI, valuesMappingTypeFromNewAPI, diags)
 	return out
 }
 
@@ -9825,7 +10167,7 @@ func flattenRuleScope(ctx context.Context, p path.Path, v *dashboard_service.Rul
 	}
 	out := &RuleScopeModel{}
 	out.Field = flattenObservationFieldAtRuleScopeField(ctx, p.AtName("field"), v.Field, diags)
-	out.FieldType = flattenEnumMapped(p.AtName("field_type"), v.FieldType, fieldDataTypeFromAPI, diags)
+	out.FieldType = flattenEnumMapped(p.AtName("field_type"), v.FieldType, fieldDataTypeFromAPI, fieldDataTypeFromNewAPI, diags)
 	out.Regex = types.StringPointerValue(v.Regex)
 	return out
 }
@@ -9862,7 +10204,7 @@ func flattenObservationFieldAtRuleScopeField(ctx context.Context, p path.Path, v
 	if len(v.Keypath) == 0 {
 		out.Keypath = types.ListNull(types.StringType)
 	}
-	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, diags)
+	out.Scope = flattenEnumMapped(p.AtName("scope"), v.Scope, datasetScopeFromAPI, datasetScopeFromNewAPI, diags)
 	return out
 }
 
@@ -9901,7 +10243,7 @@ func flattenTableSettings(ctx context.Context, p path.Path, v *dashboard_service
 		}
 		out.ColumnWidths = flattenList(ctx, types.ObjectType{AttrTypes: columnWidthEntryAttrTypes()}, items, diags)
 	}
-	out.RowStyle = flattenEnumMapped(p.AtName("row_style"), v.RowStyle, rowStyleFromAPI, diags)
+	out.RowStyle = flattenEnumMapped(p.AtName("row_style"), v.RowStyle, rowStyleFromAPI, rowStyleFromNewAPI, diags)
 	return out
 }
 
@@ -9989,7 +10331,7 @@ func flattenTimeSeriesBars(ctx context.Context, p path.Path, v *dashboard_servic
 	}
 	out := &TimeSeriesBarsModel{}
 	out.AllowAbbreviation = types.BoolPointerValue(v.AllowAbbreviation)
-	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, diags)
+	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, visualizationBarValueDisplayFromNewAPI, diags)
 	out.CategoryFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.CategoryFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.CategoryFields))
@@ -10014,12 +10356,12 @@ func flattenTimeSeriesBars(ctx context.Context, p path.Path, v *dashboard_servic
 	out.HashColors = types.BoolPointerValue(v.HashColors)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
 	out.MaxSlicesPerBar = types.Int64PointerValue(int32AsInt64(v.MaxSlicesPerBar))
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SeriesNameTemplate = types.StringPointerValue(v.SeriesNameTemplate)
-	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, diags)
+	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, sortByTypeFromNewAPI, diags)
 	out.TemporalField = flattenObservationField(ctx, p.AtName("temporal_field"), v.TemporalField, diags)
 	out.Tooltip = flattenTimeSeriesTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.ValueFields))
@@ -10028,7 +10370,7 @@ func flattenTimeSeriesBars(ctx context.Context, p path.Path, v *dashboard_servic
 		}
 		out.ValueFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -10167,13 +10509,13 @@ func flattenTimeSeriesLines(ctx context.Context, p path.Path, v *dashboard_servi
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.HashColors = types.BoolPointerValue(v.HashColors)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SeriesCountLimit = flattenInt64Wire(p.AtName("series_count_limit"), v.SeriesCountLimit, diags)
 	out.SeriesNameTemplate = types.StringPointerValue(v.SeriesNameTemplate)
-	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, visualizationStackedLineFromAPI, diags)
+	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, visualizationStackedLineFromAPI, visualizationStackedLineFromNewAPI, diags)
 	out.TemporalField = flattenObservationField(ctx, p.AtName("temporal_field"), v.TemporalField, diags)
 	out.Tooltip = flattenTimeSeriesTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.UseDataTimeRange = types.BoolPointerValue(v.UseDataTimeRange)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
@@ -10183,7 +10525,7 @@ func flattenTimeSeriesLines(ctx context.Context, p path.Path, v *dashboard_servi
 		}
 		out.ValueFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -10265,10 +10607,10 @@ func flattenTimeSeriesLinesMulti(ctx context.Context, p path.Path, v *dashboard_
 		}
 		out.QueryDisplaySettings = flattenList(ctx, types.ObjectType{AttrTypes: queryDisplaySettingsAttrTypes()}, items, diags)
 	}
-	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, visualizationStackedLineFromAPI, diags)
+	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, visualizationStackedLineFromAPI, visualizationStackedLineFromNewAPI, diags)
 	out.Tooltip = flattenTimeSeriesTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
 	out.UseDataTimeRange = types.BoolPointerValue(v.UseDataTimeRange)
-	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+	out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	return out
 }
 
@@ -10353,11 +10695,11 @@ func flattenQueryDisplaySettings(ctx context.Context, p path.Path, v *dashboard_
 	out.DecimalPrecision = types.Int64PointerValue(int32AsInt64(v.DecimalPrecision))
 	out.HashColors = types.BoolPointerValue(v.HashColors)
 	out.QueryId = types.StringPointerValue(&v.QueryId)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SeriesCountLimit = flattenInt64Wire(p.AtName("series_count_limit"), v.SeriesCountLimit, diags)
 	out.SeriesNameTemplate = types.StringPointerValue(v.SeriesNameTemplate)
 	out.TemporalField = flattenObservationField(ctx, p.AtName("temporal_field"), v.TemporalField, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.ValueFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.ValueFields))
@@ -10467,7 +10809,7 @@ func flattenVerticalBars(ctx context.Context, p path.Path, v *dashboard_service.
 	}
 	out := &VerticalBarsModel{}
 	out.AllowAbbreviation = types.BoolPointerValue(v.AllowAbbreviation)
-	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, diags)
+	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, visualizationBarValueDisplayFromNewAPI, diags)
 	out.CategoryFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.CategoryFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.CategoryFields))
@@ -10509,8 +10851,8 @@ func flattenVerticalBars(ctx context.Context, p path.Path, v *dashboard_service.
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
 	out.MaxBarsPerChart = types.Int64PointerValue(int32AsInt64(v.MaxBarsPerChart))
 	out.MaxSlicesPerBar = types.Int64PointerValue(int32AsInt64(v.MaxSlicesPerBar))
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
-	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
+	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, sortByTypeFromNewAPI, diags)
 	out.StackNameTemplate = types.StringPointerValue(v.StackNameTemplate)
 	out.SubCategoryFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.SubCategoryFields) != 0 {
@@ -10520,7 +10862,7 @@ func flattenVerticalBars(ctx context.Context, p path.Path, v *dashboard_service.
 		}
 		out.SubCategoryFields = flattenList(ctx, types.ObjectType{AttrTypes: observationFieldAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.ValueField = flattenObservationField(ctx, p.AtName("value_field"), v.ValueField, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
@@ -10625,7 +10967,7 @@ func flattenVerticalBarsMulti(ctx context.Context, p path.Path, v *dashboard_ser
 	}
 	out := &VerticalBarsMultiModel{}
 	out.AllowAbbreviation = types.BoolPointerValue(v.AllowAbbreviation)
-	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, diags)
+	out.BarValueDisplay = flattenEnumMapped(p.AtName("bar_value_display"), v.BarValueDisplay, visualizationBarValueDisplayFromAPI, visualizationBarValueDisplayFromNewAPI, diags)
 	out.CategoryFields = types.ListNull(types.ObjectType{AttrTypes: observationFieldAttrTypes()})
 	if len(v.CategoryFields) != 0 {
 		items := make([]ObservationFieldModel, 0, len(v.CategoryFields))
@@ -10674,9 +11016,9 @@ func flattenVerticalBarsMulti(ctx context.Context, p path.Path, v *dashboard_ser
 		}
 		out.QueryFieldSettings = flattenList(ctx, types.ObjectType{AttrTypes: verticalBarsMultiQueryFieldSettingsAttrTypes()}, items, diags)
 	}
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SortOrder = flattenVisualizationSortOrder(ctx, p.AtName("sort_order"), v.SortOrder, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -10776,7 +11118,7 @@ func flattenWidgetsGauge(ctx context.Context, p path.Path, v *dashboard_service.
 	out := &WidgetsGaugeModel{}
 	out.ArcDisplay = flattenArcDisplay(ctx, p.AtName("arc_display"), v.ArcDisplay, diags)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.DisplaySeriesName = types.BoolPointerValue(v.DisplaySeriesName)
@@ -10784,7 +11126,7 @@ func flattenWidgetsGauge(ctx context.Context, p path.Path, v *dashboard_service.
 	if v.LegendBy == nil {
 		out.LegendBy = types.StringValue("unspecified")
 	} else {
-		out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+		out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	}
 	out.Max = types.Float64PointerValue(v.Max)
 	out.Min = types.Float64PointerValue(v.Min)
@@ -10792,8 +11134,8 @@ func flattenWidgetsGauge(ctx context.Context, p path.Path, v *dashboard_service.
 	out.ShowInnerArc = types.BoolPointerValue(v.ShowInnerArc)
 	out.ShowMinMax = types.BoolPointerValue(v.ShowMinMax)
 	out.ShowOuterArc = types.BoolPointerValue(v.ShowOuterArc)
-	out.ThresholdBy = flattenEnumMapped(p.AtName("threshold_by"), v.ThresholdBy, gaugeThresholdByFromAPI, diags)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdBy = flattenEnumMapped(p.AtName("threshold_by"), v.ThresholdBy, gaugeThresholdByFromAPI, gaugeThresholdByFromNewAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.ListNull(types.ObjectType{AttrTypes: gaugeThresholdAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]GaugeThresholdModel, 0, len(v.Thresholds))
@@ -10802,7 +11144,7 @@ func flattenWidgetsGauge(ctx context.Context, p path.Path, v *dashboard_service.
 		}
 		out.Thresholds = flattenList(ctx, types.ObjectType{AttrTypes: gaugeThresholdAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, gaugeUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, gaugeUnitFromAPI, gaugeUnitFromNewAPI, diags)
 	return out
 }
 
@@ -11006,11 +11348,11 @@ func flattenGaugeMetricsQuery(ctx context.Context, p path.Path, v *dashboard_ser
 		return nil
 	}
 	out := &GaugeMetricsQueryModel{}
-	out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, gaugeAggregationFromAPI, diags)
+	out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, gaugeAggregationFromAPI, gaugeAggregationFromNewAPI, diags)
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtGaugeMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -11027,7 +11369,7 @@ func flattenGaugeMetricsQuery(ctx context.Context, p path.Path, v *dashboard_ser
 	if v.PromqlQueryType == nil {
 		out.PromqlQueryType = types.StringValue("unspecified")
 	} else {
-		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	}
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
 	return out
@@ -11217,11 +11559,11 @@ func flattenHexagon(ctx context.Context, p path.Path, v *dashboard_service.Hexag
 	}
 	out := &HexagonModel{}
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
-	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, diags)
+	out.LegendBy = flattenEnumMapped(p.AtName("legend_by"), v.LegendBy, legendByFromAPI, legendByFromNewAPI, diags)
 	out.Max = float64AsNumber(v.Max)
 	if prior != nil {
 		out.Max = keepPriorNumber(prior.Max, out.Max)
@@ -11231,7 +11573,7 @@ func flattenHexagon(ctx context.Context, p path.Path, v *dashboard_service.Hexag
 		out.Min = keepPriorNumber(prior.Min, out.Min)
 	}
 	out.Query = flattenHexagonQuery(ctx, p.AtName("query"), v.Query, diags)
-	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, diags)
+	out.ThresholdType = flattenEnumMapped(p.AtName("threshold_type"), v.ThresholdType, thresholdTypeFromAPI, thresholdTypeFromNewAPI, diags)
 	out.Thresholds = types.SetNull(types.ObjectType{AttrTypes: commonThresholdAtHexagonThresholdsAttrTypes()})
 	if len(v.Thresholds) != 0 {
 		items := make([]CommonThresholdAtHexagonThresholdsModel, 0, len(v.Thresholds))
@@ -11246,7 +11588,7 @@ func flattenHexagon(ctx context.Context, p path.Path, v *dashboard_service.Hexag
 		}
 		out.Thresholds = flattenSet(ctx, types.ObjectType{AttrTypes: commonThresholdAtHexagonThresholdsAttrTypes()}, items, diags)
 	}
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	return out
 }
 
@@ -11444,11 +11786,11 @@ func flattenHexagonMetricsQuery(ctx context.Context, p path.Path, v *dashboard_s
 		return nil
 	}
 	out := &HexagonMetricsQueryModel{}
-	out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, diags)
+	out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, commonAggregationFromNewAPI, diags)
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtHexagonMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -11462,7 +11804,7 @@ func flattenHexagonMetricsQuery(ctx context.Context, p path.Path, v *dashboard_s
 		inner := unwrapPromQlQuery(v.PromqlQuery)
 		out.PromqlQuery = types.StringPointerValue(inner)
 	}
-	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
 	return out
 }
@@ -11727,7 +12069,7 @@ func flattenHorizontalBarChart(ctx context.Context, p path.Path, v *dashboard_se
 		}
 	}
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.DisplayOnBar = types.BoolPointerValue(v.DisplayOnBar)
@@ -11736,10 +12078,10 @@ func flattenHorizontalBarChart(ctx context.Context, p path.Path, v *dashboard_se
 	out.Legend = flattenLegend(ctx, p.AtName("legend"), v.Legend, diags)
 	out.MaxBarsPerChart = types.Int64PointerValue(int32AsInt64(v.MaxBarsPerChart))
 	out.Query = flattenHorizontalBarChartQuery(ctx, p.AtName("query"), v.Query, diags)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
-	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
+	out.SortBy = flattenEnumMapped(p.AtName("sort_by"), v.SortBy, sortByTypeFromAPI, sortByTypeFromNewAPI, diags)
 	out.StackDefinition = flattenHorizontalBarChartStackDefinition(ctx, p.AtName("stack_definition"), v.StackDefinition, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -11990,12 +12332,12 @@ func flattenHorizontalBarChartMetricsQuery(ctx context.Context, p path.Path, v *
 	if v.Aggregation == nil {
 		out.Aggregation = types.StringValue("unspecified")
 	} else {
-		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, diags)
+		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, commonAggregationFromNewAPI, diags)
 	}
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtHorizontalBarChartMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -12017,7 +12359,7 @@ func flattenHorizontalBarChartMetricsQuery(ctx context.Context, p path.Path, v *
 	if v.PromqlQueryType == nil {
 		out.PromqlQueryType = types.StringValue("unspecified")
 	} else {
-		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	}
 	out.StackedGroupName = types.StringPointerValue(v.StackedGroupName)
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
@@ -12226,13 +12568,13 @@ func flattenLineChart(ctx context.Context, p path.Path, v *dashboard_service.Lin
 		}
 		out.QueryDefinitions = flattenList(ctx, types.ObjectType{AttrTypes: lineChartQueryDefinitionAttrTypes()}, items, diags)
 	}
-	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, lineChartStackedLineFromAPI, diags)
+	out.StackedLine = flattenEnumMapped(p.AtName("stacked_line"), v.StackedLine, lineChartStackedLineFromAPI, lineChartStackedLineFromNewAPI, diags)
 	out.Tooltip = flattenTooltip(ctx, p.AtName("tooltip"), v.Tooltip, diags)
 	out.UseDataTimeRange = types.BoolPointerValue(v.UseDataTimeRange)
 	if v.XAxisTimeFormat == nil {
 		out.XAxisTimeFormat = types.StringValue("unspecified")
 	} else {
-		out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, diags)
+		out.XAxisTimeFormat = flattenEnumMapped(p.AtName("x_axis_time_format"), v.XAxisTimeFormat, xAxisTimeFormatFromAPI, xAxisTimeFormatFromNewAPI, diags)
 	}
 	return out
 }
@@ -12299,7 +12641,7 @@ func flattenLineChartQueryDefinition(ctx context.Context, p path.Path, v *dashbo
 	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.HashColors = types.BoolPointerValue(v.HashColors)
@@ -12313,10 +12655,10 @@ func flattenLineChartQueryDefinition(ctx context.Context, p path.Path, v *dashbo
 	}
 	out.Query = flattenLineChartQuery(ctx, p.AtName("query"), &v.Query, priorQuery, diags)
 	out.Resolution = flattenLineChartResolution(ctx, p.AtName("resolution"), v.Resolution, diags)
-	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, diags)
+	out.ScaleType = flattenEnumMapped(p.AtName("scale_type"), v.ScaleType, scaleTypeFromAPI, scaleTypeFromNewAPI, diags)
 	out.SeriesCountLimit = flattenInt64Wire(p.AtName("series_count_limit"), v.SeriesCountLimit, diags)
 	out.SeriesNameTemplate = types.StringPointerValue(v.SeriesNameTemplate)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	out.YAxisMax = flattenFloat32AsFloat64(v.YAxisMax)
 	if prior != nil {
 		out.YAxisMax = keepPriorFloat32(prior.YAxisMax, out.YAxisMax)
@@ -12554,7 +12896,7 @@ func flattenLineChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtLineChartMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -12571,7 +12913,7 @@ func flattenLineChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard
 	if v.SeriesLimitType == nil {
 		out.SeriesLimitType = types.StringValue("unspecified")
 	} else {
-		out.SeriesLimitType = flattenEnumMapped(p.AtName("series_limit_type"), v.SeriesLimitType, metricsSeriesLimitTypeFromAPI, diags)
+		out.SeriesLimitType = flattenEnumMapped(p.AtName("series_limit_type"), v.SeriesLimitType, metricsSeriesLimitTypeFromAPI, metricsSeriesLimitTypeFromNewAPI, diags)
 	}
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
 	out.PromqlQueryType = types.StringNull()
@@ -12760,7 +13102,7 @@ func flattenTooltip(ctx context.Context, p path.Path, v *dashboard_service.Toolt
 	}
 	out := &TooltipModel{}
 	out.ShowLabels = types.BoolPointerValue(v.ShowLabels)
-	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, tooltipTypeFromAPI, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), v.Type, tooltipTypeFromAPI, tooltipTypeFromNewAPI, diags)
 	return out
 }
 
@@ -12846,7 +13188,7 @@ func flattenWidgetsPieChart(ctx context.Context, p path.Path, v *dashboard_servi
 	}
 	out.ColorScheme = types.StringPointerValue(v.ColorScheme)
 	out.CustomUnit = types.StringPointerValue(v.CustomUnit)
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, widgetsCommonDataModeTypeFromAPI, widgetsCommonDataModeTypeFromNewAPI, diags)
 	out.Decimal = int32AsNumber(v.Decimal)
 	out.DecimalPrecision = types.BoolPointerValue(v.DecimalPrecision)
 	out.GroupNameTemplate = types.StringPointerValue(v.GroupNameTemplate)
@@ -12859,7 +13201,7 @@ func flattenWidgetsPieChart(ctx context.Context, p path.Path, v *dashboard_servi
 	out.ShowLegend = types.BoolPointerValue(v.ShowLegend)
 	out.ShowTotal = types.BoolPointerValue(v.ShowTotal)
 	out.StackDefinition = flattenPieChartStackDefinition(ctx, p.AtName("stack_definition"), v.StackDefinition, diags)
-	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, diags)
+	out.Unit = flattenEnumMapped(p.AtName("unit"), v.Unit, commonUnitFromAPI, commonUnitFromNewAPI, diags)
 	return out
 }
 
@@ -12904,7 +13246,7 @@ func flattenWidgetsPieChartLabelDefinition(ctx context.Context, p path.Path, v *
 	}
 	out := &WidgetsPieChartLabelDefinitionModel{}
 	out.IsVisible = types.BoolPointerValue(v.IsVisible)
-	out.LabelSource = flattenEnumMapped(p.AtName("label_source"), v.LabelSource, widgetsPieChartLabelSourceFromAPI, diags)
+	out.LabelSource = flattenEnumMapped(p.AtName("label_source"), v.LabelSource, widgetsPieChartLabelSourceFromAPI, widgetsPieChartLabelSourceFromNewAPI, diags)
 	out.ShowName = types.BoolPointerValue(v.ShowName)
 	out.ShowPercentage = types.BoolPointerValue(v.ShowPercentage)
 	out.ShowValue = types.BoolPointerValue(v.ShowValue)
@@ -13126,12 +13468,12 @@ func flattenPieChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard_
 	if v.Aggregation == nil {
 		out.Aggregation = types.StringValue("unspecified")
 	} else {
-		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, diags)
+		out.Aggregation = flattenEnumMapped(p.AtName("aggregation"), v.Aggregation, commonAggregationFromAPI, commonAggregationFromNewAPI, diags)
 	}
 	if v.EditorMode == nil {
 		out.EditorMode = types.StringValue("unspecified")
 	} else {
-		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, diags)
+		out.EditorMode = flattenEnumMapped(p.AtName("editor_mode"), v.EditorMode, metricsQueryEditorModeFromAPI, metricsQueryEditorModeFromNewAPI, diags)
 	}
 	out.Filters = types.ListNull(types.ObjectType{AttrTypes: metricsFilterAtPieChartMetricsQueryFiltersAttrTypes()})
 	if len(v.Filters) != 0 {
@@ -13153,7 +13495,7 @@ func flattenPieChartMetricsQuery(ctx context.Context, p path.Path, v *dashboard_
 	if v.PromqlQueryType == nil {
 		out.PromqlQueryType = types.StringValue("unspecified")
 	} else {
-		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+		out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	}
 	out.StackedGroupName = types.StringPointerValue(v.StackedGroupName)
 	out.TimeFrame = flattenTimeFrameSelect(ctx, p.AtName("time_frame"), v.TimeFrame, diags)
@@ -13476,10 +13818,10 @@ func flattenMultiSelect(ctx context.Context, p path.Path, v *dashboard_service.M
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.SelectionType = types.StringNull()
 	} else {
-		out.SelectionType = flattenEnumMapped(p.AtName("selection_type"), api, selectionTypeFromAPI, diags)
+		out.SelectionType = flattenEnumMapped(p.AtName("selection_type"), api, selectionTypeFromAPI, selectionTypeFromNewAPI, diags)
 	}
 	out.Source = flattenMultiSelectSource(ctx, p.AtName("source"), v.Source, diags)
-	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), v.ValuesOrderDirection, orderDirectionFromAPI, diags)
+	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), v.ValuesOrderDirection, orderDirectionFromAPI, orderDirectionFromNewAPI, diags)
 	return out
 }
 
@@ -13597,7 +13939,7 @@ func flattenMultiSelectQuerySource(ctx context.Context, p path.Path, v *dashboar
 	}
 	out := &MultiSelectQuerySourceModel{}
 	out.Query = flattenMultiSelectQuery(ctx, p.AtName("query"), v.Query, diags)
-	out.RefreshStrategy = flattenEnumMapped(p.AtName("refresh_strategy"), v.RefreshStrategy, multiSelectRefreshStrategyFromAPI, diags)
+	out.RefreshStrategy = flattenEnumMapped(p.AtName("refresh_strategy"), v.RefreshStrategy, multiSelectRefreshStrategyFromAPI, multiSelectRefreshStrategyFromNewAPI, diags)
 	out.ValueDisplayOptions = flattenMultiSelectValueDisplayOptions(ctx, p.AtName("value_display_options"), v.ValueDisplayOptions, diags)
 	return out
 }
@@ -13933,7 +14275,9 @@ func flattenQueryMetricsQueryOperator(ctx context.Context, p path.Path, v *dashb
 			out.Selection = arm.Selection
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Equals NotEquals; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Equals NotEquals. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -14131,7 +14475,7 @@ func flattenQuerySpansQueryTypeFieldValue(ctx context.Context, p path.Path, v *d
 	if v == nil {
 		return nil
 	}
-	// A response without the inlined object has no arm, which the switch below reports.
+	// A response without the inlined object has no arm, which the switch below warns about.
 	copied := *v
 	v = &copied
 	if v.Value == nil {
@@ -14141,12 +14485,12 @@ func flattenQuerySpansQueryTypeFieldValue(ctx context.Context, p path.Path, v *d
 	{
 		v := &dashboard_service.QuerySpansQueryTypeFieldValue{}
 		v.Value = &dashboard_service.SpanField{}
-		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, metadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, metadataFieldFromAPI, metadataFieldFromNewAPI, diags)
 	}
 	switch {
 	case v.Value.MetadataField != nil:
 		out.Type = types.StringValue("metadata")
-		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, metadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, metadataFieldFromAPI, metadataFieldFromNewAPI, diags)
 	case v.Value.ProcessTagField != nil:
 		out.Type = types.StringValue("process_tag")
 		out.Value = types.StringPointerValue(v.Value.ProcessTagField)
@@ -14154,7 +14498,9 @@ func flattenQuerySpansQueryTypeFieldValue(ctx context.Context, p path.Path, v *d
 		out.Type = types.StringValue("tag")
 		out.Value = types.StringPointerValue(v.Value.TagField)
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Value.MetadataField Value.ProcessTagField Value.TagField; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Value.MetadataField Value.ProcessTagField Value.TagField. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -14221,7 +14567,7 @@ func flattenVariableV2(ctx context.Context, p path.Path, v *dashboard_service.Va
 	out.Description = types.StringPointerValue(v.Description)
 	out.DisplayFullRow = types.BoolPointerValue(v.DisplayFullRow)
 	out.DisplayName = types.StringPointerValue(&v.DisplayName)
-	out.DisplayType = flattenEnumMapped(p.AtName("display_type"), &v.DisplayType, variableDisplayTypeV2FromAPI, diags)
+	out.DisplayType = flattenEnumMapped(p.AtName("display_type"), &v.DisplayType, variableDisplayTypeV2FromAPI, variableDisplayTypeV2FromNewAPI, diags)
 	{
 		inner := unwrapUUID(v.Id)
 		out.Id = types.StringPointerValue(inner)
@@ -14316,14 +14662,14 @@ func flattenVariableSourceV2QuerySource(ctx context.Context, p path.Path, v *das
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.RefreshStrategy = types.StringNull()
 	} else {
-		out.RefreshStrategy = flattenEnumMapped(p.AtName("refresh_strategy"), api, variableSourceV2RefreshStrategyFromAPI, diags)
+		out.RefreshStrategy = flattenEnumMapped(p.AtName("refresh_strategy"), api, variableSourceV2RefreshStrategyFromAPI, variableSourceV2RefreshStrategyFromNewAPI, diags)
 	}
 	out.SpansQuery = flattenQuerySourceSpansQuery(ctx, p.AtName("spans_query"), v.SpansQuery, diags)
 	out.ValueDisplayOptions = flattenVariableSourceV2ValueDisplayOptions(ctx, p.AtName("value_display_options"), v.ValueDisplayOptions, diags)
 	if out.ValueDisplayOptions != nil && reflect.DeepEqual(*out.ValueDisplayOptions, VariableSourceV2ValueDisplayOptionsModel{}) {
 		out.ValueDisplayOptions = nil
 	}
-	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), &v.ValuesOrderDirection, orderDirectionFromAPI, diags)
+	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), &v.ValuesOrderDirection, orderDirectionFromAPI, orderDirectionFromNewAPI, diags)
 	return out
 }
 
@@ -14434,7 +14780,7 @@ func flattenQueryText(ctx context.Context, p path.Path, v *dashboard_service.Que
 		return nil
 	}
 	out := &QueryTextModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeFromAPI, v1CommonDataModeTypeFromNewAPI, diags)
 	{
 		inner := unwrapCommonDataprimeQuery(v.Query)
 		out.Query = types.StringPointerValue(inner)
@@ -14773,7 +15119,9 @@ func flattenQuerySourceMetricsQueryOperator(ctx context.Context, p path.Path, v 
 			out.Selection = arm.Selection
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Equals NotEquals; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Equals NotEquals. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -14902,7 +15250,7 @@ func flattenPromqlQuery(ctx context.Context, p path.Path, v *dashboard_service.P
 		return nil
 	}
 	out := &PromqlQueryModel{}
-	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, diags)
+	out.PromqlQueryType = flattenEnumMapped(p.AtName("promql_query_type"), v.PromqlQueryType, promQLQueryTypeFromAPI, promQLQueryTypeFromNewAPI, diags)
 	{
 		inner := unwrapPromQlQuery(v.Query)
 		out.Query = types.StringPointerValue(inner)
@@ -15076,7 +15424,7 @@ func flattenStaticSource(ctx context.Context, p path.Path, v *dashboard_service.
 		}
 		out.Values = flattenList(ctx, types.ObjectType{AttrTypes: valueLabelAttrTypes()}, items, diags)
 	}
-	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), &v.ValuesOrderDirection, orderDirectionFromAPI, diags)
+	out.ValuesOrderDirection = flattenEnumMapped(p.AtName("values_order_direction"), &v.ValuesOrderDirection, orderDirectionFromAPI, orderDirectionFromNewAPI, diags)
 	return out
 }
 
@@ -15231,7 +15579,7 @@ func flattenTextboxDefaultLuceneValue(ctx context.Context, p path.Path, v *dashb
 		return nil
 	}
 	out := &TextboxDefaultLuceneValueModel{}
-	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeFromAPI, diags)
+	out.DataModeType = flattenEnumMapped(p.AtName("data_mode_type"), v.DataModeType, v1CommonDataModeTypeFromAPI, v1CommonDataModeTypeFromNewAPI, diags)
 	out.Value = types.StringPointerValue(v.Value)
 	return out
 }
@@ -15729,7 +16077,7 @@ func flattenDashboardAction(ctx context.Context, p path.Path, v *dashboard_servi
 		// The zero value, or a value that the resource does not accept, means that the API has no value.
 		out.DataSource = types.StringNull()
 	} else {
-		out.DataSource = flattenEnumMapped(p.AtName("data_source"), api, actionDataSourceTypeFromAPI, diags)
+		out.DataSource = flattenEnumMapped(p.AtName("data_source"), api, actionDataSourceTypeFromAPI, actionDataSourceTypeFromNewAPI, diags)
 	}
 	out.Url = types.StringPointerValue(v.Definition.CustomAction.Url)
 	out.Id = types.StringPointerValue(v.Id)
@@ -15957,7 +16305,11 @@ func flattenDashboardTimeFrame(ctx context.Context, p path.Path, v *dashboard_se
 	if v.RelativeTimeFrame != nil {
 		arms++
 	}
-	if arms != 1 {
+	switch {
+	case arms == 0:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of absolute, relative. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms > 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of absolute, relative; it must have exactly one.", arms))
 	}
 	return out
@@ -15984,7 +16336,9 @@ func flattenDashboardAutoRefresh(ctx context.Context, p path.Path, v *dashboard_
 	case v.TwoMinutes != nil:
 		out.Type = types.StringValue("two_minutes")
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of FifteenMinutes FiveMinutes Off OneMinute TwoMinutes; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of FifteenMinutes FiveMinutes Off OneMinute TwoMinutes. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -16424,17 +16778,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 // expandEnumsMapped returns the API values of a list or set of Terraform values. A value that
@@ -16465,32 +16831,34 @@ func expandEnumsMapped[T ~string](ctx context.Context, p path.Path, v elements, 
 	return out
 }
 
-// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is an error.
-func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) []string {
+// flattenEnumsMappedTF returns the Terraform values of API values. A value that the map lacks is
+// read by fromNewAPI. A value that reads as null has no element.
+func flattenEnumsMappedTF[T ~string](p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) []string {
 	out := make([]string, 0, len(v))
 	for i, e := range v {
-		s, ok := fromAPI[e]
-		if !ok {
-			diags.AddAttributeError(p.AtListIndex(i), "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(e)))
+		if s, ok := fromAPI[e]; ok {
+			out = append(out, s)
 			continue
 		}
-		out = append(out, s)
+		if s := flattenNewEnum(p.AtListIndex(i), string(e), fromNewAPI, diags); !s.IsNull() {
+			out = append(out, s.ValueString())
+		}
 	}
 	return out
 }
 
-func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.List {
+func flattenEnumsMappedList[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.List {
 	if v == nil {
 		return types.ListNull(types.StringType)
 	}
-	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenList(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
-func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, diags *diag.Diagnostics) types.Set {
+func flattenEnumsMappedSet[T ~string](ctx context.Context, p path.Path, v []T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.Set {
 	if v == nil {
 		return types.SetNull(types.StringType)
 	}
-	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, diags), diags)
+	return flattenSet(ctx, types.StringType, flattenEnumsMappedTF(p, v, fromAPI, fromNewAPI, diags), diags)
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -34,6 +35,17 @@ var legacyKindFromAPI = map[legacy_things_service.LegacyKind]string{
 	legacy_things_service.LegacyKind("KIND_UNSPECIFIED"): "unspecified",
 	legacy_things_service.LegacyKind("ALPHA"):            "alpha",
 	legacy_things_service.LegacyKind("BETA"):             "beta",
+}
+
+// legacyKindFromNewAPI returns the Terraform value of an API value that legacyKindFromAPI lacks: a
+// value that the API added after this provider was generated.
+// It returns false for a value that the resource rejects, whose read fails.
+func legacyKindFromNewAPI(v string) (types.String, bool) {
+	switch v {
+	case "GAMMA":
+		return types.StringNull(), false
+	}
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -404,7 +416,7 @@ func flattenLegacyRule(ctx context.Context, p path.Path, v *legacy_things_servic
 	}
 	out := &LegacyRuleModel{}
 	out.Name = types.StringPointerValue(v.Name)
-	out.Kind = flattenEnumMapped(p.AtName("kind"), v.Kind, legacyKindFromAPI, diags)
+	out.Kind = flattenEnumMapped(p.AtName("kind"), v.Kind, legacyKindFromAPI, legacyKindFromNewAPI, diags)
 	out.Targets = types.ListNull(types.ObjectType{AttrTypes: legacyTargetAttrTypes()})
 	srcTargets := v.Targets
 	if prior != nil {
@@ -656,17 +668,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

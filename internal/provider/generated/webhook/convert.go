@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -36,6 +37,17 @@ var methodTypeFromAPI = map[outgoing_webhooks_service.MethodType]string{
 	outgoing_webhooks_service.MethodType("PUT"):  "put",
 }
 
+// methodTypeFromNewAPI returns the Terraform value of an API value that methodTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+// It returns false for a value that the resource rejects, whose read fails.
+func methodTypeFromNewAPI(v string) (types.String, bool) {
+	switch v {
+	case "UNKNOWN":
+		return types.StringNull(), false
+	}
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // attachmentTypeToAPI maps the Terraform values of the enum to its API values.
 var attachmentTypeToAPI = map[string]outgoing_webhooks_service.AttachmentType{
 	"empty":           outgoing_webhooks_service.AttachmentType("EMPTY"),
@@ -48,6 +60,12 @@ var attachmentTypeFromAPI = map[outgoing_webhooks_service.AttachmentType]string{
 	outgoing_webhooks_service.AttachmentType("EMPTY"):           "empty",
 	outgoing_webhooks_service.AttachmentType("METRIC_SNAPSHOT"): "metric_snapshot",
 	outgoing_webhooks_service.AttachmentType("LOGS"):            "logs",
+}
+
+// attachmentTypeFromNewAPI returns the Terraform value of an API value that attachmentTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func attachmentTypeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -580,7 +598,7 @@ func flattenGenericWebhookConfig(ctx context.Context, p path.Path, v *outgoing_w
 	}
 	out := &GenericWebhookConfigModel{}
 	out.Headers = flattenStringMap(ctx, v.Headers, diags)
-	out.Method = flattenEnumMapped(p.AtName("method"), &v.Method, methodTypeFromAPI, diags)
+	out.Method = flattenEnumMapped(p.AtName("method"), &v.Method, methodTypeFromAPI, methodTypeFromNewAPI, diags)
 	out.Payload = types.StringPointerValue(v.Payload)
 	out.Uuid = types.StringPointerValue(v.Uuid)
 	out.HeadersWo = types.MapNull(types.StringType)
@@ -707,7 +725,7 @@ func flattenAttachment(ctx context.Context, p path.Path, v *outgoing_webhooks_se
 	}
 	out := &AttachmentModel{}
 	out.IsActive = types.BoolPointerValue(v.IsActive)
-	out.Type = flattenEnumMapped(p.AtName("type"), &v.Type, attachmentTypeFromAPI, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), &v.Type, attachmentTypeFromAPI, attachmentTypeFromNewAPI, diags)
 	return out
 }
 
@@ -938,17 +956,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

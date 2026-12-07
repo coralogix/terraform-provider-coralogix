@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -37,6 +38,12 @@ var durationFrequencyFromAPI = map[alert_scheduler_rule_service.DurationFrequenc
 	alert_scheduler_rule_service.DurationFrequency("DURATION_FREQUENCY_DAY"):         "days",
 }
 
+// durationFrequencyFromNewAPI returns the Terraform value of an API value that durationFrequencyFromAPI lacks: a
+// value that the API added after this provider was generated.
+func durationFrequencyFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
+}
+
 // scheduleOperationToAPI maps the Terraform values of the enum to its API values.
 var scheduleOperationToAPI = map[string]alert_scheduler_rule_service.ScheduleOperation{
 	"unspecified": alert_scheduler_rule_service.ScheduleOperation("SCHEDULE_OPERATION_UNSPECIFIED"),
@@ -49,6 +56,12 @@ var scheduleOperationFromAPI = map[alert_scheduler_rule_service.ScheduleOperatio
 	alert_scheduler_rule_service.ScheduleOperation("SCHEDULE_OPERATION_UNSPECIFIED"): "unspecified",
 	alert_scheduler_rule_service.ScheduleOperation("SCHEDULE_OPERATION_MUTE"):        "mute",
 	alert_scheduler_rule_service.ScheduleOperation("SCHEDULE_OPERATION_ACTIVATE"):    "active",
+}
+
+// scheduleOperationFromNewAPI returns the Terraform value of an API value that scheduleOperationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func scheduleOperationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -514,7 +527,7 @@ func flattenSchedule(ctx context.Context, p path.Path, v *alert_scheduler_rule_s
 	out := &ScheduleModel{}
 	out.OneTime = flattenOneTime(ctx, p.AtName("one_time"), v.OneTime, diags)
 	out.Recurring = flattenRecurring(ctx, p.AtName("recurring"), v.Recurring, diags)
-	out.ScheduleOperation = flattenEnumMapped(p.AtName("operation"), &v.ScheduleOperation, scheduleOperationFromAPI, diags)
+	out.ScheduleOperation = flattenEnumMapped(p.AtName("operation"), &v.ScheduleOperation, scheduleOperationFromAPI, scheduleOperationFromNewAPI, diags)
 	return out
 }
 
@@ -576,7 +589,7 @@ func flattenV1Duration(ctx context.Context, p path.Path, v *alert_scheduler_rule
 	}
 	out := &V1DurationModel{}
 	out.ForOver = types.Int64PointerValue(int32AsInt64(v.ForOver))
-	out.Frequency = flattenEnumMapped(p.AtName("frequency"), &v.Frequency, durationFrequencyFromAPI, diags)
+	out.Frequency = flattenEnumMapped(p.AtName("frequency"), &v.Frequency, durationFrequencyFromAPI, durationFrequencyFromNewAPI, diags)
 	return out
 }
 
@@ -926,17 +939,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

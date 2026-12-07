@@ -12,6 +12,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -37,6 +38,17 @@ var notificationCenterEntityTypeFromAPI = map[global_routers_service.Notificatio
 	global_routers_service.NotificationCenterEntityType("ALERTS"):                  "alerts",
 	global_routers_service.NotificationCenterEntityType("TEST_NOTIFICATIONS"):      "test_notifications",
 	global_routers_service.NotificationCenterEntityType("CASES"):                   "cases",
+}
+
+// notificationCenterEntityTypeFromNewAPI returns the Terraform value of an API value that notificationCenterEntityTypeFromAPI lacks: a
+// value that the API added after this provider was generated.
+// It returns false for a value that the resource rejects, whose read fails.
+func notificationCenterEntityTypeFromNewAPI(v string) (types.String, bool) {
+	switch v {
+	case "OLLY_SCHEDULED_TASKS":
+		return types.StringNull(), false
+	}
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -455,7 +467,7 @@ func flattenFallbackTarget(ctx context.Context, p path.Path, v *global_routers_s
 		return nil
 	}
 	out := &FallbackTargetModel{}
-	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), &v.EntityType, notificationCenterEntityTypeFromAPI, diags)
+	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), &v.EntityType, notificationCenterEntityTypeFromAPI, notificationCenterEntityTypeFromNewAPI, diags)
 	out.Target = flattenRoutingTarget(ctx, p.AtName("target"), &v.Target, diags)
 	return out
 }
@@ -521,7 +533,7 @@ func flattenRoutingRule(ctx context.Context, p path.Path, v *global_routers_serv
 	out := &RoutingRuleModel{}
 	out.Condition = types.StringPointerValue(&v.Condition)
 	out.CustomDetails = flattenStringMap(ctx, v.CustomDetails, diags)
-	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), v.EntityType, notificationCenterEntityTypeFromAPI, diags)
+	out.EntityType = flattenEnumMapped(p.AtName("entity_type"), v.EntityType, notificationCenterEntityTypeFromAPI, notificationCenterEntityTypeFromNewAPI, diags)
 	out.Name = types.StringPointerValue(&v.Name)
 	out.Targets = types.ListNull(types.ObjectType{AttrTypes: routingTargetAttrTypes()})
 	srcTargets := v.Targets
@@ -799,17 +811,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

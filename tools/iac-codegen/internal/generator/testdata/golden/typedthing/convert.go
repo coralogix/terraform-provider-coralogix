@@ -11,6 +11,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -36,6 +37,12 @@ var typedModeFromAPI = map[typed_things_service.TypedMode]string{
 	typed_things_service.TypedMode("MODE_EXACT"):       "exact",
 }
 
+// typedModeFromNewAPI returns the Terraform value of an API value that typedModeFromAPI lacks: a
+// value that the API added after this provider was generated.
+func typedModeFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "MODE_"))), true
+}
+
 // typedRoundingToAPI maps the Terraform values of the enum to its API values.
 var typedRoundingToAPI = map[string]typed_things_service.TypedRounding{
 	"unspecified": typed_things_service.TypedRounding("ROUNDING_UNSPECIFIED"),
@@ -50,6 +57,12 @@ var typedRoundingFromAPI = map[typed_things_service.TypedRounding]string{
 	typed_things_service.TypedRounding("ROUNDING_DOWN"):        "down",
 }
 
+// typedRoundingFromNewAPI returns the Terraform value of an API value that typedRoundingFromAPI lacks: a
+// value that the API added after this provider was generated.
+func typedRoundingFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "ROUNDING_"))), true
+}
+
 // typedMetadataFieldToAPI maps the Terraform values of the enum to its API values.
 var typedMetadataFieldToAPI = map[string]typed_things_service.TypedMetadataField{
 	"unspecified":      typed_things_service.TypedMetadataField("METADATA_FIELD_UNSPECIFIED"),
@@ -62,6 +75,12 @@ var typedMetadataFieldFromAPI = map[typed_things_service.TypedMetadataField]stri
 	typed_things_service.TypedMetadataField("METADATA_FIELD_UNSPECIFIED"):      "unspecified",
 	typed_things_service.TypedMetadataField("METADATA_FIELD_SERVICE_NAME"):     "service_name",
 	typed_things_service.TypedMetadataField("METADATA_FIELD_APPLICATION_NAME"): "application_name",
+}
+
+// typedMetadataFieldFromNewAPI returns the Terraform value of an API value that typedMetadataFieldFromAPI lacks: a
+// value that the API added after this provider was generated.
+func typedMetadataFieldFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "METADATA_FIELD_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -517,7 +536,9 @@ func flattenTypedAggregation(ctx context.Context, p path.Path, v *typed_things_s
 			out.Bucket = arm.Bucket
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Count Average Percentile; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Count Average Percentile. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -541,10 +562,10 @@ func flattenTypedAverage(ctx context.Context, p path.Path, v *typed_things_servi
 	}
 	out := &TypedAverageModel{}
 	out.Field = types.StringPointerValue(v.Field)
-	out.Mode = flattenEnumMapped(p.AtName("mode"), v.Mode, typedModeFromAPI, diags)
+	out.Mode = flattenEnumMapped(p.AtName("mode"), v.Mode, typedModeFromAPI, typedModeFromNewAPI, diags)
 	out.Weight = types.Float64PointerValue(v.Weight)
 	out.AverageUnit = types.StringPointerValue(v.AverageUnit)
-	out.Rounding = flattenEnumMapped(p.AtName("rounding"), v.Rounding, typedRoundingFromAPI, diags)
+	out.Rounding = flattenEnumMapped(p.AtName("rounding"), v.Rounding, typedRoundingFromAPI, typedRoundingFromNewAPI, diags)
 	return out
 }
 
@@ -667,7 +688,9 @@ func flattenTypedSelection(ctx context.Context, p path.Path, v *typed_things_ser
 			out.Note = arm.Note
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of All List; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of All List. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -776,7 +799,9 @@ func flattenTypedOperator(ctx context.Context, p path.Path, v *typed_things_serv
 			out.Values = arm.Selection.Values
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Equals NotEquals; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Equals NotEquals. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -873,7 +898,9 @@ func flattenTypedNotSelection(ctx context.Context, p path.Path, v *typed_things_
 			out.Values = arm.Values
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of List; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of List. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	if out.Values.IsNull() {
 		// An arm that lacks the field, or an answer without values, reads as the default. An import
@@ -934,12 +961,12 @@ func flattenTypedSpanField(ctx context.Context, p path.Path, v *typed_things_ser
 	out := &TypedSpanFieldModel{}
 	{
 		v := &typed_things_service.TypedSpanField{}
-		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, typedMetadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, typedMetadataFieldFromAPI, typedMetadataFieldFromNewAPI, diags)
 	}
 	switch {
 	case v.MetadataField != nil:
 		out.Type = types.StringValue("metadata")
-		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, typedMetadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.MetadataField, typedMetadataFieldFromAPI, typedMetadataFieldFromNewAPI, diags)
 	case v.TagField != nil:
 		out.Type = types.StringValue("tag")
 		out.Value = types.StringPointerValue(v.TagField)
@@ -955,7 +982,9 @@ func flattenTypedSpanField(ctx context.Context, p path.Path, v *typed_things_ser
 			}
 		}
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of MetadataField TagField ProcessTagField; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of MetadataField TagField ProcessTagField. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -994,7 +1023,7 @@ func flattenTypedSpanValue(ctx context.Context, p path.Path, v *typed_things_ser
 	if v == nil {
 		return nil
 	}
-	// A response without the inlined object has no arm, which the switch below reports.
+	// A response without the inlined object has no arm, which the switch below warns about.
 	copied := *v
 	v = &copied
 	if v.Value == nil {
@@ -1004,12 +1033,12 @@ func flattenTypedSpanValue(ctx context.Context, p path.Path, v *typed_things_ser
 	{
 		v := &typed_things_service.TypedSpanValue{}
 		v.Value = &typed_things_service.TypedSpanField{}
-		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, typedMetadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, typedMetadataFieldFromAPI, typedMetadataFieldFromNewAPI, diags)
 	}
 	switch {
 	case v.Value.MetadataField != nil:
 		out.Type = types.StringValue("metadata")
-		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, typedMetadataFieldFromAPI, diags)
+		out.Value = flattenEnumMapped(p.AtName("value"), v.Value.MetadataField, typedMetadataFieldFromAPI, typedMetadataFieldFromNewAPI, diags)
 	case v.Value.TagField != nil:
 		out.Type = types.StringValue("tag")
 		out.Value = types.StringPointerValue(v.Value.TagField)
@@ -1017,7 +1046,9 @@ func flattenTypedSpanValue(ctx context.Context, p path.Path, v *typed_things_ser
 		out.Type = types.StringValue("process_tag")
 		out.Value = types.StringPointerValue(v.Value.ProcessTagField)
 	default:
-		diags.AddAttributeError(p, "Invalid response from server", "The response has none of Value.MetadataField Value.TagField Value.ProcessTagField; it must have one.")
+		// The API can answer an arm that this provider version does not know. The type reads as
+		// null, and the plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of Value.MetadataField Value.TagField Value.ProcessTagField. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
 	}
 	return out
 }
@@ -1265,17 +1296,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

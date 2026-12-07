@@ -43,6 +43,12 @@ var valueFromAPI = map[rule_groups_service.Value]string{
 	rule_groups_service.Value("VALUE_CRITICAL"):             "critical",
 }
 
+// valueFromNewAPI returns the Terraform value of an API value that valueFromAPI lacks: a
+// value that the API added after this provider was generated.
+func valueFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "VALUE_"))), true
+}
+
 // formatStandardToAPI maps the Terraform values of the enum to its API values.
 var formatStandardToAPI = map[string]rule_groups_service.FormatStandard{
 	"strftime": rule_groups_service.FormatStandard("FORMAT_STANDARD_STRFTIME_OR_UNSPECIFIED"),
@@ -65,6 +71,12 @@ var formatStandardFromAPI = map[rule_groups_service.FormatStandard]string{
 	rule_groups_service.FormatStandard("FORMAT_STANDARD_NANOTS"):                  "nanoTS",
 }
 
+// formatStandardFromNewAPI returns the Terraform value of an API value that formatStandardFromAPI lacks: a
+// value that the API added after this provider was generated.
+func formatStandardFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "FORMAT_STANDARD_"))), true
+}
+
 // destinationFieldToAPI maps the Terraform values of the enum to its API values.
 var destinationFieldToAPI = map[string]rule_groups_service.DestinationField{
 	"category": rule_groups_service.DestinationField("DESTINATION_FIELD_CATEGORY_OR_UNSPECIFIED"),
@@ -83,6 +95,12 @@ var destinationFieldFromAPI = map[rule_groups_service.DestinationField]string{
 	rule_groups_service.DestinationField("DESTINATION_FIELD_THREADID"):                "threadID",
 	rule_groups_service.DestinationField("DESTINATION_FIELD_SEVERITY"):                "severity",
 	rule_groups_service.DestinationField("DESTINATION_FIELD_TEXT"):                    "text",
+}
+
+// destinationFieldFromNewAPI returns the Terraform value of an API value that destinationFieldFromAPI lacks: a
+// value that the API added after this provider was generated.
+func destinationFieldFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(strings.TrimPrefix(v, "DESTINATION_FIELD_"))), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -891,7 +909,7 @@ func flattenExtractTimestampParameters(ctx context.Context, p path.Path, v *rule
 	}
 	out := &ExtractTimestampParametersModel{}
 	out.Format = types.StringPointerValue(&v.Format)
-	out.Standard = flattenEnumMapped(p.AtName("field_format_standard"), v.Standard, formatStandardFromAPI, diags)
+	out.Standard = flattenEnumMapped(p.AtName("field_format_standard"), v.Standard, formatStandardFromAPI, formatStandardFromNewAPI, diags)
 	out.Timezone = types.StringPointerValue(v.Timezone)
 	return out
 }
@@ -927,7 +945,7 @@ func flattenJsonExtractParameters(ctx context.Context, p path.Path, v *rule_grou
 	}
 	out := &JsonExtractParametersModel{}
 	out.DestinationFieldText = types.StringPointerValue(v.DestinationFieldText)
-	out.DestinationFieldType = flattenEnumMapped(p.AtName("destination_field"), v.DestinationFieldType, destinationFieldFromAPI, diags)
+	out.DestinationFieldType = flattenEnumMapped(p.AtName("destination_field"), v.DestinationFieldType, destinationFieldFromAPI, destinationFieldFromNewAPI, diags)
 	if prior != nil {
 		// The value is case-insensitive, so the spelling of the plan or the state stays.
 		out.DestinationFieldType = keepPriorCase(prior.DestinationFieldType, out.DestinationFieldType)
@@ -1246,6 +1264,8 @@ func flattenRuleGroup(ctx context.Context, p path.Path, v *rule_groups_service.R
 			arms++
 		}
 		if arms != 1 {
+			// An item without a known arm stays an error: the arm sets cannot hold it, so the plan
+			// would show no difference and the next replace would drop the item.
 			diags.AddAttributeError(path.Root("applications"), "Invalid response from server", fmt.Sprintf("Item %d of the response has %d of applications, severities, subsystems; it must have exactly one.", i, arms))
 		}
 	}
@@ -1277,7 +1297,7 @@ func flattenRuleGroup(ctx context.Context, p path.Path, v *rule_groups_service.R
 			out := &struct{ Severity types.String }{}
 			{
 				inner := unwrapSeverityConstraint(v.Severity)
-				out.Severity = flattenEnumMapped(p.AtName("severities"), inner, valueFromAPI, diags)
+				out.Severity = flattenEnumMapped(p.AtName("severities"), inner, valueFromAPI, valueFromNewAPI, diags)
 			}
 			if !out.Severity.IsNull() {
 				values = append(values, out.Severity.ValueString())
@@ -1401,7 +1421,11 @@ func flattenRulesV1Rule(ctx context.Context, p path.Path, v *rule_groups_service
 			arms++
 		}
 	}
-	if arms != 1 {
+	switch {
+	case arms == 0 && oneOf != nil:
+		// The API can answer an arm that this provider version does not know. The plan shows the difference.
+		diags.AddAttributeWarning(p, "Unknown API value", "The response has none of allow_parameters, block, extract, extract_timestamp, json_extract, parse_json_field, json_stringify, parse, remove_fields, replace. The API may use a kind that this provider version does not know. Upgrade the provider to manage it.")
+	case arms != 1:
 		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of allow_parameters, block, extract, extract_timestamp, json_extract, parse_json_field, json_stringify, parse, remove_fields, replace; it must have exactly one.", arms))
 	}
 	if oneOf == nil {
@@ -1870,17 +1894,29 @@ func keepPriorCase(prior, api types.String) types.String {
 	return api
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {

@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -33,6 +34,12 @@ var thingOperationFromAPI = map[suppressed_things_service.ThingOperation]string{
 	suppressed_things_service.ThingOperation("THING_OPERATION_UNSPECIFIED"): "unspecified",
 	suppressed_things_service.ThingOperation("THING_OPERATION_MUTE"):        "mute",
 	suppressed_things_service.ThingOperation("THING_OPERATION_ACTIVATE"):    "active",
+}
+
+// thingOperationFromNewAPI returns the Terraform value of an API value that thingOperationFromAPI lacks: a
+// value that the API added after this provider was generated.
+func thingOperationFromNewAPI(v string) (types.String, bool) {
+	return types.StringValue(strings.ToLower(v)), true
 }
 
 // validateRequestValue accepts every planned value. An unknown value of a computed attribute is
@@ -555,7 +562,7 @@ func flattenSuppressedThing(ctx context.Context, p path.Path, v *suppressed_thin
 	out.Window = flattenWindow(ctx, p.AtName("time_frame"), v.Window, diags)
 	out.Repeat = flattenRepeat(ctx, p.AtName("repeat"), v.Repeat, diags)
 	out.Filter = flattenFilter(ctx, p.AtName("filter"), v.Filter, diags)
-	out.ScheduleOperation = flattenEnumMapped(p.AtName("operation"), &v.ScheduleOperation, thingOperationFromAPI, diags)
+	out.ScheduleOperation = flattenEnumMapped(p.AtName("operation"), &v.ScheduleOperation, thingOperationFromAPI, thingOperationFromNewAPI, diags)
 	out.Priority = types.Int64PointerValue(int32AsInt64(v.Priority))
 	return out
 }
@@ -735,17 +742,29 @@ func expandEnumMapped[T ~string](p path.Path, v types.String, toAPI map[string]T
 	return &e
 }
 
-// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is an error.
-func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, diags *diag.Diagnostics) types.String {
+// flattenEnumMapped returns the Terraform value of an API value. A value that the map lacks is
+// read by fromNewAPI.
+func flattenEnumMapped[T ~string](p path.Path, v *T, fromAPI map[T]string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
 	if v == nil {
 		return types.StringNull()
 	}
-	s, ok := fromAPI[*v]
+	if s, ok := fromAPI[*v]; ok {
+		return types.StringValue(s)
+	}
+	return flattenNewEnum(p, string(*v), fromNewAPI, diags)
+}
+
+// flattenNewEnum reads an API value that the conversion map lacks. A value that the API added
+// after this provider was generated reads with a warning, so the plan shows the difference
+// instead of failing. A value that the resource rejects is an error.
+func flattenNewEnum(p path.Path, v string, fromNewAPI func(string) (types.String, bool), diags *diag.Diagnostics) types.String {
+	s, ok := fromNewAPI(v)
 	if !ok {
-		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", string(*v)))
+		diags.AddAttributeError(p, "Unsupported API value", fmt.Sprintf("The API returned %q, which this resource does not support.", v))
 		return types.StringNull()
 	}
-	return types.StringValue(s)
+	diags.AddAttributeWarning(p, "Unknown API value", fmt.Sprintf("The API returned %q, which this provider version does not know. A configuration cannot set it. Upgrade the provider to manage it.", v))
+	return s
 }
 
 func flattenEnum[T ~string](v *T, zero string) types.String {
