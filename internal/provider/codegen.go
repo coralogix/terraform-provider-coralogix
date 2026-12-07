@@ -43,3 +43,5 @@ package provider
 //go:generate make -C ../.. codegen RESOURCE=SavedPathway OUT=productanalyticspathways
 //go:generate make -C ../.. codegen RESOURCE=SavedHeatmap OUT=productanalyticsheatmaps
 //go:generate make -C ../.. codegen RESOURCE=ProductAnalyticsSettings OUT=productanalyticssettings
+
+//go:generate make -C ../.. codegen RESOURCE=CaseSettings OUT=casesettings
