@@ -487,5 +487,5 @@ func (p *coralogixProvider) Resources(context.Context) []func() resource.Resourc
 		parsing_rules.NewParsingRulesResource,
 		enrichment_rules.NewDataEnrichmentsResource,
 		func() resource.Resource { return configurationgroup.NewResource(configurationgroup.Hooks{}) },
-	}, generated.Resources()...)
+	}, wrapGeneratedResources(generated.Resources())...)
 }
