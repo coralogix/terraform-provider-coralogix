@@ -7,6 +7,7 @@
 #
 # On merge this workflow tags the merge commit, runs goreleaser (release.yml) with
 # GitHub's generated notes, and waits until the Terraform Registry serves the version.
+# Then it tells eng-svc-view-as-code to regenerate from the release.
 # If the Registry never lists it, the run fails; release the next patch with `make bump`.
 # A failed job can be re-run from the Actions UI: tagging is idempotent.
 #
@@ -157,3 +158,50 @@ jobs:
             sleep 60
           done
           echo "### :white_check_mark: $TAG is on the Terraform Registry" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # Tells eng-svc-view-as-code that a release exists. Its "Regenerate from released dependencies"
+  # workflow pins this tag and opens a pull request there. It runs after the Registry lists the
+  # version, so the release is complete. A failure here does not undo the release: re-run this job.
+  notify-view-as-code:
+    name: Notify view-as-code
+    needs: [tag, registry]
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ needs.tag.outputs.tag }}
+    steps:
+      - name: Decode GitHub App private key
+        id: pkey
+        env:
+          RAW_KEY: ${{ secrets.ECO_SYSTEM_AUTOMATION_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$RAW_KEY" ]; then
+            echo "::error::ECO_SYSTEM_AUTOMATION_APP_ID and ECO_SYSTEM_AUTOMATION_APP_PRIVATE_KEY must be set to notify view-as-code."
+            exit 1
+          fi
+          decoded=$(printf '%b' "$RAW_KEY")
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::add-mask::$line"
+          done <<< "$decoded"
+          {
+            echo 'key<<PKEY_EOF'
+            printf '%s\n' "$decoded"
+            echo 'PKEY_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      # The token can reach only the repository it notifies.
+      - name: Mint GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.ECO_SYSTEM_AUTOMATION_APP_ID }}
+          private-key: ${{ steps.pkey.outputs.key }}
+          owner: coralogix
+          repositories: eng-svc-view-as-code
+
+      - name: Dispatch the release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh api repos/coralogix/eng-svc-view-as-code/dispatches \
+            -f event_type=terraform-provider-released \
+            -f "client_payload[tag]=$TAG"
