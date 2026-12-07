@@ -110,9 +110,31 @@ type File struct {
 	// subtest cannot vary (each rule has its own priority). The subtest then covers the values of the
 	// elements in more copies of the resource.
 	MaxElements map[string]int `yaml:"maxElements"`
+	// OnePerValue maps the path of a list of objects, as in values, to what the server fills in:
+	// the list holds one object for each value of an enum field, and the server adds one for every
+	// value that a request leaves out. Every config then holds one object for each value, so the
+	// response matches the config. A partial list makes the apply fail with an inconsistent result.
+	//
+	//	onePerValue:
+	//	  case_lifecycle.resolution_codes.default_codes:
+	//	    by: kind          # the enum field of the object: one object for each value
+	//	    numbered: order   # an integer field that must differ between the objects: the position
+	//
+	// The line changes the generated test only.
+	OnePerValue map[string]OnePerValue `yaml:"onePerValue"`
 	// SkipChoices lists the arms of a oneOf that the values-and-choices subtest never sets. The key
 	// is the component of the object that holds the arms, and each choice is the API name of an arm.
 	SkipChoices map[string]SkipChoices `yaml:"skipChoices"`
+}
+
+// OnePerValue is the onePerValue entry of one list.
+type OnePerValue struct {
+	// By is the enum field of the object. The list holds one object for each value, in the order of the
+	// contract, without the zero value.
+	By string `yaml:"by"`
+	// Numbered is an optional integer field that the API wants to differ between the objects, such as a
+	// display order. Object n (from 0) sets it to n. It is not By.
+	Numbered string `yaml:"numbered"`
 }
 
 // SkipValues is the skipValues entry of one enum.
@@ -153,6 +175,7 @@ type UpgradeCase struct {
 
 var (
 	envName     = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+	fieldName   = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 	fieldPath   = regexp.MustCompile(`^[a-z][a-z0-9_]*(\[\])?(\.[a-z][a-z0-9_]*(\[\])?)*$`)
 	version     = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 	placeholder = regexp.MustCompile(`@\{[^}]*\}`)
@@ -362,10 +385,34 @@ func (f *File) checkSkipLists() error {
 			return fmt.Errorf("maxElements.%s: the most elements is at least 1", path)
 		}
 	}
+	if err := f.checkOnePerValue(); err != nil {
+		return err
+	}
 	for _, name := range sortedKeys(f.SkipChoices) {
 		e := f.SkipChoices[name]
 		if err := checkSkip("skipChoices."+name, "choices", e.Choices, e.Reason); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// checkOnePerValue checks the onePerValue entries: a path of a list, a By field, and a Numbered
+// field that is another one. A field is a name, not a path: it sits in the object of the list.
+func (f *File) checkOnePerValue() error {
+	for _, path := range sortedKeys(f.OnePerValue) {
+		e := f.OnePerValue[path]
+		if !fieldPath.MatchString(path) {
+			return fmt.Errorf("onePerValue: %q is not a field path such as case_lifecycle.resolution_codes.default_codes", path)
+		}
+		if !fieldName.MatchString(e.By) {
+			return fmt.Errorf("onePerValue.%s.by: %q is not a field name of the objects of the list", path, e.By)
+		}
+		if e.Numbered != "" && !fieldName.MatchString(e.Numbered) {
+			return fmt.Errorf("onePerValue.%s.numbered: %q is not a field name of the objects of the list", path, e.Numbered)
+		}
+		if e.Numbered == e.By {
+			return fmt.Errorf("onePerValue.%s: numbered is also by: name another field", path)
 		}
 	}
 	return nil

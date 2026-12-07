@@ -219,6 +219,8 @@ type accSynth struct {
 	// whose members a pin names (iac_pins.go).
 	pins       map[string]pin
 	restricted map[string]bool
+	// onePerValueUsed are the paths of the onePerValue lines that a config reached.
+	onePerValueUsed map[string]bool
 	// minimal are the optional fields that the minimal config sets.
 	minimal []string
 	idAttr  string
@@ -809,6 +811,9 @@ func (s *accSynth) checkFile() error {
 	if err := s.checkMaxElements(); err != nil {
 		return err
 	}
+	if err := s.checkOnePerValue(); err != nil {
+		return err
+	}
 	for _, path := range s.file.ValuePaths() {
 		if !s.used[path] {
 			return fmt.Errorf("values: %q is not set by the full config: it names no attribute, or the attribute is skipped, computed, or in a oneOf arm that the test leaves out", path)
@@ -1377,6 +1382,9 @@ func (s *accSynth) mapNestedValue(a *tfAttr, tfPath, key string, mode accMode) (
 func (s *accSynth) nestedCollection(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
+	}
+	if line, ok := s.file.OnePerValue[key]; ok {
+		return s.onePerValueElements(a, tfPath, key, mode, line)
 	}
 	if s.sweeping {
 		return s.sweepElements(a, tfPath, key, mode)
