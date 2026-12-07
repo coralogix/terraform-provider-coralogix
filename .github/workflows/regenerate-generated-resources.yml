@@ -1,7 +1,13 @@
 name: Regenerate generated resources
 
 # Opens a pull request that pins a new Management SDK and regenerates every resource of
-# internal/provider/codegen.go from its API contract, when that changes generated code.
+# internal/provider/codegen.go from its API contract, when that changes generated code or the pin.
+#
+# A new SDK can change no generated file and still change what the provider sends: handwritten
+# resources read API data with the SDK types, and the dashboard JSON decoder drops a key that the
+# pinned SDK does not know. So a pull request opens for a new pin alone, with a provider changelog
+# entry, when no resource failed. A failed resource keeps its committed files, which the new pin
+# does not match, so then no pull request opens and Slack gets the failure.
 #
 # cx-management-apis -> openapi-facade -> coralogix-management-sdk sync each published API
 # change. Only preview and stable elements reach the published spec, so this picks up no
@@ -53,6 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       resources: ${{ steps.regenerate.outputs.resources }}
+      changed: ${{ steps.regenerate.outputs.changed }}
       failed: ${{ steps.regenerate.outputs.failed }}
       sdk_sha: ${{ steps.sdk.outputs.sha }}
       sdk_short_sha: ${{ steps.sdk.outputs.short_sha }}
@@ -94,18 +101,23 @@ jobs:
           if [[ -s "$FAILED_RESOURCES_FILE" ]]; then
             echo "::warning::The generator failed on $(paste -sd, - < "$FAILED_RESOURCES_FILE"). They keep their committed files."
           fi
-          if [[ ! -s "$RUNNER_TEMP/resources" ]]; then
+          if [[ -s "$RUNNER_TEMP/resources" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif [[ ! -s "$FAILED_RESOURCES_FILE" ]] && ! git diff --quiet -- go.mod go.sum; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "No generated resource changed with ${SDK_REPO}@${SDK_SHA}. The pull request moves the SDK pin only."
+          else
             echo "The generated code is the same with ${SDK_REPO}@${SDK_SHA}. No pull request."
           fi
 
       - name: Build and vet
-        if: steps.regenerate.outputs.resources != ''
+        if: steps.regenerate.outputs.changed == 'true'
         run: |
           go build ./...
           go vet ./...
 
       - name: Write pull request body
-        if: steps.regenerate.outputs.resources != ''
+        if: steps.regenerate.outputs.changed == 'true'
         env:
           SDK_SHA: ${{ steps.sdk.outputs.sha }}
           RESOURCES: ${{ steps.regenerate.outputs.resources }}
@@ -117,8 +129,12 @@ jobs:
           {
             echo "Regenerates the generated resources from the API contract of [\`${SDK_REPO}@${SDK_SHA:0:7}\`](https://github.com/${SDK_REPO}/commit/${SDK_SHA})."
             echo
-            echo "Regenerated resources:"
-            tr , '\n' <<<"$RESOURCES" | sed 's/.*/- `&`/'
+            if [[ -n $RESOURCES ]]; then
+              echo "Regenerated resources:"
+              tr , '\n' <<<"$RESOURCES" | sed 's/.*/- `&`/'
+            else
+              echo "No generated resource changed. The new pin reaches the handwritten resources that read API data with the SDK types, such as the dashboard JSON."
+            fi
             echo
             if [[ -n "$FAILED" ]]; then
               echo "Not regenerated: the generator failed on these resources, so they keep their committed files and the generated resources check fails until they are fixed. The [run log](${RUN_URL}) has the errors."
@@ -137,7 +153,7 @@ jobs:
           } > "$RUNNER_TEMP/regenerated/pr-body.md"
 
       - name: Package the change
-        if: steps.regenerate.outputs.resources != ''
+        if: steps.regenerate.outputs.changed == 'true'
         # A patch also carries a generated file that the generator no longer writes.
         run: |
           # Word splitting of the list is intended: one path per line, none with spaces.
@@ -146,7 +162,7 @@ jobs:
           git diff --cached --binary > "$RUNNER_TEMP/regenerated/change.patch"
 
       - uses: actions/upload-artifact@v4
-        if: steps.regenerate.outputs.resources != ''
+        if: steps.regenerate.outputs.changed == 'true'
         with:
           name: regenerated
           path: ${{ runner.temp }}/regenerated
@@ -157,7 +173,7 @@ jobs:
   open-pr:
     name: Open pull request
     needs: build
-    if: needs.build.outputs.resources != ''
+    if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     outputs:
       operation: ${{ steps.cpr.outputs.pull-request-operation }}
@@ -264,8 +280,8 @@ jobs:
             fi
           elif [ "$OPERATION" = "created" ] || [ "$OPERATION" = "updated" ]; then
             if [ "$OPERATION" = "created" ]; then state="is ready for review"; else state="was updated and is ready for review"; fi
-            title=":robot_face: Generated resources PR ${state}: ${RESOURCES}"
-            body="*<${PR_URL}|Generated resources PR>* ${state}."$'\n'"*Regenerated resources:* ${resources}"$'\n'"*Management SDK:* ${sdk}"
+            title=":robot_face: Generated resources PR ${state}: ${RESOURCES:-SDK pin only}"
+            body="*<${PR_URL}|Generated resources PR>* ${state}."$'\n'"*Regenerated resources:* ${resources:-none (SDK pin only)}"$'\n'"*Management SDK:* ${sdk}"
           else
             title=":warning: The generator failed on ${GENERATOR_FAILED} with Management SDK ${SDK_SHA:0:7}"
             body="*<${RUN_URL}|Regenerating the generated resources>* from Management SDK ${sdk} opened no new pull request content."
