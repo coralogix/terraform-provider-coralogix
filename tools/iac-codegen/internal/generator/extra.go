@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"sort"
@@ -95,7 +96,7 @@ func attachOneExtra(out *tfResource, file *overrides.File, component string, mod
 	if err := attachConvExtra(out.Conv, model.Name, name, camelize(name), attrType, nullExpr, extra.Type == "string" && component != file.Resource && extraDefaultExpr(extra) != "", extraDefaultExpr(extra)); err != nil {
 		return false, fmt.Errorf("%s: %w", location, err)
 	}
-	if err := attachExtraBehavior(out, file.Resource, component, name, extra, attrType); err != nil {
+	if err := attachExtraBehavior(out, file, component, name, extra, attrType); err != nil {
 		return false, err
 	}
 	return computed, nil
@@ -230,7 +231,8 @@ func addExtraToParents(parents []*tfAttr, attribute *tfAttr, component, name str
 	return computed, nil
 }
 
-func attachExtraBehavior(out *tfResource, resource, component, name string, extra overrides.ExtraAttribute, attrType string) error {
+func attachExtraBehavior(out *tfResource, file *overrides.File, component, name string, extra overrides.ExtraAttribute, attrType string) error {
+	resource := file.Resource
 	location := fmt.Sprintf("types.%s.extraAttributes.%s", component, name)
 	if extra.Dynamic && component != resource {
 		return fmt.Errorf("%s: dynamic applies to an attribute of the resource %s: the state keeps the value of a dynamic attribute only at the top level", location, resource)
@@ -245,28 +247,50 @@ func attachExtraBehavior(out *tfResource, resource, component, name string, extr
 		// The package needs the comparison of that kind, as for an equality line of a field.
 		out.Conv.ExtraEquality = append(out.Conv.ExtraEquality, extra.Equality)
 	}
-	if len(extra.MaskPaths) != 0 {
-		if component != resource {
-			return fmt.Errorf("%s: maskPaths applies to an attribute of the resource %s", location, resource)
-		}
-		if out.Conv == nil || out.Conv.Replace || out.Conv.LeafMask || out.CRUD != nil && out.CRUD.OmitMask {
-			return fmt.Errorf("%s: maskPaths needs an Update that is a PATCH with an update mask of plain field names (not `updateMask: omit`)", location)
-		}
-		for _, p := range extra.MaskPaths {
-			if slices.ContainsFunc(out.Conv.MaskFields, func(f *maskField) bool { return f.API == p }) {
-				return fmt.Errorf("%s: maskPaths names %q, which an attribute of the resource puts in the update mask already", location, p)
-			}
-			out.Conv.MaskFields = append(out.Conv.MaskFields, &maskField{TFName: name, API: p})
+	inUpdate, maskPaths := extra.InUpdate, len(extra.MaskPaths) != 0
+	if inUpdate && maskPaths {
+		// The file serves both kinds of Update, for an API that moves from PUT to PATCH: the
+		// kind of the Update picks the key.
+		replace := out.Conv != nil && out.Conv.Replace
+		inUpdate, maskPaths = replace, !replace
+	}
+	if maskPaths {
+		if err := attachMaskPaths(out, file, component, name, extra.MaskPaths); err != nil {
+			return fmt.Errorf("%s: %w", location, err)
 		}
 	}
-	if extra.InUpdate {
+	if inUpdate {
 		if component != resource {
 			return fmt.Errorf("%s: inUpdate applies to an attribute of the resource %s", location, resource)
 		}
 		if out.Conv == nil || !out.Conv.Replace {
-			return fmt.Errorf("%s: inUpdate needs an Update that replaces the resource", location)
+			return fmt.Errorf("%s: inUpdate needs an Update that replaces the resource; add maskPaths for an Update that is a PATCH", location)
 		}
 		out.Conv.UpdateFields = append(out.Conv.UpdateFields, &maskField{TFName: name})
+	}
+	return nil
+}
+
+// attachMaskPaths makes a change of the extra attribute name put paths in the update mask. A path
+// is an API field that no attribute shows (a skipped field), or a field that an attribute shows
+// too: the hook then adds the value of name to the value of that field. The mask names such a
+// path once.
+func attachMaskPaths(out *tfResource, file *overrides.File, component, name string, paths []string) error {
+	resource := file.Resource
+	if component != resource {
+		return fmt.Errorf("maskPaths applies to an attribute of the resource %s", resource)
+	}
+	if out.Conv == nil || out.Conv.Replace || out.CRUD != nil && out.CRUD.OmitMask {
+		return errors.New("maskPaths needs an Update that is a PATCH with an update mask (not `updateMask: omit`); add inUpdate for an Update that replaces the resource")
+	}
+	for _, p := range paths {
+		switch {
+		case slices.ContainsFunc(out.Conv.MaskFields, func(f *maskField) bool { return f.API == p && f.TFName != name }):
+			out.Conv.SharedMaskPaths = true
+		case !file.Types[resource].Fields[p].Skip:
+			return fmt.Errorf("maskPaths names %q, which is no field of the Update: name a field that an attribute shows, or one with a line skip: true", p)
+		}
+		out.Conv.MaskFields = append(out.Conv.MaskFields, &maskField{TFName: name, API: p})
 	}
 	return nil
 }

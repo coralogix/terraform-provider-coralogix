@@ -1,0 +1,22 @@
+# The behavior-overrides file of a released resource whose API moves from a PUT with the id in the
+# body to a PATCH with the id in the path. The file has no updateIDInBody: the contract says where
+# the id is. Hooks send the write-only values, so a change of a version must make an Update.
+resource: MoveThing
+mode: existing
+
+validators:
+  inferred: false
+
+types:
+  MoveThing:
+    extraAttributes:
+      secret_settings_versions:
+        elementType: int64
+        inUpdate: true # a PUT sends the whole thing
+        maskPaths: [settings] # a PATCH names the field that the hook adds the secret settings to
+        markdownDescription: Version of each secret setting. Increment a value to send a rotated secret.
+  MoveThingConfig:
+    extraAttributes:
+      secret_fields_versions:
+        elementType: int64
+        markdownDescription: Version of each secret field. Increment a value to send a rotated secret.

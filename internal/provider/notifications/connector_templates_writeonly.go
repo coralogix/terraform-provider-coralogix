@@ -66,15 +66,12 @@ func mergeWriteOnlyTemplatesIntoRequest(ctx context.Context, config tfsdk.Config
 	if diags.HasError() {
 		return diags
 	}
-	var connector *connectors.Connector
-	switch req := body.(type) {
-	case *connectors.CreateConnectorRequest:
-		connector = &req.Connector
-	case *connectors.ReplaceConnectorRequest:
-		connector = &req.Connector
-	default:
+	connector, err := connectorOf(body)
+	if err != nil {
+		diags.AddAttributeError(path.Root(templatesWoAttr), "Cannot send write-only templates", err.Error())
 		return diags
 	}
+	overrides := connector.GetConfigOverrides()
 	keys := make([]string, 0, len(values))
 	for key := range values {
 		keys = append(keys, key)
@@ -87,15 +84,16 @@ func mergeWriteOnlyTemplatesIntoRequest(ctx context.Context, config tfsdk.Config
 			continue
 		}
 		value := values[key]
-		index := overrideIndex(connector.ConfigOverrides, templateEntityTypes[entityType])
+		index := overrideIndex(overrides, templateEntityTypes[entityType])
 		if index < 0 {
 			diags.AddAttributeError(path.Root(templatesWoAttr), "Write-only template without an override",
 				fmt.Sprintf("%q names the entity type %q, which is not in config_overrides.", key, entityType))
 			continue
 		}
-		connector.ConfigOverrides[index].Fields = append(connector.ConfigOverrides[index].Fields,
+		overrides[index].Fields = append(overrides[index].Fields,
 			connectors.TemplatedConnectorConfigField{FieldName: fieldName, Template: &value})
 	}
+	connector.SetConfigOverrides(overrides)
 	return diags
 }
 

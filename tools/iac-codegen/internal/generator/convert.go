@@ -43,6 +43,9 @@ type convData struct {
 	// LeafMask is true when the spec pattern of the update mask accepts
 	// dotted paths. Then the mask names the changed leaves (contract 2.1).
 	LeafMask bool
+	// SharedMaskPaths is true when an extra attribute names in maskPaths a field that an attribute
+	// shows too. A change of both names the field once.
+	SharedMaskPaths bool
 	// MaskGroups are the oneOf groups among the Update fields, as Terraform
 	// names.
 	MaskGroups [][]string
@@ -1610,7 +1613,7 @@ func buildMask(r *model.Resource, out *convData, fixed func(string) bool, omit b
 		}
 		mf := &maskField{TFName: terraformName(r.Policy, r.Name, f.Name), API: f.Name}
 		if leaf {
-			mf = maskTree(r.Policy, r.Name, f.Name, f.Type.UpdateType())
+			mf = maskTreeOf(r.Policy, r.Name, f.Name, f.Type.UpdateType(), file)
 		}
 		mf.ServerDefault = serverDefault(r, f) || keepsAPIValue(r, f)
 		if err := checkMaskPaths(mf, "", valid); err != nil {
@@ -1661,12 +1664,19 @@ func maskRule(pattern string) (valid func(string) bool, leaf bool, err error) {
 
 // maskTree returns the mask node of the Update field name of type t.
 func maskTree(p model.Policy, component, name string, t *model.Type) *maskField {
+	return maskTreeOf(p, component, name, t, nil)
+}
+
+// maskTreeOf is maskTree for a resource with a behavior-overrides file. An object that has an extra
+// attribute that the user sets is compared as a whole: a hook sends that attribute in the API fields
+// of the object, so a change of only that attribute names the object in the mask.
+func maskTreeOf(p model.Policy, component, name string, t *model.Type, file *overrides.File) *maskField {
 	n := &maskField{TFName: terraformName(p, component, name), API: name, OneOf: t.Kind == model.OneOf}
-	if t.Kind != model.Object && t.Kind != model.OneOf {
+	if t.Kind != model.Object && t.Kind != model.OneOf || hasUserSetExtra(file, model.ComponentOf(t)) {
 		return n
 	}
 	for _, f := range t.Fields {
-		child := maskTree(p, model.ComponentOf(t), f.Name, f.Type)
+		child := maskTreeOf(p, model.ComponentOf(t), f.Name, f.Type, file)
 		if len(t.Wrappers) != 0 {
 			// Terraform does not show the wrappers, but the mask path names them.
 			child.API = t.WrapperPath() + "." + child.API
@@ -1675,6 +1685,20 @@ func maskTree(p model.Policy, component, name string, t *model.Type) *maskField 
 	}
 	n.Groups = groupNames(p, model.ComponentOf(t), t.Groups)
 	return n
+}
+
+// hasUserSetExtra reports whether the component has an extra attribute that the user sets: a
+// Terraform-only value that a hook sends in the API fields of the component.
+func hasUserSetExtra(file *overrides.File, component string) bool {
+	if file == nil {
+		return false
+	}
+	for _, extra := range file.Types[component].ExtraAttributes {
+		if !extra.Computed || extra.Optional {
+			return true
+		}
+	}
+	return false
 }
 
 // checkMaskPaths checks that the spec pattern accepts the path of n and of
