@@ -237,3 +237,92 @@ func TestPlanAnalyticsThresholdGroupBy(t *testing.T) {
 		}
 	}
 }
+
+// The API infers the group_by of a metric_threshold or metric_anomaly alert from its PromQL on every create
+// and update that sends none, also for an alert that was saved before the API read the shape of its query.
+// A state that holds null therefore gets the keys on the first update, and the plan must not pin it to null.
+func TestPlanMetricGroupByIsInferredOnUpdate(t *testing.T) {
+	ctx := context.Background()
+	s := alert.Schema()
+	rootType := s.Type().TerraformType(ctx)
+	listType := tftypes.List{ElementType: tftypes.String}
+	unknownList := tftypes.NewValue(listType, tftypes.UnknownValue)
+	nullList := tftypes.NewValue(listType, nil)
+	keys := tftypes.NewValue(listType, []tftypes.Value{stringValue("service_name")})
+	for _, arm := range []string{"metric_threshold", "metric_anomaly"} {
+		armType := attributeType(rootType, "type_definition", arm)
+		filterType := attributeType(armType, "metric_filter")
+		alertOf := func(name, promql string, groupBy tftypes.Value) tftypes.Value {
+			a := nullObject(armType, map[string]tftypes.Value{
+				"metric_filter": nullObject(filterType, map[string]tftypes.Value{"promql": stringValue(promql)}),
+			})
+			td := nullObject(attributeType(rootType, "type_definition"), map[string]tftypes.Value{arm: a})
+			return nullObject(rootType, map[string]tftypes.Value{"name": stringValue(name), "type_definition": td, "group_by": groupBy})
+		}
+		const query = "sum by (service_name) (up) or on() vector(0)"
+		const other = "sum by (job) (up)"
+		cases := []struct {
+			name                string
+			config, state, plan tftypes.Value
+			want                tftypes.Value
+		}{
+			{
+				name:   "new alert",
+				config: alertOf("a", query, nullList), state: tftypes.NewValue(rootType, nil),
+				plan: alertOf("a", query, unknownList), want: unknownList,
+			},
+			{
+				name:   "changed query",
+				config: alertOf("a", other, nullList), state: alertOf("a", query, keys),
+				plan: alertOf("a", other, unknownList), want: unknownList,
+			},
+			{
+				// The case of the customer: the PromQL is as before and the state holds null, but the API
+				// infers the keys when the alert is saved.
+				name:   "a change of another attribute of an alert whose state holds null",
+				config: alertOf("b", query, nullList), state: alertOf("a", query, nullList),
+				plan: alertOf("b", query, unknownList), want: unknownList,
+			},
+			{
+				name:   "a change of another attribute of an alert whose state holds the keys",
+				config: alertOf("b", query, nullList), state: alertOf("a", query, keys),
+				plan: alertOf("b", query, unknownList), want: unknownList,
+			},
+			{
+				name:   "no change keeps the keys",
+				config: alertOf("a", query, nullList), state: alertOf("a", query, keys),
+				plan: alertOf("a", query, unknownList), want: keys,
+			},
+			{
+				name:   "no change keeps null",
+				config: alertOf("a", query, nullList), state: alertOf("a", query, nullList),
+				plan: alertOf("a", query, unknownList), want: nullList,
+			},
+			{
+				name:   "configured group_by",
+				config: alertOf("b", query, keys), state: alertOf("a", query, nullList),
+				plan: alertOf("b", query, keys), want: keys,
+			},
+		}
+		groupByPath := tftypes.NewAttributePath().WithAttributeName("group_by")
+		for _, tc := range cases {
+			req := resource.ModifyPlanRequest{
+				Config: tfsdk.Config{Schema: s, Raw: tc.config},
+				State:  tfsdk.State{Schema: s, Raw: tc.state},
+				Plan:   tfsdk.Plan{Schema: s, Raw: tc.plan},
+			}
+			resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: tc.plan}}
+			modifyAlertPlan(ctx, req, resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("%s, %s: %v", arm, tc.name, resp.Diagnostics)
+			}
+			got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, groupByPath)
+			if err != nil {
+				t.Fatalf("%s, %s: %v", arm, tc.name, err)
+			}
+			if !got.(tftypes.Value).Equal(tc.want) {
+				t.Errorf("%s, %s: planned group_by = %s, want %s", arm, tc.name, got, tc.want)
+			}
+		}
+	}
+}

@@ -48,6 +48,7 @@
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FIX: `metric_threshold` and `metric_anomaly` alerts no longer fail with `Provider produced inconsistent result after apply` on `group_by` when the API infers the keys from the PromQL. An unconfigured `group_by` is planned unknown whenever the alert changes, so an alert saved before the API read its query shape (state holds null) takes the inferred keys on its first update. Removing `group_by` from the configuration still keeps the API-inferred keys.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
