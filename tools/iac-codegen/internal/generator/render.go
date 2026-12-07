@@ -83,6 +83,7 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 	if err := planEquality(data, files); err != nil {
 		return nil, err
 	}
+	addValidatePlan(data, files)
 	if data.Conv.Replace {
 		// A full replace has no update mask (E11).
 		delete(files, "mask.go")
@@ -132,7 +133,7 @@ func planEquality(data *tfResource, files map[string]string) error {
 // order, and formats it.
 func executeTemplates(files map[string]string, data *tfResource) (map[string][]byte, error) {
 	out := map[string][]byte{}
-	order := []string{"schema.go", "model.go", "convert.go", "equality.go", "mask.go", "resource.go", "replace.go", dataSourceFile}
+	order := []string{"schema.go", "model.go", "convert.go", "equality.go", "mask.go", "resource.go", "replace.go", "validate.go", dataSourceFile}
 	for _, file := range order {
 		tmpl, ok := files[file]
 		if !ok {

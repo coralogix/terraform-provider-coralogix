@@ -127,9 +127,19 @@ type crudData struct {
 	// query parameter. It is empty for a full replace, for MaskInBody, and for an Update by POST,
 	// which has no mask.
 	UpdateMask string
-	SDKName    string // package name of the resource SDK package
-	Client     string // SDK client type
-	Resource   string // SDK type of the resource
+	// CreateValidateOnly and UpdateValidateOnly are the SDK request-builder methods of the AIP-163
+	// validate_only query parameter of the Create and the Update call: with it set to true, the API
+	// runs every check of the real call and stores nothing. Empty when the call has no such
+	// parameter. ModifyPlan sends the planned write with it (validate.go). A resource that always
+	// exists creates with its Update call, so it uses UpdateValidateOnly for both.
+	CreateValidateOnly string
+	UpdateValidateOnly string
+	// ValidatePlan: the package has validate.go, and ModifyPlan checks the planned write with the
+	// API.
+	ValidatePlan bool
+	SDKName      string // package name of the resource SDK package
+	Client       string // SDK client type
+	Resource     string // SDK type of the resource
 	// The provider clientset supplies provider data and the checked service
 	// accessor. The SDK cxsdk package supplies API error helpers.
 	ProviderPkg, ProviderName string
@@ -311,7 +321,7 @@ func buildCRUDWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 			out.Upgrades = append(out.Upgrades, upgradeData{Version: version, ImportPath: importPath, Alias: fmt.Sprintf("priorSchema%d", version), Func: function})
 		}
 	}
-	if err := updateExtras(ix, r, out); err != nil {
+	if err := writeExtras(ix, r, out); err != nil {
 		return nil, err
 	}
 	if err := providerNames(ix, client.Name, out); err != nil {
@@ -456,6 +466,15 @@ func updateIDFromState(r *model.Resource, ix *refIndex, out *crudData) error {
 	return nil
 }
 
+// writeExtras resolves the optional query parameters of the write calls: the update mask and
+// validate_only.
+func writeExtras(ix *refIndex, r *model.Resource, out *crudData) error {
+	if err := updateExtras(ix, r, out); err != nil {
+		return err
+	}
+	return validateOnlyExtras(ix, r, out)
+}
+
 func updateExtras(ix *refIndex, r *model.Resource, out *crudData) error {
 	if r.Replace || r.MaskInBody || r.UpdateMask == "" {
 		return nil
@@ -469,6 +488,35 @@ func updateExtras(ix *refIndex, r *model.Resource, out *crudData) error {
 		return err
 	}
 	out.UpdateMask = mask.Name
+	return nil
+}
+
+// validateOnlyExtras resolves the validate_only setters of the Create and the Update call. A
+// resource that always exists has no Create call: its Create sends the Update call, so its plan
+// check needs only the Update setter.
+func validateOnlyExtras(ix *refIndex, r *model.Resource, out *crudData) error {
+	for _, call := range []struct {
+		name string
+		has  bool
+		out  *string
+	}{
+		{"create", r.CreateValidateOnly && !r.AlwaysExists, &out.CreateValidateOnly},
+		{"update", r.UpdateValidateOnly, &out.UpdateValidateOnly},
+	} {
+		if !call.has {
+			continue
+		}
+		builder, err := ix.typeRef(call.name)
+		if err != nil {
+			return err
+		}
+		setter, err := ix.methodRef(call.name+".validateOnly", builder.Name)
+		if err != nil {
+			return err
+		}
+		*call.out = setter.Name
+	}
+	out.ValidatePlan = out.CreateValidateOnly != "" || out.UpdateValidateOnly != ""
 	return nil
 }
 

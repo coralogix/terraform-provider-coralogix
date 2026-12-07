@@ -57,7 +57,11 @@ type tfResource struct {
 	RequestReplaceKinds []string
 	// ReplaceDefaults: an immutable value holds a nested attribute with a server default, so
 	// requestValue also reads a value equal to the default as null (see requestReplaceModifier).
-	ReplaceDefaults  bool
+	ReplaceDefaults bool
+	// ReplacePaths are the Go expressions of the tftypes paths that validate.go compares to find a
+	// plan that replaces the resource: each immutable attribute outside a collection, and each
+	// list, set, or map that holds one.
+	ReplacePaths     []string
 	PlanModifierPkgs []string // lower-case Terraform value kinds with standard plan modifiers
 	DefaultPkgs      []string // lower-case Terraform value kinds with static defaults
 	// ComputedPaths are the paths of the computed attributes, with list and map
