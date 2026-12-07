@@ -33,6 +33,7 @@ var apiFields = map[string]string{
 	"description":                           "E2M.description",
 	"id":                                    "E2M.id",
 	"logs_query":                            "E2M.logsQuery",
+	"logs_query.alias":                      "v2.LogsQuery.alias",
 	"logs_query.applications":               "v2.LogsQuery.applicationnameFilters",
 	"logs_query.lucene":                     "v2.LogsQuery.lucene",
 	"logs_query.severities":                 "v2.LogsQuery.severityFilters",
@@ -120,6 +121,7 @@ const prerequisites = ``
 const fullConfig = `resource "coralogix_events2metric" "test" {
   description = "@{run}-description"
   logs_query = {
+    alias = "new_query"
     applications = ["@{run}-applications"]
     lucene = "remote_addr_enriched:/.*/"
     severities = ["Debug", "Error"]
@@ -136,6 +138,7 @@ const fullConfig = `resource "coralogix_events2metric" "test" {
 const updatedConfig = `resource "coralogix_events2metric" "test" {
   description = "@{run}-description-updated"
   logs_query = {
+    alias = "new_query"
     applications = ["@{run}-applications-updated"]
     lucene = "remote_addr_enriched:/.*/"
     severities = ["Debug", "Error"]
@@ -171,10 +174,29 @@ const upgradeFullConfig = `resource "coralogix_events2metric" "test" {
   }
 }`
 
+// upgradeNextFullConfig is the full config with the upgradeValues of the acceptance file.
+const upgradeNextFullConfig = `resource "coralogix_events2metric" "test" {
+  description = "@{run}-description"
+  logs_query = {
+    alias = "new_query"
+    applications = ["@{run}-applications"]
+    lucene = "remote_addr_enriched:/.*/"
+    severities = ["Debug", "Error"]
+    subsystems = ["@{run}-subsystems"]
+  }
+  metric_fields = { "@{run}_geo" = { source_field = "location_geopoint", aggregations = { avg = { enable = true }, samples = { type = "Min" }, histogram = { buckets = [1.5, 2] } } } }
+  metric_labels = { key = "@{run}-metric_labels" }
+  name = "@{run}-e2m"
+  permutations = {
+    limit = 1
+  }
+}`
+
 // upgradeUpdatedConfig is the updated config with the upgradeValues of the acceptance file.
 const upgradeUpdatedConfig = `resource "coralogix_events2metric" "test" {
   description = "@{run}-description-updated"
   logs_query = {
+    alias = "new_query"
     applications = ["@{run}-applications-updated"]
     lucene = "remote_addr_enriched:/.*/"
     severities = ["Debug", "Error"]
@@ -210,6 +232,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.alias", resourceAddress, "logs_query.alias"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.applications.#", resourceAddress, "logs_query.applications.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.lucene", resourceAddress, "logs_query.lucene"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "logs_query.subsystems.#", resourceAddress, "logs_query.subsystems.#"),
@@ -222,6 +245,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.alias", "new_query"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
@@ -234,6 +258,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
+		resource.TestCheckResourceAttr(resourceAddress, "logs_query.alias", "new_query"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.applications.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.lucene", "remote_addr_enriched:/.*/"),
 		resource.TestCheckResourceAttr(resourceAddress, "logs_query.subsystems.#", "1"),
@@ -451,7 +476,7 @@ func TestAccCoralogixResourceEvents2metricGeneratedUpgrade(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck: func() { preCheck(t) },
-			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), upgradeFullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
+			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), upgradeNextFullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
 }

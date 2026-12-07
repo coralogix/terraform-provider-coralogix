@@ -29,6 +29,7 @@ provider "coralogix" {
 
 resource "coralogix_dashboard" "dashboard" {
   name        = "portal monitoring"
+  slug_name   = "portal-monitoring"
   description = "<insert description>"
   access_policy = jsonencode({
     version = "2025-01-01"
@@ -1364,6 +1365,7 @@ resource "coralogix_dashboard" "dashboard_from_json_with_folder" {
 - `folder` (Attributes) The dashboards folder this dashboard belongs to. Exactly one of `id` or `path` is set. (see [below for nested schema](#nestedatt--folder))
 - `layout` (Attributes) The layout configuration for the dashboard's visual elements. (see [below for nested schema](#nestedatt--layout))
 - `name` (String) The display name of the dashboard
+- `slug_name` (String) A unique URL alias of the dashboard. When omitted, Coralogix assigns one, and the provider keeps it. Removing the attribute keeps the current alias: set another value to change it.
 - `time_frame` (Attributes) Specifies the time frame. Can be either absolute or relative. (see [below for nested schema](#nestedatt--time_frame))
 - `variables` (Attributes List, Deprecated) A list of variables that can be used within the dashboard for dynamic content (see [below for nested schema](#nestedatt--variables))
 - `variables_v2` (Attributes List) A list of variables that can be used within the dashboard for dynamic content (see [below for nested schema](#nestedatt--variables_v2))
@@ -2156,13 +2158,22 @@ Required:
 
 - `data_source` (String) Defines the data source type of the action, if applicable Valid values: ["dataprime" "logs" "metrics" "spans"].
 - `name` (String) The display name of the action
-- `url` (String) Static URL that may contain variables using {{variable_name}} syntax
 
 Optional:
 
+- `go_to_dashboard_action` (Attributes) Opens another dashboard. Set either `url` or `go_to_dashboard_action`. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--custom_actions--go_to_dashboard_action))
 - `id` (String) A unique identifier of the action
 - `query_id` (String) Reference to specific query within a widget, can be null if the action is dashboard wide or related to single query widget
 - `should_open_in_new_window` (Boolean) Defines if the action should open in a new window or current window in the browser
+- `url` (String) Static URL that may contain variables using {{variable_name}} syntax
+
+<a id="nestedatt--layout--sections--rows--widgets--custom_actions--go_to_dashboard_action"></a>
+### Nested Schema for `layout.sections.rows.widgets.custom_actions.go_to_dashboard_action`
+
+Optional:
+
+- `dashboard_id` (String) Reference to specific dashboard
+
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition"></a>
@@ -3340,15 +3351,222 @@ Optional:
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.dynamic`
 
-Required:
-
-- `query_definitions` (Attributes List) Definitions of widget queries. At least one query definition is required unless the deprecated query field is set. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query_definitions))
-
 Optional:
 
 - `interpretation` (String, Deprecated) Interpretation of the query results (deprecated, use visualization instead) Valid values: ["categorical_analysis_horizontal_bars" "categorical_analysis_pie_chart" "categorical_analysis_vertical_bars" "multi_value_kpi" "multi_value_kpi_gauge" "multi_value_kpi_hexagon_bins" "multi_value_kpi_stat" "multi_value_kpi_stat_card" "raw_data_table" "single_value_kpi" "single_value_kpi_gauge" "single_value_kpi_stat" "single_value_kpi_stat_card" "trend_over_time_line" "unspecified"].
+- `query` (Attributes, Deprecated) Deprecated query of the widget, which a dashboard made in the Coralogix UI may still hold. Use `query_definitions` for new widgets. Set `query`, `query_definitions`, or both. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query))
+- `query_definitions` (Attributes List) Definitions of widget queries. At least one query definition is required unless the deprecated query field is set. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query_definitions))
 - `time_frame` (Attributes) Time frame which overrides the dashboard time frame (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--time_frame))
 - `visualization` (Attributes) Specifies how the query results should be visualized (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization))
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query`
+
+Optional:
+
+- `data_prime` (Attributes) A Dataprime variant of the query (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--data_prime))
+- `logs` (Attributes) A logs variant of the query (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs))
+- `metrics` (Attributes) A metrics variant of the query (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--metrics))
+- `spans` (Attributes) A spans variant of the query (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans))
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--data_prime"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.data_prime`
+
+Optional:
+
+- `data_mode_type` (String) Data mode type Valid values: ["archive" "unspecified"].
+- `query` (String) Dataprime query text
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs`
+
+Optional:
+
+- `aggregations` (Attributes List) Aggregation function (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--aggregations))
+- `data_mode_type` (String) Data mode type Valid values: ["archive" "unspecified"].
+- `filters` (Attributes List) List of filters that narrow down query results (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters))
+- `group_by` (Attributes List) A list of observation fields by which to group the results (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--group_by))
+- `lucene_query` (String) A Lucene query string to search logs
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--aggregations"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations`
+
+Required:
+
+- `type` (String) Which arm of the oneOf the object holds. One of "avg", "count", "count_distinct", "max", "min", "percentile", "sum".
+
+Optional:
+
+- `field` (String) The field.
+- `observation_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--aggregations--observation_field))
+- `percent` (Number) The percent.
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--aggregations--observation_field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.observation_field`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.filters`
+
+Required:
+
+- `operator` (Attributes) An operator used for filtering the logs. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters--operator))
+
+Optional:
+
+- `field` (String) The log field to which the filter is applied.
+- `observation_field` (Attributes) The observation log field to which the filter is applied. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters--observation_field))
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters--operator"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator`
+
+Required:
+
+- `type` (String) Which arm of the oneOf the object holds. One of "equals", "not_equals".
+
+Optional:
+
+- `selected_values` (List of String) A list of selected values.
+- `selection_type` (String) Which arm of the oneOf the object holds. One of "all", "list". If it is left out, it is the first arm that has a field that is set, and else the arm without fields.
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--filters--observation_field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.filters.observation_field`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--logs--group_by"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.logs.group_by`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--metrics"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.metrics`
+
+Required:
+
+- `promql_query` (String) PromQL query string for querying metrics
+
+Optional:
+
+- `editor_mode` (String) Type of the query editor used to generate the query, can be text or builder based Valid values: ["builder" "text" "unspecified"].
+- `promql_query_type` (String) Type of the PromQL query, can be Range or Instant Valid values: ["instant" "range" "unspecified"].
+- `series_limit_type` (String) How to limit the result using series_count_limit parameter Valid values: ["by_point_count" "by_series_count" "unspecified"].
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans`
+
+Optional:
+
+- `aggregations` (Attributes List) Span query aggregation function (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--aggregations))
+- `data_mode_type` (String) Data mode type Valid values: ["archive" "unspecified"].
+- `filters` (Attributes List) List of span query filters (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters))
+- `group_by` (Attributes List) A list of fields to group the records by (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--group_by))
+- `lucene_query` (String) Lucene query string to search span records
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--aggregations"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations`
+
+Required:
+
+- `type` (String) Which arm of the oneOf the object holds. One of "avg", "count", "count_distinct", "max", "min", "percentile", "sum".
+
+Optional:
+
+- `field` (String) The field.
+- `observation_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--aggregations--observation_field))
+- `percent` (Number) The percent.
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--aggregations--observation_field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.observation_field`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.filters`
+
+Required:
+
+- `operator` (Attributes) An operator used for filtering the spans. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--operator))
+
+Optional:
+
+- `field` (Attributes) The span field to which the filter is applied. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--field))
+- `observation_field` (Attributes) The observation span field to which the filter is applied. Relation type is only supported in spans widget filters. (Not supported in global dashboard filters) (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--observation_field))
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--operator"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator`
+
+Required:
+
+- `type` (String) Which arm of the oneOf the object holds. One of "equals", "not_equals".
+
+Optional:
+
+- `selected_values` (List of String) A list of selected values.
+- `selection_type` (String) Which arm of the oneOf the object holds. One of "all", "list". If it is left out, it is the first arm that has a field that is set, and else the arm without fields.
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field`
+
+Required:
+
+- `type` (String) Which arm of the oneOf the object holds. One of "metadata", "process_tag", "tag".
+- `value` (String) Metadata field.
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--filters--observation_field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.filters.observation_field`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+Optional:
+
+- `relation_type` (String) Span relation type. Valid values: ["other" "parent" "root" "unspecified"].
+
+
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query--spans--group_by"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query.spans.group_by`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+Optional:
+
+- `relation_type` (String) Span relation type. Valid values: ["other" "parent" "root" "unspecified"].
+
+
+
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--query_definitions"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.query_definitions`

@@ -36,6 +36,7 @@ var updateFields = []struct {
 	{attr: "incidents_settings", serverDefault: false},
 	{attr: "name", serverDefault: false},
 	{attr: "notification_group", serverDefault: false},
+	{attr: "notification_group_excess", serverDefault: false},
 	{attr: "phantom_mode", serverDefault: false},
 	{attr: "priority", serverDefault: false},
 	{attr: "access_policy", serverDefault: false},

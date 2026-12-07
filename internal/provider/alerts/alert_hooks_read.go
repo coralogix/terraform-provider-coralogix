@@ -196,8 +196,33 @@ func keepDescriptionUnset(ctx context.Context, state *tfsdk.State, prior any) di
 	return state.SetAttribute(ctx, descriptionAttrPath, types.StringNull())
 }
 
-// keepDestinationPeriodsUnset clears retriggering_period_minutes where the plan or prior state has none.
+// excessGroupsPath holds the additional notification groups, whose destinations behave as those of
+// notification_group.
+var excessGroupsPath = path.Root("notification_group_excess")
+
+// keepDestinationPeriodsUnset clears retriggering_period_minutes where the plan or prior state has none,
+// in notification_group and in each item of notification_group_excess.
 func keepDestinationPeriodsUnset(ctx context.Context, state *tfsdk.State, prior any) diag.Diagnostics {
+	diags := keepDestinationPeriodsUnsetAt(ctx, state, prior, destinationsPath)
+	if diags.HasError() {
+		return diags
+	}
+	var groups types.List
+	if groupDiags := state.GetAttribute(ctx, excessGroupsPath, &groups); groupDiags.HasError() || groups.IsNull() || groups.IsUnknown() {
+		return append(diags, groupDiags...)
+	}
+	for i := range groups.Elements() {
+		diags.Append(keepDestinationPeriodsUnsetAt(ctx, state, prior, excessGroupsPath.AtListIndex(i).AtName("destinations"))...)
+		if diags.HasError() {
+			return diags
+		}
+	}
+	return diags
+}
+
+// keepDestinationPeriodsUnsetAt clears retriggering_period_minutes of the destinations at destinationsPath
+// where the plan or prior state has none.
+func keepDestinationPeriodsUnsetAt(ctx context.Context, state *tfsdk.State, prior any, destinationsPath path.Path) diag.Diagnostics {
 	var destinations types.List
 	if diags := state.GetAttribute(ctx, destinationsPath, &destinations); diags.HasError() || destinations.IsNull() || destinations.IsUnknown() {
 		return diags

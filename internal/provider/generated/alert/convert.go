@@ -598,6 +598,7 @@ var createFields = []struct {
 	{attr: "incidents_settings", serverDefault: false},
 	{attr: "name", serverDefault: false},
 	{attr: "notification_group", serverDefault: false},
+	{attr: "notification_group_excess", serverDefault: false},
 	{attr: "phantom_mode", serverDefault: false},
 	{attr: "priority", serverDefault: false},
 }
@@ -753,6 +754,8 @@ var oneOfArms = map[string]bool{
 	"type_definition.metric_threshold.missing_values.replace_with_zero":       true,
 	"notification_group.webhooks_settings.integration_id":                     true,
 	"notification_group.webhooks_settings.recipients":                         true,
+	"notification_group_excess.webhooks_settings.integration_id":              true,
+	"notification_group_excess.webhooks_settings.recipients":                  true,
 	"type_definition.slo_threshold.burn_rate":                                 true,
 	"type_definition.slo_threshold.burn_rate.dual":                            true,
 	"type_definition.slo_threshold.burn_rate.single":                          true,
@@ -869,15 +872,24 @@ var computedAttrs = map[string]bool{
 	"group_by":           true,
 	"incidents_settings": true,
 	"notification_group": true,
-	"notification_group.destinations.notify_on":                                       true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides":  true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides":     true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides": true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides":    true,
-	"notification_group.router.id":                                                    true,
-	"notification_group.router.notify_on":                                             true,
-	"notification_group.webhooks_settings.retriggering_period":                        true,
-	"notification_group.webhooks_settings.notify_on":                                  true,
+	"notification_group.destinations.notify_on":                                              true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides":         true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides":            true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides":        true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides":           true,
+	"notification_group.router.id":                                                           true,
+	"notification_group.router.notify_on":                                                    true,
+	"notification_group.webhooks_settings.retriggering_period":                               true,
+	"notification_group.webhooks_settings.notify_on":                                         true,
+	"notification_group_excess.destinations.notify_on":                                       true,
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides":  true,
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides":     true,
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides": true,
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides":    true,
+	"notification_group_excess.router.id":                                                    true,
+	"notification_group_excess.router.notify_on":                                             true,
+	"notification_group_excess.webhooks_settings.retriggering_period":                        true,
+	"notification_group_excess.webhooks_settings.notify_on":                                  true,
 	"phantom_mode":  true,
 	"priority":      true,
 	"id":            true,
@@ -1038,17 +1050,30 @@ var requiredAttrs = map[string]bool{
 	"name":                                           true,
 	"notification_group.destinations.connector_id":   true,
 	"notification_group.destinations.preset_id":      true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":  true,
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":    true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":     true,
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":       true,
-	"notification_group.destinations.resolved_routing_overrides.payload_type":                    true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name": true,
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":   true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":    true,
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":      true,
-	"notification_group.destinations.triggered_routing_overrides.payload_type":                   true,
-	"notification_group.webhooks_settings.retriggering_period.minutes":                           true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":         true,
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":           true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":            true,
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":              true,
+	"notification_group.destinations.resolved_routing_overrides.payload_type":                           true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name":        true,
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":          true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":           true,
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":             true,
+	"notification_group.destinations.triggered_routing_overrides.payload_type":                          true,
+	"notification_group.webhooks_settings.retriggering_period.minutes":                                  true,
+	"notification_group_excess.destinations.connector_id":                                               true,
+	"notification_group_excess.destinations.preset_id":                                                  true,
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.field_name":  true,
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.template":    true,
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides.field_name":     true,
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides.template":       true,
+	"notification_group_excess.destinations.resolved_routing_overrides.payload_type":                    true,
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides.field_name": true,
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides.template":   true,
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides.field_name":    true,
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides.template":      true,
+	"notification_group_excess.destinations.triggered_routing_overrides.payload_type":                   true,
+	"notification_group_excess.webhooks_settings.retriggering_period.minutes":                           true,
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
@@ -1312,6 +1337,12 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 		var nested AlertDefNotificationGroupModel
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		out.AlertDefProperties.NotificationGroup = expandAlertDefNotificationGroup(ctx, p.AtName("notification_group"), &nested, diags)
+	}
+	if items := expandElements[AlertDefNotificationGroupModel](ctx, p.AtName("notification_group_excess"), m.NotificationGroupExcess, diags); items != nil {
+		out.AlertDefProperties.NotificationGroupExcess = make([]alert_definitions_service.AlertDefNotificationGroup, 0, len(items))
+		for i := range items {
+			out.AlertDefProperties.NotificationGroupExcess = append(out.AlertDefProperties.NotificationGroupExcess, *expandAlertDefNotificationGroup(ctx, p.AtName("notification_group_excess").AtListIndex(i), &items[i], diags))
+		}
 	}
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
 	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
@@ -4341,6 +4372,12 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
 		out.AlertDefProperties.NotificationGroup = expandAlertDefNotificationGroup(ctx, p.AtName("notification_group"), &nested, diags)
 	}
+	if items := expandElements[AlertDefNotificationGroupModel](ctx, p.AtName("notification_group_excess"), m.NotificationGroupExcess, diags); items != nil {
+		out.AlertDefProperties.NotificationGroupExcess = make([]alert_definitions_service.AlertDefNotificationGroup, 0, len(items))
+		for i := range items {
+			out.AlertDefProperties.NotificationGroupExcess = append(out.AlertDefProperties.NotificationGroupExcess, *expandAlertDefNotificationGroup(ctx, p.AtName("notification_group_excess").AtListIndex(i), &items[i], diags))
+		}
+	}
 	out.AlertDefProperties.PhantomMode = expandBool(m.PhantomMode)
 	out.AlertDefProperties.Priority = expandEnumMapped(p.AtName("priority"), m.Priority, alertDefPriorityToAPI, diags)
 	switch {
@@ -4466,6 +4503,14 @@ func flattenAlertDef(ctx context.Context, p path.Path, v *alert_definitions_serv
 		value, valueDiags := types.ObjectValueFrom(ctx, alertDefNotificationGroupAttrTypes(), *nested)
 		diags.Append(valueDiags...)
 		out.NotificationGroup = value
+	}
+	out.NotificationGroupExcess = types.ListNull(types.ObjectType{AttrTypes: alertDefNotificationGroupAttrTypes()})
+	if len(v.AlertDefProperties.NotificationGroupExcess) != 0 {
+		items := make([]AlertDefNotificationGroupModel, 0, len(v.AlertDefProperties.NotificationGroupExcess))
+		for i := range v.AlertDefProperties.NotificationGroupExcess {
+			items = append(items, *flattenAlertDefNotificationGroup(ctx, p.AtName("notification_group_excess").AtListIndex(i), &v.AlertDefProperties.NotificationGroupExcess[i], diags))
+		}
+		out.NotificationGroupExcess = flattenList(ctx, types.ObjectType{AttrTypes: alertDefNotificationGroupAttrTypes()}, items, diags)
 	}
 	out.PhantomMode = types.BoolPointerValue(v.AlertDefProperties.PhantomMode)
 	out.Priority = flattenEnumMapped(p.AtName("priority"), v.AlertDefProperties.Priority, alertDefPriorityFromAPI, diags)

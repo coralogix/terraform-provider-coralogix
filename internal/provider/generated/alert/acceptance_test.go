@@ -69,35 +69,66 @@ var apiFields = map[string]string{
 	"name":                            "AlertDef.name",
 	"notification_group":              "AlertDef.notificationGroup",
 	"notification_group.destinations": "AlertDefNotificationGroup.destinations",
-	"notification_group.destinations.connector_id":                                               "NotificationDestination.connectorId",
-	"notification_group.destinations.notify_on":                                                  "NotificationDestination.notifyOn",
-	"notification_group.destinations.preset_id":                                                  "NotificationDestination.presetId",
-	"notification_group.destinations.resolved_routing_overrides":                                 "NotificationDestination.resolvedRouteOverrides",
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides":             "v3.SourceOverrides.connectorConfigFields",
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":  "v3.ConnectorConfigField.fieldName",
-	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":    "v3.ConnectorConfigField.template",
-	"notification_group.destinations.resolved_routing_overrides.payload_type":                    "v3.SourceOverrides.payloadType",
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides":                "v3.SourceOverrides.messageConfigFields",
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":     "v3.MessageConfigField.fieldName",
-	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":       "v3.MessageConfigField.template",
-	"notification_group.destinations.retriggering_period_minutes":                                "NotificationDestination.retriggeringPeriodMinutes",
-	"notification_group.destinations.triggered_routing_overrides":                                "NotificationDestination.triggeredRoutingOverrides",
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides":            "v3.SourceOverrides.connectorConfigFields",
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name": "v3.ConnectorConfigField.fieldName",
-	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":   "v3.ConnectorConfigField.template",
-	"notification_group.destinations.triggered_routing_overrides.payload_type":                   "v3.SourceOverrides.payloadType",
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides":               "v3.SourceOverrides.messageConfigFields",
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":    "v3.MessageConfigField.fieldName",
-	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":      "v3.MessageConfigField.template",
-	"notification_group.group_by_keys":                                                           "AlertDefNotificationGroup.groupByKeys",
-	"notification_group.router":                                                                  "AlertDefNotificationGroup.router",
-	"notification_group.router.id":                                                               "NotificationRouter.id",
-	"notification_group.router.notify_on":                                                        "NotificationRouter.notifyOn",
-	"notification_group.webhooks_settings":                                                       "AlertDefNotificationGroup.webhooks",
-	"notification_group.webhooks_settings.integration_id":                                        "AlertDefWebhooksSettings.integrationId",
-	"notification_group.webhooks_settings.notify_on":                                             "AlertDefWebhooksSettings.notifyOn",
-	"notification_group.webhooks_settings.recipients":                                            "AlertDefWebhooksSettings.recipients",
-	"notification_group.webhooks_settings.retriggering_period.minutes":                           "AlertDefWebhooksSettings.minutes",
+	"notification_group.destinations.connector_id":                                                      "NotificationDestination.connectorId",
+	"notification_group.destinations.notify_on":                                                         "NotificationDestination.notifyOn",
+	"notification_group.destinations.preset_id":                                                         "NotificationDestination.presetId",
+	"notification_group.destinations.resolved_routing_overrides":                                        "NotificationDestination.resolvedRouteOverrides",
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides":                    "v3.SourceOverrides.connectorConfigFields",
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":         "v3.ConnectorConfigField.fieldName",
+	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":           "v3.ConnectorConfigField.template",
+	"notification_group.destinations.resolved_routing_overrides.payload_type":                           "v3.SourceOverrides.payloadType",
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides":                       "v3.SourceOverrides.messageConfigFields",
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":            "v3.MessageConfigField.fieldName",
+	"notification_group.destinations.resolved_routing_overrides.preset_overrides.template":              "v3.MessageConfigField.template",
+	"notification_group.destinations.retriggering_period_minutes":                                       "NotificationDestination.retriggeringPeriodMinutes",
+	"notification_group.destinations.triggered_routing_overrides":                                       "NotificationDestination.triggeredRoutingOverrides",
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides":                   "v3.SourceOverrides.connectorConfigFields",
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.field_name":        "v3.ConnectorConfigField.fieldName",
+	"notification_group.destinations.triggered_routing_overrides.connector_overrides.template":          "v3.ConnectorConfigField.template",
+	"notification_group.destinations.triggered_routing_overrides.payload_type":                          "v3.SourceOverrides.payloadType",
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides":                      "v3.SourceOverrides.messageConfigFields",
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.field_name":           "v3.MessageConfigField.fieldName",
+	"notification_group.destinations.triggered_routing_overrides.preset_overrides.template":             "v3.MessageConfigField.template",
+	"notification_group.group_by_keys":                                                                  "AlertDefNotificationGroup.groupByKeys",
+	"notification_group.router":                                                                         "AlertDefNotificationGroup.router",
+	"notification_group.router.id":                                                                      "NotificationRouter.id",
+	"notification_group.router.notify_on":                                                               "NotificationRouter.notifyOn",
+	"notification_group.webhooks_settings":                                                              "AlertDefNotificationGroup.webhooks",
+	"notification_group.webhooks_settings.integration_id":                                               "AlertDefWebhooksSettings.integrationId",
+	"notification_group.webhooks_settings.notify_on":                                                    "AlertDefWebhooksSettings.notifyOn",
+	"notification_group.webhooks_settings.recipients":                                                   "AlertDefWebhooksSettings.recipients",
+	"notification_group.webhooks_settings.retriggering_period.minutes":                                  "AlertDefWebhooksSettings.minutes",
+	"notification_group_excess":                                                                         "AlertDef.notificationGroupExcess",
+	"notification_group_excess.destinations":                                                            "AlertDefNotificationGroup.destinations",
+	"notification_group_excess.destinations.connector_id":                                               "NotificationDestination.connectorId",
+	"notification_group_excess.destinations.notify_on":                                                  "NotificationDestination.notifyOn",
+	"notification_group_excess.destinations.preset_id":                                                  "NotificationDestination.presetId",
+	"notification_group_excess.destinations.resolved_routing_overrides":                                 "NotificationDestination.resolvedRouteOverrides",
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides":             "v3.SourceOverrides.connectorConfigFields",
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.field_name":  "v3.ConnectorConfigField.fieldName",
+	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.template":    "v3.ConnectorConfigField.template",
+	"notification_group_excess.destinations.resolved_routing_overrides.payload_type":                    "v3.SourceOverrides.payloadType",
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides":                "v3.SourceOverrides.messageConfigFields",
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides.field_name":     "v3.MessageConfigField.fieldName",
+	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides.template":       "v3.MessageConfigField.template",
+	"notification_group_excess.destinations.retriggering_period_minutes":                                "NotificationDestination.retriggeringPeriodMinutes",
+	"notification_group_excess.destinations.triggered_routing_overrides":                                "NotificationDestination.triggeredRoutingOverrides",
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides":            "v3.SourceOverrides.connectorConfigFields",
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides.field_name": "v3.ConnectorConfigField.fieldName",
+	"notification_group_excess.destinations.triggered_routing_overrides.connector_overrides.template":   "v3.ConnectorConfigField.template",
+	"notification_group_excess.destinations.triggered_routing_overrides.payload_type":                   "v3.SourceOverrides.payloadType",
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides":               "v3.SourceOverrides.messageConfigFields",
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides.field_name":    "v3.MessageConfigField.fieldName",
+	"notification_group_excess.destinations.triggered_routing_overrides.preset_overrides.template":      "v3.MessageConfigField.template",
+	"notification_group_excess.group_by_keys":                                                           "AlertDefNotificationGroup.groupByKeys",
+	"notification_group_excess.router":                                                                  "AlertDefNotificationGroup.router",
+	"notification_group_excess.router.id":                                                               "NotificationRouter.id",
+	"notification_group_excess.router.notify_on":                                                        "NotificationRouter.notifyOn",
+	"notification_group_excess.webhooks_settings":                                                       "AlertDefNotificationGroup.webhooks",
+	"notification_group_excess.webhooks_settings.integration_id":                                        "AlertDefWebhooksSettings.integrationId",
+	"notification_group_excess.webhooks_settings.notify_on":                                             "AlertDefWebhooksSettings.notifyOn",
+	"notification_group_excess.webhooks_settings.recipients":                                            "AlertDefWebhooksSettings.recipients",
+	"notification_group_excess.webhooks_settings.retriggering_period.minutes":                           "AlertDefWebhooksSettings.minutes",
 	"phantom_mode":                           "AlertDef.phantomMode",
 	"priority":                               "AlertDef.priority",
 	"schedule.active_on":                     "AlertDef.activeOn",
@@ -542,6 +573,62 @@ const fullConfig = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -630,6 +717,62 @@ const updatedConfig = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id-updated"
+          retriggering_period = {
+            minutes = 20
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -758,6 +901,32 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "incidents_settings.notify_on", resourceAddress, "incidents_settings.notify_on"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group.webhooks_settings.#", resourceAddress, "notification_group.webhooks_settings.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.#", resourceAddress, "notification_group_excess.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.#", resourceAddress, "notification_group_excess.0.destinations.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.connector_id", resourceAddress, "notification_group_excess.0.destinations.0.connector_id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.notify_on", resourceAddress, "notification_group_excess.0.destinations.0.notify_on"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.preset_id", resourceAddress, "notification_group_excess.0.destinations.0.preset_id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.group_by_keys.#", resourceAddress, "notification_group_excess.0.group_by_keys.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.group_by_keys.0", resourceAddress, "notification_group_excess.0.group_by_keys.0"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.group_by_keys.1", resourceAddress, "notification_group_excess.0.group_by_keys.1"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.router.id", resourceAddress, "notification_group_excess.0.router.id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.router.notify_on", resourceAddress, "notification_group_excess.0.router.notify_on"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.webhooks_settings.#", resourceAddress, "notification_group_excess.0.webhooks_settings.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "priority", resourceAddress, "priority"),
 	)
 }
@@ -805,6 +974,37 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"notify_on":                   "Triggered Only",
 			"retriggering_period.minutes": "10",
 		}),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group_excess.0.webhooks_settings.*", map[string]string{
+			"integration_id":              render(run, "@{run}-integration_id"),
+			"notify_on":                   "Triggered Only",
+			"retriggering_period.minutes": "10",
+		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
@@ -849,6 +1049,37 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
+			"notify_on":                   "Triggered Only",
+			"retriggering_period.minutes": "20",
+		}),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group_excess.0.webhooks_settings.*", map[string]string{
+			"integration_id":              render(run, "@{run}-integration_id-updated"),
 			"notify_on":                   "Triggered Only",
 			"retriggering_period.minutes": "20",
 		}),
@@ -1353,6 +1584,62 @@ const variant1Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          recipients = ["@{run}-recipients"]
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P3"
 }
 
@@ -1481,6 +1768,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -1607,6 +1950,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -1712,6 +2111,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -1814,6 +2269,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -1905,6 +2416,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -1988,6 +2555,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -2084,6 +2707,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -2181,6 +2860,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -2287,6 +3022,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -2323,6 +3114,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered and Resolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P3"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -2362,6 +3179,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -2395,6 +3238,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -2429,6 +3298,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -2462,6 +3357,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -2493,6 +3414,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -2522,6 +3469,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -2553,6 +3526,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -2585,6 +3584,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -2617,6 +3642,32 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -2723,6 +3774,62 @@ const variant2Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -2828,6 +3935,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -2919,6 +4082,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3010,6 +4229,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3101,6 +4376,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3197,6 +4528,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3293,6 +4680,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3389,6 +4832,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3485,6 +4984,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -3581,6 +5136,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -3620,6 +5231,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -3654,6 +5291,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -3685,6 +5348,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -3716,6 +5405,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -3747,6 +5462,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -3778,6 +5519,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -3809,6 +5576,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -3840,6 +5633,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -3871,6 +5690,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -3902,6 +5747,32 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -3999,6 +5870,62 @@ const variant3Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4123,6 +6050,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4247,6 +6230,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4371,6 +6410,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4495,6 +6590,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4619,6 +6770,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4743,6 +6950,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4867,6 +7130,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -4991,6 +7310,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -5115,6 +7490,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -5151,6 +7582,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -5190,6 +7647,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -5229,6 +7712,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -5268,6 +7777,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -5307,6 +7842,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -5346,6 +7907,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -5385,6 +7972,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -5424,6 +8037,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -5463,6 +8102,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -5502,6 +8167,32 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -5608,6 +8299,62 @@ const variant4Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -5713,6 +8460,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -5818,6 +8621,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -5923,6 +8782,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6028,6 +8943,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6133,6 +9104,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6238,6 +9265,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6343,6 +9426,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6445,6 +9584,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -6547,6 +9742,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -6586,6 +9837,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -6620,6 +9897,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -6654,6 +9957,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -6688,6 +10017,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -6722,6 +10077,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -6756,6 +10137,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -6790,6 +10197,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -6824,6 +10257,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -6857,6 +10316,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -6890,6 +10375,32 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -6993,6 +10504,62 @@ const variant5Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7095,6 +10662,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7192,6 +10815,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7289,6 +10968,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7386,6 +11121,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7483,6 +11274,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7580,6 +11427,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7677,6 +11580,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7774,6 +11733,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -7871,6 +11886,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -7909,6 +11980,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -7942,6 +12039,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -7974,6 +12097,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -8006,6 +12155,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -8038,6 +12213,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -8070,6 +12271,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -8102,6 +12329,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -8134,6 +12387,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -8166,6 +12445,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -8198,6 +12503,32 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -8296,6 +12627,62 @@ const variant6Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8393,6 +12780,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8490,6 +12933,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8573,6 +13072,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8656,6 +13211,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8739,6 +13350,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8822,6 +13489,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8905,6 +13628,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -8988,6 +13767,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9071,6 +13906,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -9108,6 +13999,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -9140,6 +14057,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -9172,6 +14115,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -9201,6 +14170,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -9230,6 +14225,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -9259,6 +14280,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -9288,6 +14335,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -9317,6 +14390,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -9346,6 +14445,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -9375,6 +14500,32 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -9459,6 +14610,62 @@ const variant7Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9542,6 +14749,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9625,6 +14888,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9708,6 +15027,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9791,6 +15166,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9882,6 +15313,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -9973,6 +15460,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10064,6 +15607,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10155,6 +15754,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10246,6 +15901,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -10280,6 +15991,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -10309,6 +16046,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -10338,6 +16101,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -10367,6 +16156,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -10396,6 +16211,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -10427,6 +16268,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -10458,6 +16325,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -10489,6 +16382,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -10520,6 +16439,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -10551,6 +16496,32 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -10643,6 +16614,62 @@ const variant8Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10734,6 +16761,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10825,6 +16908,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -10939,6 +17078,62 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11053,6 +17248,62 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11167,6 +17418,62 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11281,6 +17588,62 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11395,6 +17758,62 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11509,6 +17928,62 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -11623,6 +18098,62 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -11659,6 +18190,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -11690,6 +18247,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -11721,6 +18304,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -11754,6 +18363,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -11787,6 +18422,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -11820,6 +18481,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -11853,6 +18540,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -11886,6 +18599,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -11919,6 +18658,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -11952,6 +18717,32 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -12067,6 +18858,62 @@ const variant9Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -12181,6 +19028,62 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }
 
@@ -12295,6 +19198,62 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
+  notification_group_excess = [
+    {
+      destinations = [
+        {
+          connector_id = "connector_id_example"
+          notify_on = "Triggered Only"
+          preset_id = "preset_id_example"
+          resolved_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+          retriggering_period_minutes = 600
+          triggered_routing_overrides = {
+            connector_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            preset_overrides = [
+              {
+                field_name = "description"
+                template = "template_example"
+              },
+            ]
+            payload_type = "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"
+          }
+        },
+      ]
+      group_by_keys = ["key1", "key2"]
+      router = {
+        id = "123e4567-e89b-12d3-a456-426614174000"
+        notify_on = "Triggered Only"
+      }
+      webhooks_settings = [
+        {
+          integration_id = "@{run}-integration_id"
+          retriggering_period = {
+            minutes = 10
+          }
+          notify_on = "Triggered Only"
+        },
+      ]
+    },
+  ]
   priority = "P1"
 }`
 
@@ -12333,6 +19292,32 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -12366,6 +19351,32 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -12399,6 +19410,32 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.connector_id", "connector_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.preset_id", "preset_id_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.resolved_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.retriggering_period_minutes", "600"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.connector_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.field_name", "description"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.preset_overrides.0.template", "template_example"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.destinations.0.triggered_routing_overrides.payload_type", "slack_raw, slack_structured, pagerduty_triggered, pagerduty_resolved, generic_https_default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.0", "key1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.group_by_keys.1", "key2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.id", "123e4567-e89b-12d3-a456-426614174000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.router.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 	)
 }

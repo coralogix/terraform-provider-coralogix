@@ -14,6 +14,7 @@ provider "coralogix" {
 
 resource "coralogix_dashboard" "dashboard" {
   name        = "portal monitoring"
+  slug_name   = "portal-monitoring"
   description = "<insert description>"
   access_policy = jsonencode({
     version = "2025-01-01"

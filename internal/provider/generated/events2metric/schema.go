@@ -44,6 +44,13 @@ func Schema() schema.Schema {
 			"logs_query": schema.SingleNestedAttribute{
 				Optional: true,
 				Attributes: map[string]schema.Attribute{
+					"alias": schema.StringAttribute{
+						Optional: true,
+						Validators: []validator.String{
+							stringvalidator.LengthBetween(1, 255),
+						},
+						MarkdownDescription: "Alias of the logs query. Removing the attribute clears the alias.",
+					},
 					"applications": schema.SetAttribute{
 						Optional:    true,
 						ElementType: types.StringType,

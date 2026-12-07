@@ -66,7 +66,7 @@ types:
       caseSettings: {markdownDescription: "Case settings for the alert (preview): whether cases auto-resolve, a query that enriches the case, and where case notifications are sent. Case destinations are independent of `notification_group.destinations`; both are delivered. Removing this block clears the case settings."}
       accessPolicy: {skip: true}
       activeOn: {required: true, markdownDescription: The window in which the alert is active.}
-      notificationGroupExcess: {skip: true}
+      notificationGroupExcess: {readEmptyAs: "null", validators: [{sizeAtLeast: 1}], markdownDescription: "Additional notification groups of the alert, which the Coralogix UI can set next to `notification_group`. Each item takes the same attributes as `notification_group`. Omit the attribute instead of setting an empty list."}
       name: {required: true, validators: [{lengthAtLeast: 1}]}
       enabled: {computed: true, default: true, markdownDescription: "Alert enabled status. True by default."}
       phantomMode: {computed: true, default: false, markdownDescription: "When `true`, the alert is evaluated but stays silent: it sends no notifications and opens no incident of its own. Use it for alerts that serve as building blocks of a flow alert, which then notifies and opens the incident. The Coralogix API rejects a phantom alert whose `notification_group` sets `group_by_keys`, `webhooks_settings`, `destinations` or `router`. Omit `notification_group` or leave it empty. Defaults to `false`."}

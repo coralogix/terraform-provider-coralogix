@@ -18,10 +18,6 @@ api:
     list: OutgoingWebhooksService_ListAllOutgoingWebhooks
 types:
   OutgoingWebhook:
-    unsupportedArms:
-    - ibmEventNotifications
-    unsupportedSummary: Error flattening webhook
-    unsupportedDetail: 'Unknown webhook type: IBM Event Notifications'
     fields:
       type:
         skip: true
@@ -58,6 +54,22 @@ types:
           - jira
           - opsgenie
           - demisto
+          - ibm_event_notifications
+      ibmEventNotifications:
+        markdownDescription: IBM Event Notifications webhook.
+        validators:
+        - exactlyOneOf:
+          - custom
+          - slack
+          - pager_duty
+          - sendlog
+          - email_group
+          - microsoft_teams
+          - microsoft_teams_workflow
+          - jira
+          - opsgenie
+          - demisto
+          - event_bridge
       demisto:
         markdownDescription: Demisto webhook.
         validators:
@@ -72,6 +84,7 @@ types:
           - jira
           - opsgenie
           - event_bridge
+          - ibm_event_notifications
       emailGroup:
         markdownDescription: Email group webhook.
         validators:
@@ -86,6 +99,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       genericWebhook:
         markdownDescription: Generic webhook.
         name: custom
@@ -101,6 +115,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       jira:
         markdownDescription: Jira webhook.
         validators:
@@ -115,6 +130,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       microsoftTeams:
         markdownDescription: Microsoft Teams webhook. (Deprecated, please use microsoft_teams_workflow)
         validators:
@@ -129,6 +145,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
         deprecation: Please use microsoft_teams_workflow
       msTeamsWorkflow:
         markdownDescription: Microsoft Teams Workflow webhook.
@@ -145,6 +162,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       opsgenie:
         markdownDescription: Opsgenie webhook.
         validators:
@@ -159,6 +177,7 @@ types:
           - jira
           - demisto
           - event_bridge
+          - ibm_event_notifications
       pagerDuty:
         markdownDescription: PagerDuty webhook.
         validators:
@@ -173,6 +192,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       sendLog:
         markdownDescription: Send log webhook.
         name: sendlog
@@ -188,6 +208,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
       slack:
         markdownDescription: Slack webhook.
         validators:
@@ -202,6 +223,7 @@ types:
           - opsgenie
           - demisto
           - event_bridge
+          - ibm_event_notifications
     extraAttributes:
       external_id:
         markdownDescription: Webhook external ID. Using to linq webhook to alert.
@@ -339,6 +361,22 @@ types:
         name: emails
         computed: true
         readEmptyAs: 'null'
+  IbmEventNotificationsConfig:
+    fields:
+      endpointType:
+        computed: true
+        default: default_or_public
+        validators:
+        - enum: true
+        markdownDescription: 'Endpoint type of the IBM Event Notifications instance: `default_or_public` or `private`. Defaults to `default_or_public`.'
+      eventNotificationsInstanceId:
+        markdownDescription: ID of the IBM Event Notifications instance.
+      regionId:
+        markdownDescription: IBM Cloud region of the Event Notifications instance.
+      sourceId:
+        markdownDescription: ID of the Event Notifications source.
+      sourceName:
+        markdownDescription: Name of the Event Notifications source.
   JiraConfig:
     fields:
       apiToken:
@@ -542,7 +580,7 @@ enums:
     rejected:
     - UNKNOWN
   EndpointType:
-    verbatim: true
+    trimPrefix: ENDPOINT_TYPE_
 dataSource:
   lookup:
   - id

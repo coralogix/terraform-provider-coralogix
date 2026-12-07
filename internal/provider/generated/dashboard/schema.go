@@ -3444,10 +3444,433 @@ func Schema() schema.Schema {
 																			},
 																			MarkdownDescription: "Interpretation of the query results (deprecated, use visualization instead) Valid values: [\"categorical_analysis_horizontal_bars\" \"categorical_analysis_pie_chart\" \"categorical_analysis_vertical_bars\" \"multi_value_kpi\" \"multi_value_kpi_gauge\" \"multi_value_kpi_hexagon_bins\" \"multi_value_kpi_stat\" \"multi_value_kpi_stat_card\" \"raw_data_table\" \"single_value_kpi\" \"single_value_kpi_gauge\" \"single_value_kpi_stat\" \"single_value_kpi_stat_card\" \"trend_over_time_line\" \"unspecified\"].",
 																		},
+																		"query": schema.SingleNestedAttribute{
+																			Optional:           true,
+																			DeprecationMessage: "The Coralogix API deprecates this attribute. A future version may remove it.",
+																			Validators: []validator.Object{
+																				oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"data_prime", "logs", "metrics", "spans"}, Required: false}}},
+																			},
+																			Attributes: map[string]schema.Attribute{
+																				"data_prime": schema.SingleNestedAttribute{
+																					Optional: true,
+																					Attributes: map[string]schema.Attribute{
+																						"data_mode_type": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("archive", "unspecified"),
+																							},
+																							MarkdownDescription: "Data mode type Valid values: [\"archive\" \"unspecified\"].",
+																						},
+																						"query": schema.StringAttribute{
+																							Optional:            true,
+																							MarkdownDescription: "Dataprime query text",
+																						},
+																					},
+																					MarkdownDescription: "A Dataprime variant of the query",
+																				},
+																				"logs": schema.SingleNestedAttribute{
+																					Optional: true,
+																					Attributes: map[string]schema.Attribute{
+																						"aggregations": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"type": schema.StringAttribute{
+																										Required: true,
+																										Validators: []validator.String{
+																											stringvalidator.OneOf("avg", "count", "count_distinct", "max", "min", "percentile", "sum"),
+																											typedArmValidator{Names: []string{"field", "observation_field", "percent"}, Fields: map[string][]string{"avg": {"field", "observation_field"}, "count": {}, "count_distinct": {"field", "observation_field"}, "max": {"field", "observation_field"}, "min": {"field", "observation_field"}, "percentile": {"field", "observation_field", "percent"}, "sum": {"field", "observation_field"}}, Rules: map[string][]typedRule{"avg": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "count_distinct": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "max": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "min": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "percentile": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "sum": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}}},
+																										},
+																										MarkdownDescription: "Which arm of the oneOf the object holds. One of \"avg\", \"count\", \"count_distinct\", \"max\", \"min\", \"percentile\", \"sum\".",
+																									},
+																									"field": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "The field.",
+																									},
+																									"observation_field": schema.SingleNestedAttribute{
+																										Optional: true,
+																										Attributes: map[string]schema.Attribute{
+																											"keypath": schema.ListAttribute{
+																												Required:    true,
+																												ElementType: types.StringType,
+																												Validators: []validator.List{
+																													listvalidator.SizeAtLeast(1),
+																												},
+																												MarkdownDescription: "The keypath.",
+																											},
+																											"scope": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																												},
+																												MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																											},
+																										},
+																										MarkdownDescription: "Observation field.",
+																									},
+																									"percent": schema.Float64Attribute{
+																										Optional:            true,
+																										MarkdownDescription: "The percent.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Aggregation function",
+																						},
+																						"data_mode_type": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("archive", "unspecified"),
+																							},
+																							MarkdownDescription: "Data mode type Valid values: [\"archive\" \"unspecified\"].",
+																						},
+																						"filters": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"field": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "The log field to which the filter is applied.",
+																									},
+																									"observation_field": schema.SingleNestedAttribute{
+																										Optional: true,
+																										Attributes: map[string]schema.Attribute{
+																											"keypath": schema.ListAttribute{
+																												Required:    true,
+																												ElementType: types.StringType,
+																												Validators: []validator.List{
+																													listvalidator.SizeAtLeast(1),
+																												},
+																												MarkdownDescription: "The keypath.",
+																											},
+																											"scope": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																												},
+																												MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																											},
+																										},
+																										MarkdownDescription: "The observation log field to which the filter is applied.",
+																									},
+																									"operator": schema.SingleNestedAttribute{
+																										Required: true,
+																										Attributes: map[string]schema.Attribute{
+																											"type": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("equals", "not_equals"),
+																													typedArmValidator{Names: []string{"selection_type", "selected_values"}, Fields: map[string][]string{"equals": {"selection_type", "selected_values"}, "not_equals": {"selection_type", "selected_values"}}, Values: map[string]map[string][]validator.String{"equals": {"selection_type": {stringvalidator.OneOf("all", "list")}}, "not_equals": {"selection_type": {stringvalidator.OneOf("list")}}}},
+																												},
+																												MarkdownDescription: "Which arm of the oneOf the object holds. One of \"equals\", \"not_equals\".",
+																											},
+																											"selection_type": schema.StringAttribute{
+																												Optional: true,
+																												Computed: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("all", "list"),
+																													typedArmValidator{Names: []string{"selected_values"}, Fields: map[string][]string{"all": {}, "list": {"selected_values"}}},
+																												},
+																												PlanModifiers: []planmodifier.String{
+																													typedArmInferred{Arms: []typedInferArm{{Value: "all"}, {Value: "list", Fields: []string{"selected_values"}}}},
+																												},
+																												MarkdownDescription: "Which arm of the oneOf the object holds. One of \"all\", \"list\". If it is left out, it is the first arm that has a field that is set, and else the arm without fields.",
+																											},
+																											"selected_values": schema.ListAttribute{
+																												Optional:            true,
+																												Computed:            true,
+																												ElementType:         types.StringType,
+																												Default:             listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
+																												MarkdownDescription: "A list of selected values.",
+																											},
+																										},
+																										MarkdownDescription: "An operator used for filtering the logs.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "List of filters that narrow down query results",
+																						},
+																						"group_by": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"keypath": schema.ListAttribute{
+																										Required:    true,
+																										ElementType: types.StringType,
+																										Validators: []validator.List{
+																											listvalidator.SizeAtLeast(1),
+																										},
+																										MarkdownDescription: "The keypath.",
+																									},
+																									"scope": schema.StringAttribute{
+																										Required: true,
+																										Validators: []validator.String{
+																											stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																										},
+																										MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "A list of observation fields by which to group the results",
+																						},
+																						"lucene_query": schema.StringAttribute{
+																							Optional:            true,
+																							MarkdownDescription: "A Lucene query string to search logs",
+																						},
+																					},
+																					MarkdownDescription: "A logs variant of the query",
+																				},
+																				"metrics": schema.SingleNestedAttribute{
+																					Optional: true,
+																					Attributes: map[string]schema.Attribute{
+																						"editor_mode": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("builder", "text", "unspecified"),
+																							},
+																							MarkdownDescription: "Type of the query editor used to generate the query, can be text or builder based Valid values: [\"builder\" \"text\" \"unspecified\"].",
+																						},
+																						"promql_query": schema.StringAttribute{
+																							Required:            true,
+																							MarkdownDescription: "PromQL query string for querying metrics",
+																						},
+																						"promql_query_type": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("instant", "range", "unspecified"),
+																							},
+																							MarkdownDescription: "Type of the PromQL query, can be Range or Instant Valid values: [\"instant\" \"range\" \"unspecified\"].",
+																						},
+																						"series_limit_type": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("by_point_count", "by_series_count", "unspecified"),
+																							},
+																							MarkdownDescription: "How to limit the result using series_count_limit parameter Valid values: [\"by_point_count\" \"by_series_count\" \"unspecified\"].",
+																						},
+																					},
+																					MarkdownDescription: "A metrics variant of the query",
+																				},
+																				"spans": schema.SingleNestedAttribute{
+																					Optional: true,
+																					Attributes: map[string]schema.Attribute{
+																						"aggregations": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"type": schema.StringAttribute{
+																										Required: true,
+																										Validators: []validator.String{
+																											stringvalidator.OneOf("avg", "count", "count_distinct", "max", "min", "percentile", "sum"),
+																											typedArmValidator{Names: []string{"field", "observation_field", "percent"}, Fields: map[string][]string{"avg": {"field", "observation_field"}, "count": {}, "count_distinct": {"field", "observation_field"}, "max": {"field", "observation_field"}, "min": {"field", "observation_field"}, "percentile": {"field", "observation_field", "percent"}, "sum": {"field", "observation_field"}}, Rules: map[string][]typedRule{"avg": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "count_distinct": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "max": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "min": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "percentile": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}, "sum": {{Kind: "exactlyOneOf", Names: []string{"field", "observation_field"}}}}},
+																										},
+																										MarkdownDescription: "Which arm of the oneOf the object holds. One of \"avg\", \"count\", \"count_distinct\", \"max\", \"min\", \"percentile\", \"sum\".",
+																									},
+																									"field": schema.StringAttribute{
+																										Optional:            true,
+																										MarkdownDescription: "The field.",
+																									},
+																									"observation_field": schema.SingleNestedAttribute{
+																										Optional: true,
+																										Attributes: map[string]schema.Attribute{
+																											"keypath": schema.ListAttribute{
+																												Required:    true,
+																												ElementType: types.StringType,
+																												Validators: []validator.List{
+																													listvalidator.SizeAtLeast(1),
+																												},
+																												MarkdownDescription: "The keypath.",
+																											},
+																											"scope": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																												},
+																												MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																											},
+																										},
+																										MarkdownDescription: "Observation field.",
+																									},
+																									"percent": schema.Float64Attribute{
+																										Optional:            true,
+																										MarkdownDescription: "The percent.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "Span query aggregation function",
+																						},
+																						"data_mode_type": schema.StringAttribute{
+																							Optional: true,
+																							Computed: true,
+																							Default:  stringdefault.StaticString("unspecified"),
+																							Validators: []validator.String{
+																								stringvalidator.OneOf("archive", "unspecified"),
+																							},
+																							MarkdownDescription: "Data mode type Valid values: [\"archive\" \"unspecified\"].",
+																						},
+																						"filters": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"field": schema.SingleNestedAttribute{
+																										Optional: true,
+																										Attributes: map[string]schema.Attribute{
+																											"type": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("metadata", "process_tag", "tag"),
+																													typedArmValidator{Names: []string{"value"}, Fields: map[string][]string{"metadata": {"value"}, "process_tag": {"value"}, "tag": {"value"}}, Required: map[string][]string{"metadata": {"value"}, "process_tag": {"value"}, "tag": {"value"}}, Values: map[string]map[string][]validator.String{"metadata": {"value": {stringvalidator.OneOf("application_name", "operation_name", "service_name", "subsystem_name")}}}},
+																												},
+																												MarkdownDescription: "Which arm of the oneOf the object holds. One of \"metadata\", \"process_tag\", \"tag\".",
+																											},
+																											"value": schema.StringAttribute{
+																												Required:            true,
+																												MarkdownDescription: "Metadata field.",
+																											},
+																										},
+																										MarkdownDescription: "The span field to which the filter is applied.",
+																									},
+																									"observation_field": schema.SingleNestedAttribute{
+																										Optional: true,
+																										Attributes: map[string]schema.Attribute{
+																											"keypath": schema.ListAttribute{
+																												Required:    true,
+																												ElementType: types.StringType,
+																												Validators: []validator.List{
+																													listvalidator.SizeAtLeast(1),
+																												},
+																												MarkdownDescription: "The keypath.",
+																											},
+																											"relation_type": schema.StringAttribute{
+																												Optional: true,
+																												Computed: true,
+																												Default:  stringdefault.StaticString("unspecified"),
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("other", "parent", "root", "unspecified"),
+																												},
+																												MarkdownDescription: "Span relation type. Valid values: [\"other\" \"parent\" \"root\" \"unspecified\"].",
+																											},
+																											"scope": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																												},
+																												MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																											},
+																										},
+																										MarkdownDescription: "The observation span field to which the filter is applied. Relation type is only supported in spans widget filters. (Not supported in global dashboard filters)",
+																									},
+																									"operator": schema.SingleNestedAttribute{
+																										Required: true,
+																										Attributes: map[string]schema.Attribute{
+																											"type": schema.StringAttribute{
+																												Required: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("equals", "not_equals"),
+																													typedArmValidator{Names: []string{"selection_type", "selected_values"}, Fields: map[string][]string{"equals": {"selection_type", "selected_values"}, "not_equals": {"selection_type", "selected_values"}}, Values: map[string]map[string][]validator.String{"equals": {"selection_type": {stringvalidator.OneOf("all", "list")}}, "not_equals": {"selection_type": {stringvalidator.OneOf("list")}}}},
+																												},
+																												MarkdownDescription: "Which arm of the oneOf the object holds. One of \"equals\", \"not_equals\".",
+																											},
+																											"selection_type": schema.StringAttribute{
+																												Optional: true,
+																												Computed: true,
+																												Validators: []validator.String{
+																													stringvalidator.OneOf("all", "list"),
+																													typedArmValidator{Names: []string{"selected_values"}, Fields: map[string][]string{"all": {}, "list": {"selected_values"}}},
+																												},
+																												PlanModifiers: []planmodifier.String{
+																													typedArmInferred{Arms: []typedInferArm{{Value: "all"}, {Value: "list", Fields: []string{"selected_values"}}}},
+																												},
+																												MarkdownDescription: "Which arm of the oneOf the object holds. One of \"all\", \"list\". If it is left out, it is the first arm that has a field that is set, and else the arm without fields.",
+																											},
+																											"selected_values": schema.ListAttribute{
+																												Optional:            true,
+																												Computed:            true,
+																												ElementType:         types.StringType,
+																												Default:             listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
+																												MarkdownDescription: "A list of selected values.",
+																											},
+																										},
+																										MarkdownDescription: "An operator used for filtering the spans.",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "List of span query filters",
+																						},
+																						"group_by": schema.ListNestedAttribute{
+																							Optional: true,
+																							Validators: []validator.List{
+																								listvalidator.SizeAtLeast(1),
+																							},
+																							NestedObject: schema.NestedAttributeObject{
+																								Attributes: map[string]schema.Attribute{
+																									"keypath": schema.ListAttribute{
+																										Required:    true,
+																										ElementType: types.StringType,
+																										Validators: []validator.List{
+																											listvalidator.SizeAtLeast(1),
+																										},
+																										MarkdownDescription: "The keypath.",
+																									},
+																									"relation_type": schema.StringAttribute{
+																										Optional: true,
+																										Computed: true,
+																										Default:  stringdefault.StaticString("unspecified"),
+																										Validators: []validator.String{
+																											stringvalidator.OneOf("other", "parent", "root", "unspecified"),
+																										},
+																										MarkdownDescription: "Span relation type. Valid values: [\"other\" \"parent\" \"root\" \"unspecified\"].",
+																									},
+																									"scope": schema.StringAttribute{
+																										Required: true,
+																										Validators: []validator.String{
+																											stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																										},
+																										MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																									},
+																								},
+																							},
+																							MarkdownDescription: "A list of fields to group the records by",
+																						},
+																						"lucene_query": schema.StringAttribute{
+																							Optional:            true,
+																							MarkdownDescription: "Lucene query string to search span records",
+																						},
+																					},
+																					MarkdownDescription: "A spans variant of the query",
+																				},
+																			},
+																			MarkdownDescription: "Deprecated query of the widget, which a dashboard made in the Coralogix UI may still hold. Use `query_definitions` for new widgets. Set `query`, `query_definitions`, or both.",
+																		},
 																		"query_definitions": schema.ListNestedAttribute{
-																			Required: true,
+																			Optional: true,
 																			Validators: []validator.List{
 																				listvalidator.SizeAtLeast(1),
+																				listvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("query")),
 																			},
 																			NestedObject: schema.NestedAttributeObject{
 																				Attributes: map[string]schema.Attribute{
@@ -13032,8 +13455,18 @@ func Schema() schema.Schema {
 																		MarkdownDescription: "Defines the data source type of the action, if applicable Valid values: [\"dataprime\" \"logs\" \"metrics\" \"spans\"].",
 																	},
 																	"url": schema.StringAttribute{
-																		Required:            true,
+																		Optional:            true,
 																		MarkdownDescription: "Static URL that may contain variables using {{variable_name}} syntax",
+																	},
+																	"go_to_dashboard_action": schema.SingleNestedAttribute{
+																		Optional: true,
+																		Attributes: map[string]schema.Attribute{
+																			"dashboard_id": schema.StringAttribute{
+																				Optional:            true,
+																				MarkdownDescription: "Reference to specific dashboard",
+																			},
+																		},
+																		MarkdownDescription: "Opens another dashboard. Set either `url` or `go_to_dashboard_action`.",
 																	},
 																	"id": schema.StringAttribute{
 																		Optional: true,
@@ -13055,6 +13488,9 @@ func Schema() schema.Schema {
 																		Optional:            true,
 																		MarkdownDescription: "Defines if the action should open in a new window or current window in the browser",
 																	},
+																},
+																Validators: []validator.Object{
+																	oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"go_to_dashboard_action", "url"}, Required: true}}},
 																},
 															},
 															MarkdownDescription: "",
@@ -13080,6 +13516,17 @@ func Schema() schema.Schema {
 			"name": schema.StringAttribute{
 				Optional:            true,
 				MarkdownDescription: "The display name of the dashboard",
+			},
+			"slug_name": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z0-9]+(?:[-_]+[a-z0-9]+)*$`), "must be lowercase letters and digits, separated by single runs of - or _"),
+				},
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
+				MarkdownDescription: "A unique URL alias of the dashboard. When omitted, Coralogix assigns one, and the provider keeps it. Removing the attribute keeps the current alias: set another value to change it.",
 			},
 			"variables": schema.ListNestedAttribute{
 				Optional:           true,
@@ -14180,7 +14627,7 @@ func Schema() schema.Schema {
 			"content_json": schema.StringAttribute{
 				Optional: true,
 				Validators: []validator.String{
-					stringvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("id"), path.MatchRelative().AtParent().AtName("name"), path.MatchRelative().AtParent().AtName("description"), path.MatchRelative().AtParent().AtName("layout"), path.MatchRelative().AtParent().AtName("variables"), path.MatchRelative().AtParent().AtName("variables_v2"), path.MatchRelative().AtParent().AtName("filters"), path.MatchRelative().AtParent().AtName("time_frame"), path.MatchRelative().AtParent().AtName("annotations")),
+					stringvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("id"), path.MatchRelative().AtParent().AtName("name"), path.MatchRelative().AtParent().AtName("description"), path.MatchRelative().AtParent().AtName("layout"), path.MatchRelative().AtParent().AtName("variables"), path.MatchRelative().AtParent().AtName("variables_v2"), path.MatchRelative().AtParent().AtName("filters"), path.MatchRelative().AtParent().AtName("time_frame"), path.MatchRelative().AtParent().AtName("annotations"), path.MatchRelative().AtParent().AtName("slug_name")),
 					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("layout")),
 				},
 				MarkdownDescription: "An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.",

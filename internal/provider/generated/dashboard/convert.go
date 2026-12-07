@@ -1077,6 +1077,7 @@ var createFields = []struct {
 	{attr: "folder", serverDefault: false},
 	{attr: "layout", serverDefault: false},
 	{attr: "name", serverDefault: false},
+	{attr: "slug_name", serverDefault: false},
 	{attr: "variables", serverDefault: false},
 	{attr: "variables_v2", serverDefault: false},
 }
@@ -1369,6 +1370,35 @@ var oneOfArms = map[string]bool{
 	"layout.sections.rows.widgets.definition.data_table.query.spans.time_frame.absolute":                                                   true,
 	"layout.sections.rows.widgets.definition.data_table.query.spans.time_frame.relative.duration":                                          true,
 	"layout.sections.rows.widgets.definition.dynamic":                                                                                      true,
+	"layout.sections.rows.widgets.definition.dynamic.query.data_prime":                                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs":                                                                           true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.average":                                                      true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.count":                                                        true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.count_distinct":                                               true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.max":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.min":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.percentile":                                                   true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.sum":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.equals":                                                   true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.equals.selection.all":                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.equals.selection.list":                                    true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.not_equals":                                               true,
+	"layout.sections.rows.widgets.definition.dynamic.query.metrics":                                                                        true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans":                                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.average":                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.count":                                                       true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.count_distinct":                                              true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.max":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.min":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.percentile":                                                  true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.sum":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field.metadata_field":                                             true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field.process_tag_field":                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field.tag_field":                                                  true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.equals":                                                  true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.equals.selection.all":                                    true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.equals.selection.list":                                   true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.not_equals":                                              true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.data_prime":                                                   true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.logs":                                                         true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.logs.aggregations.average":                                    true,
@@ -1932,6 +1962,18 @@ var computedAttrs = map[string]bool{
 	"layout.sections.rows.widgets.definition.data_table.query.spans.grouping.aggregations.is_visible":                                     true,
 	"layout.sections.rows.widgets.definition.data_table.query.spans.grouping.group_bys.relation_type":                                     true,
 	"layout.sections.rows.widgets.definition.dynamic.interpretation":                                                                      true,
+	"layout.sections.rows.widgets.definition.dynamic.query.data_prime.data_mode_type":                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.data_mode_type":                                                           true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.selection_type":                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.selected_values":                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.metrics.editor_mode":                                                           true,
+	"layout.sections.rows.widgets.definition.dynamic.query.metrics.promql_query_type":                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.metrics.series_limit_type":                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.data_mode_type":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.observation_field.relation_type":                                 true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.selection_type":                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.selected_values":                                        true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.group_by.relation_type":                                                  true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.id":                                                                true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.data_prime.data_mode_type":                                   true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.logs.data_mode_type":                                         true,
@@ -2185,8 +2227,9 @@ var computedAttrs = map[string]bool{
 	"layout.sections.rows.widgets.definition.pie_chart.show_legend":                                                                       true,
 	"layout.sections.rows.widgets.definition.pie_chart.unit":                                                                              true,
 	"layout.sections.rows.widgets.highlighted":                                                                                            true,
-	"layout.sections.rows.widgets.id":                                               true,
-	"layout.sections.rows.widgets.custom_actions.id":                                true,
+	"layout.sections.rows.widgets.id":                true,
+	"layout.sections.rows.widgets.custom_actions.id": true,
+	"slug_name": true,
 	"variables.definition.multi_select.selected_values":                             true,
 	"variables.definition.multi_select.source.query.refresh_strategy":               true,
 	"variables_v2.display_type":                                                     true,
@@ -2405,7 +2448,27 @@ var requiredAttrs = map[string]bool{
 	"layout.sections.rows.widgets.definition.data_table.query.spans.time_frame.relative.duration":                                          true,
 	"layout.sections.rows.widgets.definition.data_table.results_per_page":                                                                  true,
 	"layout.sections.rows.widgets.definition.data_table.row_style":                                                                         true,
-	"layout.sections.rows.widgets.definition.dynamic.query_definitions":                                                                    true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.type":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.observation_field.keypath":                                    true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.aggregations.observation_field.scope":                                      true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.observation_field.keypath":                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.observation_field.scope":                                           true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.filters.operator.type":                                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.group_by.keypath":                                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.logs.group_by.scope":                                                            true,
+	"layout.sections.rows.widgets.definition.dynamic.query.metrics.promql_query":                                                           true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.type":                                                        true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.observation_field.keypath":                                   true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.aggregations.observation_field.scope":                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field.type":                                                       true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.field.value":                                                      true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.observation_field.keypath":                                        true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.observation_field.scope":                                          true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.filters.operator.type":                                                    true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.group_by.keypath":                                                         true,
+	"layout.sections.rows.widgets.definition.dynamic.query.spans.group_by.scope":                                                           true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query":                                                              true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.logs.aggregations.type":                                       true,
 	"layout.sections.rows.widgets.definition.dynamic.query_definitions.query.logs.aggregations.observation_field.keypath":                  true,
@@ -2821,7 +2884,6 @@ var requiredAttrs = map[string]bool{
 	"layout.sections.rows.widgets.reference.dashboard_id":                                                                                  true,
 	"layout.sections.rows.widgets.reference.widget_id":                                                                                     true,
 	"layout.sections.rows.widgets.custom_actions.data_source":                                                                              true,
-	"layout.sections.rows.widgets.custom_actions.url":                                                                                      true,
 	"layout.sections.rows.widgets.custom_actions.name":                                                                                     true,
 	"variables.definition": true,
 	"variables.definition.multi_select.source.metric_label.label":                                          true,
@@ -3133,19 +3195,10 @@ func distributedActionsOf(ctx context.Context) *distributedActions {
 	return d
 }
 
-// distributedActionsShown reports whether a response shows the item: it has a value at definition.customAction.
-// Flatten drops the other items, so expand refuses them, or the write would lose them on the read.
-func distributedActionsShown(a dashboard_service.DashboardAction) bool {
-	return a.Definition != nil && a.Definition.CustomAction != nil
-}
-
 // of returns the items that name the object with the id, in the order of the list.
 func (d *distributedActions) of(id string) []dashboard_service.DashboardAction {
 	var out []dashboard_service.DashboardAction
 	for _, a := range d.items {
-		if !distributedActionsShown(a) {
-			continue
-		}
 		if got := a.WidgetId; got != nil && *got == id {
 			out = append(out, a)
 		}
@@ -3188,6 +3241,7 @@ func expandDashboardCreate(ctx context.Context, p path.Path, m *DashboardModel, 
 	expandDashboardCreateFolder(ctx, p.AtName("folder"), m.Folder, out, diags)
 	out.Layout = valueOf(expandLayout(ctx, p.AtName("layout"), m.Layout, diags))
 	out.Name = valueOf(expandString(m.Name))
+	out.SlugName = expandString(m.SlugName)
 	if items := expandElements[VariableModel](ctx, p.AtName("variables"), m.Variables, diags); items != nil {
 		out.Variables = make([]dashboard_service.Variable, 0, len(items))
 		for i := range items {
@@ -5286,10 +5340,6 @@ func expandWidget(ctx context.Context, p path.Path, m *WidgetModel, diags *diag.
 			} else {
 				for i := range items {
 					item := expandDashboardAction(ctx, p.AtName("custom_actions").AtListIndex(i), &items[i], diags)
-					if !distributedActionsShown(*item) {
-						diags.AddAttributeError(p.AtName("custom_actions").AtListIndex(i), "Item would not be read back", "A response shows only the items that have a value at definition.customAction, so this item would be missing after the write. Set that value.")
-						continue
-					}
 					item.WidgetId = id
 					collected.items = append(collected.items, *item)
 				}
@@ -7038,6 +7088,7 @@ func expandWidgetsDynamic(ctx context.Context, p path.Path, m *WidgetsDynamicMod
 	}
 	out := &dashboard_service.WidgetsDynamic{}
 	out.Interpretation = expandEnumMapped(p.AtName("interpretation"), m.Interpretation, interpretationToAPI, diags)
+	out.Query = expandDynamicQuery(ctx, p.AtName("query"), m.Query, diags)
 	if items := expandElements[DynamicQueryDefinitionModel](ctx, p.AtName("query_definitions"), m.QueryDefinitions, diags); items != nil {
 		out.QueryDefinitions = make([]dashboard_service.DynamicQueryDefinition, 0, len(items))
 		for i := range items {
@@ -7053,14 +7104,12 @@ func flattenWidgetsDynamic(ctx context.Context, p path.Path, v *dashboard_servic
 	if v == nil {
 		return nil
 	}
-	if v.Query != nil && !unsupportedAllowed(ctx) {
-		diags.AddError("Unsupported Dashboard Widget Definition", "The dynamic widget uses the deprecated top-level `query`, which this provider cannot represent as typed HCL. Manage this dashboard with `content_json`, or move the widget to `query_definitions`, which holds the same queries.")
-	}
 	if !unsupportedAllowed(ctx) && (v.Visualization == nil || (v.Visualization.Gauge == nil && v.Visualization.Geomap == nil && v.Visualization.Heatmap == nil && v.Visualization.HexagonBins == nil && v.Visualization.HorizontalBars == nil && v.Visualization.HorizontalBarsMulti == nil && v.Visualization.PieChart == nil && v.Visualization.Stat == nil && v.Visualization.StatCard == nil && v.Visualization.Table == nil && v.Visualization.TimeSeriesBars == nil && v.Visualization.TimeSeriesLines == nil && v.Visualization.TimeSeriesLinesMulti == nil && v.Visualization.VerticalBars == nil && v.Visualization.VerticalBarsMulti == nil)) {
 		diags.AddError("Unsupported Dashboard Widget Definition", "The dynamic widget uses a visualization variant this provider version cannot represent as typed HCL. Manage this dashboard with `content_json` until that visualization is supported.")
 	}
 	out := &WidgetsDynamicModel{}
 	out.Interpretation = flattenEnumMapped(p.AtName("interpretation"), v.Interpretation, interpretationFromAPI, diags)
+	out.Query = flattenDynamicQuery(ctx, p.AtName("query"), v.Query, diags)
 	out.QueryDefinitions = types.ListNull(types.ObjectType{AttrTypes: dynamicQueryDefinitionAttrTypes()})
 	if len(v.QueryDefinitions) != 0 {
 		items := make([]DynamicQueryDefinitionModel, 0, len(v.QueryDefinitions))
@@ -7081,39 +7130,10 @@ func flattenWidgetsDynamic(ctx context.Context, p path.Path, v *dashboard_servic
 func widgetsDynamicAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"interpretation":    types.StringType,
+		"query":             types.ObjectType{AttrTypes: dynamicQueryAttrTypes()},
 		"query_definitions": types.ListType{ElemType: types.ObjectType{AttrTypes: dynamicQueryDefinitionAttrTypes()}},
 		"time_frame":        types.ObjectType{AttrTypes: timeFrameSelectAttrTypes()},
 		"visualization":     types.ObjectType{AttrTypes: visualizationAttrTypes()},
-	}
-}
-
-func expandDynamicQueryDefinition(ctx context.Context, p path.Path, m *DynamicQueryDefinitionModel, diags *diag.Diagnostics) *dashboard_service.DynamicQueryDefinition {
-	if m == nil {
-		return nil
-	}
-	out := &dashboard_service.DynamicQueryDefinition{}
-	out.Id = valueOf(expandClientUUID(m.Id))
-	out.Name = expandString(m.Name)
-	out.Query = valueOf(expandDynamicQuery(ctx, p.AtName("query"), m.Query, diags))
-	return out
-}
-
-func flattenDynamicQueryDefinition(ctx context.Context, p path.Path, v *dashboard_service.DynamicQueryDefinition, diags *diag.Diagnostics) *DynamicQueryDefinitionModel {
-	if v == nil {
-		return nil
-	}
-	out := &DynamicQueryDefinitionModel{}
-	out.Id = types.StringPointerValue(&v.Id)
-	out.Name = types.StringPointerValue(v.Name)
-	out.Query = flattenDynamicQuery(ctx, p.AtName("query"), &v.Query, diags)
-	return out
-}
-
-func dynamicQueryDefinitionAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"id":    types.StringType,
-		"name":  types.StringType,
-		"query": types.ObjectType{AttrTypes: dynamicQueryAttrTypes()},
 	}
 }
 
@@ -7379,6 +7399,36 @@ func spansAttrTypes() map[string]attr.Type {
 		"filters":        types.ListType{ElemType: types.ObjectType{AttrTypes: spansFilterAttrTypes()}},
 		"group_by":       types.ListType{ElemType: types.ObjectType{AttrTypes: spanObservationFieldAttrTypes()}},
 		"lucene_query":   types.StringType,
+	}
+}
+
+func expandDynamicQueryDefinition(ctx context.Context, p path.Path, m *DynamicQueryDefinitionModel, diags *diag.Diagnostics) *dashboard_service.DynamicQueryDefinition {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.DynamicQueryDefinition{}
+	out.Id = valueOf(expandClientUUID(m.Id))
+	out.Name = expandString(m.Name)
+	out.Query = valueOf(expandDynamicQuery(ctx, p.AtName("query"), m.Query, diags))
+	return out
+}
+
+func flattenDynamicQueryDefinition(ctx context.Context, p path.Path, v *dashboard_service.DynamicQueryDefinition, diags *diag.Diagnostics) *DynamicQueryDefinitionModel {
+	if v == nil {
+		return nil
+	}
+	out := &DynamicQueryDefinitionModel{}
+	out.Id = types.StringPointerValue(&v.Id)
+	out.Name = types.StringPointerValue(v.Name)
+	out.Query = flattenDynamicQuery(ctx, p.AtName("query"), &v.Query, diags)
+	return out
+}
+
+func dynamicQueryDefinitionAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"id":    types.StringType,
+		"name":  types.StringType,
+		"query": types.ObjectType{AttrTypes: dynamicQueryAttrTypes()},
 	}
 }
 
@@ -15701,11 +15751,15 @@ func expandDashboardAction(ctx context.Context, p path.Path, m *DashboardActionM
 	out.Definition.CustomAction = &dashboard_service.CustomAction{} // an inlined object: its fields are top-level attributes
 	out.DataSource = expandEnumMapped(p.AtName("data_source"), m.DataSource, actionDataSourceTypeToAPI, diags)
 	out.Definition.CustomAction.Url = expandString(m.Url)
+	out.Definition.GoToDashboardAction = expandGoToDashboardTemplateAction(ctx, p.AtName("go_to_dashboard_action"), m.GoToDashboardAction, diags)
 	out.Id = expandClientUUID(m.Id)
 	out.Name = expandString(m.Name)
 	out.QueryId = expandString(m.QueryId)
 	out.ShouldOpenInNewWindow = expandBool(m.ShouldOpenInNewWindow)
-	if out.Definition != nil && modelNull(m.Url) {
+	if out.Definition.CustomAction != nil && modelNull(m.Url) {
+		out.Definition.CustomAction = nil // an optional object that the configuration sets no attribute of is left out
+	}
+	if out.Definition != nil && modelNull(m.Url) && modelNull(m.GoToDashboardAction) {
 		out.Definition = nil // an optional object that the configuration sets no attribute of is left out
 	}
 	return out
@@ -15732,6 +15786,7 @@ func flattenDashboardAction(ctx context.Context, p path.Path, v *dashboard_servi
 		out.DataSource = flattenEnumMapped(p.AtName("data_source"), api, actionDataSourceTypeFromAPI, diags)
 	}
 	out.Url = types.StringPointerValue(v.Definition.CustomAction.Url)
+	out.GoToDashboardAction = flattenGoToDashboardTemplateAction(ctx, p.AtName("go_to_dashboard_action"), v.Definition.GoToDashboardAction, diags)
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(v.Name)
 	out.QueryId = types.StringPointerValue(v.QueryId)
@@ -15743,10 +15798,35 @@ func dashboardActionAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"data_source":               types.StringType,
 		"url":                       types.StringType,
+		"go_to_dashboard_action":    types.ObjectType{AttrTypes: goToDashboardTemplateActionAttrTypes()},
 		"id":                        types.StringType,
 		"name":                      types.StringType,
 		"query_id":                  types.StringType,
 		"should_open_in_new_window": types.BoolType,
+	}
+}
+
+func expandGoToDashboardTemplateAction(ctx context.Context, p path.Path, m *GoToDashboardTemplateActionModel, diags *diag.Diagnostics) *dashboard_service.GoToDashboardTemplateAction {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.GoToDashboardTemplateAction{}
+	out.DashboardId = expandString(m.DashboardId)
+	return out
+}
+
+func flattenGoToDashboardTemplateAction(ctx context.Context, p path.Path, v *dashboard_service.GoToDashboardTemplateAction, diags *diag.Diagnostics) *GoToDashboardTemplateActionModel {
+	if v == nil {
+		return nil
+	}
+	out := &GoToDashboardTemplateActionModel{}
+	out.DashboardId = types.StringPointerValue(v.DashboardId)
+	return out
+}
+
+func goToDashboardTemplateActionAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"dashboard_id": types.StringType,
 	}
 }
 
@@ -15785,6 +15865,7 @@ func expandDashboardUpdate(ctx context.Context, p path.Path, m *DashboardModel, 
 	expandDashboardUpdateFolder(ctx, p.AtName("folder"), m.Folder, out, diags)
 	out.Layout = valueOf(expandLayout(ctx, p.AtName("layout"), m.Layout, diags))
 	out.Name = valueOf(expandString(m.Name))
+	out.SlugName = expandString(m.SlugName)
 	if items := expandElements[VariableModel](ctx, p.AtName("variables"), m.Variables, diags); items != nil {
 		out.Variables = make([]dashboard_service.Variable, 0, len(items))
 		for i := range items {
@@ -15910,6 +15991,7 @@ func flattenDashboard(ctx context.Context, p path.Path, v *dashboard_service.Das
 	}
 	out.Layout = flattenLayout(ctx, p.AtName("layout"), &v.Layout, priorLayout, diags)
 	out.Name = types.StringPointerValue(&v.Name)
+	out.SlugName = types.StringPointerValue(v.SlugName)
 	out.Variables = types.ListNull(types.ObjectType{AttrTypes: variableAttrTypes()})
 	if len(v.Variables) != 0 {
 		items := make([]VariableModel, 0, len(v.Variables))

@@ -29,7 +29,7 @@ func Schema() schema.Schema {
 			"event_bridge": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"detail": schema.StringAttribute{
@@ -58,7 +58,7 @@ func Schema() schema.Schema {
 			"demisto": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
@@ -100,7 +100,7 @@ func Schema() schema.Schema {
 			"email_group": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"emails": schema.ListAttribute{
@@ -115,7 +115,7 @@ func Schema() schema.Schema {
 			"custom": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"headers": schema.MapAttribute{
@@ -176,6 +176,40 @@ func Schema() schema.Schema {
 				},
 				MarkdownDescription: "Generic webhook.",
 			},
+			"ibm_event_notifications": schema.SingleNestedAttribute{
+				Optional: true,
+				Validators: []validator.Object{
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+				},
+				Attributes: map[string]schema.Attribute{
+					"endpoint_type": schema.StringAttribute{
+						Optional: true,
+						Computed: true,
+						Default:  stringdefault.StaticString("default_or_public"),
+						Validators: []validator.String{
+							stringvalidator.OneOf("default_or_public", "private"),
+						},
+						MarkdownDescription: "Endpoint type of the IBM Event Notifications instance: `default_or_public` or `private`. Defaults to `default_or_public`.",
+					},
+					"event_notifications_instance_id": schema.StringAttribute{
+						Optional:            true,
+						MarkdownDescription: "ID of the IBM Event Notifications instance.",
+					},
+					"region_id": schema.StringAttribute{
+						Optional:            true,
+						MarkdownDescription: "IBM Cloud region of the Event Notifications instance.",
+					},
+					"source_id": schema.StringAttribute{
+						Optional:            true,
+						MarkdownDescription: "ID of the Event Notifications source.",
+					},
+					"source_name": schema.StringAttribute{
+						Optional:            true,
+						MarkdownDescription: "Name of the Event Notifications source.",
+					},
+				},
+				MarkdownDescription: "IBM Event Notifications webhook.",
+			},
 			"id": schema.StringAttribute{
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
@@ -186,7 +220,7 @@ func Schema() schema.Schema {
 			"jira": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"api_token": schema.StringAttribute{
@@ -228,7 +262,7 @@ func Schema() schema.Schema {
 				Optional:           true,
 				DeprecationMessage: "Please use microsoft_teams_workflow",
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
@@ -257,7 +291,7 @@ func Schema() schema.Schema {
 			"microsoft_teams_workflow": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
@@ -278,7 +312,7 @@ func Schema() schema.Schema {
 			"opsgenie": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
@@ -309,7 +343,7 @@ func Schema() schema.Schema {
 			"pager_duty": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"service_key": schema.StringAttribute{
@@ -338,7 +372,7 @@ func Schema() schema.Schema {
 			"sendlog": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("slack"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
@@ -362,7 +396,7 @@ func Schema() schema.Schema {
 			"slack": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge")),
+					objectvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("custom"), path.MatchRelative().AtParent().AtName("pager_duty"), path.MatchRelative().AtParent().AtName("sendlog"), path.MatchRelative().AtParent().AtName("email_group"), path.MatchRelative().AtParent().AtName("microsoft_teams"), path.MatchRelative().AtParent().AtName("microsoft_teams_workflow"), path.MatchRelative().AtParent().AtName("jira"), path.MatchRelative().AtParent().AtName("opsgenie"), path.MatchRelative().AtParent().AtName("demisto"), path.MatchRelative().AtParent().AtName("event_bridge"), path.MatchRelative().AtParent().AtName("ibm_event_notifications")),
 				},
 				Attributes: map[string]schema.Attribute{
 					"attachments": schema.ListNestedAttribute{
@@ -444,6 +478,7 @@ func ConfigValidators() []resource.ConfigValidator {
 			path.MatchRoot("opsgenie"),
 			path.MatchRoot("demisto"),
 			path.MatchRoot("event_bridge"),
+			path.MatchRoot("ibm_event_notifications"),
 			path.MatchRoot("microsoft_teams_workflow"),
 		),
 	}
