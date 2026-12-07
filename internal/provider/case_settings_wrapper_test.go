@@ -4,6 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"strings"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -147,7 +150,8 @@ func TestCaseSettingsWrapperKeepsEveryInterfaceOfTheGeneratedResource(t *testing
 		{"ResourceWithImportState", isA[resource.ResourceWithImportState](inner), isA[resource.ResourceWithImportState](wrapper)},
 		{"ResourceWithModifyPlan", isA[resource.ResourceWithModifyPlan](inner), isA[resource.ResourceWithModifyPlan](wrapper)},
 		{"ResourceWithUpgradeState", isA[resource.ResourceWithUpgradeState](inner), isA[resource.ResourceWithUpgradeState](wrapper)},
-		{"ResourceWithValidateConfig", isA[resource.ResourceWithValidateConfig](inner), isA[resource.ResourceWithValidateConfig](wrapper)},
+		// The wrapper adds ValidateConfig (the default_codes check), so it is the one interface that it
+		// has and the generated resource does not. It is not in this list.
 		{"ResourceWithMoveState", isA[resource.ResourceWithMoveState](inner), isA[resource.ResourceWithMoveState](wrapper)},
 		{"ResourceWithIdentity", isA[resource.ResourceWithIdentity](inner), isA[resource.ResourceWithIdentity](wrapper)},
 	}
@@ -161,4 +165,105 @@ func TestCaseSettingsWrapperKeepsEveryInterfaceOfTheGeneratedResource(t *testing
 func isA[T any](v any) bool {
 	_, ok := v.(T)
 	return ok
+}
+
+// defaultCode is one element of the default_codes list.
+type defaultCode struct {
+	Enabled types.Bool   `tfsdk:"enabled"`
+	Kind    types.String `tfsdk:"kind"`
+	Order   types.Int32  `tfsdk:"order"`
+}
+
+var allDefaultKinds = []string{
+	"SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE", "SYSTEM_RESOLUTION_CODE_KIND_THRESHOLD_ADJUSTED",
+	"SYSTEM_RESOLUTION_CODE_KIND_ALERT_RENEWED", "SYSTEM_RESOLUTION_CODE_KIND_ROOT_CAUSE_FIXED",
+	"SYSTEM_RESOLUTION_CODE_KIND_WORKAROUND", "SYSTEM_RESOLUTION_CODE_KIND_AUTO_RESOLVED_INACTIVITY",
+	"SYSTEM_RESOLUTION_CODE_KIND_NOT_REPRODUCIBLE", "SYSTEM_RESOLUTION_CODE_KIND_KNOWN_ISSUE",
+	"SYSTEM_RESOLUTION_CODE_KIND_ALERT_RETIRED", "SYSTEM_RESOLUTION_CODE_KIND_SUPPRESSION_RULE",
+}
+
+// configWithDefaultCodes returns a config whose default_codes list holds the kinds. A nil kinds is a
+// null list, and unknown is an unknown list.
+func configWithDefaultCodes(t *testing.T, kinds []types.String, mode string) tfsdk.Config {
+	t.Helper()
+	state := caseSettingsState(t)
+	var value any
+	switch mode {
+	case "null":
+		return tfsdk.Config(state)
+	case "unknown":
+		value = types.ListUnknown(types.ObjectType{AttrTypes: map[string]attr.Type{"enabled": types.BoolType, "kind": types.StringType, "order": types.Int32Type}})
+	default:
+		codes := make([]defaultCode, len(kinds))
+		for i, kind := range kinds {
+			codes[i] = defaultCode{Enabled: types.BoolValue(true), Kind: kind, Order: types.Int32Value(int32(i))}
+		}
+		value = codes
+	}
+	if d := state.SetAttribute(context.Background(), defaultCodesPath, value); d.HasError() {
+		t.Fatal(d)
+	}
+	return tfsdk.Config(state)
+}
+
+func kindsOf(names ...string) []types.String {
+	out := make([]types.String, len(names))
+	for i, n := range names {
+		out[i] = types.StringValue(n)
+	}
+	return out
+}
+
+func validateKinds(t *testing.T, kinds []types.String, mode string) diag.Diagnostics {
+	t.Helper()
+	var diags diag.Diagnostics
+	validateDefaultCodes(context.Background(), configWithDefaultCodes(t, kinds, mode), &diags)
+	return diags
+}
+
+// A configured default_codes list names every built-in kind exactly once, because the server adds the
+// kinds that a request leaves out.
+func TestValidateDefaultCodesAcceptsTheFullList(t *testing.T) {
+	if d := validateKinds(t, kindsOf(allDefaultKinds...), ""); d.HasError() {
+		t.Fatal(d)
+	}
+}
+
+func TestValidateDefaultCodesRejectsAPartialOrEmptyList(t *testing.T) {
+	for name, kinds := range map[string][]types.String{
+		"empty":   {},
+		"partial": kindsOf(allDefaultKinds[:3]...),
+		"one":     kindsOf(allDefaultKinds[0]),
+	} {
+		d := validateKinds(t, kinds, "")
+		if !d.HasError() {
+			t.Errorf("%s: no error", name)
+			continue
+		}
+		if detail := d[0].Detail(); !strings.Contains(detail, "Missing: ") || !strings.Contains(detail, allDefaultKinds[9]) {
+			t.Errorf("%s: detail = %q", name, detail)
+		}
+	}
+}
+
+func TestValidateDefaultCodesRejectsARepeatedKind(t *testing.T) {
+	names := append(append([]string{}, allDefaultKinds...), allDefaultKinds[0])
+	d := validateKinds(t, kindsOf(names...), "")
+	if !d.HasError() || !strings.Contains(d[0].Detail(), "Repeated: "+allDefaultKinds[0]) {
+		t.Fatalf("diags = %v", d)
+	}
+}
+
+// A null or unknown list, and a list with an unknown kind, are not checked: Terraform validates again
+// when the value is known.
+func TestValidateDefaultCodesSkipsWhatItCannotKnow(t *testing.T) {
+	if d := validateKinds(t, nil, "null"); d.HasError() {
+		t.Errorf("null list: %v", d)
+	}
+	if d := validateKinds(t, nil, "unknown"); d.HasError() {
+		t.Errorf("unknown list: %v", d)
+	}
+	if d := validateKinds(t, []types.String{types.StringUnknown()}, ""); d.HasError() {
+		t.Errorf("unknown kind: %v", d)
+	}
 }
