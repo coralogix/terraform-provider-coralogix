@@ -2,6 +2,9 @@ package provider
 
 import (
 	"context"
+	"os"
+	"path/filepath"
+	"regexp"
 	"testing"
 
 	"strings"
@@ -13,6 +16,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"gopkg.in/yaml.v3"
+
+	"github.com/coralogix/coralogix-management-sdk/go/openapi/gen/case_settings_service"
 
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/casesettings"
@@ -265,5 +271,51 @@ func TestValidateDefaultCodesSkipsWhatItCannotKnow(t *testing.T) {
 	}
 	if d := validateKinds(t, []types.String{types.StringUnknown()}, ""); d.HasError() {
 		t.Errorf("unknown kind: %v", d)
+	}
+}
+
+// The acceptance file lists the built-in kinds by hand, because the generator makes no value from an
+// array of objects and the server adds the kinds that a request leaves out. The validation above reads
+// the kinds from the SDK. When an SDK bump adds a kind, this test fails offline and says which kind to
+// add to the acceptance file (both configs of it), instead of the live acceptance test failing later.
+func TestCaseSettingsAcceptanceFileListsEveryBuiltInKind(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("generated", "casesettings", "acceptance.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Values        map[string]string `yaml:"values"`
+		UpdatedValues map[string]string `yaml:"updatedValues"`
+	}
+	if err := yaml.Unmarshal(data, &file); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]bool{}
+	for _, kind := range case_settings_service.AllowedSystemResolutionCodeKindEnumValues {
+		if kind != case_settings_service.SYSTEMRESOLUTIONCODEKIND_SYSTEM_RESOLUTION_CODE_KIND_UNSPECIFIED {
+			want[string(kind)] = true
+		}
+	}
+	kindPattern := regexp.MustCompile(`SYSTEM_RESOLUTION_CODE_KIND_[A-Z_]+`)
+	for name, values := range map[string]map[string]string{"values": file.Values, "updatedValues": file.UpdatedValues} {
+		list := values["case_lifecycle.resolution_codes.default_codes"]
+		if list == "" {
+			t.Errorf("acceptance.yaml %s has no case_lifecycle.resolution_codes.default_codes", name)
+			continue
+		}
+		got := map[string]int{}
+		for _, kind := range kindPattern.FindAllString(list, -1) {
+			got[kind]++
+		}
+		for kind := range want {
+			if got[kind] != 1 {
+				t.Errorf("acceptance.yaml %s lists %s %d times: the server adds every built-in kind, so the list must name each kind once; edit default_codes in %s and regenerate the example", name, kind, got[kind], name)
+			}
+		}
+		for kind := range got {
+			if !want[kind] {
+				t.Errorf("acceptance.yaml %s lists %s, which the SDK does not have", name, kind)
+			}
+		}
 	}
 }
