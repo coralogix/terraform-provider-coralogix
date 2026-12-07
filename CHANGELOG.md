@@ -3,6 +3,7 @@
 #### provider
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. A field of a released resource that has no line in its behavior-overrides file follows the same rule, and the change probe tries it. No existing resource changes.
 - CHORE: The resource generator keeps the server ids of list and set items on update, for a new generated resource whose Update item component takes the id back: an item that does not change sends its stored id, so the server does not reissue it. The id may be a string, an int32, or an int64, and the generator refuses it for a collection inside a list, set, or map item. No existing resource changes.
+- CHORE: The resource generator reads an `importIgnore` key in the acceptance file of a generated resource. It names computed-only date-times that the import step of `full-lifecycle` does not compare, for a time that Create returns at nanosecond precision and Get at microsecond precision. A path that is no such time is an error. No existing resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.

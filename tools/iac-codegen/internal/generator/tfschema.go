@@ -161,6 +161,9 @@ type tfAttr struct {
 	// ServerFilled: a nested attribute that the server fills in when a request leaves it out, and
 	// that every Get returns (markServerFilled). It is Optional and Computed.
 	ServerFilled bool
+	// ResponseTime: a date-time string that only the response has. Create and Get can return it at
+	// different precision, so the import step does not compare it (importIgnorePaths).
+	ResponseTime bool
 	// ServerDefault: a nested attribute that the contract gives a server default. It is optional
 	// and computed. requestValue reads its unknown plan value as null, so a replace check ignores it.
 	ServerDefault bool
@@ -376,6 +379,25 @@ func serverPaths(out []string, parent string, attrs []*tfAttr) []string {
 	return out
 }
 
+// importIgnorePaths appends the Terraform paths of the response-only times in attrs, below the attribute
+// at parent. A path goes through single objects only: the import comparison ignores a path by prefix and
+// has no wildcard for the position of a list or set item.
+func importIgnorePaths(out []string, parent string, attrs []*tfAttr) []string {
+	for _, a := range attrs {
+		at := a.Name
+		if parent != "" {
+			at = parent + "." + a.Name
+		}
+		if a.ResponseTime {
+			out = append(out, at)
+		}
+		if a.Kind == "SingleNested" {
+			out = importIgnorePaths(out, at, a.Attributes)
+		}
+	}
+	return out
+}
+
 func computedOnly(a *tfAttr) bool { return a.Computed && !a.Optional && !a.Required }
 
 // computedPaths appends the paths of the computed attributes in attrs, in
@@ -517,6 +539,7 @@ func (b *tfBuilder) resourceAttribute(out *tfResource, r *model.Resource, f *mod
 		return nil, err
 	}
 	a.Name = terraformName(r.Policy, r.Name, f.Name)
+	a.ResponseTime = responseOnly(f.Behavior) && isTime(f.Type)
 	if serverDefault(r, f) {
 		// The user may override this value. When it is omitted, the server
 		// supplies the declared default, and Get returns it or omits it. The
@@ -1869,6 +1892,7 @@ func (b *tfBuilder) plainAttributes(p attrPath, t *model.Type) ([]*tfAttr, []tfM
 			return nil, nil, fmt.Errorf("%s: %w", f.Name, err)
 		}
 		a.Name = tfName
+		a.ResponseTime = only && isTime(ftype)
 		b.markFoldSide(a, f)
 		if f.Attrs.Computed && !a.Required {
 			// A computed line, or an attribute of a keyedBy object, which the API can fill.

@@ -129,7 +129,7 @@ var tfAttrRead = []string{"Name", "Kind", "ValueKind", "Required", "Optional", "
 
 var tfAttrNeutral = []string{"Description", "PlainDescription", "VerbatimDescription", "DescriptionSuffix",
 	"DeprecationMessage", "Validators", "GroupValidators", "ElemValidators", "ItemValidators", "EnumValueSets",
-	"SiblingRules", "UpSteps", "ArmConflicts", "Modifiers", "ItemModifiers", "ServerDefault", "ServerFilled", "Example", "IaC",
+	"SiblingRules", "UpSteps", "ArmConflicts", "Modifiers", "ItemModifiers", "ServerDefault", "ServerFilled", "ResponseTime", "Example", "IaC",
 	"ServerSetInRequest", "CustomType"}
 
 // convFieldRead and convFieldNeutral classify the fields of convField as tfAttrRead does.

@@ -244,6 +244,9 @@ var importStep = resource.TestStep{
 	ResourceName:      resourceAddress,
 	ImportState:       true,
 	ImportStateVerify: true,
+{{- if .ImportIgnore}}
+	ImportStateVerifyIgnore: []string{ {{- range $i, $p := .ImportIgnore}}{{if $i}}, {{end}}{{printf "%q" $p}}{{end -}} },
+{{- end}}
 {{- if .IDCustom}}
 	ImportStateIdFunc: importID,
 {{- end}}

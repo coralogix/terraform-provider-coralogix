@@ -69,6 +69,10 @@ type File struct {
 	// SkipTests maps exact live subtest names to reasons. The generator keeps each test body and
 	// writes t.Skip at its start. A name that matches no generated subtest is an error.
 	SkipTests map[string]string `yaml:"skipTests"`
+	// ImportIgnore maps the Terraform path of a computed-only date-time to the reason that the import
+	// step of full-lifecycle does not compare it, for a time that Create and Get return at different
+	// precision. The path goes through single objects only. A path that names no such time is an error.
+	ImportIgnore map[string]string `yaml:"importIgnore"`
 	// DataSourceSkip lists the attribute paths that the data source test does not compare with the
 	// resource, for a data source that shows more than the resource: the rules that Coralogix manages
 	// are in the data source and not in the resource, so the counts differ. A path is a path of the
@@ -346,6 +350,11 @@ func (f *File) checkSkipLists() error {
 	for _, name := range sortedKeys(f.SkipTests) {
 		if strings.TrimSpace(f.SkipTests[name]) == "" {
 			return fmt.Errorf("skipTests.%s: reason is required", name)
+		}
+	}
+	for _, path := range sortedKeys(f.ImportIgnore) {
+		if strings.TrimSpace(f.ImportIgnore[path]) == "" {
+			return fmt.Errorf("importIgnore.%s: reason is required", path)
 		}
 	}
 	for _, name := range sortedKeys(f.SkipValues) {

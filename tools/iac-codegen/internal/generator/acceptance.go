@@ -117,9 +117,13 @@ type acceptanceData struct {
 	FailSingleton, FailNoDelete bool
 	// FailReadFromList: the Get is the List of the resource, so a resource that is gone is an
 	// answer without its item, not a 404.
-	FailReadFromList       bool
-	IDAttr                 string
-	IDCustom               bool // the id attribute is not "id": the import step names it
+	FailReadFromList bool
+	IDAttr           string
+	IDCustom         bool // the id attribute is not "id": the import step names it
+	// ImportIgnore are the paths of the response-only times of a new resource. Create returns such a
+	// time at the precision of the write and Get at the precision that the store keeps, so the import
+	// comparison skips them. A released resource keeps its import step.
+	ImportIgnore           []string
 	Env                    []string
 	SkipTests              map[string]string
 	Prerequisites          string
@@ -345,6 +349,9 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	}
 	if res.DataSource != nil {
 		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, file.DataSourceSkip)
+	}
+	if out.ImportIgnore, err = importIgnoreList(file.ImportIgnore, res.Attributes); err != nil {
+		return nil, err
 	}
 	if err := out.checkSkipTests(); err != nil {
 		return nil, err
@@ -1915,4 +1922,19 @@ func lowerCamel(name string) string {
 		}
 	}
 	return strings.Join(parts, "")
+}
+
+// importIgnoreList checks the importIgnore paths of the acceptance file: each names a computed-only
+// date-time of the resource that the import comparison can skip by its path. It returns them sorted.
+func importIgnoreList(listed map[string]string, attrs []*tfAttr) ([]string, error) {
+	if len(listed) == 0 {
+		return nil, nil
+	}
+	valid := importIgnorePaths(nil, "", attrs)
+	for _, path := range slices.Sorted(maps.Keys(listed)) {
+		if !slices.Contains(valid, path) {
+			return nil, fmt.Errorf("acceptance test: importIgnore %q is no computed-only date-time of the resource, outside lists, sets, and maps (the times are %s)", path, strings.Join(valid, ", "))
+		}
+	}
+	return slices.Sorted(maps.Keys(listed)), nil
 }
