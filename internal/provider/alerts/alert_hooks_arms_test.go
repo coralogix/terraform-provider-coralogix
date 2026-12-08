@@ -22,12 +22,8 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	alertapi "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/alert"
@@ -66,74 +62,6 @@ func inAny(arm string, tables ...[]string) bool {
 	return false
 }
 
-// A new alert type must be in groupByArms (the API computes group_by for it) or in armsWithConfiguredGroupBy
-// (it does not). Without a line, planGroupBy plans the configured null for an alert type whose read returns
-// keys, and the apply fails with "Provider produced inconsistent result ... group_by".
-func TestGroupByTablesCoverTheSchemaArms(t *testing.T) {
-	arms := schemaArms(t)
-	for _, arm := range slices.Sorted(maps.Keys(arms)) {
-		inComputed, inConfigured := slices.Contains(groupByArms, arm), slices.Contains(armsWithConfiguredGroupBy, arm)
-		switch {
-		case inComputed && inConfigured:
-			t.Errorf("alert type %q is in groupByArms and armsWithConfiguredGroupBy: it must be in one of them (alert_hooks_plan.go)", arm)
-		case !inComputed && !inConfigured:
-			t.Errorf("new alert type %q is not in groupByArms, armsWithConfiguredGroupBy: decide whether the API computes group_by for it "+
-				"(a read returns keys that the configuration does not have) and add it to one of them (alert_hooks_plan.go); "+
-				"if group_by is not allowed for it, add it to armsWithoutGroupBy too (alert_hooks_validate.go)", arm)
-		}
-	}
-	for name, table := range map[string][]string{
-		"groupByArms": groupByArms, "armsWithConfiguredGroupBy": armsWithConfiguredGroupBy, "armsWithoutGroupBy": armsWithoutGroupBy,
-	} {
-		for _, arm := range table {
-			if _, ok := arms[arm]; !ok {
-				t.Errorf("%s lists %q, which the schema no longer has as an alert type: remove it", name, arm)
-			}
-		}
-		if len(slices.Compact(slices.Sorted(slices.Values(table)))) != len(table) {
-			t.Errorf("%s lists an alert type twice", name)
-		}
-	}
-	// An arm that takes no group_by gets the planned null of a configured one, unless the API derives it.
-	for _, arm := range armsWithoutGroupBy {
-		if !inAny(arm, armsWithConfiguredGroupBy, groupByArms) {
-			t.Errorf("alert type %q takes no group_by, so it is in armsWithConfiguredGroupBy or groupByArms (alert_hooks_plan.go)", arm)
-		}
-	}
-}
-
-// groupByInput names the attribute whose change recomputes group_by: it must exist in the schema, or
-// valueChanged never sees a change, and the state keeps stale keys.
-func TestGroupByInputIsASchemaAttribute(t *testing.T) {
-	root := alert.Schema().Attributes
-	for arm, names := range groupByInput {
-		if !slices.Contains(groupByArms, arm) {
-			t.Errorf("groupByInput has a line for %q, which is not in groupByArms (alert_hooks_plan.go)", arm)
-		}
-		if len(names) < 2 || names[0] != "type_definition" || names[1] != arm {
-			t.Errorf("groupByInput[%q] = %v: it must start with type_definition, %s", arm, names, arm)
-			continue
-		}
-		attributes := root
-		for i, name := range names {
-			attribute, ok := attributes[name]
-			if !ok {
-				t.Errorf("groupByInput[%q] = %v: the schema has no attribute %q (alert_hooks_plan.go)", arm, names, name)
-				break
-			}
-			if i == len(names)-1 {
-				break
-			}
-			object, ok := attribute.(schema.SingleNestedAttribute)
-			if !ok {
-				t.Errorf("groupByInput[%q] = %v: %q is not a nested object", arm, names, name)
-				break
-			}
-			attributes = object.Attributes
-		}
-	}
-}
-
 // emptyGroupByForm and apiArmIsSet find an arm in the API alert by its name, so every arm needs a field of
 // the same name there.
 func TestEveryArmHasAFieldInTheAPIAlert(t *testing.T) {
@@ -143,15 +71,6 @@ func TestEveryArmHasAFieldInTheAPIAlert(t *testing.T) {
 		if !ok || field.Type.Kind() != reflect.Pointer || field.Type.Elem().Kind() != reflect.Struct {
 			t.Errorf("alert type %q has no field %s in the API alert: emptyGroupByForm cannot read it (alert_hooks_read.go, apiArmIsSet)", arm, goFieldName(arm))
 		}
-	}
-}
-
-func TestArmsWithReturnedGroupByAreTheOnesWithoutInput(t *testing.T) {
-	got := armsWithReturnedGroupBy()
-	slices.Sort(got)
-	if want := []string{"flow", "slo_threshold", "tracing_threshold"}; !slices.Equal(got, want) {
-		t.Errorf("armsWithReturnedGroupBy = %v, want %v: emptyGroupByForm gives these an empty list, so a new one needs a read that returns [] "+
-			"for it, and a test case in TestEmptyGroupByForm", got, want)
 	}
 }
 
@@ -194,62 +113,10 @@ func TestNoDataPolicyArmsAreClassified(t *testing.T) {
 	}
 }
 
-// planGroupByFor plans group_by (not configured) for an alert that sets only the arm, with the state
-// group_by ["a"] and the same type_definition in the state, as an unchanged alert has.
-func planGroupByFor(t *testing.T, arm string) types.List {
-	t.Helper()
-	ctx := context.Background()
-	s := alert.Schema()
-	typeDefinition := map[string]map[string]tftypes.Value{}
-	if arm != "" {
-		typeDefinition[arm] = nil
-	}
-	groupBy := tftypes.NewValue(tftypes.List{ElementType: tftypes.String}, []tftypes.Value{stringValue("a")})
-	raw := func(set map[string]tftypes.Value) tftypes.Value {
-		set["type_definition"] = typeDefinitionOf(ctx, typeDefinition)
-		return nullObject(s.Type().TerraformType(ctx), set)
-	}
-	req := resource.ModifyPlanRequest{
-		Config: tfsdk.Config{Schema: s, Raw: raw(map[string]tftypes.Value{})},
-		State:  tfsdk.State{Schema: s, Raw: raw(map[string]tftypes.Value{"group_by": groupBy})},
-	}
-	resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: raw(map[string]tftypes.Value{"group_by": groupBy})}}
-	if diags := planGroupBy(ctx, req, resp); diags.HasError() {
-		t.Fatalf("%s: %v", arm, diags)
-	}
-	var planned types.List
-	if diags := resp.Plan.GetAttribute(ctx, path.Root("group_by"), &planned); diags.HasError() {
-		t.Fatalf("%s: %v", arm, diags)
-	}
-	return planned
-}
-
-// An unchanged alert keeps the group_by of its state for every alert type that has one computed, and plans
-// the configured null for every other. An alert type that no table knows is the second case, and does not panic.
-func TestPlanGroupByPerArm(t *testing.T) {
-	kept := types.ListValueMust(types.StringType, []attr.Value{types.StringValue("a")})
-	null := types.ListNull(types.StringType)
-	for _, arm := range slices.Sorted(maps.Keys(schemaArms(t))) {
-		want := null
-		if slices.Contains(groupByArms, arm) {
-			want = kept
-		}
-		if got := planGroupByFor(t, arm); !got.Equal(want) {
-			t.Errorf("%s: planned group_by = %s, want %s", arm, got, want)
-		}
-	}
-	if got := planGroupByFor(t, ""); !got.Equal(null) {
-		t.Errorf("no alert type: planned group_by = %s, want null", got)
-	}
-}
-
 func TestHooksToleratePlanAndReadOfAnUnknownArm(t *testing.T) {
 	// An alert type that no table lists: the attribute of type_definition has an arm the tables do not know.
 	unknown := types.ObjectValueMust(map[string]attr.Type{"future_alert_type": types.ObjectType{AttrTypes: map[string]attr.Type{}}},
 		map[string]attr.Value{"future_alert_type": types.ObjectValueMust(map[string]attr.Type{}, map[string]attr.Value{})})
-	if arm := firstSetArm(unknown, groupByArms); arm != "" {
-		t.Errorf("firstSetArm found %q for an alert type that no table lists", arm)
-	}
 	if anyArmIsSet(unknown, armsWithoutGroupBy) || anyArmIsSet(unknown, analyticsArms) {
 		t.Error("an alert type that no table lists is in armsWithoutGroupBy or analyticsArms")
 	}
@@ -266,14 +133,21 @@ func TestHooksToleratePlanAndReadOfAnUnknownArm(t *testing.T) {
 	}
 }
 
-// An arm inferred on update plans group_by from whether the alert changes, not from an input attribute.
-func TestArmsInferredOnUpdateAreGroupByArmsWithoutInput(t *testing.T) {
-	for _, arm := range armsInferredOnUpdate {
-		if !slices.Contains(groupByArms, arm) {
-			t.Errorf("armsInferredOnUpdate lists %q, which is not in groupByArms (alert_hooks_plan.go)", arm)
+// The tables of the hooks name alert types, so each must name one that the schema has. emptyGroupByForm gives
+// the empty list to the alert types of armsReadingEmptyGroupByAsList, which is what the released resource read.
+func TestGroupByTablesNameSchemaArms(t *testing.T) {
+	arms := schemaArms(t)
+	for name, table := range map[string][]string{
+		"armsWithoutGroupBy": armsWithoutGroupBy, "armsReadingEmptyGroupByAsList": armsReadingEmptyGroupByAsList,
+		"armsWithConfiguredGroupBy": armsWithConfiguredGroupBy,
+	} {
+		for _, arm := range table {
+			if _, ok := arms[arm]; !ok {
+				t.Errorf("%s lists %q, which the schema no longer has as an alert type: remove it", name, arm)
+			}
 		}
-		if _, ok := groupByInput[arm]; ok {
-			t.Errorf("armsInferredOnUpdate lists %q, which also has a groupByInput line: it must be in one of them", arm)
+		if len(slices.Compact(slices.Sorted(slices.Values(table)))) != len(table) {
+			t.Errorf("%s lists an alert type twice", name)
 		}
 	}
 }

@@ -16,6 +16,8 @@ package alerts
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -315,6 +317,69 @@ func TestPlanMetricGroupByIsInferredOnUpdate(t *testing.T) {
 			modifyAlertPlan(ctx, req, resp)
 			if resp.Diagnostics.HasError() {
 				t.Fatalf("%s, %s: %v", arm, tc.name, resp.Diagnostics)
+			}
+			got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, groupByPath)
+			if err != nil {
+				t.Fatalf("%s, %s: %v", arm, tc.name, err)
+			}
+			if !got.(tftypes.Value).Equal(tc.want) {
+				t.Errorf("%s, %s: planned group_by = %s, want %s", arm, tc.name, got, tc.want)
+			}
+		}
+	}
+}
+
+// group_by is planned from the alert type only for the types of armsWithConfiguredGroupBy, where the API never
+// fills it in and the plan is the configuration, so removing group_by clears it. For every other type the plan
+// is the same, with no table: unknown when the alert changes, the state value when it does not, and the
+// configured value when there is one.
+func TestPlanGroupByPerAlertType(t *testing.T) {
+	ctx := context.Background()
+	s := alert.Schema()
+	rootType := s.Type().TerraformType(ctx)
+	listType := tftypes.List{ElementType: tftypes.String}
+	unknownList := tftypes.NewValue(listType, tftypes.UnknownValue)
+	nullList := tftypes.NewValue(listType, nil)
+	keys := tftypes.NewValue(listType, []tftypes.Value{stringValue("a")})
+	groupByPath := tftypes.NewAttributePath().WithAttributeName("group_by")
+	for _, arm := range slices.Sorted(maps.Keys(schemaArms(t))) {
+		alertOf := func(name string, groupBy tftypes.Value) tftypes.Value {
+			return nullObject(rootType, map[string]tftypes.Value{
+				"name": stringValue(name), "group_by": groupBy, "type_definition": typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{arm: nil}),
+			})
+		}
+		type planCase struct {
+			name                string
+			config, state, plan tftypes.Value
+			want                tftypes.Value
+		}
+		cases := []planCase{
+			{"new alert", alertOf("a", nullList), tftypes.NewValue(rootType, nil), alertOf("a", unknownList), unknownList},
+			{"change keeps nothing", alertOf("b", nullList), alertOf("a", keys), alertOf("b", unknownList), unknownList},
+			{"change of an alert whose state holds null", alertOf("b", nullList), alertOf("a", nullList), alertOf("b", unknownList), unknownList},
+			{"no change keeps the keys", alertOf("a", nullList), alertOf("a", keys), alertOf("a", unknownList), keys},
+			{"no change keeps null", alertOf("a", nullList), alertOf("a", nullList), alertOf("a", unknownList), nullList},
+			{"configured", alertOf("b", keys), alertOf("a", nullList), alertOf("b", keys), keys},
+		}
+		if slices.Contains(armsWithConfiguredGroupBy, arm) {
+			// The API fills nothing in, so the plan is the configuration: removing group_by clears it.
+			cases = []planCase{
+				{"new alert", alertOf("a", nullList), tftypes.NewValue(rootType, nil), alertOf("a", unknownList), nullList},
+				{"change", alertOf("b", nullList), alertOf("a", keys), alertOf("b", unknownList), nullList},
+				{"group_by removed from an unchanged alert", alertOf("a", nullList), alertOf("a", keys), alertOf("a", unknownList), nullList},
+				{"no change", alertOf("a", nullList), alertOf("a", nullList), alertOf("a", unknownList), nullList},
+				{"configured", alertOf("b", keys), alertOf("a", nullList), alertOf("b", keys), keys},
+			}
+		}
+		for _, tc := range cases {
+			req := resource.ModifyPlanRequest{
+				Config: tfsdk.Config{Schema: s, Raw: tc.config},
+				State:  tfsdk.State{Schema: s, Raw: tc.state},
+				Plan:   tfsdk.Plan{Schema: s, Raw: tc.plan},
+			}
+			resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: tc.plan}}
+			if diags := planGroupBy(ctx, req, resp); diags.HasError() {
+				t.Fatalf("%s, %s: %v", arm, tc.name, diags)
 			}
 			got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, groupByPath)
 			if err != nil {

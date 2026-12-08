@@ -68,15 +68,18 @@ func afterFlattenAlert(_ context.Context, m *alert.AlertDefModel, v *alertapi.Al
 	return scheduleFromUTC(m.Schedule, v.AlertDefProperties.ActiveOn)
 }
 
-// emptyGroupByForm gives an empty group_by the form that the plan has. An arm of armsWithReturnedGroupBy
-// (slo_threshold, tracing_threshold, flow) plans it as the empty list (the state value or the API value),
-// any other alert as null.
+// armsReadingEmptyGroupByAsList are the alert types whose empty group_by the released resource read as the
+// empty list, not as null. The read keeps that form so that no state changes.
+var armsReadingEmptyGroupByAsList = []string{"slo_threshold", "tracing_threshold", "flow"}
+
+// emptyGroupByForm gives an empty group_by the form that the released resource read: the empty list for an
+// alert type of armsReadingEmptyGroupByAsList, null for any other.
 func emptyGroupByForm(groupBy types.List, v *alertapi.AlertDef) types.List {
 	if len(groupBy.Elements()) > 0 || groupBy.IsUnknown() {
 		return groupBy
 	}
 	if v != nil && v.AlertDefProperties != nil {
-		for _, arm := range armsWithReturnedGroupBy() {
+		for _, arm := range armsReadingEmptyGroupByAsList {
 			if apiArmIsSet(v.AlertDefProperties, arm) {
 				return types.ListValueMust(types.StringType, []attr.Value{})
 			}
