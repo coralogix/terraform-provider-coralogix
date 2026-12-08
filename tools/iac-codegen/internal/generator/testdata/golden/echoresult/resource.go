@@ -297,7 +297,13 @@ func writeState(ctx context.Context) *tfsdk.State {
 }
 
 func (r *Resource) get(ctx context.Context, id string) (*member_service.Member, error) {
-	out, httpResp, err := r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).Execute()
+	// getMaxPages bounds the pages that one read follows, so a page token that never ends
+	// cannot hang the read.
+	// getPageSize is the page size that every page asks for: without it the API pages at its
+	// own default, which can be small or, for some APIs, an empty page.
+	const getMaxPages = 1000
+	const getPageSize = 100
+	out, httpResp, err := r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageSize(getPageSize).Execute()
 	if err != nil {
 		return nil, cxsdk.NewAPIError(httpResp, err)
 	}
@@ -313,14 +319,19 @@ func (r *Resource) get(ctx context.Context, id string) (*member_service.Member, 
 		}
 	}
 	pageToken := out.NextPageToken
-	for page := 1; pageToken != nil && *pageToken != "" && page < 100; page++ {
-		out, httpResp, err = r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageToken(*pageToken).Execute()
+	for page := 1; pageToken != nil && *pageToken != "" && page < getMaxPages; page++ {
+		out, httpResp, err = r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageSize(getPageSize).PageToken(*pageToken).Execute()
 		if err != nil {
 			return nil, cxsdk.NewAPIError(httpResp, err)
 		}
 		if out == nil {
 			pageToken = nil
 			break
+		}
+		if len(out.Members) == 0 {
+			// An empty page ends the List even when it carries a next page token: the
+			// resource is not in it.
+			return nil, nil
 		}
 		for i := range out.Members {
 			if got, ok := apiID(&out.Members[i]); ok && got == id {
@@ -330,7 +341,7 @@ func (r *Resource) get(ctx context.Context, id string) (*member_service.Member, 
 		pageToken = out.NextPageToken
 	}
 	if pageToken != nil && *pageToken != "" {
-		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+		return nil, fmt.Errorf("read %d pages of the %s List without finding the item", getMaxPages, TypeName)
 	}
 	// The pages ended without the item, or the List is unpaged and its one page does not hold
 	// it: the resource does not exist.
