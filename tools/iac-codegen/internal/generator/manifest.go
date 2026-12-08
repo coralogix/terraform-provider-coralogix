@@ -135,7 +135,7 @@ var tfAttrNeutral = []string{"Description", "PlainDescription", "VerbatimDescrip
 // convFieldRead and convFieldNeutral classify the fields of convField as tfAttrRead does.
 var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SDKType", "Object", "ElemType", "Enum",
 	"EnumZero", "EnumMap", "ReadEmptyAsNull", "ReadNullAsEmpty", "Equality", "Value", "DropWhen", "Missing",
-	"ReadNullAsValue", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
+	"ReadNullAsValue", "ReadNullAsDefault", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
 	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}

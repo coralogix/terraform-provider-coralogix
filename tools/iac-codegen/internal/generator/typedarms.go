@@ -533,6 +533,22 @@ type typedInit struct {
 	Fields []typedPair
 }
 
+// DefaultFields are the Fields whose flatten reads a missing value as a server default, named by
+// their merged field. An empty arm is not the selected one, so its fields stay null.
+func (i typedInit) DefaultFields() []*convField {
+	var out []*convField
+	for _, pair := range i.Fields {
+		for _, f := range i.Object.Fields {
+			if f.Model == pair.Arm && f.ReadNullAsDefault != "" {
+				read := *f
+				read.Model = pair.Merged
+				out = append(out, &read)
+			}
+		}
+	}
+	return out
+}
+
 // typedArm is one arm of a typedArms oneOf.
 type typedArm struct {
 	Value  string      // the value of the type attribute

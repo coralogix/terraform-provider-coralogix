@@ -376,6 +376,10 @@ func flattenActionThing(ctx context.Context, p path.Path, v *action_things_servi
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(v.Name)
 	out.Hidden = types.BoolPointerValue(v.Hidden)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Hidden.IsNull() {
+		out.Hidden = types.BoolValue(false)
+	}
 	out.Note = types.StringPointerValue(v.Note)
 	if out.Note.ValueString() == "" {
 		out.Note = types.StringNull()

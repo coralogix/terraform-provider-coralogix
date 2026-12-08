@@ -156,6 +156,13 @@ var defaultObjects = map[string]bool{
 	{{printf "%q" .}}: true,
 {{- end}}
 }
+
+// defaultAncestors are the defaultObjects and the objects that hold one, by path.
+var defaultAncestors = map[string]bool{
+{{- range $.DefaultAncestors}}
+	{{printf "%q" .}}: true,
+{{- end}}
+}
 {{- end}}
 
 // requestValue returns v with a null value for each attribute that the server
@@ -410,7 +417,15 @@ func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Dia
 		return v
 	}
 	if emptyValue(at, v) && emptyValue(at, p) {
+{{- if $.DefaultObjects}}
+		// A read fills the server default of an attribute of the object, or of an object inside it.
+		// When both objects exist, that attribute keeps the value, and every other one its prior form.
+		if _, ok := v.(types.Object); !ok || v.IsNull() || p.IsNull() || !defaultAncestors[at] {
+			return p
+		}
+{{- else}}
 		return p
+{{- end}}
 	}
 	if v.IsNull() || p.IsNull() {
 		return v
@@ -2933,6 +2948,12 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 {{- else}}
 {{- template "flattenValue" .}}
 {{- end}}
+{{- if .ReadNullAsDefault}}
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.{{.Model}}.IsNull() {
+		out.{{.Model}} = {{.ReadNullAsDefault}}
+	}
+{{- end}}
 {{- end}}
 {{- end}}
 
@@ -3638,6 +3659,12 @@ func expand{{.Func}}(ctx context.Context, p path.Path, m *{{.Model}}, diags *dia
 }
 {{- end}}
 
+{{- define "unselectedNull"}}
+{{- if .ReadNullAsDefault}}
+		out.{{.Model}} = types.{{.DefaultKind}}Null() // an arm that is not selected has no server default
+{{- end}}
+{{- end}}
+
 {{- define "typedFlatten"}}
 {{- $typed := .Typed}}
 {{- $type := .Typed.TypeField}}
@@ -3673,6 +3700,9 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 {{- range .Fields}}
 		out.{{.Merged}} = empty.{{.Arm}}
 {{- end}}
+{{- range .DefaultFields}}
+{{- template "unselectedNull" .}}
+{{- end}}
 	}
 {{- end}}
 {{- range .InnerScalars}}
@@ -3682,6 +3712,7 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 		v.{{.SDK}} = &{{.Type}}{}
 {{- end}}
 {{- template "flattenField" .Scalar}}
+{{- template "unselectedNull" .Scalar}}
 	}
 {{- end}}
 {{- if .InitScalar}}
@@ -3691,6 +3722,7 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{$typed.Pkg}}.{{.SDK
 		v.{{.SDK}} = &{{.Type}}{}
 {{- end}}
 {{- template "flattenField" .Scalar}}
+{{- template "unselectedNull" .Scalar}}
 	}
 {{- end}}
 {{- end}}

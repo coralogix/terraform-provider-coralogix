@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -447,6 +448,10 @@ type convField struct {
 	// ReadNullAsEmpty: flatten reads a missing string as "", and a missing list or set of objects
 	// as an empty collection.
 	ReadNullAsEmpty bool
+	// ReadNullAsDefault is the Go expression of the declared server default that flatten gives a
+	// value that the response leaves out. The server stores the default when a request leaves the
+	// value out, so the state holds it, and a configuration without the value plans no change.
+	ReadNullAsDefault string
 	// EnumVariant is the enumAs of the line: the spelling of the enum at this field.
 	EnumVariant string
 	// ReadNullAsValue is the Terraform value that flatten gives an enum that the response does not
@@ -1345,6 +1350,13 @@ func (b *convBuilder) rootField(obj *convObject, root convRoot, fieldsPath strin
 	if err != nil {
 		return nil, fmt.Errorf("%s.%s: %w", root.path, f.Name, err)
 	}
+	if serverDefault(b.resource, f) && f.Get.Default != nil && *f.Get.Default == *declaredDefault(f) {
+		// Only a response that declares the default reads a missing value as it: without one, a missing
+		// value can mean another thing, such as a view of another tab.
+		if err := b.applyReadNullAsDefault(cf, typ, b.resource.Name, f.Name, *declaredDefault(f)); err != nil {
+			return nil, fmt.Errorf("%s.%s: %w", root.path, f.Name, err)
+		}
+	}
 	if root.expand && fieldsPath == root.path && f.RequestPathOf(root.path == "update.body") != "" {
 		// The request holds the field deeper than the wrapper, so the Go expression goes through the objects.
 		prefix, err := b.requestObjects(obj, root, f)
@@ -1734,6 +1746,8 @@ type convBuilder struct {
 	keyedObjects []*keyedObject
 	dists        map[string]*convDistribution // by the name of the top-level list
 	dropsUsed    map[string]bool              // dropPath of each dropItemWhen line that a list uses
+	// requestFields are the fields that Create can send, by component and name (see requestField).
+	requestFields map[string]*model.Field
 }
 
 // keepsAPIValue reports whether a field of a singleton that always exists is left out of the
@@ -2172,6 +2186,92 @@ func (b *convBuilder) fieldAt(refPath, component, name string, t *model.Type, co
 		return nil, fmt.Errorf("%s: timeOfDay needs an SDK field that is a pointer, %s is a value", cf.TFName, ref.SDKName())
 	}
 	return cf, nil
+}
+
+// nestedReadNullAsDefault applies applyReadNullAsDefault to f, a field of component, when it has a
+// server default.
+func (b *convBuilder) nestedReadNullAsDefault(cf *convField, t *model.Type, component string, f *model.Field) error {
+	if request := b.requestField(component, f.Name); request != nil {
+		f = request // the field of a response type has no Create side
+	}
+	if !hasNestedServerDefault(b.file, component, f) {
+		return nil
+	}
+	return b.applyReadNullAsDefault(cf, t, component, f.Name, *f.Create.Default)
+}
+
+// requestField returns the field name of component that Create can send, from the types of the
+// resource, as the schema builder sees it, or nil.
+func (b *convBuilder) requestField(component, name string) *model.Field {
+	if b.requestFields == nil {
+		b.requestFields = map[string]*model.Field{}
+		seen := map[*model.Type]bool{}
+		var walk func(t *model.Type)
+		walk = func(t *model.Type) {
+			if t == nil || seen[t] {
+				return
+			}
+			seen[t] = true
+			walk(t.Elem)
+			for _, f := range t.Fields {
+				if key := t.Schema + "." + f.Name; f.Create != nil && b.requestFields[key] == nil {
+					b.requestFields[key] = f
+				}
+				walk(f.Type)
+			}
+		}
+		for _, f := range b.resource.Fields {
+			walk(f.Type)
+		}
+	}
+	return b.requestFields[component+"."+name]
+}
+
+// applyReadNullAsDefault makes flatten read a missing scalar as its declared server default d. A
+// field that reads its zero value or "" as null, or that has a missing enum value, keeps that rule.
+// An SDK value field is never missing: the response gives its zero value.
+func (b *convBuilder) applyReadNullAsDefault(cf *convField, t *model.Type, component, name, d string) error {
+	if cf.Value || cf.ReadZeroAsNull || cf.ReadEmptyAsNull || cf.Missing != "" || cf.Wrap != nil {
+		return nil
+	}
+	kind := ""
+	switch cf.Conv {
+	case convEnum:
+		kind = "String"
+	case convBool:
+		kind = "Bool"
+	case convString, convInt32, convInt64, convFloat32, convFloat64:
+		kind = cf.ValueKind()
+	default:
+		return nil
+	}
+	value, err := serverDefaultValueFor(t, d, b.file, component, name)
+	if err != nil {
+		return fmt.Errorf("server default: %w", err)
+	}
+	if !strings.HasPrefix(value, "types."+kind+"Value(") {
+		return fmt.Errorf("server default %s does not fit the %s attribute", value, kind)
+	}
+	cf.ReadNullAsDefault = value
+	return nil
+}
+
+// DefaultKind is the Terraform value kind of ReadNullAsDefault, for example "Int64".
+func (f *convField) DefaultKind() string {
+	return strings.TrimSuffix(strings.TrimPrefix(f.ReadNullAsDefault[:strings.Index(f.ReadNullAsDefault, "(")], "types."), "Value")
+}
+
+// readNullDefault is the value of ReadNullAsDefault: a string, a bool, or a json.Number.
+func (f *convField) readNullDefault() any {
+	inner := f.ReadNullAsDefault[strings.Index(f.ReadNullAsDefault, "(")+1 : len(f.ReadNullAsDefault)-1]
+	switch {
+	case strings.HasPrefix(f.ReadNullAsDefault, "types.StringValue("):
+		text, _ := strconv.Unquote(inner)
+		return text
+	case strings.HasPrefix(f.ReadNullAsDefault, "types.BoolValue("):
+		return inner == "true"
+	}
+	return json.Number(inner)
 }
 
 // fieldConvOf is fieldConv for the field name of component: a oneOf that asString shows as one
@@ -3109,6 +3209,9 @@ func (b *convBuilder) injectReadOnly(obj *convObject, owner string, t *model.Typ
 		if err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
+		if err := b.nestedReadNullAsDefault(cf, f.Type, t.Model, f); err != nil {
+			return fmt.Errorf("%s: %w", f.Name, err)
+		}
 		cf.FlattenOnly = !fixed
 		obj.Fields = append(obj.Fields, cf)
 	}
@@ -3919,6 +4022,9 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 		responseOnly := b.sent.responseOnly(component, f)
 		cf, err := b.field(sdkPath, component, f.Name, ftype, responseOnly, f.Attrs.Presence)
 		if err != nil {
+			return fmt.Errorf("%s: %w", f.Name, err)
+		}
+		if err := b.nestedReadNullAsDefault(cf, ftype, component, f); err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
 		cf.TFName = name

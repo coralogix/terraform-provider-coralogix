@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_saved_funnel
+- FIX: `definition.steps[*].label` reads as `""` when the API leaves it out, so a configuration without it plans no change.
+
 #### provider
 - CHORE: The resource generator reads where an existing resource takes the id in its Update. Without `updateIDInBody`, an Update path with no id parameter takes the id in the body. An extra attribute can have both `inUpdate` and `maskPaths`, and the kind of the Update picks one. A mask path can name a field that an attribute shows. In an update mask with dotted paths, an object with a Terraform-only attribute is compared as a whole. An Update body without the `requestWrapper` property, next to a Create body that has it, is the resource itself. One behavior-overrides file then generates a resource before and after its API moves from a PUT with the id in the body to a PATCH. No existing resource changes.
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. A field of a released resource that has no line in its behavior-overrides file follows the same rule, and the change probe tries it. No existing resource changes.
@@ -9,6 +12,7 @@
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
+- CHORE: The resource generator reads a nested or top-level value that the API leaves out as its declared server default, in resources, data sources, and set items. A refresh replaces a null in state with the default. The generated acceptance test checks the declared server default of a nested value that its minimal config leaves out. CI accepts a golden that only gains lines when `test-edits-allowed.txt` names each added line.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
@@ -31,6 +35,7 @@
 
 #### resource/coralogix_slo_v2
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FIX: `sli_definition.window_based.missing_data_strategy` reads as `uncounted` when the API leaves it out, so a configuration without it plans no change.
 
 #### resource/coralogix_tco_policies_logs
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
@@ -46,6 +51,7 @@
 
 #### resource/coralogix_view
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FIX: `is_compact_mode` and `search_query.syntax_type` read as their server defaults, `false` and `SYNTAX_TYPE_LUCENE`, when the API leaves them out, so a configuration without them plans no change.
 
 #### data-source/coralogix_parsing_rules
 - FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
@@ -71,6 +77,7 @@
 - FEAT: Add `notification_group_excess`, the additional notification groups that the Coralogix UI can set. Each item takes the attributes of `notification_group`.
 - FIX: `metric_threshold` and `metric_anomaly` alerts no longer fail with `Provider produced inconsistent result after apply` on `group_by` when the API infers the keys from the PromQL. An unconfigured `group_by` is planned unknown whenever the alert changes, so an alert saved before the API read its query shape (state holds null) takes the inferred keys on its first update. Removing `group_by` from the configuration still keeps the API-inferred keys.
 - CHORE: `group_by` is planned the same for every alert type that the API can fill it in for, with no list of those types. When the configuration leaves it out, it is unknown whenever the alert changes and the state value when nothing changes. Only the alert types that the API never fills `group_by` in for (`logs_*`, `analytics_result_count`, `tracing_immediate`) keep the configured value, so removing `group_by` still clears it there. A plan of a `slo_threshold`, `tracing_threshold`, `flow`, or `logs_new_value` alert shows `group_by` as known after apply whenever the alert changes, not only when its query or rules change.
+- FIX: `case_settings.overrides.kpi.thresholds[*].enabled` reads as `false` when the API leaves it out, so a configuration without it plans no change.
 
 #### data-source/coralogix_alert
 - FEAT: Add `notification_group_excess`.

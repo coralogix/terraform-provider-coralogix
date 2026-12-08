@@ -19,8 +19,9 @@
 # existing goldens. So do not add a golden for new behavior: add a Go test that holds its input.
 #
 # A golden may change only when the change removes at least one line and test-edits-allowed.txt names
-# every removed line. A reviewer then sees each output change of an existing input. A golden that only
-# gains lines fails: the change has no line to name, so it cannot be reviewed the same way.
+# every removed line, or when it only adds lines and test-edits-allowed.txt names every added line as
+# +<line>. A reviewer then sees each output change of an existing input. A golden that gains unnamed
+# lines and removes none fails.
 #
 # usage: check-tests-unchanged.sh <base-commit>
 set -euo pipefail
@@ -66,11 +67,26 @@ only_version_lines() {
   done < <(git diff -U0 --no-renames "$base"...HEAD -- "$1" | grep -E '^[-+]' | grep -vE '^(---|\+\+\+)')
 }
 
-# A golden edit that removes at least one line, and whose removed lines test-edits-allowed.txt names.
+# Whether test-edits-allowed.txt names each added line of the file as <path> TAB +<line>.
+added_lines_allowed() {
+  local path=$1 line
+  while IFS= read -r line; do
+    line=${line#+}
+    line=${line#"${line%%[![:space:]]*}"}
+    grep -qxF "$path"$'\t+'"$line" <(grep -v '^#' "$allowed" 2>/dev/null || true) || return 1
+  done < <(git diff -U0 --no-renames "$base"...HEAD -- "$path" | grep -E '^\+' | grep -vE '^\+\+\+')
+}
+
+# A golden edit that removes at least one line, and whose removed lines test-edits-allowed.txt names;
+# or an edit that only adds lines, and whose added lines test-edits-allowed.txt names.
 golden_edit_allowed() {
   local removed
   removed=$(git diff -U0 --no-renames "$base"...HEAD -- "$1" | grep -E '^-' | grep -cvE '^---' || true)
-  [[ $removed -gt 0 ]] && removed_lines_allowed "$1"
+  if [[ $removed -gt 0 ]]; then
+    removed_lines_allowed "$1"
+  else
+    added_lines_allowed "$1"
+  fi
 }
 
 # Any file of a golden, test input, or acceptance input: no change, no delete.

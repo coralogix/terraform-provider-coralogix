@@ -1974,6 +1974,10 @@ func flattenAlertDefCaseKpiThreshold(ctx context.Context, p path.Path, v *alert_
 	}
 	out := &AlertDefCaseKpiThresholdModel{}
 	out.Enabled = types.BoolPointerValue(v.Enabled)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Enabled.IsNull() {
+		out.Enabled = types.BoolValue(false)
+	}
 	out.Priority = flattenEnum(&v.Priority, "ALERT_DEF_CASE_PRIORITY_UNSPECIFIED")
 	out.Threshold = types.StringPointerValue(&v.Threshold)
 	out.Type = flattenEnum(&v.Type, "ALERT_DEF_CASE_KPI_TYPE_UNSPECIFIED")
