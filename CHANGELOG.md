@@ -6,6 +6,7 @@
 - CHORE: The resource generator keeps the server ids of list and set items on update, for a new generated resource whose Update item component takes the id back: an item that does not change sends its stored id, so the server does not reissue it. The id may be a string, an int32, or an int64, and the generator refuses it for a collection inside a list, set, or map item. No existing resource changes.
 - CHORE: The resource generator checks a planned create or update with the API during `terraform plan`, for a generated resource whose Create or Update takes the optional `validate_only` query parameter. It sends the planned request with `validate_only=true`, and the API stores nothing. A request that fails is a plan error. No request is sent when the configuration has an unknown value. The check then runs when Terraform plans again during apply. A plan that replaces the resource sends no Update check. No existing resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
