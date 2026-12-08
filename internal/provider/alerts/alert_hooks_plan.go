@@ -48,70 +48,34 @@ func modifyAlertPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *
 	resp.Diagnostics.Append(planGroupBy(ctx, req, resp)...)
 }
 
-// How the hooks treat group_by is decided per arm of type_definition, and the schema cannot state it, so
-// each arm is in one of two tables. TestGroupByTablesCoverTheSchemaArms fails for an arm that is in neither,
-// so a new alert type needs a decision here:
-//   - groupByArms: the API computes group_by for the arm, so the plan keeps or recomputes it (planGroupBy)
-//     and an empty one reads back in the form of the plan (emptyGroupByForm);
-//   - armsWithConfiguredGroupBy: group_by is what the configuration says (null when it says nothing), or
-//     the arm takes none (armsWithoutGroupBy, alert_hooks_validate.go).
-//
-// An arm that no table lists (the guard test prevents it in a release) plans group_by as configured and
-// reads an empty one as null: the hooks never panic on it.
-
-// groupByArms are the arms of type_definition for which the API computes group_by.
-var groupByArms = []string{
-	"metric_threshold", "metric_anomaly", "logs_new_value", "analytics_threshold", "slo_threshold", "tracing_threshold", "flow",
-}
-
-// armsWithConfiguredGroupBy are the arms of type_definition for which the API does not compute group_by.
+// armsWithConfiguredGroupBy are the arms of type_definition for which the API never fills in group_by: it is
+// what the configuration says (null when it says nothing), or the arm takes none (armsWithoutGroupBy). It is
+// the only fact about alert types that the plan of group_by needs. An arm that is not here plans as the API
+// may fill it in, which cannot fail an apply, so a new alert type only loses the clearing of group_by by
+// removing it from the configuration until it is listed.
 var armsWithConfiguredGroupBy = []string{
 	"logs_immediate", "logs_threshold", "logs_ratio_threshold", "logs_time_relative_threshold", "logs_anomaly",
 	"logs_unique_count", "analytics_result_count", "tracing_immediate",
 }
 
-// groupByInput is the attribute of the arm whose change makes the API compute group_by again. An arm of
-// groupByArms without a line here returns group_by independently of the configuration: armsInferredOnUpdate
-// recompute it on every update, and the others (slo_threshold, tracing_threshold, flow) keep the state value and
-// leave it unknown until the state holds one.
-var groupByInput = map[string][]string{
-	"logs_new_value": {"type_definition", "logs_new_value", "rules"},
-}
-
-// armsInferredOnUpdate are the arms of groupByArms whose group_by the API infers again on every create and
-// update that sends none: analytics_threshold infers the keys from the DataPrime query, and derives
-// use_rows_as_permutations from them; metric_threshold and metric_anomaly infer them from the PromQL, also for
-// an alert saved before the API parsed its query shape, so a state that holds null gets the keys on the
-// first update, whatever that update changes. The plan does not predict the inference: an unconfigured value
-// is unknown when the alert changes, so the update sends none, and the state value when it does not.
-var armsInferredOnUpdate = []string{"metric_threshold", "metric_anomaly", "analytics_threshold"}
-
-// armsWithReturnedGroupBy are the arms of groupByArms that have no groupByInput and are not inferred on
-// update: the API may return a group_by for them that the configuration does not have.
-func armsWithReturnedGroupBy() []string {
-	var arms []string
-	for _, arm := range groupByArms {
-		if _, ok := groupByInput[arm]; !ok && !slices.Contains(armsInferredOnUpdate, arm) {
-			arms = append(arms, arm)
-		}
-	}
-	return arms
-}
-
 // planGroupBy plans group_by when the configuration leaves it out:
-//   - logs_new_value (the rules): the API derives group_by from them, so a change makes it unknown and no
-//     change keeps the state;
-//   - metric_threshold, metric_anomaly, analytics_threshold (armsInferredOnUpdate): the API infers group_by
-//     on every update, so it is unknown when the alert changes and the state value when it does not;
-//   - slo_threshold, tracing_threshold, flow: the API may return a group_by that the configuration does not
-//     have, so it is unknown until the state holds one;
-//   - any other type: the planned value is the configured one, null.
+//   - an alert type of armsWithConfiguredGroupBy: the configured value, null, so removing group_by from the
+//     configuration clears it;
+//   - any other type: the API may fill it in. It infers the keys from the query of a metric or analytics alert
+//     on every create and update that sends none, and returns keys for other types that the configuration
+//     does not have. The plan does not predict that. group_by is unknown when the alert changes, so the update
+//     sends none and takes what the API returns, and the state value when the alert does not change. An alert
+//     whose state holds null (saved before the API read its query shape) takes the inferred keys on its
+//     first update.
+//
+// The framework alone plans it unknown when the alert does not change either, because other plan steps undo
+// a difference only after the framework has marked the computed values (alertUnchanged), so the hook decides.
 func planGroupBy(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) diag.Diagnostics {
 	groupByPath := path.Root("group_by")
 	var config, state types.List
 	diags := req.Config.GetAttribute(ctx, groupByPath, &config)
 	diags.Append(req.State.GetAttribute(ctx, groupByPath, &state)...)
-	if diags.HasError() || !(config.IsNull() || config.IsUnknown()) {
+	if diags.HasError() || !config.IsNull() {
 		return diags
 	}
 	var typeDefinition types.Object
@@ -120,22 +84,15 @@ func planGroupBy(ctx context.Context, req resource.ModifyPlanRequest, resp *reso
 		return diags
 	}
 	planned := config
-	if arm := firstSetArm(typeDefinition, groupByArms); arm != "" {
-		input, hasInput := groupByInput[arm]
-		var changed bool
-		switch {
-		case hasInput:
-			changed = valueChanged(req.State.Raw, resp.Plan.Raw, input)
-		case slices.Contains(armsInferredOnUpdate, arm):
-			unchanged, unchangedDiags := alertUnchanged(ctx, req, resp.Plan)
-			diags.Append(unchangedDiags...)
-			changed = !unchanged
-		default:
-			changed = state.IsNull() || state.IsUnknown()
+	if !anyArmIsSet(typeDefinition, armsWithConfiguredGroupBy) {
+		unchanged, unchangedDiags := alertUnchanged(ctx, req, resp.Plan)
+		diags.Append(unchangedDiags...)
+		if diags.HasError() {
+			return diags
 		}
-		planned = state
-		if changed {
-			planned = types.ListUnknown(types.StringType)
+		planned = types.ListUnknown(types.StringType)
+		if unchanged {
+			planned = state
 		}
 	}
 	diags.Append(resp.Plan.SetAttribute(ctx, groupByPath, planned)...)
@@ -205,30 +162,6 @@ func alertUnchanged(ctx context.Context, req resource.ModifyPlanRequest, plan tf
 		}
 	}
 	return !diags.HasError() && plan.Raw.Equal(req.State.Raw), diags
-}
-
-// firstSetArm returns the first of the arms that type_definition sets, and "" when it sets none.
-func firstSetArm(typeDefinition types.Object, arms []string) string {
-	for _, arm := range arms {
-		if armIsSet(typeDefinition, arm) {
-			return arm
-		}
-	}
-	return ""
-}
-
-// valueChanged reports whether the plan holds another value than the state at the attribute names.
-func valueChanged(state, plan tftypes.Value, names []string) bool {
-	steps := make([]tftypes.AttributePathStep, len(names))
-	for i, name := range names {
-		steps[i] = tftypes.AttributeName(name)
-	}
-	planned, plannedOK := valueAtAttributes(plan, steps)
-	current, currentOK := valueAtAttributes(state, steps)
-	if plannedOK != currentOK {
-		return true
-	}
-	return !planned.Equal(current)
 }
 
 // planOverridePriority plans the override priority of a rule that the configuration leaves out: the

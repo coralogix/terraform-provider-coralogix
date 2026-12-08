@@ -58,6 +58,7 @@
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 - FIX: `metric_threshold` and `metric_anomaly` alerts no longer fail with `Provider produced inconsistent result after apply` on `group_by` when the API infers the keys from the PromQL. An unconfigured `group_by` is planned unknown whenever the alert changes, so an alert saved before the API read its query shape (state holds null) takes the inferred keys on its first update. Removing `group_by` from the configuration still keeps the API-inferred keys.
+- CHORE: `group_by` is planned the same for every alert type that the API can fill it in for, with no list of those types. When the configuration leaves it out, it is unknown whenever the alert changes and the state value when nothing changes. Only the alert types that the API never fills `group_by` in for (`logs_*`, `analytics_result_count`, `tracing_immediate`) keep the configured value, so removing `group_by` still clears it there. A plan of a `slo_threshold`, `tracing_threshold`, `flow`, or `logs_new_value` alert shows `group_by` as known after apply whenever the alert changes, not only when its query or rules change.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
