@@ -37,12 +37,12 @@ const Marker = "TFGEN_FAILURE "
 type Code string
 
 const (
-	ReadDropsValue  Code = "READ_DROPS_VALUE"  // was "A", but now null
+	ReadDropsValue  Code = "READ_DROPS_VALUE"  // was "A", but now null; a planned set element is missing
 	ServerDefault   Code = "SERVER_DEFAULT"    // was null, but now "X"
 	DerivedDefault  Code = "DERIVED_DEFAULT"   // a value changed that the config of the step does not set
 	ServerNormalize Code = "SERVER_NORMALIZES" // was "A", but now "B"
 	ValueRejected   Code = "VALUE_REJECTED"    // 400, invalid value
-	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field
+	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field or unrecognized enum value
 	PlanNotEmpty    Code = "PLAN_NOT_EMPTY"    // the plan after apply is not empty
 	ImportDiff      Code = "IMPORT_DIFF"       // ImportStateVerify found a difference
 	DataSourceDiff  Code = "DATASOURCE_DIFF"   // the resource and the data source differ
@@ -85,7 +85,13 @@ var (
 	vanished     = regexp.MustCompile(tfPath + `: element "[^"]*" has vanished`)
 	blockCount   = regexp.MustCompile(tfPath + `: block count changed from \d+ to 0`)
 	absent       = regexp.MustCompile(tfPath + `: resource absent, data source`)
-	unknownField = regexp.MustCompile(`(?s)\b400\b.*unknown field`)
+	// The read has no element equal to one that the plan holds: the API dropped or changed a written
+	// element. Terraform wraps its error text, so any space may be a line break.
+	setElement = regexp.MustCompile(`(?s)` + tfPath + `:\s+planned\s+set\s+element\s.*?\s+does\s+not\s+correlate\s+with\s+any\s+element\s+in\s+actual`)
+	// dropped are the forms in which a read lost a value that the plan holds.
+	dropped = []*regexp.Regexp{vanished, blockCount, setElement}
+	// The server does not know a field or an enum value that the contract has: its version is older.
+	unknownField = regexp.MustCompile(`(?s)\b400\b.*(?:unknown field|unrecognized enum value)`)
 	rejected     = regexp.MustCompile(`(?is)\b400\b|invalid value for enum|invalid argument|InvalidArgument`)
 )
 
@@ -115,28 +121,31 @@ func Classify(err error, set map[string]bool) Classification {
 	if unknownField.MatchString(text) {
 		return Classification{NotDeployed, ""}
 	}
-	if m := vanished.FindStringSubmatch(text); m != nil {
-		return Classification{ReadDropsValue, cleanPath(m[1])}
-	}
-	if m := blockCount.FindStringSubmatch(text); m != nil {
-		return Classification{ReadDropsValue, cleanPath(m[1])}
+	for _, form := range dropped {
+		if m := form.FindStringSubmatch(text); m != nil {
+			return Classification{ReadDropsValue, cleanPath(m[1])}
+		}
 	}
 	if m := inconsistent.FindStringSubmatch(text); m != nil {
-		path, was, now := cleanPath(m[1]), m[2], m[3]
-		switch {
-		case isNull(now) && !isNull(was):
-			return Classification{ReadDropsValue, path}
-		case isNull(was) && !isNull(now):
-			return Classification{ServerDefault, path}
-		case set != nil && !isSet(set, normalize(path)):
-			return Classification{DerivedDefault, path}
-		}
-		return Classification{ServerNormalize, path}
+		return classifyChange(cleanPath(m[1]), m[2], m[3], set)
 	}
 	if rejected.MatchString(text) {
 		return Classification{ValueRejected, ""}
 	}
 	return Classification{Unclassified, ""}
+}
+
+// classifyChange names a "path: was X, but now Y" failure.
+func classifyChange(path, was, now string, set map[string]bool) Classification {
+	switch {
+	case isNull(now) && !isNull(was):
+		return Classification{ReadDropsValue, path}
+	case isNull(was) && !isNull(now):
+		return Classification{ServerDefault, path}
+	case set != nil && !isSet(set, normalize(path)):
+		return Classification{DerivedDefault, path}
+	}
+	return Classification{ServerNormalize, path}
 }
 
 var index = regexp.MustCompile(`\.(\d+|\*|%|#)(\.|$)`)
