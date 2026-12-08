@@ -42,188 +42,32 @@ types:
       awsEventBridge:
         markdownDescription: ''
         name: event_bridge
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - ibm_event_notifications
       ibmEventNotifications:
         markdownDescription: IBM Event Notifications webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
       demisto:
         markdownDescription: Demisto webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - event_bridge
-          - ibm_event_notifications
       emailGroup:
         markdownDescription: Email group webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       genericWebhook:
         markdownDescription: Generic webhook.
         name: custom
-        validators:
-        - exactlyOneOf:
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       jira:
         markdownDescription: Jira webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       microsoftTeams:
         markdownDescription: Microsoft Teams webhook. (Deprecated, please use microsoft_teams_workflow)
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
         deprecation: Please use microsoft_teams_workflow
       msTeamsWorkflow:
         markdownDescription: Microsoft Teams Workflow webhook.
         name: microsoft_teams_workflow
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       opsgenie:
         markdownDescription: Opsgenie webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       pagerDuty:
         markdownDescription: PagerDuty webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       sendLog:
         markdownDescription: Send log webhook.
         name: sendlog
-        validators:
-        - exactlyOneOf:
-          - custom
-          - slack
-          - pager_duty
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
       slack:
         markdownDescription: Slack webhook.
-        validators:
-        - exactlyOneOf:
-          - custom
-          - pager_duty
-          - sendlog
-          - email_group
-          - microsoft_teams
-          - microsoft_teams_workflow
-          - jira
-          - opsgenie
-          - demisto
-          - event_bridge
-          - ibm_event_notifications
     extraAttributes:
       external_id:
         markdownDescription: Webhook external ID. Using to linq webhook to alert.

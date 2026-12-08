@@ -3870,7 +3870,6 @@ func Schema() schema.Schema {
 																			Optional: true,
 																			Validators: []validator.List{
 																				listvalidator.SizeAtLeast(1),
-																				listvalidator.AtLeastOneOf(path.MatchRelative().AtParent().AtName("query")),
 																			},
 																			NestedObject: schema.NestedAttributeObject{
 																				Attributes: map[string]schema.Attribute{

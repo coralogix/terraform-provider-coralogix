@@ -324,7 +324,6 @@ types:
       queryDefinitions:
         validators:
         - {sizeAtLeast: 1}
-        - atLeastOneOf: [query]
       query:
         markdownDescription: 'Deprecated query of the widget, which a dashboard made in the Coralogix UI may still hold. Use `query_definitions` for new widgets. Set `query`, `query_definitions`, or both.'
       interpretation:
