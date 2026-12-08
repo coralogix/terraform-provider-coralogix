@@ -86,7 +86,7 @@
 - FEAT: Add `is_locked`. An update no longer unlocks a dashboard locked in the UI, and a change or delete refused because another user holds the lock fails with an error that names the lock. Removing the attribute keeps the current lock; set it to `false` to unlock.
 - FEAT: Add widget `layout_columns`, the widget width that the API uses. The deprecated `width` now points to it. Removing the attribute keeps the current width.
 - FIX: Legend column `simple_value` set in the UI reads back as `simple_value` instead of `unspecified`, and can be configured.
-- FEAT: Allow `none` as `order_direction` of data table `order_by` and multi-bar `sort_order`, and as `values_order_direction` of legacy `multi_select` variables.
+- FEAT: Allow `none` as `order_direction` of data table `order_by` and multi-bar `sort_order`, and as `values_order_direction` of legacy `multi_select` variables. The API rejects `none` in the `order_by` of a data table with a logs query.
 
 #### data-source/coralogix_dashboard
 - FEAT: Add `slug_name`, `go_to_dashboard_action`, and the deprecated dynamic widget `query`.

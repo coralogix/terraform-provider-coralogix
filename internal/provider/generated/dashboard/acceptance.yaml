@@ -96,8 +96,11 @@ values:
   # An unlocked dashboard: a lock of the test identity could block the destroy, and the fake API
   # tests cover a locked one.
   is_locked: "false"
-  # The UI sets "none" as an order direction. The other values are the released ones.
-  layout.sections[].rows[].widgets[].definition.data_table.order_by.order_direction: '"none"'
+  # The API refuses "none" in the order of a data table with a logs query (400: Order direction
+  # must be specified), and accepts it with a spans, metrics, or DataPrime query. The sweep cannot
+  # pair a value with a query kind, so it keeps a direction that every data table takes.
+  layout.sections[].rows[].widgets[].definition.data_table.order_by.order_direction: '"asc"'
+  # The UI sets "none" as the sort order of multi-bar charts. The values sweep does not pick it.
   layout.sections[].rows[].widgets[].definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction: '"none"'
   layout.sections[].rows[].widgets[].definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction: '"none"'
 

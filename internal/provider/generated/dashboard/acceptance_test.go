@@ -8709,7 +8709,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -10402,7 +10402,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -11049,7 +11049,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-3"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -13171,7 +13171,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.field", render(run, "@{run}-field-3")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
@@ -14332,7 +14332,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -15351,7 +15351,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-6"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       logs = {
@@ -16313,7 +16313,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-7"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       metrics = {
@@ -16870,7 +16870,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.field", render(run, "@{run}-field")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.value", "application_name"),
@@ -17433,7 +17433,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.field", render(run, "@{run}-field-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.0.field", render(run, "@{run}-field")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.0.observation_field.keypath.#", "1"),
@@ -17965,7 +17965,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.field", render(run, "@{run}-field-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.editor_mode", "builder"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.filters.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.filters.0.label", render(run, "@{run}-label")),
@@ -18509,7 +18509,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-3"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -19169,7 +19169,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-10"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -19907,7 +19907,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       logs = {
@@ -20474,7 +20474,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-12"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       metrics = {
@@ -21763,7 +21763,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.field", render(run, "@{run}-field-3")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.0.metrics.label", render(run, "@{run}-label")),
@@ -22141,7 +22141,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.field", render(run, "@{run}-field-10")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.type", "process_tag"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.value", render(run, "@{run}-value")),
@@ -22539,7 +22539,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.0.field", render(run, "@{run}-field")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.0.observation_field.keypath.#", "1"),
@@ -22858,7 +22858,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.field", render(run, "@{run}-field-12")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.editor_mode", "builder"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.filters.0.label", render(run, "@{run}-label")),
@@ -24241,7 +24241,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-9"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -24918,7 +24918,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-4"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -27453,7 +27453,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.field", render(run, "@{run}-field-9")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.filters.0.spans.field.type", "process_tag"),
@@ -27821,7 +27821,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.field", render(run, "@{run}-field-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
@@ -29845,7 +29845,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-8"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -33960,7 +33960,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.field", render(run, "@{run}-field-8")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.0.metrics.label", render(run, "@{run}-label")),
@@ -36434,7 +36434,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -36498,7 +36498,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-6"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -36562,7 +36562,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-7"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -36626,7 +36626,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-8"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       data_prime = {
@@ -39183,7 +39183,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-10"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -39271,7 +39271,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-11"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -39359,7 +39359,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-12"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -39762,7 +39762,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.0.spans.field.type", "tag"),
@@ -39793,7 +39793,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.field", render(run, "@{run}-field-6")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -39824,7 +39824,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.field", render(run, "@{run}-field-7")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -39855,7 +39855,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.field", render(run, "@{run}-field-8")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -41303,7 +41303,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.field", render(run, "@{run}-field-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.type", "tag"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.value", render(run, "@{run}-value")),
@@ -41348,7 +41348,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.field", render(run, "@{run}-field-11")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.0.field.value", "operation_name"),
@@ -41393,7 +41393,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.field", render(run, "@{run}-field-12")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.0.field.value", "service_name"),
@@ -41559,7 +41559,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field"
-                      order_direction = "none"
+                      order_direction = "asc"
                     }
                     query = {
                       spans = {
@@ -43397,7 +43397,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.field", render(run, "@{run}-field")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.value", "subsystem_name"),
