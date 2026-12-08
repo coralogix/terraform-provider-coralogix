@@ -434,7 +434,7 @@ func resolveUserByUsername(ctx context.Context, client *users_management_service
 
 // userLookupPageCap is the most pages of a username lookup. The page loop of the
 // released search had no cap; the cap only guards a server that paginates forever.
-const userLookupPageCap = 100
+const userLookupPageCap = 1000
 
 // UserResource wraps the generated user resource: Update hands the users client to
 // the hook through the context, and Configure captures it from the provider data.

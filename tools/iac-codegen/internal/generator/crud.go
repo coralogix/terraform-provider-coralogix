@@ -88,6 +88,10 @@ type crudData struct {
 	// GetNextPageType is the Go type of the token without its pointer: string, int, int32,
 	// int64, uint32, or uint64. The paging loop and the builder call use it.
 	GetNextPageType string
+	// GetPageSize is the request builder method that sets the page size of a paged GetFromList,
+	// empty when the List has no integer page-size parameter. Get sends getPageSize on every page:
+	// without it the API pages with its own default, and a large collection needs more pages.
+	GetPageSize string
 	// Arms are the Go fields of the inlined oneOf arms of the resource. Read treats a response
 	// without one as a resource that does not exist.
 	Arms []string
@@ -907,11 +911,15 @@ func getPage(ix *refIndex, r *model.Resource, out *crudData) error {
 	// The token is the paging query parameter whose normal name matches the next page response
 	// property (next_page_token), or a plain page_token parameter. Size/offset parameters page
 	// the List but do not carry the next-page token.
-	token := ""
+	token, size := "", ""
 	for _, p := range r.PageParameters {
 		switch normalizePageName(p.Name) {
 		case "nextpagetoken", "pagetoken":
 			token = p.Name
+		case "pagesize":
+			if p.Type != nil && p.Type.Kind == model.Integer {
+				size = p.Name
+			}
 		}
 	}
 	if token == "" {
@@ -935,6 +943,13 @@ func getPage(ix *refIndex, r *model.Resource, out *crudData) error {
 		return fmt.Errorf("get.response.%s: the SDK field is %s, want a string, an integer, or their pointer as the next page token", r.NextPage.Name, field.Want)
 	}
 	out.GetNextPage, out.GetNextPageField = next.Name, field.Name
+	if size != "" {
+		setter, err := ix.methodRef("get.page."+size, builder.Name)
+		if err != nil {
+			return err
+		}
+		out.GetPageSize = setter.Name
+	}
 	out.GetNextPageValue = !strings.HasPrefix(field.Want, "*")
 	out.GetNextPageInt = want != "string"
 	out.GetNextPageType = want

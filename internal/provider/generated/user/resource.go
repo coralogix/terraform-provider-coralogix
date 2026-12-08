@@ -335,8 +335,14 @@ func withGetResult(ctx context.Context) (context.Context, *getResult) {
 }
 
 func (r *Resource) get(ctx context.Context, id string) (*users_management_service.RbacV2User, error) {
+	// getMaxPages bounds the pages that one read follows, so a page token that never ends
+	// cannot hang the read.
+	// getPageSize is the page size that every page asks for: without it the API pages at its
+	// own default, which can be small or, for some APIs, an empty page.
+	const getMaxPages = 1000
+	const getPageSize = 100
 	request := func() users_management_service.ApiUsersMgmtServiceSearchUsersRequest {
-		return r.client.UsersMgmtServiceSearchUsers(ctx)
+		return r.client.UsersMgmtServiceSearchUsers(ctx).PageSize(getPageSize)
 	}
 	var out *users_management_service.SearchUsersResponse
 	var httpResp *http.Response
@@ -376,7 +382,7 @@ func (r *Resource) get(ctx context.Context, id string) (*users_management_servic
 	}
 	pageToken := out.NextPageToken
 	var prevPageToken int64
-	for page := 1; pageToken != nil && *pageToken != 0 && page < 100; page++ {
+	for page := 1; pageToken != nil && *pageToken != 0 && page < getMaxPages; page++ {
 		out, httpResp, err = pageExecute(pageToken)
 		if *pageToken <= prevPageToken && page > 1 {
 			// The token is an offset into the result set: one that does not move
@@ -394,6 +400,11 @@ func (r *Resource) get(ctx context.Context, id string) (*users_management_servic
 		if got, ok := ctx.Value(getResultKey{}).(*getResult); ok {
 			got.response = out
 		}
+		if len(out.Users) == 0 {
+			// An empty page ends the List even when it carries a next page token: the
+			// resource is not in it.
+			return nil, nil
+		}
 		for i := range out.Users {
 			if got, ok := apiID(&out.Users[i]); ok && got == id {
 				return &out.Users[i], nil
@@ -402,7 +413,7 @@ func (r *Resource) get(ctx context.Context, id string) (*users_management_servic
 		pageToken = out.NextPageToken
 	}
 	if pageToken != nil && *pageToken != 0 {
-		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+		return nil, fmt.Errorf("read %d pages of the %s List without finding the item", getMaxPages, TypeName)
 	}
 	// The pages ended without the item, or the List is unpaged and its one page does not hold
 	// it: the resource does not exist.
