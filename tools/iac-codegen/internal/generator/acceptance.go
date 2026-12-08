@@ -213,6 +213,8 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// defaultChecks makes attrs check the nested defaults that the config leaves out (nestedDefaultChecks).
+	defaultChecks bool
 	// skipped are the fields that the behavior-overrides file skips, as <component>.<field>.
 	skipped []string
 	// pins are the values that a requires knob states, by attribute path; restricted are the objects
@@ -375,7 +377,11 @@ func (s *accSynth) makeConfigs(res *tfResource, out *acceptanceData) (map[string
 			s.cov = map[string]bool{} // the full config sets the first value and the first arm
 		}
 		s.usedFixedArm = false
+		// Only the minimal step checks nested defaults. An upgrade step does not: the released
+		// provider may not have written them.
+		s.defaultChecks = step.mode == accMinimal
 		body, checks, err := s.attrs(res.Attributes, "", "", step.mode, true)
+		s.defaultChecks = false
 		if err != nil {
 			return nil, fmt.Errorf("acceptance test: %w", err)
 		}
@@ -947,6 +953,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	}
 	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
+	emitted := map[string]bool{}
 	for _, a := range valueFirst(typedFirst(attrs)) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
@@ -971,6 +978,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 		lines = append(lines, a.Name+" = "+value)
 		checks = append(checks, c...)
+		emitted[a.Name] = true
 		if s.trial == 0 && s.setPaths != nil {
 			s.setPaths[attrKey] = true
 		}
@@ -978,7 +986,34 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 			arm = newTypedArmSet(a.Typed, value, arm, a.TypedArm)
 		}
 	}
+	if s.defaultChecks && !top {
+		checks = append(checks, nestedDefaultChecks(attrs, tfPath, emitted, arm)...)
+	}
 	return strings.Join(lines, "\n"), checks, nil
+}
+
+// nestedDefaultChecks checks the state value of each nested Optional+Computed scalar with a declared
+// server default that the config of the object at tfPath leaves out: a read writes the default that
+// the server stores. removedFromMinimal checks the top-level ones.
+// A field that the selected arm of a typedArms object does not have stays null.
+func nestedDefaultChecks(attrs []*tfAttr, tfPath string, emitted map[string]bool, arm *typedArmSet) []accCheck {
+	var out []accCheck
+	for _, a := range attrs {
+		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
+		if !scalar || !a.Optional || !a.Computed || emitted[a.Name] || a.OneOfGroup != "" || a.TypedArm && (arm == nil || !arm.allows(a.Name)) {
+			continue
+		}
+		for _, m := range a.Modifiers {
+			if value := serverDefaultCall.FindStringSubmatch(m); value != nil {
+				state, err := strconv.Unquote(value[1])
+				if err != nil {
+					state = value[1]
+				}
+				out = append(out, accCheck{Path: joinPath(tfPath, a.Name), Value: state})
+			}
+		}
+	}
+	return out
 }
 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an

@@ -2176,22 +2176,13 @@ func sortedFoldsInto(c *overrides.Carry, arm string) []overrides.Fold {
 // released behavior that the line states. A line that only adds a text or a validator keeps the
 // server default, as on a top-level field.
 func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string, f *model.Field) error {
-	if b.file != nil {
-		if line, ok := b.file.Types[component].Fields[f.Name]; ok && line.KeepsReleasedOmission() {
-			return nil
-		}
-	}
-	if f.Behavior != model.Normal || f.Create == nil || f.Create.Required || f.Create.Default == nil {
-		return nil
-	}
-	d := *f.Create.Default
-	if !f.Attrs.Required && (f.Attrs.Default == nil || *f.Attrs.Default != d) {
+	if !hasNestedServerDefault(b.file, component, f) {
 		return nil
 	}
 	if err := checkSetItemDefault(b.policy, p, f); err != nil {
 		return err
 	}
-	value, err := serverDefaultValueFor(f.Type, d, b.file, component, f.Name)
+	value, err := serverDefaultValueFor(f.Type, *f.Create.Default, b.file, component, f.Name)
 	if err != nil {
 		return fmt.Errorf("server default: %w", err)
 	}
@@ -2206,6 +2197,20 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 	}
 	b.addDefaultModifier(a, p, f, value)
 	return nil
+}
+
+// hasNestedServerDefault reports whether f, a field of component, has a server default: Create
+// stores its declared default when the request leaves it out, and the response declares the same.
+func hasNestedServerDefault(file *overrides.File, component string, f *model.Field) bool {
+	if file != nil {
+		if line, ok := file.Types[component].Fields[f.Name]; ok && line.KeepsReleasedOmission() {
+			return false
+		}
+	}
+	if f.Behavior != model.Normal || f.Create == nil || f.Create.Required || f.Create.Default == nil {
+		return false
+	}
+	return f.Attrs.Required || f.Attrs.Default != nil && *f.Attrs.Default == *f.Create.Default
 }
 
 // addDefaultModifier gives the nested attribute a at p the server-default plan modifier, and records it as
@@ -2315,6 +2320,21 @@ func (r *tfResource) DefaultObjects() []string {
 		}
 		if i := strings.LastIndex(d.Path, "."); i > 0 && !slices.Contains(out, d.Path[:i]) {
 			out = append(out, d.Path[:i])
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// DefaultAncestors are the paths of DefaultObjects and of every object that holds one, sorted. A read
+// fills a default inside them, so the rule that keeps an empty prior value looks at their attributes.
+func (r *tfResource) DefaultAncestors() []string {
+	var out []string
+	for _, p := range r.DefaultObjects() {
+		for i := len(p); i > 0; i = strings.LastIndex(p[:i], ".") {
+			if !slices.Contains(out, p[:i]) {
+				out = append(out, p[:i])
+			}
 		}
 	}
 	slices.Sort(out)

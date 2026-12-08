@@ -382,6 +382,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "definition.steps.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "definition.steps.0.conditions.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "definition.steps.0.step_id", render(run, "@{run}-step_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "definition.steps.0.label", ""),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "time_range.calendar", "CALENDAR_WINDOW_TODAY"),
 	)

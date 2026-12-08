@@ -244,6 +244,9 @@ func (b *manifestBuilder) defaultOf(e *manifest.Field, vt, t *model.Type, attr *
 	if read != "" {
 		return b.checkedDefault(e, vt, read)
 	}
+	if cf.ReadNullAsDefault != "" {
+		return b.checkedDefault(e, vt, cf.readNullDefault())
+	}
 	if attr.Default == "" {
 		return nil, true
 	}

@@ -127,3 +127,31 @@ tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	for
 tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	out, httpResp, err := r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).Execute()
 tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	out, httpResp, err = r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageToken(*pageToken).Execute()
 tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+# A read fills the declared server default of a value that the response leaves out, so the state holds
+# the default that the server stores. A prior object keeps a filled default instead of its prior null.
+tools/iac-codegen/internal/generator/testdata/golden/actionthing/convert.go	+// The server stores the default when a request leaves the value out, and a read can omit it.
+tools/iac-codegen/internal/generator/testdata/golden/actionthing/convert.go	+if out.Hidden.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/actionthing/convert.go	+out.Hidden = types.BoolValue(false)
+tools/iac-codegen/internal/generator/testdata/golden/actionthing/convert.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/convert.go	+// The server stores the default when a request leaves the value out, and a read can omit it.
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/convert.go	+if out.DisplayName.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/convert.go	+out.DisplayName = types.StringValue("")
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/convert.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/fillthing/convert.go	return p
+tools/iac-codegen/internal/generator/testdata/golden/groupsetthing/convert.go	return p
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/convert.go	+// The server stores the default when a request leaves the value out, and a read can omit it.
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/convert.go	+if out.DisplayName.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/convert.go	+out.DisplayName = types.StringValue("")
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/convert.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/convert.go	+// The server stores the default when a request leaves the value out, and a read can omit it.
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/convert.go	+if out.DisplayName.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/convert.go	+out.DisplayName = types.StringValue("")
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/convert.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+// The server stores the default when a request leaves the value out, and a read can omit it.
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Paused.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Paused = types.BoolValue(false)
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Retries.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Retries = types.Int32Value(0)
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Weight.IsNull() {
+tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Weight = types.Int32Value(0)

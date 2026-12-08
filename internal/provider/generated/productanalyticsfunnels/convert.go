@@ -644,6 +644,10 @@ func flattenFunnelStep(ctx context.Context, p path.Path, v *product_analytics_fu
 		out.Conditions = flattenSet(ctx, types.ObjectType{AttrTypes: stepConditionAttrTypes()}, items, diags)
 	}
 	out.Label = types.StringPointerValue(v.Label)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Label.IsNull() {
+		out.Label = types.StringValue("")
+	}
 	out.StepId = types.StringPointerValue(&v.StepId)
 	return out
 }

@@ -859,4 +859,5 @@ go test ./internal/generator -run TestGoldenOutput -update
 
 CI (`scripts/check-tests-unchanged.sh`) fails when a generator change edits an existing golden. An
 intended edit passes only when it removes at least one line and `scripts/test-edits-allowed.txt`
-names every removed line, with a comment that says why. A golden that only gains lines still fails.
+names every removed line, with a comment that says why. An edit that only adds lines passes when the
+file names every added line as `+<line>`. A golden that gains unnamed lines and removes none fails.
