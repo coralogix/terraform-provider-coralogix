@@ -71,8 +71,6 @@
 #### data-source/coralogix_alert
 - FEAT: Add `notification_group_excess`.
 
-
-
 #### resource/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. An IBM Event Notifications webhook made in the Coralogix UI can be read and imported.
 
