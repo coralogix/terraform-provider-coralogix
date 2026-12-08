@@ -14,7 +14,7 @@ import (
 // reshapes the value (a join, a time, a fold of arms), so the resource has no manifest.
 var manifestConvKinds = []string{convString, convBool, convFloat64, convFloat32, convFloat64AsFloat32, convUint64,
 	convInt64Wire, convInt32, convInt64, convInt32AsInt64, convEnum, convObj, convEmpty, convObjects, convObjectMap,
-	convStrings, convScalars, convInts32AsInt64, convStringMap, convScalarMap, convUint64Map}
+	convStrings, convScalars, convInts32AsInt64, convStringMap, convScalarMap, convUint64Map, convSplit, convKeyedObjects}
 
 func isCollectionKind(k model.Kind) bool { return k == model.List || k == model.Set || k == model.Map }
 
@@ -53,6 +53,13 @@ func (b *manifestBuilder) facts(e *manifest.Field, p placeOf, name string, t *mo
 	if vt.Kind == model.String && vt.Format == "date-time" {
 		b.problem("%s: a time", path)
 		return false
+	}
+	if cf.Conv == convSplit {
+		// One API string that the target shows as a set of the pieces.
+		e.Collection, e.JoinedBy = manifest.CollectionSet, cf.Split
+	}
+	if t.Keyed != nil {
+		e.KeyedBy = t.Keyed.Key
 	}
 	if t.Kind == model.List || t.Kind == model.Set {
 		switch cf.Collection {

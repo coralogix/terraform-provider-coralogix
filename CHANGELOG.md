@@ -48,6 +48,7 @@
 - CHORE: The resource generator replaces a resource when the plan selects another arm of its top-level oneOf (`replaceOnArmChange`), for an API whose Update refuses another arm. A change inside the selected arm stays an update. No existing resource changes.
 - CHORE: A generated acceptance test no longer sends an enum value that `skipValues` lists where it takes the default value of the enum. It takes the first value that the file does not skip. No generated test changes.
 - CHORE: The resource generator accepts a `keyedBy` object whose key is an enum written as `allOf` of one `$ref`, as the OpenAPI generator writes an enum with a description or an example. No existing resource changes.
+- CHORE: The resource generator writes manifests of format version 2 for the overwrite collections `coralogix_tco_policies_traces` and `coralogix_tco_policies_rum`: an inline entry for the objects that a policy shows beside its own fields, `joinedBy` for the rule names that the API holds as one string, `keyedBy` for the span tags that Terraform shows as a map, and the `api` block that a renderer needs to build the model. It pins the SDK `iac` module `v0.0.0-20261208142155-edfaa33c711b`. `coralogix_tco_policies_logs` has no manifest yet: its read drops the target that the API adds to a policy that has its own priority. No Terraform resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.

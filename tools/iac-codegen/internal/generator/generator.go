@@ -68,6 +68,16 @@ type validatedResource struct {
 	// that also passes every OpenAPI and renderer check. The override is then stale unless the SDK
 	// symbol checks of generate reject it. It is nil otherwise.
 	withoutDelete *validatedResource
+	// plain is the contract as a renderer reads it, before an inline or upsert line reshapes it.
+	plain *plainContract
+}
+
+// plainContract is the contract of a resource that a renderer builds its model from: the document
+// with no inline or upsert reshaping, the component, and the operation ids of the caller.
+type plainContract struct {
+	doc       *v3.Document
+	component string
+	ids       model.OperationIDs
 }
 
 // EligibilityError reports all reasons that a resource is not eligible.
@@ -428,6 +438,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	file, policy = withUpdateIDFromContract(doc, component, operationIDs, file, policy)
 	// source is the file as written. file has a copy of a component for each place that inlines a field.
 	source := file
+	plain := &plainContract{doc: doc, component: component, ids: operationIDs}
 	if file != nil {
 		if report = overrideIssues(doc, component, file, operationIDs, policy); len(report) != 0 {
 			return nil, &EligibilityError{Report: report}
@@ -538,6 +549,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 		return nil, &EligibilityError{Report: report.Normalize()}
 	}
 	return &validatedResource{resource: resource, refs: refs, overrides: file, deprecated: contractDeprecations(spec), examples: examples, patterns: readPatterns(spec),
+		plain:         plain,
 		withoutDelete: validateWithoutDelete(data, resourceName, operationIDs, sdkModule, providerModule, source)}, nil
 }
 
