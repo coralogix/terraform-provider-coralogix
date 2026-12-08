@@ -171,12 +171,12 @@ func Schema() schema.Schema {
 													Optional: true,
 													Computed: true,
 													Validators: []validator.Int64{
-														int64validator.AtLeast(1),
+														int64validator.AtLeast(0),
 													},
 													PlanModifiers: []planmodifier.Int64{
 														serverDefaultModifier{value: types.Int64Value(0)},
 													},
-													MarkdownDescription: "The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.",
+													MarkdownDescription: "The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.",
 												},
 												"expression": schema.StringAttribute{
 													Optional: true,

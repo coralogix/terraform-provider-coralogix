@@ -27,6 +27,9 @@
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
+#### resource/coralogix_alert
+- FIX: `type_definition.analytics_result_count.rules[*].condition.count_threshold` accepts 0, the value the API uses when it is left out. A configured 0 plans no change after apply, and removing it changes nothing.
+
 #### resource/coralogix_api_key
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 

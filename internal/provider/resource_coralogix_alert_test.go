@@ -1825,6 +1825,19 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 			},
+			// The API stores a count threshold of 0 as omitted; the configured 0 stays in state.
+			{
+				Config: strings.Replace(testAccCoralogixResourceAlertAnalyticsResultCountRules(), "condition = {}", "condition = { count_threshold = 0 }", 1),
+				Check:  resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Removing the 0 again changes nothing: 0 is the server default.
+			{
+				Config:   testAccCoralogixResourceAlertAnalyticsResultCountRules(),
+				PlanOnly: true,
+			},
 			// Rules need an operator: without one, a later update would reset it to MORE_THAN.
 			{
 				Config:      strings.Replace(testAccCoralogixResourceAlertAnalyticsResultCountRules(), `operator          = "MORE_THAN_OR_EQUALS"`, "", 1),
