@@ -120,6 +120,28 @@ func TestDashboardSlugNameContentJSON(t *testing.T) {
 	}
 }
 
+// A typed dashboard with a slug that switches to content_json plans slug_name null: the read leaves
+// it null, so a planned slug from the state would fail the apply with an inconsistent result.
+func TestDashboardSlugNameSwitchToContentJSON(t *testing.T) {
+	h := newDashboardHarness(t)
+	state := h.Apply("create with a slug", h.null(), dashboardWithWidget(j{"slug_name": "team-overview"}, nil))
+	lastStep(t, h)
+	content := `{"name":"json dashboard","layout":{"sections":[]}}`
+	h.Plan("plan the switch", state, j{"content_json": content})
+	if got := attrOf(t, h.steps[len(h.steps)-1].Plan, "slug_name"); got != nil {
+		t.Fatalf("the switch plans slug_name %v, want null", got)
+	}
+	state = h.Apply("switch to content_json", state, j{"content_json": content})
+	lastStep(t, h)
+	if got := attrOf(t, toJSON(state), "slug_name"); got != nil {
+		t.Fatalf("slug_name = %v after the switch, want null", got)
+	}
+	h.RefreshPlan("plan again", state)
+	if step := h.steps[len(h.steps)-1]; step.ReplanEmpty == nil || !*step.ReplanEmpty {
+		t.Fatalf("the plan after the switch is not empty: %v", step.ReplanDiff)
+	}
+}
+
 // A widget action opens a URL or another dashboard.
 func TestDashboardGoToDashboardAction(t *testing.T) {
 	h := newDashboardHarness(t)

@@ -573,19 +573,6 @@ const fullConfig = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -674,19 +661,6 @@ const updatedConfig = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 20
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -815,8 +789,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "incidents_settings.notify_on", resourceAddress, "incidents_settings.notify_on"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group.webhooks_settings.#", resourceAddress, "notification_group.webhooks_settings.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.#", resourceAddress, "notification_group_excess.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group_excess.0.webhooks_settings.#", resourceAddress, "notification_group_excess.0.webhooks_settings.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "priority", resourceAddress, "priority"),
 	)
 }
@@ -864,12 +836,6 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"notify_on":                   "Triggered Only",
 			"retriggering_period.minutes": "10",
 		}),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group_excess.0.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "10",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
@@ -914,12 +880,6 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "20",
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group_excess.0.webhooks_settings.*", map[string]string{
 			"notify_on":                   "Triggered Only",
 			"retriggering_period.minutes": "20",
 		}),
@@ -1424,19 +1384,6 @@ const variant1Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P3"
 }
 
@@ -1565,19 +1512,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -1704,19 +1638,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -1822,19 +1743,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -1937,19 +1845,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -2041,19 +1936,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -2137,19 +2019,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -2246,19 +2115,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -2356,19 +2212,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -2475,19 +2318,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -2524,8 +2354,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered and Resolved"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P3"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -2565,8 +2393,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -2600,8 +2426,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -2636,8 +2460,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -2671,8 +2493,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -2704,8 +2524,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -2735,8 +2553,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -2768,8 +2584,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -2802,8 +2616,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -2836,8 +2648,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -2944,19 +2754,6 @@ const variant2Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3062,19 +2859,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3166,19 +2950,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3270,19 +3041,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3374,19 +3132,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3483,19 +3228,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3592,19 +3324,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3701,19 +3420,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3810,19 +3516,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -3919,19 +3612,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -3971,8 +3651,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -4007,8 +3685,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -4040,8 +3716,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -4073,8 +3747,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -4106,8 +3778,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -4139,8 +3809,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -4172,8 +3840,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -4205,8 +3871,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -4238,8 +3902,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -4271,8 +3933,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -4370,19 +4030,6 @@ const variant3Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -4507,19 +4154,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -4644,19 +4278,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -4781,19 +4402,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -4918,19 +4526,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -5055,19 +4650,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -5192,19 +4774,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -5329,19 +4898,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -5466,19 +5022,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -5603,19 +5146,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -5652,8 +5182,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -5693,8 +5221,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -5734,8 +5260,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -5775,8 +5299,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -5816,8 +5338,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -5857,8 +5377,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -5898,8 +5416,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -5939,8 +5455,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -5980,8 +5494,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -6021,8 +5533,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -6129,19 +5639,6 @@ const variant4Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6247,19 +5744,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6365,19 +5849,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6483,19 +5954,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6601,19 +6059,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6719,19 +6164,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6837,19 +6269,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -6955,19 +6374,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -7070,19 +6476,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -7185,19 +6578,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -7237,8 +6617,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -7273,8 +6651,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -7309,8 +6685,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -7345,8 +6719,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -7381,8 +6753,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -7417,8 +6787,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -7453,8 +6821,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -7489,8 +6855,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -7524,8 +6888,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -7559,8 +6921,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -7664,19 +7024,6 @@ const variant5Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -7779,19 +7126,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -7889,19 +7223,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -7999,19 +7320,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8109,19 +7417,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8219,19 +7514,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8329,19 +7611,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8439,19 +7708,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8549,19 +7805,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -8659,19 +7902,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -8710,8 +7940,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -8745,8 +7973,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -8779,8 +8005,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -8813,8 +8037,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -8847,8 +8069,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -8881,8 +8101,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -8915,8 +8133,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -8949,8 +8165,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -8983,8 +8197,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -9017,8 +8229,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -9117,19 +8327,6 @@ const variant6Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9227,19 +8424,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9337,19 +8521,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9433,19 +8604,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9529,19 +8687,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9625,19 +8770,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9721,19 +8853,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9817,19 +8936,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -9913,19 +9019,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10009,19 +9102,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -10059,8 +9139,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -10093,8 +9171,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -10127,8 +9203,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -10158,8 +9232,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -10189,8 +9261,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -10220,8 +9290,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -10251,8 +9319,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -10282,8 +9348,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -10313,8 +9377,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -10344,8 +9406,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -10430,19 +9490,6 @@ const variant7Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10526,19 +9573,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10622,19 +9656,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10718,19 +9739,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10814,19 +9822,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -10918,19 +9913,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11022,19 +10004,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11126,19 +10095,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11230,19 +10186,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11334,19 +10277,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -11381,8 +10311,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -11412,8 +10340,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -11443,8 +10369,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -11474,8 +10398,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -11505,8 +10427,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -11538,8 +10458,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -11571,8 +10489,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -11604,8 +10520,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -11637,8 +10551,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -11670,8 +10582,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -11764,19 +10674,6 @@ const variant8Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11868,19 +10765,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -11972,19 +10856,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12099,19 +10970,6 @@ resource "coralogix_alert" "test_4" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12226,19 +11084,6 @@ resource "coralogix_alert" "test_5" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12353,19 +11198,6 @@ resource "coralogix_alert" "test_6" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12480,19 +11312,6 @@ resource "coralogix_alert" "test_7" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12607,19 +11426,6 @@ resource "coralogix_alert" "test_8" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12734,19 +11540,6 @@ resource "coralogix_alert" "test_9" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -12861,19 +11654,6 @@ resource "coralogix_alert" "test_10" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -12910,8 +11690,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -12943,8 +11721,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -12976,8 +11752,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -13011,8 +11785,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -13046,8 +11818,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
@@ -13081,8 +11851,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -13116,8 +11884,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -13151,8 +11917,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -13186,8 +11950,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -13221,8 +11983,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -13338,19 +12098,6 @@ const variant9Config = `resource "coralogix_alert" "test" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -13465,19 +12212,6 @@ resource "coralogix_alert" "test_2" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }
 
@@ -13592,19 +12326,6 @@ resource "coralogix_alert" "test_3" {
       },
     ]
   }
-  notification_group_excess = [
-    {
-      webhooks_settings = [
-        {
-          recipients = ["@{run}@example.com"]
-          retriggering_period = {
-            minutes = 10
-          }
-          notify_on = "Triggered Only"
-        },
-      ]
-    },
-  ]
   priority = "P1"
 }`
 
@@ -13643,8 +12364,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -13678,8 +12397,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -13713,8 +12430,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group_excess.0.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 	)
 }
