@@ -220,7 +220,7 @@ func checkContract(c *contract, options CheckOptions) error {
 	}
 	// A resource that has a manifest must keep it valid when the contract changes. The check does
 	// not scan the handwritten hooks: it only finds a manifest that the generator builds wrongly.
-	if _, err := manifestFor(validated.resource, validated.refs, validated.overrides, nil); err != nil {
+	if _, err := manifestForContract(validated.resource, validated.refs, validated.overrides, nil, validated.plain); err != nil {
 		return eligibilityIssue("MANIFEST_INVALID", "manifest", err, "Fix the manifest builder: the manifest that it writes for this contract does not match the model.")
 	}
 	acc, err := readAcceptance(Options{Resource: options.Resource, AcceptancePath: options.AcceptancePath})

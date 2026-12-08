@@ -96,3 +96,20 @@ func TestManifestOfTheTCORumAndLogsPolicies(t *testing.T) {
 		t.Fatalf("logs has no manifest without the hook: %s", result.Report.Text("manifest"))
 	}
 }
+
+// The check of a contract (tfgen check, and the probe that runs it) builds the manifest as generation
+// does, so a manifest of format version 2 is not reported as invalid for the model of the generator.
+func TestCheckKeepsTheTCOManifestsValid(t *testing.T) {
+	input := pinnedInput(t)
+	c, err := loadContract(input.OpenAPI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, pkg := range []string{"tcopoliciestraces", "tcopoliciesrum"} {
+		options := CheckOptions{Resource: "GetCompanyPoliciesResponse",
+			OverridesPath: filepath.Join(input.ModuleRoot, "internal", "provider", "generated", pkg, "behavior-overrides.yaml")}
+		if err := checkContract(c, options); err != nil && strings.Contains(err.Error(), "MANIFEST_INVALID") {
+			t.Errorf("%s: %v", pkg, err)
+		}
+	}
+}
