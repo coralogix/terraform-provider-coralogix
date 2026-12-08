@@ -8,6 +8,7 @@
 - CHORE: The resource generator warns during `terraform plan` when it cannot check a planned create or update with the API, for a generated resource whose Create or Update takes the optional `validate_only` query parameter. This happens when a configured value is known only after apply, such as the id of a resource that the same run creates. The warning names the attribute. The check then runs when Terraform plans again during apply. No existing resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.

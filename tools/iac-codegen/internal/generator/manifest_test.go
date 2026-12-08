@@ -103,6 +103,7 @@ func TestManifestRefusesWhatItCannotDescribe(t *testing.T) {
 		{"inline arms", "v2.Target", "archivelogs", nil, "inline"},
 		{"unsupported arms of a nested object", "AiEvaluation", "aievaluation", nil, "unsupportedArms"},
 		{"a hook that changes a read", "QuotaAllocationEntityTypeRuleSet", "quotaallocationruleset", []string{"BeforeFlatten"}, "BeforeFlatten"},
+		{"an unwrap list that wraps the id", "GetTeamResponse", "team", nil, ""},
 		{"a resource that the format holds", "QuotaAllocationEntityTypeRuleSet", "quotaallocationruleset", nil, ""},
 		{"a resource with an optional extra attribute", "OutRuleGroupSet", "recordingrulesgroupsset", nil, ""},
 	} {

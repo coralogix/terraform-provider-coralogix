@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "component": "GetThingResponse",
+  "target": {"type":"resource","name":"coralogix_wrapped_thing"},
+  "fields": [
+    {"path":"name","target":"name","absent":"zero"},
+    {"path":"quota","target":"quota","absent":"zero","number":"float32"},
+    {"path":"thingId.id","omit":"identity"}
+  ]
+}
