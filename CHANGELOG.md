@@ -8,6 +8,7 @@
 - CHORE: The resource generator warns during `terraform plan` when it cannot check a planned create or update with the API, for a generated resource whose Create or Update takes the optional `validate_only` query parameter. This happens when a configured value is known only after apply, such as the id of a resource that the same run creates. The warning names the attribute. The check then runs when Terraform plans again during apply. No existing resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
@@ -39,6 +40,9 @@
 
 #### resource/coralogix_tco_policies_traces
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_user
+- FIX: An import, or a read without `user_name` in state, fails with "read 100 pages of the user List without finding the item" in a team with more than 10,000 users, inactive users included. The read now follows up to 1000 pages of 100 users, and an update that searches the whole team does the same.
 
 #### resource/coralogix_view
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
