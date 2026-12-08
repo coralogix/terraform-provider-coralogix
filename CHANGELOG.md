@@ -1,5 +1,11 @@
 # Unreleased
 
+#### data-source/coralogix_case_settings
+- FEAT: Add `data.coralogix_case_settings`, generated from the API contract.
+
+#### resource/coralogix_case_settings
+- FEAT: Add `coralogix_case_settings`, generated from the API contract.
+
 #### provider
 - CHORE: The resource generator reads where an existing resource takes the id in its Update. Without `updateIDInBody`, an Update path with no id parameter takes the id in the body. An extra attribute can have both `inUpdate` and `maskPaths`, and the kind of the Update picks one. A mask path can name a field that an attribute shows. In an update mask with dotted paths, an object with a Terraform-only attribute is compared as a whole. An Update body without the `requestWrapper` property, next to a Create body that has it, is the resource itself. One behavior-overrides file then generates a resource before and after its API moves from a PUT with the id in the body to a PATCH. No existing resource changes.
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. A field of a released resource that has no line in its behavior-overrides file follows the same rule, and the change probe tries it. No existing resource changes.

@@ -44,6 +44,11 @@ env:
   # pathway and heatmap tests need it on. The product-analytics shard runs them one package at a
   # time. The settings test ends with the switch on, so enable it once before the first run.
   PRODUCT_ANALYTICS_ACC_PATTERN: &product_analytics_acc_pattern '^TestAccCoralogixResource(ProductAnalyticsSettings|SavedFunnel|SavedPathway|SavedHeatmap)Generated$'
+  # A team has one case settings configuration. The generated test creates it and its delete removes
+  # it, so the case-settings shard runs alone, one package at a time, and every other job skips it.
+  # The shard sets CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION: the test refuses a team that has
+  # case settings it did not create.
+  CASE_SETTINGS_ACC_PATTERN: &case_settings_acc_pattern '^TestAccCoralogixResourceCaseSettingsGenerated$'
   # The archive logs target, the metrics archive, and the retention tags are one per company each,
   # so their tests must not run at the same time. The archive-logs shard runs all of them
   # (handwritten, generated, and generated upgrade) with -p 1; every other job skips them.
@@ -398,7 +403,7 @@ jobs:
             "$NON_DASHBOARD_SHARD_ACCESS_CONTROL"
             "$NON_DASHBOARD_SHARD_SLO_AI_VIEWS_AND_RECORDING_RULES"
           )
-          skip_pattern="$DASHBOARD_ACC_PATTERN|$EVENTS2METRIC_MIGRATION_ACC_PATTERN|$USER_MIGRATION_ACC_PATTERN|$ARCHIVE_LOGS_ACC_PATTERN|$QUOTA_ACC_PATTERN|$RULE_GROUPS_ACC_PATTERN|$TCO_ACC_PATTERN|$TEAM_ACC_PATTERN|$IP_ACCESS_ACC_PATTERN|$PRODUCT_ANALYTICS_ACC_PATTERN"
+          skip_pattern="$DASHBOARD_ACC_PATTERN|$EVENTS2METRIC_MIGRATION_ACC_PATTERN|$USER_MIGRATION_ACC_PATTERN|$ARCHIVE_LOGS_ACC_PATTERN|$QUOTA_ACC_PATTERN|$RULE_GROUPS_ACC_PATTERN|$TCO_ACC_PATTERN|$TEAM_ACC_PATTERN|$IP_ACCESS_ACC_PATTERN|$PRODUCT_ANALYTICS_ACC_PATTERN|$CASE_SETTINGS_ACC_PATTERN"
           for pattern in "${shard_patterns[@]}"; do
             skip_pattern+="|($pattern)"
           done
@@ -664,6 +669,9 @@ jobs:
           - shard: product-analytics
             pattern: *product_analytics_acc_pattern
             procs: 1
+          - shard: case-settings
+            pattern: *case_settings_acc_pattern
+            procs: 1
           - shard: generated-upgrade
             pattern: *generated_upgrade_acc_pattern
             skip: *generated_upgrade_skip_pattern
@@ -747,6 +755,7 @@ jobs:
           SLACK_INTEGRATION_CHANNEL: ${{ secrets.SLACK_INTEGRATION_CHANNEL }}
           SLACK_INTEGRATION_CHANNEL_UPDATED: ${{ secrets.SLACK_INTEGRATION_CHANNEL_UPDATED }}
           IP_ACCESS_GENERATED_LIVE_ALLOW_MUTATION: ${{ matrix.shard == 'ip-access' && 'I_UNDERSTAND_THIS_USES_A_DISPOSABLE_TEAM' || '' }}
+          CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION: ${{ matrix.shard == 'case-settings' && 'I_UNDERSTAND_THIS_USES_A_DISPOSABLE_TEAM' || '' }}
         run: *provider_migration_run
       # Uploads on pass too (an empty file) and overwrites the earlier attempt,
       # so after any re-run each shard has one file for its latest result.
