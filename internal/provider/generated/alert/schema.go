@@ -2520,8 +2520,8 @@ func Schema() schema.Schema {
 									MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
 								},
 								"preset_id": schema.StringAttribute{
-									Required:            true,
-									MarkdownDescription: "Optional preset ID for the notification destination",
+									Optional:            true,
+									MarkdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.",
 								},
 								"resolved_routing_overrides": schema.SingleNestedAttribute{
 									Optional: true,
@@ -2729,8 +2729,8 @@ func Schema() schema.Schema {
 										MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
 									},
 									"preset_id": schema.StringAttribute{
-										Required:            true,
-										MarkdownDescription: "Optional preset ID for the notification destination",
+										Optional:            true,
+										MarkdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.",
 									},
 									"resolved_routing_overrides": schema.SingleNestedAttribute{
 										Optional: true,
