@@ -90,6 +90,9 @@
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203053605-cc8b9a6582f7`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203170022-a5671480787e`.
 
+#### resource/coralogix_slo
+- DOC: Add the migration guide from `coralogix_slo` to `coralogix_slo_v2`, `docs/guides/slo-migration-guide.md`. It lists what migrates, what has no equivalent, and how to run both SLOs side by side.
+
 # Release 3.32.1
 
 #### provider
