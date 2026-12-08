@@ -15,6 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	resourceschema "github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -29,6 +31,69 @@ type webhookResource struct{ *generatedwebhook.Resource }
 
 // The schema validates the arms, as it did in the released resource.
 func (r *webhookResource) ConfigValidators(context.Context) []resource.ConfigValidator { return nil }
+
+// Schema adds the plan modifier of slack.notify_on_inactive, which the generator cannot express.
+func (r *webhookResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
+	r.Resource.Schema(ctx, req, resp)
+	slack, ok := resp.Schema.Attributes["slack"].(resourceschema.SingleNestedAttribute)
+	if !ok {
+		return
+	}
+	inactive, ok := slack.Attributes["notify_on_inactive"].(resourceschema.SetAttribute)
+	if !ok {
+		return
+	}
+	inactive.PlanModifiers = append(inactive.PlanModifiers, keepInactiveDigests{})
+	slack.Attributes["notify_on_inactive"] = inactive
+	resp.Schema.Attributes["slack"] = slack
+}
+
+// keepInactiveDigests plans slack.notify_on_inactive when the configuration leaves it out: the
+// switched-off notifications of the state stay, except those that notify_on switches on. Without
+// it, any change of the webhook would show the attribute as unknown, although the update sends
+// the state value. A new Slack webhook plans it as unknown: the API decides what it stores.
+type keepInactiveDigests struct{}
+
+func (keepInactiveDigests) Description(context.Context) string {
+	return "Keeps the switched-off notifications of the state that notify_on does not switch on."
+}
+
+func (m keepInactiveDigests) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (keepInactiveDigests) PlanModifySet(ctx context.Context, req planmodifier.SetRequest, resp *planmodifier.SetResponse) {
+	if !req.ConfigValue.IsNull() || req.StateValue.IsNull() || req.StateValue.IsUnknown() {
+		return
+	}
+	var active types.Set
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("slack").AtName("notify_on"), &active)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if active.IsUnknown() {
+		resp.PlanValue = types.SetUnknown(types.StringType)
+		return
+	}
+	on := map[string]bool{}
+	for _, element := range active.Elements() {
+		if value, ok := element.(types.String); ok && !value.IsUnknown() {
+			on[value.ValueString()] = true
+		} else {
+			resp.PlanValue = types.SetUnknown(types.StringType)
+			return
+		}
+	}
+	kept := make([]attr.Value, 0, len(req.StateValue.Elements()))
+	for _, element := range req.StateValue.Elements() {
+		if value, ok := element.(types.String); ok && !on[value.ValueString()] {
+			kept = append(kept, value)
+		}
+	}
+	value, diags := types.SetValue(types.StringType, kept)
+	resp.Diagnostics.Append(diags...)
+	resp.PlanValue = value
+}
 
 func (r *webhookResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	r.Resource.ImportState(ctx, req, resp)
@@ -128,6 +193,8 @@ func (d *webhookDataSource) Schema(ctx context.Context, req datasource.SchemaReq
 			texts[arm+".url"] = webhookDataSourceURLText(url)
 		}
 	}
+	texts["slack.notify_on_inactive"] = "Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. " +
+		"can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies."
 	utils.OverrideDatasourceDescriptions(&resp.Schema, texts)
 }
 
@@ -216,9 +283,39 @@ func webhookValidateConfig(ctx context.Context, config tfsdk.Config) diag.Diagno
 	if diags.HasError() {
 		return diags
 	}
+	diags.Append(validateInactiveDigests(ctx, config)...)
 	diags.Append(webhookCredentialWarnings(model)...)
 	if model.GenericWebhook != nil {
 		diags.Append(validateWebhookHeaders(model.GenericWebhook)...)
+	}
+	return diags
+}
+
+// validateInactiveDigests rejects a Slack notification that is both switched on and switched off.
+func validateInactiveDigests(ctx context.Context, config tfsdk.Config) diag.Diagnostics {
+	var active, inactive types.Set
+	slack := path.Root("slack")
+	diags := config.GetAttribute(ctx, slack.AtName("notify_on"), &active)
+	diags.Append(config.GetAttribute(ctx, slack.AtName("notify_on_inactive"), &inactive)...)
+	if diags.HasError() || active.IsUnknown() || inactive.IsUnknown() {
+		return diags
+	}
+	on := map[string]bool{}
+	for _, element := range active.Elements() {
+		if value, ok := element.(types.String); ok && !value.IsNull() && !value.IsUnknown() {
+			on[value.ValueString()] = true
+		}
+	}
+	var both []string
+	for _, element := range inactive.Elements() {
+		if value, ok := element.(types.String); ok && on[value.ValueString()] {
+			both = append(both, value.ValueString())
+		}
+	}
+	sort.Strings(both)
+	if len(both) > 0 {
+		diags.AddAttributeError(slack.AtName("notify_on_inactive"), "Slack notification switched both on and off",
+			fmt.Sprintf("%s is in both notify_on and notify_on_inactive. Keep a notification in notify_on to switch it on, or in notify_on_inactive to keep it switched off.", strings.Join(both, ", ")))
 	}
 	return diags
 }
@@ -372,6 +469,7 @@ func webhookBeforeWrite(ctx context.Context, config tfsdk.Config, plan tfsdk.Pla
 	webhookWriteUUIDs(data)
 	webhookWriteCredentials(&model, data)
 	diags.Append(webhookWriteSlack(ctx, &model, data)...)
+	diags.Append(webhookWriteInactiveDigests(ctx, plan, data)...)
 	return diags
 }
 
@@ -458,6 +556,50 @@ func webhookWriteSlack(ctx context.Context, model *generatedwebhook.OutgoingWebh
 		}
 	}
 	return diags
+}
+
+// webhookWriteInactiveDigests sends the switched-off notifications of the plan. The update replaces
+// the webhook, so a switched-off notification that the request leaves out is gone. The plan holds
+// the configured value, or the state value that keepInactiveDigests keeps. A new webhook whose
+// configuration leaves the attribute out has an unknown plan value and sends none.
+func webhookWriteInactiveDigests(ctx context.Context, plan tfsdk.Plan, data *webhooks.OutgoingWebhookInputData) diag.Diagnostics {
+	if data.Slack == nil {
+		return nil
+	}
+	var inactive types.Set
+	diags := plan.GetAttribute(ctx, path.Root("slack").AtName("notify_on_inactive"), &inactive)
+	if diags.HasError() || inactive.IsNull() || inactive.IsUnknown() {
+		return diags
+	}
+	var names []string
+	diags.Append(inactive.ElementsAs(ctx, &names, false)...)
+	sort.Strings(names)
+	for _, name := range names {
+		active := false
+		data.Slack.Digests = append(data.Slack.Digests, webhooks.Digest{Type: webhooks.DigestType(strings.ToUpper(name)), IsActive: &active})
+	}
+	return diags
+}
+
+// webhookInactiveDigests returns the switched-off notifications of a response. A type that is also
+// switched on is in notify_on only.
+func webhookInactiveDigests(digests []webhooks.Digest) []string {
+	on := map[webhooks.DigestType]bool{}
+	for _, digest := range digests {
+		if digest.GetIsActive() {
+			on[digest.Type] = true
+		}
+	}
+	names := []string{}
+	seen := map[webhooks.DigestType]bool{}
+	for _, digest := range digests {
+		if digest.GetIsActive() || on[digest.Type] || seen[digest.Type] || digest.Type == webhooks.DIGESTTYPE_UNKNOWN {
+			continue
+		}
+		seen[digest.Type] = true
+		names = append(names, strings.ToLower(string(digest.Type)))
+	}
+	return names
 }
 
 // Released webhook arms send type to preserve their request bodies. The API infers type from a
@@ -569,6 +711,11 @@ func webhookAfterFlatten(ctx context.Context, model *generatedwebhook.OutgoingWe
 			}
 			model.Slack.NotifyOn, diags = types.SetValueFrom(ctx, types.StringType, names)
 		}
+		// Always known, also when empty: the attribute is computed, and an empty set is what a
+		// configured [] reads back as.
+		inactive, d := types.SetValueFrom(ctx, types.StringType, webhookInactiveDigests(value.Slack.Digests))
+		diags.Append(d...)
+		model.Slack.NotifyOnInactive = inactive
 	}
 	if model.Jira != nil {
 		model.Jira.Url = url

@@ -174,6 +174,7 @@ Read-Only:
 
 - `attachments` (Attributes List) Slack attachments. (see [below for nested schema](#nestedatt--slack--attachments))
 - `notify_on` (Set of String) Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
+- `notify_on_inactive` (Set of String) Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies.
 - `url` (String) Slack URL. A URL that carries a secret is returned here too.
 - `url_wo` (String) Always null in a data source. The URL is in `url`, also one that the resource sets with `url_wo`.
 - `url_wo_version` (Number) Always null in a data source.

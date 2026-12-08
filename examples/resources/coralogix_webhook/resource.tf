@@ -45,7 +45,9 @@ resource "coralogix_webhook" "slack_webhook" {
   name = "slack-webhook"
   slack = {
     notify_on = ["flow_anomalies"]
-    url       = "https://join.slack.com/example"
+    # Kept but switched off. Leave it out to keep what the webhook has; set [] to remove all.
+    notify_on_inactive = ["data_usage"]
+    url                = "https://join.slack.com/example"
     attachments = [{
       type   = "metric_snapshot"
       active = true

@@ -91,9 +91,32 @@ func TestAccCoralogixResourceSlackWebhook(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "name", webhook.name),
 					resource.TestCheckResourceAttr(resourceName, "slack.url", webhook.url),
 					resource.TestCheckResourceAttr(resourceName, "slack.notify_on.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.type", webhook.attachments[0].attachmentType),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.active", fmt.Sprintf("%t", webhook.attachments[0].active)),
 				),
+			},
+			{
+				Config: testAccCoralogixResourceSlackWebhookInactive(webhook, `["data_usage"]`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "slack.notify_on.#", "1"),
+					resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "1"),
+					resource.TestCheckTypeSetElemAttr(resourceName, "slack.notify_on_inactive.*", "data_usage"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				// Left out of the configuration, the switched-off notification stays.
+				Config: testAccCoralogixResourceSlackWebhook(webhook),
+				Check:  resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "1"),
+			},
+			{
+				Config: testAccCoralogixResourceSlackWebhookInactive(webhook, `[]`),
+				Check:  resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "0"),
 			},
 			{
 				ResourceName:      resourceName,
@@ -424,6 +447,23 @@ slack = {
 }
 `,
 		w.name, w.url)
+}
+
+func testAccCoralogixResourceSlackWebhookInactive(w *slackWebhookTestFields, inactive string) string {
+	return fmt.Sprintf(`resource "coralogix_webhook" "test" {
+name    = "%s"
+slack = {
+	url  = "%s"
+	notify_on = ["flow_anomalies"]
+	notify_on_inactive = %s
+	attachments  = [{
+		type  = "metric_snapshot"
+		active = true
+	}]
+}
+}
+`,
+		w.name, w.url, inactive)
 }
 
 func testAccCoralogixResourceCustomWebhook(w *customWebhookTestFields) string {

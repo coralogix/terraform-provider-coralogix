@@ -60,7 +60,9 @@ resource "coralogix_webhook" "slack_webhook" {
   name = "slack-webhook"
   slack = {
     notify_on = ["flow_anomalies"]
-    url       = "https://join.slack.com/example"
+    # Kept but switched off. Leave it out to keep what the webhook has; set [] to remove all.
+    notify_on_inactive = ["data_usage"]
+    url                = "https://join.slack.com/example"
     attachments = [{
       type   = "metric_snapshot"
       active = true
@@ -350,6 +352,7 @@ Optional:
 
 - `attachments` (Attributes List) Slack attachments. (see [below for nested schema](#nestedatt--slack--attachments))
 - `notify_on` (Set of String) Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
+- `notify_on_inactive` (Set of String) Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies. A notification cannot be in both `notify_on` and `notify_on_inactive`. When this attribute is not set, Terraform keeps the switched-off notifications that the webhook has in Coralogix, except one that `notify_on` switches on. Set it to `[]` to remove them all.
 - `url` (String) Slack URL. A URL that carries a secret belongs in `url_wo` instead, so its value is never written to state.
 - `url_wo` (String) Slack URL that carries a secret. It must not be set together with `url`. Terraform sends it to Coralogix and never writes it to state. Terraform never stores a write-only value, so it cannot detect that the secret changed: increment `url_wo_version` to send a rotated one. Requires Terraform 1.11 or later. Importing brings the value into state, because an import has neither configuration nor prior state to say the value is managed this way; one apply afterwards removes it again, so treat an imported URL as exposed and rotate it. Reading the same webhook through `data.coralogix_webhook` does return this value, because a data source reads from the API and has no configuration telling it which value is managed write-only.
 - `url_wo_version` (Number) Version of `url_wo`. Increment it to send a rotated URL.

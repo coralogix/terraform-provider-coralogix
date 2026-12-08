@@ -392,6 +392,15 @@ func Schema() schema.Schema {
 						},
 						MarkdownDescription: "Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies",
 					},
+					"notify_on_inactive": schema.SetAttribute{
+						Optional:    true,
+						Computed:    true,
+						ElementType: types.StringType,
+						Validators: []validator.Set{
+							setvalidator.ValueStringsAre(stringvalidator.OneOf("data_usage", "error_and_critical_logs", "flow_anomalies", "spike_anomalies")),
+						},
+						MarkdownDescription: "Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies. A notification cannot be in both `notify_on` and `notify_on_inactive`. When this attribute is not set, Terraform keeps the switched-off notifications that the webhook has in Coralogix, except one that `notify_on` switches on. Set it to `[]` to remove them all.",
+					},
 					"url": schema.StringAttribute{
 						Optional:            true,
 						MarkdownDescription: "Slack URL. A URL that carries a secret belongs in `url_wo` instead, so its value is never written to state.",

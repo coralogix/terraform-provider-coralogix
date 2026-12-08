@@ -108,9 +108,10 @@ type AttachmentModel struct {
 }
 
 type SlackConfigModel struct {
-	Attachments  types.List   `tfsdk:"attachments"`
-	NotifyOn     types.Set    `tfsdk:"notify_on"`
-	Url          types.String `tfsdk:"url"`
-	UrlWo        types.String `tfsdk:"url_wo"`
-	UrlWoVersion types.Int64  `tfsdk:"url_wo_version"`
+	Attachments      types.List   `tfsdk:"attachments"`
+	NotifyOn         types.Set    `tfsdk:"notify_on"`
+	NotifyOnInactive types.Set    `tfsdk:"notify_on_inactive"`
+	Url              types.String `tfsdk:"url"`
+	UrlWo            types.String `tfsdk:"url_wo"`
+	UrlWoVersion     types.Int64  `tfsdk:"url_wo_version"`
 }

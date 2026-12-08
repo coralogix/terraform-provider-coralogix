@@ -235,6 +235,7 @@ var computedAttrs = map[string]bool{
 	"sendlog.url":                           true,
 	"slack.attachments":                     true,
 	"slack.attachments.active":              true,
+	"slack.notify_on_inactive":              true,
 	"external_id":                           true,
 }
 
@@ -727,6 +728,7 @@ func flattenSlackConfig(ctx context.Context, p path.Path, v *outgoing_webhooks_s
 		out.Attachments = flattenList(ctx, types.ObjectType{AttrTypes: attachmentAttrTypes()}, items, diags)
 	}
 	out.NotifyOn = types.SetNull(types.StringType)
+	out.NotifyOnInactive = types.SetNull(types.StringType)
 	out.Url = types.StringNull()
 	out.UrlWo = types.StringNull()
 	out.UrlWoVersion = types.Int64Null()
