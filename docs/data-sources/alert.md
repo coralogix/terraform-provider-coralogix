@@ -32,6 +32,7 @@ Coralogix Alert. For more info check - https://coralogix.com/docs/getting-starte
 - `labels` (Map of String) Key-value labels on the alert definition. Use them to categorize the alert and to match Notification Center routers and alert-scheduler mute rules. Omit the attribute to clear all labels. An empty map is rejected.
 - `name` (String) The name of the alert definition
 - `notification_group` (Attributes) Primary notification group for alert events (see [below for nested schema](#nestedatt--notification_group))
+- `notification_group_excess` (Attributes List) Additional notification groups of the alert, which the Coralogix UI can set next to `notification_group`. Each item takes the same attributes as `notification_group`. Omit the attribute instead of setting an empty list. (see [below for nested schema](#nestedatt--notification_group_excess))
 - `phantom_mode` (Boolean) When `true`, the alert is evaluated but stays silent: it sends no notifications and opens no incident of its own. Use it for alerts that serve as building blocks of a flow alert, which then notifies and opens the incident. The Coralogix API rejects a phantom alert whose `notification_group` sets `group_by_keys`, `webhooks_settings`, `destinations` or `router`. Omit `notification_group` or leave it empty. Defaults to `false`.
 - `priority` (String) Alert priority. Valid values: ["P1" "P2" "P3" "P4" "P5"]. This field will be removed in the future in favor of the 'override' property where possible.
 - `schedule` (Attributes) Alert schedule. Will be activated all the time if not specified. (see [below for nested schema](#nestedatt--schedule))
@@ -250,6 +251,114 @@ Read-Only:
 
 <a id="nestedatt--notification_group--webhooks_settings--retriggering_period"></a>
 ### Nested Schema for `notification_group.webhooks_settings.retriggering_period`
+
+Read-Only:
+
+- `minutes` (Number) The time in minutes before the alert can be retriggered
+
+
+
+
+<a id="nestedatt--notification_group_excess"></a>
+### Nested Schema for `notification_group_excess`
+
+Read-Only:
+
+- `destinations` (Attributes List) The destinations for notifications.  (Notification Center feature) (see [below for nested schema](#nestedatt--notification_group_excess--destinations))
+- `group_by_keys` (List of String) Splits cases and notifications: one per combination of these keys' values. Omit for a single combined case (an empty list is rejected). Must be a subset of `group_by`, except for metric alerts.
+- `router` (Attributes) The router for notifications.  (Notification Center feature) (see [below for nested schema](#nestedatt--notification_group_excess--router))
+- `webhooks_settings` (Attributes Set) The settings for webhooks associated with the alert definition (see [below for nested schema](#nestedatt--notification_group_excess--webhooks_settings))
+
+<a id="nestedatt--notification_group_excess--destinations"></a>
+### Nested Schema for `notification_group_excess.destinations`
+
+Read-Only:
+
+- `connector_id` (String) The connector ID used to send notifications
+- `notify_on` (String) The condition under which the notification should be sent Valid values: ["Triggered Only" "Triggered and Resolved"].
+- `preset_id` (String) Optional preset ID for the notification destination
+- `resolved_routing_overrides` (Attributes) Optional routing configuration to override from the connector/preset for resolved notifications. (see [below for nested schema](#nestedatt--notification_group_excess--destinations--resolved_routing_overrides))
+- `retriggering_period_minutes` (Number) Defines the minimal time interval, in minutes, between re-notifications for this destination while the alert stays triggered. When omitted, the destination inherits the incident retriggering cadence implicitly.
+- `triggered_routing_overrides` (Attributes) The routing configuration to override from the connector/preset for triggered notifications. (see [below for nested schema](#nestedatt--notification_group_excess--destinations--triggered_routing_overrides))
+
+<a id="nestedatt--notification_group_excess--destinations--resolved_routing_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.resolved_routing_overrides`
+
+Read-Only:
+
+- `connector_overrides` (Attributes List) Connector configuration fields (see [below for nested schema](#nestedatt--notification_group_excess--destinations--resolved_routing_overrides--connector_overrides))
+- `payload_type` (String) the payload type for the notification
+- `preset_overrides` (Attributes List) Notification message configuration fields (see [below for nested schema](#nestedatt--notification_group_excess--destinations--resolved_routing_overrides--preset_overrides))
+
+<a id="nestedatt--notification_group_excess--destinations--resolved_routing_overrides--connector_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.resolved_routing_overrides.connector_overrides`
+
+Read-Only:
+
+- `field_name` (String) The name of the configuration field
+- `template` (String) The template for the configuration field
+
+
+<a id="nestedatt--notification_group_excess--destinations--resolved_routing_overrides--preset_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.resolved_routing_overrides.preset_overrides`
+
+Read-Only:
+
+- `field_name` (String) The name of the configuration field
+- `template` (String) The template for the configuration field
+
+
+
+<a id="nestedatt--notification_group_excess--destinations--triggered_routing_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.triggered_routing_overrides`
+
+Read-Only:
+
+- `connector_overrides` (Attributes List) Connector configuration fields (see [below for nested schema](#nestedatt--notification_group_excess--destinations--triggered_routing_overrides--connector_overrides))
+- `payload_type` (String) the payload type for the notification
+- `preset_overrides` (Attributes List) Notification message configuration fields (see [below for nested schema](#nestedatt--notification_group_excess--destinations--triggered_routing_overrides--preset_overrides))
+
+<a id="nestedatt--notification_group_excess--destinations--triggered_routing_overrides--connector_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.triggered_routing_overrides.connector_overrides`
+
+Read-Only:
+
+- `field_name` (String) The name of the configuration field
+- `template` (String) The template for the configuration field
+
+
+<a id="nestedatt--notification_group_excess--destinations--triggered_routing_overrides--preset_overrides"></a>
+### Nested Schema for `notification_group_excess.destinations.triggered_routing_overrides.preset_overrides`
+
+Read-Only:
+
+- `field_name` (String) The name of the configuration field
+- `template` (String) The template for the configuration field
+
+
+
+
+<a id="nestedatt--notification_group_excess--router"></a>
+### Nested Schema for `notification_group_excess.router`
+
+Read-Only:
+
+- `id` (String) ID of the notification router. The default `""` uses label-based Global Router matching. Set `"router_default"` or another router ID to send notifications to that router. Removing this attribute sets it back to `""`.
+- `notify_on` (String) The condition under which the notification should be sent Valid values: ["Triggered Only" "Triggered and Resolved"].
+
+
+<a id="nestedatt--notification_group_excess--webhooks_settings"></a>
+### Nested Schema for `notification_group_excess.webhooks_settings`
+
+Read-Only:
+
+- `integration_id` (String) The integration ID for the notification
+- `notify_on` (String) Notify on. Valid values: ["Triggered Only" "Triggered and Resolved"]. When omitted (along with retriggering_period), Advanced Notification is disabled.
+- `recipients` (Set of String) The recipients for the notification.
+- `retriggering_period` (Attributes) Retriggering period in minutes. When omitted (along with notify_on), Advanced Notification is disabled and the webhook inherits the global incident cadence. (see [below for nested schema](#nestedatt--notification_group_excess--webhooks_settings--retriggering_period))
+
+<a id="nestedatt--notification_group_excess--webhooks_settings--retriggering_period"></a>
+### Nested Schema for `notification_group_excess.webhooks_settings.retriggering_period`
 
 Read-Only:
 

@@ -8,22 +8,23 @@ import (
 )
 
 type AlertDefModel struct {
-	Schedule          *AlertDefScheduleModel       `tfsdk:"schedule"`
-	TypeDefinition    *AlertDefTypeDefinitionModel `tfsdk:"type_definition"`
-	CaseSettings      *AlertDefCaseSettingsModel   `tfsdk:"case_settings"`
-	DataSources       types.List                   `tfsdk:"data_sources"`
-	Deleted           types.Bool                   `tfsdk:"deleted"`
-	Description       types.String                 `tfsdk:"description"`
-	Enabled           types.Bool                   `tfsdk:"enabled"`
-	EntityLabels      types.Map                    `tfsdk:"labels"`
-	GroupByKeys       types.List                   `tfsdk:"group_by"`
-	IncidentsSettings types.Object                 `tfsdk:"incidents_settings"`
-	Name              types.String                 `tfsdk:"name"`
-	NotificationGroup types.Object                 `tfsdk:"notification_group"`
-	PhantomMode       types.Bool                   `tfsdk:"phantom_mode"`
-	Priority          types.String                 `tfsdk:"priority"`
-	Id                types.String                 `tfsdk:"id"`
-	AccessPolicy      types.String                 `tfsdk:"access_policy"`
+	Schedule                *AlertDefScheduleModel       `tfsdk:"schedule"`
+	TypeDefinition          *AlertDefTypeDefinitionModel `tfsdk:"type_definition"`
+	CaseSettings            *AlertDefCaseSettingsModel   `tfsdk:"case_settings"`
+	DataSources             types.List                   `tfsdk:"data_sources"`
+	Deleted                 types.Bool                   `tfsdk:"deleted"`
+	Description             types.String                 `tfsdk:"description"`
+	Enabled                 types.Bool                   `tfsdk:"enabled"`
+	EntityLabels            types.Map                    `tfsdk:"labels"`
+	GroupByKeys             types.List                   `tfsdk:"group_by"`
+	IncidentsSettings       types.Object                 `tfsdk:"incidents_settings"`
+	Name                    types.String                 `tfsdk:"name"`
+	NotificationGroup       types.Object                 `tfsdk:"notification_group"`
+	NotificationGroupExcess types.List                   `tfsdk:"notification_group_excess"`
+	PhantomMode             types.Bool                   `tfsdk:"phantom_mode"`
+	Priority                types.String                 `tfsdk:"priority"`
+	Id                      types.String                 `tfsdk:"id"`
+	AccessPolicy            types.String                 `tfsdk:"access_policy"`
 }
 
 type ActivityScheduleModel struct {

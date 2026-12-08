@@ -1029,3 +1029,15 @@ func compact(v any) string {
 	}
 	return string(raw)
 }
+
+// grError is the error body of the real API: the message holds a JSON "reason".
+func grError(status int, reason string) map[string]any {
+	prefix := map[int]string{http.StatusBadRequest: "Bad Request", http.StatusNotFound: "Not Found"}[status]
+	if prefix == "" {
+		prefix = http.StatusText(status)
+	}
+	raw, _ := json.Marshal(map[string]string{"reason": reason})
+	return map[string]any{"code": status, "message": prefix + ": " + string(raw)}
+}
+
+func grFail(status int, reason string) (int, any) { return status, grError(status, reason) }

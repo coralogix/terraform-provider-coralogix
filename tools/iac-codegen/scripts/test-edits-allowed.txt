@@ -114,3 +114,16 @@ tools/iac-codegen/internal/generator/flatthing_test.go	{"a mask path with inUpda
 tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	// during the plan. Then the call is skipped. Terraform plans the resource again during apply, with
 tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	// the value known, so the call runs then, right before the write.
 tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	} // reportValidateOnly turns the error of a validate-only request into a plan error.
+# A paged api.getFromList Get sends its integer page_size (100) on every page, follows up to 1000
+# pages instead of 100, and names the cap in its error: a team past 10,000 users failed every read.
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/resource.go	for page := 1; pageToken != nil && *pageToken != "" && page < 100; page++ {
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/resource.go	out, httpResp, err := r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).Execute()
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/resource.go	out, httpResp, err = r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageToken(*pageToken).Execute()
+tools/iac-codegen/internal/generator/testdata/golden/echoresult/resource.go	return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/resource.go	for page := 1; pageToken != nil && *pageToken != 0 && page < 100; page++ {
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/resource.go	return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+tools/iac-codegen/internal/generator/testdata/golden/memberhook/resource.go	return r.client.MemberHookServiceSearchMembers(ctx).Status(member_hook_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE)
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	for page := 1; pageToken != nil && *pageToken != "" && page < 100; page++ {
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	out, httpResp, err := r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).Execute()
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	out, httpResp, err = r.client.MemberServiceSearchMembers(ctx).Status(member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE).PageToken(*pageToken).Execute()
+tools/iac-codegen/internal/generator/testdata/golden/memberthing/resource.go	return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)

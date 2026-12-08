@@ -37,6 +37,7 @@ data "coralogix_webhook" "imported_webhook_by_name" {
 - `email_group` (Attributes) Email group webhook. (see [below for nested schema](#nestedatt--email_group))
 - `event_bridge` (Attributes) (see [below for nested schema](#nestedatt--event_bridge))
 - `external_id` (String) Webhook external ID. Using to linq webhook to alert.
+- `ibm_event_notifications` (Attributes) IBM Event Notifications webhook. (see [below for nested schema](#nestedatt--ibm_event_notifications))
 - `jira` (Attributes) Jira webhook. (see [below for nested schema](#nestedatt--jira))
 - `microsoft_teams` (Attributes) Microsoft Teams webhook. (Deprecated, please use microsoft_teams_workflow) (see [below for nested schema](#nestedatt--microsoft_teams))
 - `microsoft_teams_workflow` (Attributes) Microsoft Teams Workflow webhook. (see [below for nested schema](#nestedatt--microsoft_teams_workflow))
@@ -91,6 +92,18 @@ Read-Only:
 - `event_bus_arn` (String) Corresponds to the event bus, which will receive notifications. The policy attached must contain permission to publish.
 - `role_name` (String) Corresponds to the AWS IAM role that will be created in your account.
 - `source` (String) Free text is used to identify the messages Coralogix sends.
+
+
+<a id="nestedatt--ibm_event_notifications"></a>
+### Nested Schema for `ibm_event_notifications`
+
+Read-Only:
+
+- `endpoint_type` (String) Endpoint type of the IBM Event Notifications instance: `default_or_public` or `private`. Defaults to `default_or_public`.
+- `event_notifications_instance_id` (String) ID of the IBM Event Notifications instance.
+- `region_id` (String) IBM Cloud region of the Event Notifications instance.
+- `source_id` (String) ID of the Event Notifications source.
+- `source_name` (String) Name of the Event Notifications source.
 
 
 <a id="nestedatt--jira"></a>

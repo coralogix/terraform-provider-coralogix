@@ -13,6 +13,9 @@ updatedValues:
 skip:
   - custom.uuid
   - event_bridge
+  # The test tenant answers 400 "Unsupported outbound webhook type: ibm-event-notifications".
+  # A fake API test covers this arm.
+  - ibm_event_notifications
   - demisto
   - email_group
   - jira

@@ -142,6 +142,17 @@ resource "coralogix_webhook" "event_bridge_webhook" {
   }
 }
 
+resource "coralogix_webhook" "ibm_event_notifications_webhook" {
+  name = "ibm_event_notifications_webhook"
+  ibm_event_notifications = {
+    event_notifications_instance_id = "00000000-0000-0000-0000-000000000000"
+    region_id                       = "us-south"
+    source_id                       = "example_source_id"
+    source_name                     = "coralogix"
+    endpoint_type                   = "default_or_public"
+  }
+}
+
 //example of how to use webhooks that was created via terraform
 resource "coralogix_alert" "alert_with_webhook" {
   name        = "alert example with webhook"

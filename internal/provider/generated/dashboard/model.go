@@ -19,6 +19,7 @@ type DashboardModel struct {
 	Id             types.String             `tfsdk:"id"`
 	Layout         *LayoutModel             `tfsdk:"layout"`
 	Name           types.String             `tfsdk:"name"`
+	SlugName       types.String             `tfsdk:"slug_name"`
 	Variables      types.List               `tfsdk:"variables"`
 	VariablesV2    types.List               `tfsdk:"variables_v2"`
 	AccessPolicy   types.String             `tfsdk:"access_policy"`
@@ -1214,6 +1215,7 @@ type VisualizationModel struct {
 
 type WidgetsDynamicModel struct {
 	Interpretation   types.String          `tfsdk:"interpretation"`
+	Query            *DynamicQueryModel    `tfsdk:"query"`
 	QueryDefinitions types.List            `tfsdk:"query_definitions"`
 	TimeFrame        *TimeFrameSelectModel `tfsdk:"time_frame"`
 	Visualization    *VisualizationModel   `tfsdk:"visualization"`
@@ -1636,13 +1638,18 @@ type WidgetReferenceModel struct {
 	WidgetId    types.String `tfsdk:"widget_id"`
 }
 
+type GoToDashboardTemplateActionModel struct {
+	DashboardId types.String `tfsdk:"dashboard_id"`
+}
+
 type DashboardActionModel struct {
-	DataSource            types.String `tfsdk:"data_source"`
-	Url                   types.String `tfsdk:"url"`
-	Id                    types.String `tfsdk:"id"`
-	Name                  types.String `tfsdk:"name"`
-	QueryId               types.String `tfsdk:"query_id"`
-	ShouldOpenInNewWindow types.Bool   `tfsdk:"should_open_in_new_window"`
+	DataSource            types.String                      `tfsdk:"data_source"`
+	Url                   types.String                      `tfsdk:"url"`
+	GoToDashboardAction   *GoToDashboardTemplateActionModel `tfsdk:"go_to_dashboard_action"`
+	Id                    types.String                      `tfsdk:"id"`
+	Name                  types.String                      `tfsdk:"name"`
+	QueryId               types.String                      `tfsdk:"query_id"`
+	ShouldOpenInNewWindow types.Bool                        `tfsdk:"should_open_in_new_window"`
 }
 
 type WidgetModel struct {

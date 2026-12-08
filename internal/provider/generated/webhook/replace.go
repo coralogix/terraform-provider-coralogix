@@ -29,6 +29,7 @@ var updateFields = []struct {
 	{attr: "demisto", serverDefault: false},
 	{attr: "email_group", serverDefault: false},
 	{attr: "custom", serverDefault: false},
+	{attr: "ibm_event_notifications", serverDefault: false},
 	{attr: "jira", serverDefault: false},
 	{attr: "microsoft_teams", serverDefault: false},
 	{attr: "microsoft_teams_workflow", serverDefault: false},

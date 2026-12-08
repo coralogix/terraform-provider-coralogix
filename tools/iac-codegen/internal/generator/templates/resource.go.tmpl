@@ -961,9 +961,21 @@ func withGetResult(ctx context.Context) (context.Context, *getResult) {
 {{- end}}
 
 func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Resource}}, error) {
+{{- if .GetNextPage}}
+	// getMaxPages bounds the pages that one read follows, so a page token that never ends
+	// cannot hang the read.
+{{- if .GetPageSize}}
+	// getPageSize is the page size that every page asks for: without it the API pages at its
+	// own default, which can be small or, for some APIs, an empty page.
+{{- end}}
+	const getMaxPages = 1000
+{{- if .GetPageSize}}
+	const getPageSize = 100
+{{- end}}
+{{- end}}
 {{- if .GetHooks}}
 	request := func() {{$sdk}}.{{.GetRequest}} {
-		return r.client.{{.Get.Method}}(ctx{{if and (not .Singleton) (not .Get.Items)}}, id{{end}}){{if .Get.IDs}}.{{.Get.IDs}}([]string{id}){{end}}{{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}
+		return r.client.{{.Get.Method}}(ctx{{if and (not .Singleton) (not .Get.Items)}}, id{{end}}){{if .Get.IDs}}.{{.Get.IDs}}([]string{id}){{end}}{{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}{{if .GetPageSize}}.{{.GetPageSize}}(getPageSize){{end}}
 	}
 	var out *{{$sdk}}.{{.GetResponse}}
 	var httpResp *http.Response
@@ -974,7 +986,7 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 		out, httpResp, err = request().Execute()
 	}
 {{- else}}
-	out, httpResp, err := r.client.{{.Get.Method}}(ctx{{if and (not .Singleton) (not .Get.Items)}}, id{{end}}){{if .Get.IDs}}.{{.Get.IDs}}([]string{id}){{end}}{{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}.Execute()
+	out, httpResp, err := r.client.{{.Get.Method}}(ctx{{if and (not .Singleton) (not .Get.Items)}}, id{{end}}){{if .Get.IDs}}.{{.Get.IDs}}([]string{id}){{end}}{{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}{{if .GetPageSize}}.{{.GetPageSize}}(getPageSize){{end}}.Execute()
 {{- end}}
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
@@ -1018,8 +1030,8 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 	// not move forward, means this was the last page.
 	prevPageToken := {{if .GetNextPageValue}}0{{else}}0{{end}}
 {{- end}}
-	for page := 1; {{if .GetNextPageInt}}pageToken != 0{{else}}pageToken != ""{{end}} && page < 100; page++ {
-		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}.{{.GetNextPage}}(pageToken).Execute(){{end}}
+	for page := 1; {{if .GetNextPageInt}}pageToken != 0{{else}}pageToken != ""{{end}} && page < getMaxPages; page++ {
+		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}{{if .GetPageSize}}.{{.GetPageSize}}(getPageSize){{end}}.{{.GetNextPage}}(pageToken).Execute(){{end}}
 	{{- if .GetNextPageInt}}
 		if pageToken <= prevPageToken && page > 1 {
 			// The pages stopped moving forward: the List ended, and the resource is
@@ -1033,8 +1045,8 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 {{- if .GetNextPageInt}}
 	var prevPageToken int64
 {{- end}}
-	for page := 1; pageToken != nil && *pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} && page < 100; page++ {
-		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}.{{.GetNextPage}}(*pageToken).Execute(){{end}}
+	for page := 1; pageToken != nil && *pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} && page < getMaxPages; page++ {
+		out, httpResp, err = {{if .GetHooks}}pageExecute(pageToken){{else}}r.client.{{.Get.Method}}(ctx){{range .GetQuery}}.{{.Method}}({{.Value}}){{end}}{{if .GetPageSize}}.{{.GetPageSize}}(getPageSize){{end}}.{{.GetNextPage}}(*pageToken).Execute(){{end}}
 	{{- if .GetNextPageInt}}
 		if *pageToken <= prevPageToken && page > 1 {
 			// The token is an offset into the result set: one that does not move
@@ -1056,6 +1068,11 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 			got.response = out
 		}
 		{{- end}}
+		if len(out.{{.Get.Response}}) == 0 {
+			// An empty page ends the List even when it carries a next page token: the
+			// resource is not in it.
+			return nil, nil
+		}
 		for i := range out.{{.Get.Response}} {
 			if got, ok := apiID(&out.{{.Get.Response}}[i]); ok && got == id {
 				return &out.{{.Get.Response}}[i], nil
@@ -1065,11 +1082,11 @@ func (r *Resource) get(ctx context.Context, id {{.IDGoType}}) (*{{$sdk}}.{{.Reso
 	}
 {{- if .GetNextPageValue}}
 	if pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} {
-		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+		return nil, fmt.Errorf("read %d pages of the %s List without finding the item", getMaxPages, TypeName)
 	}
 {{- else}}
 	if pageToken != nil && *pageToken != {{if .GetNextPageInt}}0{{else}}""{{end}} {
-		return nil, fmt.Errorf("read 100 pages of the %s List without finding the item", TypeName)
+		return nil, fmt.Errorf("read %d pages of the %s List without finding the item", getMaxPages, TypeName)
 	}
 {{- end}}
 {{- end}}

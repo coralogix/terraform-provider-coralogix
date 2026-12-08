@@ -32,6 +32,7 @@ func TestGoldenOutputFromListBatch(t *testing.T) {
 	const semantics = `package memberthing
 import (
  "context"
+ "fmt"
  "strings"
  "testing"
  "example.com/iac-test-sdk/go/openapi/gen/member_service"
@@ -58,6 +59,33 @@ func TestReadPagesUntilTheItemIsFound(t *testing.T) {
    t.Fatalf("page %d status = %v", i+1, s)
   }
  }
+}
+func TestReadFollowsMoreThanAHundredPages(t *testing.T) {
+ client := &member_service.MemberServiceAPIService{}
+ for i := 1; i < 150; i++ {
+  token := fmt.Sprintf("page-%d", i+1)
+  client.SearchResponses = append(client.SearchResponses, &member_service.SearchMembersResponse{
+   NextPageToken: &token, Members: []member_service.Member{{MemberId: ptr(fmt.Sprintf("m%d", i))}},
+  })
+ }
+ client.SearchResponses = append(client.SearchResponses, &member_service.SearchMembersResponse{Members: []member_service.Member{{MemberId: ptr("last")}}})
+ r := &Resource{client:client}
+ got, err := r.get(context.Background(), "last")
+ if err != nil || got == nil || *got.MemberId != "last" { t.Fatalf("deep read = %v, %v", got, err) }
+ if client.SearchPageCalls != 150 { t.Fatalf("page calls = %d", client.SearchPageCalls) }
+}
+func TestAnEmptyPageEndsTheList(t *testing.T) {
+ next, after := "page-2", "page-3"
+ client := &member_service.MemberServiceAPIService{
+  SearchResponses: []*member_service.SearchMembersResponse{
+   {NextPageToken:&next, Members: []member_service.Member{{MemberId:ptr("first")}}},
+   {NextPageToken:&after},
+  },
+ }
+ r := &Resource{client:client}
+ got, err := r.get(context.Background(), "absent")
+ if err != nil || got != nil { t.Fatalf("read past an empty page = %v, %v", got, err) }
+ if client.SearchPageCalls != 2 { t.Fatalf("page calls = %d", client.SearchPageCalls) }
 }
 func TestReadOfAnAbsentMemberReturnsNil(t *testing.T) {
  client := &member_service.MemberServiceAPIService{

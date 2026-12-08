@@ -2696,6 +2696,216 @@ func Schema() schema.Schema {
 				},
 				MarkdownDescription: "Primary notification group for alert events",
 			},
+			"notification_group_excess": schema.ListNestedAttribute{
+				Optional:           true,
+				DeprecationMessage: "The Coralogix API deprecates this attribute. A future version may remove it.",
+				Validators: []validator.List{
+					listvalidator.SizeAtLeast(1),
+				},
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"destinations": schema.ListNestedAttribute{
+							Optional: true,
+							Validators: []validator.List{
+								listvalidator.SizeAtLeast(1),
+							},
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"connector_id": schema.StringAttribute{
+										Required:            true,
+										MarkdownDescription: "The connector ID used to send notifications",
+									},
+									"notify_on": schema.StringAttribute{
+										Optional: true,
+										Computed: true,
+										Default:  stringdefault.StaticString("Triggered Only"),
+										Validators: []validator.String{
+											stringvalidator.OneOf("Triggered Only", "Triggered and Resolved"),
+										},
+										MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
+									},
+									"preset_id": schema.StringAttribute{
+										Required:            true,
+										MarkdownDescription: "Optional preset ID for the notification destination",
+									},
+									"resolved_routing_overrides": schema.SingleNestedAttribute{
+										Optional: true,
+										Attributes: map[string]schema.Attribute{
+											"connector_overrides": schema.ListNestedAttribute{
+												Optional: true,
+												Computed: true,
+												Default:  listdefault.StaticValue(types.ListNull(types.ObjectType{AttrTypes: map[string]attr.Type{"field_name": types.StringType, "template": types.StringType}})),
+												NestedObject: schema.NestedAttributeObject{
+													Attributes: map[string]schema.Attribute{
+														"field_name": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The name of the configuration field",
+														},
+														"template": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The template for the configuration field",
+														},
+													},
+												},
+												MarkdownDescription: "Connector configuration fields",
+											},
+											"preset_overrides": schema.ListNestedAttribute{
+												Optional: true,
+												Computed: true,
+												Default:  listdefault.StaticValue(types.ListNull(types.ObjectType{AttrTypes: map[string]attr.Type{"field_name": types.StringType, "template": types.StringType}})),
+												NestedObject: schema.NestedAttributeObject{
+													Attributes: map[string]schema.Attribute{
+														"field_name": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The name of the configuration field",
+														},
+														"template": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The template for the configuration field",
+														},
+													},
+												},
+												MarkdownDescription: "Notification message configuration fields",
+											},
+											"payload_type": schema.StringAttribute{
+												Required:            true,
+												MarkdownDescription: "the payload type for the notification",
+											},
+										},
+										MarkdownDescription: "Optional routing configuration to override from the connector/preset for resolved notifications.",
+									},
+									"retriggering_period_minutes": schema.Int64Attribute{
+										Optional:            true,
+										MarkdownDescription: "Defines the minimal time interval, in minutes, between re-notifications for this destination while the alert stays triggered. When omitted, the destination inherits the incident retriggering cadence implicitly.",
+									},
+									"triggered_routing_overrides": schema.SingleNestedAttribute{
+										Optional: true,
+										Attributes: map[string]schema.Attribute{
+											"connector_overrides": schema.ListNestedAttribute{
+												Optional: true,
+												Computed: true,
+												Default:  listdefault.StaticValue(types.ListNull(types.ObjectType{AttrTypes: map[string]attr.Type{"field_name": types.StringType, "template": types.StringType}})),
+												NestedObject: schema.NestedAttributeObject{
+													Attributes: map[string]schema.Attribute{
+														"field_name": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The name of the configuration field",
+														},
+														"template": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The template for the configuration field",
+														},
+													},
+												},
+												MarkdownDescription: "Connector configuration fields",
+											},
+											"preset_overrides": schema.ListNestedAttribute{
+												Optional: true,
+												Computed: true,
+												Default:  listdefault.StaticValue(types.ListNull(types.ObjectType{AttrTypes: map[string]attr.Type{"field_name": types.StringType, "template": types.StringType}})),
+												NestedObject: schema.NestedAttributeObject{
+													Attributes: map[string]schema.Attribute{
+														"field_name": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The name of the configuration field",
+														},
+														"template": schema.StringAttribute{
+															Required:            true,
+															MarkdownDescription: "The template for the configuration field",
+														},
+													},
+												},
+												MarkdownDescription: "Notification message configuration fields",
+											},
+											"payload_type": schema.StringAttribute{
+												Required:            true,
+												MarkdownDescription: "the payload type for the notification",
+											},
+										},
+										MarkdownDescription: "The routing configuration to override from the connector/preset for triggered notifications.",
+									},
+								},
+							},
+							MarkdownDescription: "The destinations for notifications.  (Notification Center feature)",
+						},
+						"group_by_keys": schema.ListAttribute{
+							Optional:    true,
+							ElementType: types.StringType,
+							Validators: []validator.List{
+								listvalidator.SizeAtLeast(1),
+							},
+							MarkdownDescription: "Splits cases and notifications: one per combination of these keys' values. Omit for a single combined case (an empty list is rejected). Must be a subset of `group_by`, except for metric alerts.",
+						},
+						"router": schema.SingleNestedAttribute{
+							Optional: true,
+							Attributes: map[string]schema.Attribute{
+								"id": schema.StringAttribute{
+									Optional:            true,
+									Computed:            true,
+									Default:             stringdefault.StaticString(""),
+									MarkdownDescription: "ID of the notification router. The default `\"\"` uses label-based Global Router matching. Set `\"router_default\"` or another router ID to send notifications to that router. Removing this attribute sets it back to `\"\"`.",
+								},
+								"notify_on": schema.StringAttribute{
+									Optional: true,
+									Computed: true,
+									Default:  stringdefault.StaticString("Triggered Only"),
+									Validators: []validator.String{
+										stringvalidator.OneOf("Triggered Only", "Triggered and Resolved"),
+									},
+									MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
+								},
+							},
+							MarkdownDescription: "The router for notifications.  (Notification Center feature)",
+						},
+						"webhooks_settings": schema.SetNestedAttribute{
+							Optional: true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"integration_id": schema.StringAttribute{
+										Optional:            true,
+										MarkdownDescription: "The integration ID for the notification",
+									},
+									"recipients": schema.SetAttribute{
+										Optional:            true,
+										ElementType:         types.StringType,
+										MarkdownDescription: "The recipients for the notification.",
+									},
+									"retriggering_period": schema.SingleNestedAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Object{
+											setItemStateModifier{},
+										},
+										Attributes: map[string]schema.Attribute{
+											"minutes": schema.Int64Attribute{
+												Required:            true,
+												MarkdownDescription: "The time in minutes before the alert can be retriggered",
+											},
+										},
+										MarkdownDescription: "Retriggering period in minutes. When omitted (along with notify_on), Advanced Notification is disabled and the webhook inherits the global incident cadence.",
+									},
+									"notify_on": schema.StringAttribute{
+										Optional: true,
+										Computed: true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("Triggered Only", "Triggered and Resolved"),
+										},
+										MarkdownDescription: "Notify on. Valid values: [\"Triggered Only\" \"Triggered and Resolved\"]. When omitted (along with retriggering_period), Advanced Notification is disabled.",
+									},
+								},
+								Validators: []validator.Object{
+									oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"integration_id", "recipients"}, Required: false}}},
+								},
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseStateForUnknown(),
+								},
+							},
+							MarkdownDescription: "The settings for webhooks associated with the alert definition",
+						},
+					},
+				},
+				MarkdownDescription: "Additional notification groups of the alert, which the Coralogix UI can set next to `notification_group`. Each item takes the same attributes as `notification_group`. Omit the attribute instead of setting an empty list.",
+			},
 			"phantom_mode": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,

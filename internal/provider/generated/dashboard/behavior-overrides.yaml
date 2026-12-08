@@ -235,7 +235,6 @@ types:
           item: Widget
           as: custom_actions
           by: {listField: widgetId, itemField: id}
-          keep: definition.customAction
         validators:
         - {sizeAtLeast: 1}
       name: {schemaOptional: true}
@@ -263,14 +262,19 @@ types:
         - exactlyOneOf: [path]
         markdownDescription: 'ID of the dashboards folder this dashboard belongs to. When authoring a `coralogix_dashboard` resource, this is the lifecycle-safe choice: reference a `coralogix_dashboards_folder` resource''s `id` so the folder is created and destroyed by Terraform alongside the dashboard.'
       folderPath: {name: path}
-      slugName: {skip: true}
+      slugName:
+        computed: true
+        useStateForUnknown: true
+        validators:
+        - regexMatches: {pattern: '^[a-z0-9]+(?:[-_]+[a-z0-9]+)*$', message: 'must be lowercase letters and digits, separated by single runs of - or _'}
+        markdownDescription: 'A URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias: set another value to change it.'
     extraAttributes:
       content_json:
         type: string
         inUpdate: true
         markdownDescription: An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.
         validators:
-        - conflictsWith: [id, name, description, layout, variables, variables_v2, filters, time_frame, annotations]
+        - conflictsWith: [id, name, description, layout, variables, variables_v2, filters, time_frame, annotations, slug_name]
         - exactlyOneOf: [layout]
       access_policy: {type: string, optional: true, computed: true, equality: json, useStateForUnknown: true, markdownDescription: JSON-encoded access policy for this dashboard., inUpdate: true}
   LogsAggregation: {typedArms: {names: {average: avg}}}
@@ -318,9 +322,10 @@ types:
   widgets.Dynamic:
     fields:
       queryDefinitions:
-        required: true
         validators:
         - {sizeAtLeast: 1}
+      query:
+        markdownDescription: 'Deprecated query of the widget, which a dashboard made in the Coralogix UI may still hold. Use `query_definitions` for new widgets. Set `query`, `query_definitions`, or both.'
       interpretation:
         computed: true
         default: unspecified
@@ -331,9 +336,6 @@ types:
       visualization:
         requireOne: true
         unsupportedIfEmpty: {summary: Unsupported Dashboard Widget Definition, detail: The dynamic widget uses a visualization variant this provider version cannot represent as typed HCL. Manage this dashboard with `content_json` until that visualization is supported.}
-    unsupportedArms: [query]
-    unsupportedSummary: Unsupported Dashboard Widget Definition
-    unsupportedDetail: The dynamic widget uses the deprecated top-level `query`, which this provider cannot represent as typed HCL. Manage this dashboard with `content_json`, or move the widget to `query_definitions`, which holds the same queries.
   Gauge.LogsQuery:
     fields:
       aggregation: {skip: true}
@@ -584,8 +586,12 @@ types:
         - {enum: true}
       name: {required: true}
       id: {clientID: uuid}
-      url: {required: true}
-  ActionDefinition: {fields: {customAction: {inline: true, required: true}, goToDashboardAction: {skip: true}}}
+      url:
+        validators:
+        - exactlyOneOf: [go_to_dashboard_action]
+      goToDashboardAction:
+        markdownDescription: Opens another dashboard. Set either `url` or `go_to_dashboard_action`.
+  ActionDefinition: {fields: {customAction: {inline: true}}}
   EventRecurrenceSource.Strategy.Duration: {fields: {startTimeHour: {terraformType: Int64, required: true}, duration: {required: true}}}
   EventRecurrenceSource.Strategy.Instant: {fields: {startTimeHour: {terraformType: Int64, required: true}}}
   BarChart.StackDefinition: {fields: {maxSlicesPerBar: {terraformType: Int64}}}

@@ -69,6 +69,7 @@ types:
       # The API stores "" for an omitted query. A null state value, as in a query block that the
       # configuration just switched to, stays unknown for the API to fill in.
       lucene: {computed: true, useNonNullStateForUnknown: true, description: "The search_query that we wanted to be notified on."}
+      # The API accepts an alias and returns none, so a configured alias could never read back.
       alias: {skip: true}
       applicationnameFilters:
         collection: set

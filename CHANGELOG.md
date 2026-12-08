@@ -8,6 +8,7 @@
 - CHORE: The resource generator warns during `terraform plan` when it cannot check a planned create or update with the API, for a generated resource whose Create or Update takes the optional `validate_only` query parameter. This happens when a configured value is known only after apply, such as the id of a resource that the same run creates. The warning names the attribute. The check then runs when Terraform plans again during apply. No existing resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
 - CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_action
@@ -41,6 +42,9 @@
 #### resource/coralogix_tco_policies_traces
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
+#### resource/coralogix_user
+- FIX: An import, or a read without `user_name` in state, fails with "read 100 pages of the user List without finding the item" in a team with more than 10,000 users, inactive users included. The read now follows up to 1000 pages of 100 users, and an update that searches the whole team does the same.
+
 #### resource/coralogix_view
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
 
@@ -54,12 +58,29 @@
 
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
+- FEAT: Add `slug_name`, the URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias.
+- FEAT: Add `go_to_dashboard_action` to `custom_actions`, an action that opens another dashboard. Set it or `url`.
+- FIX: A dashboard made in the Coralogix UI whose dynamic widget holds the deprecated top-level `query` can be read and imported. The widget takes `query`, `query_definitions`, or both.
+- FIX: A widget action that opens another dashboard is no longer dropped from the read.
+
+#### data-source/coralogix_dashboard
+- FEAT: Add `slug_name`, `go_to_dashboard_action`, and the deprecated dynamic widget `query`.
 
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FEAT: Add `notification_group_excess`, the additional notification groups that the Coralogix UI can set. Each item takes the attributes of `notification_group`.
 - FIX: `metric_threshold` and `metric_anomaly` alerts no longer fail with `Provider produced inconsistent result after apply` on `group_by` when the API infers the keys from the PromQL. An unconfigured `group_by` is planned unknown whenever the alert changes, so an alert saved before the API read its query shape (state holds null) takes the inferred keys on its first update. Removing `group_by` from the configuration still keeps the API-inferred keys.
 - CHORE: `group_by` is planned the same for every alert type that the API can fill it in for, with no list of those types. When the configuration leaves it out, it is unknown whenever the alert changes and the state value when nothing changes. Only the alert types that the API never fills `group_by` in for (`logs_*`, `analytics_result_count`, `tracing_immediate`) keep the configured value, so removing `group_by` still clears it there. A plan of a `slo_threshold`, `tracing_threshold`, `flow`, or `logs_new_value` alert shows `group_by` as known after apply whenever the alert changes, not only when its query or rules change.
+
+#### data-source/coralogix_alert
+- FEAT: Add `notification_group_excess`.
+
+#### resource/coralogix_webhook
+- FEAT: Add `ibm_event_notifications`. An IBM Event Notifications webhook made in the Coralogix UI can be read and imported.
+
+#### data-source/coralogix_webhook
+- FEAT: Add `ibm_event_notifications`. The data source no longer fails on an IBM Event Notifications webhook.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
