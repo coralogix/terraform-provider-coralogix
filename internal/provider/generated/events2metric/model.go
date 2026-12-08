@@ -20,7 +20,6 @@ type E2MModel struct {
 }
 
 type V2LogsQueryModel struct {
-	Alias                  types.String `tfsdk:"alias"`
 	ApplicationnameFilters types.Set    `tfsdk:"applications"`
 	Lucene                 types.String `tfsdk:"lucene"`
 	SeverityFilters        types.Set    `tfsdk:"severities"`

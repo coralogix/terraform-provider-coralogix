@@ -532,7 +532,6 @@ func expandV2LogsQuery(ctx context.Context, p path.Path, m *V2LogsQueryModel, di
 		return nil
 	}
 	out := &events2metrics_service.V2LogsQuery{}
-	out.Alias = expandString(m.Alias)
 	out.ApplicationnameFilters = expandStringsSet[string](ctx, p.AtName("applications"), m.ApplicationnameFilters, diags)
 	out.Lucene = expandString(m.Lucene)
 	out.SeverityFilters = expandEnumsMapped(ctx, p.AtName("severities"), m.SeverityFilters, logs2metricsV2SeverityToAPI, true, diags)
@@ -545,7 +544,6 @@ func flattenV2LogsQuery(ctx context.Context, p path.Path, v *events2metrics_serv
 		return nil
 	}
 	out := &V2LogsQueryModel{}
-	out.Alias = types.StringPointerValue(v.Alias)
 	out.ApplicationnameFilters = flattenStringsSet(ctx, v.ApplicationnameFilters, diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.ApplicationnameFilters) == 0 {

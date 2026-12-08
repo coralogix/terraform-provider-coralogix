@@ -38,7 +38,6 @@ data "coralogix_events2metric" "imported_logs2metric" {
 
 Read-Only:
 
-- `alias` (String) Alias of the logs query. Removing the attribute clears the alias.
 - `applications` (Set of String) An array that contains log’s application names that we want to be alerted on. Applications can be filtered by prefix, suffix, and contains using the next patterns - filter:startsWith:xxx, filter:endsWith:xxx, filter:contains:xxx
 - `lucene` (String) The search_query that we wanted to be notified on.
 - `severities` (Set of String) An array of severities that we interested in. Can be one of ["Critical" "Debug" "Error" "Info" "Unspecified" "Verbose" "Warning"]
