@@ -263,9 +263,9 @@ Required:
 <a id="nestedatt--case_lifecycle--case_reactivation_settings--mode--match_labels"></a>
 ### Nested Schema for `case_lifecycle.case_reactivation_settings.mode.match_labels`
 
-Required:
+Optional:
 
-- `labels` (Attributes List) Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions. (see [below for nested schema](#nestedatt--case_lifecycle--case_reactivation_settings--mode--match_labels--labels))
+- `labels` (Attributes List) Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels. (see [below for nested schema](#nestedatt--case_lifecycle--case_reactivation_settings--mode--match_labels--labels))
 
 <a id="nestedatt--case_lifecycle--case_reactivation_settings--mode--match_labels--labels"></a>
 ### Nested Schema for `case_lifecycle.case_reactivation_settings.mode.match_labels.labels`
@@ -455,13 +455,10 @@ Optional:
 <a id="nestedatt--case_linking_options--rules"></a>
 ### Nested Schema for `case_linking_options.rules`
 
-Required:
-
-- `match_labels` (Attributes List) Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty. (see [below for nested schema](#nestedatt--case_linking_options--rules--match_labels))
-
 Optional:
 
 - `enabled` (Boolean) Enable or disable this rule. An omitted value is false.
+- `match_labels` (Attributes List) Label conditions that a case must satisfy for this rule to apply. AND-evaluated. Must not be empty when enabled is true: an empty or omitted list returns 400 then. A disabled rule accepts an empty list and an omitted matchLabels. (see [below for nested schema](#nestedatt--case_linking_options--rules--match_labels))
 - `mute_child_cases` (Boolean) When true, newly linked child cases are automatically muted. An omitted value is false.
 
 <a id="nestedatt--case_linking_options--rules--match_labels"></a>
@@ -549,9 +546,9 @@ Required:
 <a id="nestedatt--label_overrides--items--case_lifecycle--case_reactivation_settings--mode--match_labels"></a>
 ### Nested Schema for `label_overrides.items.case_lifecycle.case_reactivation_settings.mode.match_labels`
 
-Required:
+Optional:
 
-- `labels` (Attributes List) Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions. (see [below for nested schema](#nestedatt--label_overrides--items--case_lifecycle--case_reactivation_settings--mode--match_labels--labels))
+- `labels` (Attributes List) Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels. (see [below for nested schema](#nestedatt--label_overrides--items--case_lifecycle--case_reactivation_settings--mode--match_labels--labels))
 
 <a id="nestedatt--label_overrides--items--case_lifecycle--case_reactivation_settings--mode--match_labels--labels"></a>
 ### Nested Schema for `label_overrides.items.case_lifecycle.case_reactivation_settings.mode.match_labels.labels`

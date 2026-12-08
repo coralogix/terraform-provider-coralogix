@@ -4,8 +4,6 @@
 package events2metric
 
 import (
-	"regexp"
-
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/resourcevalidator"
@@ -237,7 +235,7 @@ func Schema() schema.Schema {
 											MarkdownDescription: "",
 										},
 										"buckets": schema.ListAttribute{
-											Required:            true,
+											Optional:            true,
 											ElementType:         types.Float32Type,
 											MarkdownDescription: "",
 										},
@@ -306,7 +304,6 @@ func Schema() schema.Schema {
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
-					stringvalidator.RegexMatches(regexp.MustCompile(`^[A-Za-z\d_:-]*$`), "Invalid metric name, name may only contain ASCII letters and digits, as well as underscores and colons."),
 				},
 				MarkdownDescription: "Events2Metric name. Events2Metric names have to be unique per account.",
 			},

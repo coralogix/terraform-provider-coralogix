@@ -102,9 +102,8 @@ func Schema() schema.Schema {
 										Required: true,
 										Attributes: map[string]schema.Attribute{
 											"labels": schema.ListNestedAttribute{
-												Required: true,
+												Optional: true,
 												Validators: []validator.List{
-													listvalidator.SizeAtLeast(1),
 													listvalidator.SizeAtMost(100),
 												},
 												NestedObject: schema.NestedAttributeObject{
@@ -127,7 +126,7 @@ func Schema() schema.Schema {
 														},
 													},
 												},
-												MarkdownDescription: "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions.",
+												MarkdownDescription: "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels.",
 											},
 										},
 										MarkdownDescription: "Apply automatic case reactivation only when the case satisfies all configured label conditions.",
@@ -389,9 +388,8 @@ func Schema() schema.Schema {
 									MarkdownDescription: "Enable or disable this rule. An omitted value is false.",
 								},
 								"match_labels": schema.ListNestedAttribute{
-									Required: true,
+									Optional: true,
 									Validators: []validator.List{
-										listvalidator.SizeAtLeast(1),
 										listvalidator.SizeAtMost(100),
 									},
 									NestedObject: schema.NestedAttributeObject{
@@ -414,7 +412,7 @@ func Schema() schema.Schema {
 											},
 										},
 									},
-									MarkdownDescription: "Label conditions that a case must satisfy for this rule to apply. AND-evaluated; must not be empty.",
+									MarkdownDescription: "Label conditions that a case must satisfy for this rule to apply. AND-evaluated. Must not be empty when enabled is true: an empty or omitted list returns 400 then. A disabled rule accepts an empty list and an omitted matchLabels.",
 								},
 								"mute_child_cases": schema.BoolAttribute{
 									Optional: true,
@@ -623,9 +621,8 @@ func Schema() schema.Schema {
 															Required: true,
 															Attributes: map[string]schema.Attribute{
 																"labels": schema.ListNestedAttribute{
-																	Required: true,
+																	Optional: true,
 																	Validators: []validator.List{
-																		listvalidator.SizeAtLeast(1),
 																		listvalidator.SizeAtMost(100),
 																	},
 																	NestedObject: schema.NestedAttributeObject{
@@ -648,7 +645,7 @@ func Schema() schema.Schema {
 																			},
 																		},
 																	},
-																	MarkdownDescription: "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true; disabled settings may have no conditions.",
+																	MarkdownDescription: "Label conditions for the case, AND-evaluated; every condition must match. Each condition requires its key to exist and its value to match any listed value, and needs at least one value. Must not be empty when enabled is true: an empty or omitted list returns 400 then. Disabled settings accept an empty list and an omitted labels.",
 																},
 															},
 															MarkdownDescription: "Apply automatic case reactivation only when the case satisfies all configured label conditions.",

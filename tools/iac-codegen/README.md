@@ -856,3 +856,7 @@ Regenerate the golden output after an intended output change:
 ```sh
 go test ./internal/generator -run TestGoldenOutput -update
 ```
+
+CI (`scripts/check-tests-unchanged.sh`) fails when a generator change edits an existing golden. An
+intended edit passes only when it removes at least one line and `scripts/test-edits-allowed.txt`
+names every removed line, with a comment that says why. A golden that only gains lines still fails.
