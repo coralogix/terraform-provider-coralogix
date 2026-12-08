@@ -155,3 +155,30 @@ printf 'package generator\n// code\n' >"$repo/tools/iac-codegen/internal/generat
 printf '# other header\nthing: v0.1.0-beta.2\n' >"$repo/tools/iac-codegen/internal/generator/testdata/golden/provider/versions.yaml"
 commit_all "$repo" bump
 expect_fail "$repo" "$base" "another line of a golden versions.yaml" "versions.yaml"
+
+# A golden edit passes only when it removes a line and test-edits-allowed.txt names each removed line.
+printf 'tools/iac-codegen/internal/generator/testdata/golden/thing.go\told output\n' >"$work/gate/test-edits-allowed.txt"
+golden_case() {
+  local repo=$1 before=$2 after=$3
+  new_repo "$repo"
+  printf "$before" >"$repo/tools/iac-codegen/internal/generator/testdata/golden/thing.go"
+  commit_all "$repo" golden
+  base=$(git -C "$repo" rev-parse HEAD)
+  printf 'package generator\n// code\n' >"$repo/tools/iac-codegen/internal/generator/generator.go"
+  printf "$after" >"$repo/tools/iac-codegen/internal/generator/testdata/golden/thing.go"
+  commit_all "$repo" change
+}
+golden_case "$work/golden-listed" 'keep\n\told output\n' 'keep\n\tnew output\n'
+if ! (cd "$work/golden-listed" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>&1; then
+  printf 'a golden edit whose removed lines are named must pass\n' >&2; cat "$work/out" >&2; exit 1
+fi
+golden_case "$work/golden-unlisted" 'keep\nother output\n' 'keep\nnew output\n'
+if (cd "$work/golden-unlisted" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>&1; then
+  printf 'a golden edit that removes an unnamed line must fail\n' >&2; exit 1
+fi
+grep -q -F 'golden/thing.go' "$work/out"
+golden_case "$work/golden-added" 'keep\n' 'keep\nnew output\n'
+if (cd "$work/golden-added" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>&1; then
+  printf 'a golden that only gains lines must fail\n' >&2; exit 1
+fi
+grep -q -F 'golden/thing.go' "$work/out"

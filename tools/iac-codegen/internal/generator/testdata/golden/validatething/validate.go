@@ -5,7 +5,10 @@ package validatething
 
 import (
 	"context"
+	"sort"
+	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -20,8 +23,8 @@ import (
 // read.
 //
 // The call needs every configured value. A value that comes from another resource can be unknown
-// during the plan. Then the call is skipped. Terraform plans the resource again during apply, with
-// the value known, so the call runs then, right before the write.
+// during the plan. Then the call is skipped, and the plan shows a warning. Terraform plans the
+// resource again during apply, with the value known, so the call runs then, right before the write.
 func (r *Resource) validatePlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.Plan.Raw.IsNull() || resp.Diagnostics.HasError() {
 		return
@@ -33,6 +36,7 @@ func (r *Resource) validatePlan(ctx context.Context, req resource.ModifyPlanRequ
 	}
 	if !req.Config.Raw.IsFullyKnown() {
 		tflog.Debug(ctx, "Skipped the validate-only request: the configuration has unknown values", map[string]any{"resource": TypeName})
+		reportPlanCheckDeferred(resp, req.Config.Raw)
 		return
 	}
 	if req.State.Raw.IsNull() {
@@ -72,7 +76,35 @@ func (r *Resource) validatePlan(ctx context.Context, req resource.ModifyPlanRequ
 		return
 	}
 	r.reportValidateOnly(resp, r.updateValidateOnly(ctx, id, body, mask))
-} // reportValidateOnly turns the error of a validate-only request into a plan error.
+}
+
+// reportPlanCheckDeferred warns that the plan check runs during apply. The warning names the
+// attributes whose value is known only after apply: a value of a resource that this run creates or
+// replaces.
+func reportPlanCheckDeferred(resp *resource.ModifyPlanResponse, config tftypes.Value) {
+	var attributes map[string]tftypes.Value
+	var unknown []string
+	if config.As(&attributes) == nil {
+		for name, value := range attributes {
+			if !value.IsFullyKnown() {
+				unknown = append(unknown, name)
+			}
+		}
+	}
+	sort.Strings(unknown)
+	summary := "Plan check of " + TypeName + " runs during apply"
+	detail := " is known only after apply, so the plan does not check the request with the API" +
+		" (validate_only). Terraform plans the resource again during apply and checks the request then," +
+		" before the write. To check it during the plan, apply the resources that the value comes from" +
+		" first, for example with -target."
+	if len(unknown) == 0 {
+		resp.Diagnostics.AddWarning(summary, "A configured value"+detail)
+		return
+	}
+	resp.Diagnostics.AddAttributeWarning(path.Root(unknown[0]), summary, "The value of "+strings.Join(unknown, ", ")+detail)
+}
+
+// reportValidateOnly turns the error of a validate-only request into a plan error.
 func (r *Resource) reportValidateOnly(resp *resource.ModifyPlanResponse, err error) {
 	if err != nil {
 		resp.Diagnostics.AddError("Plan check of "+TypeName+" failed", "The API did not accept the planned request, sent with validate_only=true. "+err.Error())

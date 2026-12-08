@@ -1,5 +1,6 @@
-# Lines of existing tests that a change may remove, as <path> TAB <line without leading whitespace>.
-# Add a line only when a gap of probe-baseline.txt closes and its test must say so.
+# Lines of existing tests and goldens that a change may remove, as <path> TAB <line without leading whitespace>.
+# Add a test line only when a gap of probe-baseline.txt closes and its test must say so.
+# Add a golden line only when the output of an existing input changes on purpose, with a comment that says why.
 tools/iac-codegen/internal/generator/probe_test.go	{name: "parsething", resource: "ParseThing", wantBroken: "ParseDropParams"},
 tools/iac-codegen/internal/generator/echoed_test.go	"readOnly on a server flag of a shared component":           {"      exceeded: {readOnly: true, name: has_exceeded}\n", "FIELD_LIFECYCLE_UNSUPPORTED", "quota.exceeded", "      exceeded: {name: has_exceeded}\n"},
 tools/iac-codegen/internal/generator/typedthing_test.go	want: "the fields of an object with a typedArms line are arms in TypedSpanValue, but TypedSpanValue has other fields",
@@ -109,3 +110,7 @@ tools/iac-codegen/internal/generator/iac_value_requires_test.go	mustNotContain(t
 # movething_test.go covers the new rules.
 tools/iac-codegen/internal/generator/flatthing_test.go	{"a mask path that an attribute has already", []string{"maskPaths: [allowed, denied, samples]", "maskPaths: [name]"}, "needs a line with skip: true"},
 tools/iac-codegen/internal/generator/flatthing_test.go	{"a mask path with inUpdate", []string{"maskPaths: [allowed, denied, samples]", "maskPaths: [allowed]\n        inUpdate: true"}, "cannot be combined with inUpdate"},
+# The plan check of a validate_only resource warns when an unknown value defers it to apply.
+tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	// during the plan. Then the call is skipped. Terraform plans the resource again during apply, with
+tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	// the value known, so the call runs then, right before the write.
+tools/iac-codegen/internal/generator/testdata/golden/validatething/validate.go	} // reportValidateOnly turns the error of a validate-only request into a plan error.

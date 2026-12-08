@@ -7,7 +7,8 @@
 #
 # The check reads these paths:
 #   - every *_test.go file (generated acceptance tests included): only added lines are allowed;
-#   - the generator test inputs and goldens: tools/iac-codegen/internal/**/testdata/**: no change;
+#   - the generator test inputs and goldens: tools/iac-codegen/internal/**/testdata/**: no change,
+#     apart from a golden edit that test-edits-allowed.txt names (see below);
 #   - the acceptance inputs of generated resources: internal/provider/generated/*/acceptance.yaml:
 #     no change.
 #
@@ -16,6 +17,10 @@
 #
 # A new golden or a new version forces a version bump, and a bump edits the version line of the
 # existing goldens. So do not add a golden for new behavior: add a Go test that holds its input.
+#
+# A golden may change only when the change removes at least one line and test-edits-allowed.txt names
+# every removed line. A reviewer then sees each output change of an existing input. A golden that only
+# gains lines fails: the change has no line to name, so it cannot be reviewed the same way.
 #
 # usage: check-tests-unchanged.sh <base-commit>
 set -euo pipefail
@@ -61,10 +66,20 @@ only_version_lines() {
   done < <(git diff -U0 --no-renames "$base"...HEAD -- "$1" | grep -E '^[-+]' | grep -vE '^(---|\+\+\+)')
 }
 
+# A golden edit that removes at least one line, and whose removed lines test-edits-allowed.txt names.
+golden_edit_allowed() {
+  local removed
+  removed=$(git diff -U0 --no-renames "$base"...HEAD -- "$1" | grep -E '^-' | grep -cvE '^---' || true)
+  [[ $removed -gt 0 ]] && removed_lines_allowed "$1"
+}
+
 # Any file of a golden, test input, or acceptance input: no change, no delete.
 while read -r status path; do
   [[ -z "$path" ]] && continue
   if [[ $status == M && $path == */golden/*/versions.yaml ]] && only_version_lines "$path"; then
+    continue
+  fi
+  if [[ $status == M && $path == */testdata/golden/* && $path != */versions.yaml ]] && golden_edit_allowed "$path"; then
     continue
   fi
   bad+="  $([[ $status == D ]] && echo deleted || echo changed) $path"$'\n'
