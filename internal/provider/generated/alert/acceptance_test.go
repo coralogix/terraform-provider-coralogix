@@ -498,28 +498,29 @@ const fullConfig = `resource "coralogix_alert" "test" {
     }
   }
   type_definition = {
-    logs_immediate = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "EQUALS"
+      rules = [
+        {
+          condition = {
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -562,17 +563,7 @@ const fullConfig = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -586,28 +577,29 @@ const updatedConfig = `resource "coralogix_alert" "test" {
     }
   }
   type_definition = {
-    logs_immediate = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value-updated"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value-updated"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-updated"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter-updated"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "EQUALS"
+      rules = [
+        {
+          condition = {
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -650,23 +642,27 @@ const updatedConfig = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 20
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
 const minimalConfig = `resource "coralogix_alert" "test" {
   type_definition = {
-    logs_immediate = {}
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
+      }
+      operator = "EQUALS"
+      rules = [
+        {
+          condition = {
+            expression = "errors > 100"
+          }
+          override = {}
+        },
+      ]
+      timeframe_minutes = 60
+    }
   }
   name = "@{run}-alert"
 }`
@@ -723,17 +719,7 @@ const upgradeFullConfig = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -764,11 +750,16 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.end_time", resourceAddress, "schedule.active_on.end_time"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.start_time", resourceAddress, "schedule.active_on.start_time"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "schedule.active_on.time_zone", resourceAddress, "schedule.active_on.time_zone"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query", resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.logs_immediate.notification_payload_filter.#", resourceAddress, "type_definition.logs_immediate.notification_payload_filter.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.custom_evaluation_delay", resourceAddress, "type_definition.analytics_result_count.custom_evaluation_delay"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.evaluation_period_minutes", resourceAddress, "type_definition.analytics_result_count.evaluation_period_minutes"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", resourceAddress, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.no_data_policy.state", resourceAddress, "type_definition.analytics_result_count.no_data_policy.state"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.operator", resourceAddress, "type_definition.analytics_result_count.operator"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.rules.#", resourceAddress, "type_definition.analytics_result_count.rules.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold", resourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression", resourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.rules.0.override.priority", resourceAddress, "type_definition.analytics_result_count.rules.0.override.priority"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "type_definition.analytics_result_count.timeframe_minutes", resourceAddress, "type_definition.analytics_result_count.timeframe_minutes"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "case_settings.auto_resolve_mode", resourceAddress, "case_settings.auto_resolve_mode"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "case_settings.enrichment_queries.#", resourceAddress, "case_settings.enrichment_queries.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "case_settings.enrichment_queries.0.query", resourceAddress, "case_settings.enrichment_queries.0.query"),
@@ -788,7 +779,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "incidents_settings.retriggering_period.minutes", resourceAddress, "incidents_settings.retriggering_period.minutes"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "incidents_settings.notify_on", resourceAddress, "incidents_settings.notify_on"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "notification_group.webhooks_settings.#", resourceAddress, "notification_group.webhooks_settings.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "priority", resourceAddress, "priority"),
 	)
 }
@@ -799,19 +789,16 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.*", map[string]string{
-			"operation": "ENDS_WITH",
-			"value":     render(run, "@{run}-value"),
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.*", map[string]string{
-			"operation": "ENDS_WITH",
-			"value":     render(run, "@{run}-value"),
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.operator", "EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -831,11 +818,6 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "10",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
@@ -846,19 +828,16 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "11:11"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "11:11"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.*", map[string]string{
-			"operation": "ENDS_WITH",
-			"value":     render(run, "@{run}-value-updated"),
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.*", map[string]string{
-			"operation": "ENDS_WITH",
-			"value":     render(run, "@{run}-value-updated"),
-		}),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-updated")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_immediate.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.operator", "EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -878,17 +857,17 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "20"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "20",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.operator", "EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold", "0"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "phantom_mode", "false"),
@@ -932,11 +911,6 @@ func upgradeFullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "10",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
@@ -992,17 +966,7 @@ const upgradeScheduleConfig = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -1030,11 +994,6 @@ func upgradeScheduleChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "notification_group.webhooks_settings.*", map[string]string{
-			"notify_on":                   "Triggered Only",
-			"retriggering_period.minutes": "10",
-		}),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 	)
 }
@@ -1373,17 +1332,7 @@ const variant1Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered and Resolved"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P3"
 }
 
@@ -1407,8 +1356,12 @@ resource "coralogix_alert" "test_2" {
                 value = "@{run}-value"
               },
               {
-                operation = "STARTS_WITH"
+                operation = "ENDS_WITH"
                 value = "@{run}-value-2"
+              },
+              {
+                operation = "STARTS_WITH"
+                value = "@{run}-value-3"
               },
             ]
             severities = ["Debug"]
@@ -1501,17 +1454,7 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -1627,17 +1570,7 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -1675,7 +1608,7 @@ resource "coralogix_alert" "test_4" {
       }
       no_data_policy = {
         auto_retire_seconds = 60
-        state = "ALERTING"
+        state = "KEEP_LAST"
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
       rules = [
@@ -1732,17 +1665,7 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -1834,17 +1757,7 @@ resource "coralogix_alert" "test_5" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -1868,7 +1781,7 @@ resource "coralogix_alert" "test_6" {
       }
       no_data_policy = {
         auto_retire_seconds = 60
-        state = "KEEP_LAST"
+        state = "NO_DATA"
       }
       rules = [
         {
@@ -1925,17 +1838,7 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -1949,20 +1852,33 @@ resource "coralogix_alert" "test_7" {
     }
   }
   type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-7"
+    logs_new_value = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-7"
+        }
       }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "10_MINUTES"
-            threshold = 1.5
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "24_HOURS"
           }
         },
       ]
@@ -2008,17 +1924,7 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -2032,33 +1938,20 @@ resource "coralogix_alert" "test_8" {
     }
   }
   type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-8"
-        }
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql-8"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
       rules = [
         {
           condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "24_HOURS"
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "10_MINUTES"
+            threshold = 1.5
           }
         },
       ]
@@ -2104,17 +1997,7 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -2201,21 +2084,408 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
 resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_immediate = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-10"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-10"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.state", "OK"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "enabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered and Resolved"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress, "priority", "P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "4"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.state", "KEEP_LAST"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.replace_with_zero", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.state", "NO_DATA"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_immediate.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
+	)
+}
+
+const variant2Config = `resource "coralogix_alert" "test" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -2298,7 +2568,7 @@ resource "coralogix_alert" "test_10" {
       }
     }
   }
-  description = "@{run}-description-10"
+  description = "@{run}-description"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -2307,352 +2577,11 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
-}`
-
-// variant1Checks assert what the step sets: each attribute that the config states has its value.
-func variant1Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.state", "OK"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "enabled"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered and Resolved"),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "priority", "P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "4"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.replace_with_zero", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.state", "KEEP_LAST"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
-	)
 }
 
-const variant2Config = `resource "coralogix_alert" "test" {
+resource "coralogix_alert" "test_2" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -2681,12 +2610,12 @@ const variant2Config = `resource "coralogix_alert" "test" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query"
+          lucene_query = "@{run}-lucene_query-2"
         }
       }
       no_data_policy = {
         auto_retire_seconds = 60
-        state = "NO_DATA"
+        state = "ALERTING"
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
       rules = [
@@ -2734,7 +2663,7 @@ const variant2Config = `resource "coralogix_alert" "test" {
       }
     }
   }
-  description = "@{run}-description"
+  description = "@{run}-description-2"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -2743,21 +2672,11 @@ const variant2Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_2" {
+resource "coralogix_alert" "test_3" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -2786,7 +2705,7 @@ resource "coralogix_alert" "test_2" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-2"
+          lucene_query = "@{run}-lucene_query-3"
         }
       }
       no_data_policy = {
@@ -2839,7 +2758,7 @@ resource "coralogix_alert" "test_2" {
       }
     }
   }
-  description = "@{run}-description-2"
+  description = "@{run}-description-3"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -2848,21 +2767,11 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_3" {
+resource "coralogix_alert" "test_4" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -2875,7 +2784,7 @@ resource "coralogix_alert" "test_3" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-3"
+        promql = "@{run}-promql-4"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -2930,7 +2839,7 @@ resource "coralogix_alert" "test_3" {
       }
     }
   }
-  description = "@{run}-description-3"
+  description = "@{run}-description-4"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -2939,21 +2848,11 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_4" {
+resource "coralogix_alert" "test_5" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -2966,7 +2865,7 @@ resource "coralogix_alert" "test_4" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-4"
+        promql = "@{run}-promql-5"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -3021,7 +2920,7 @@ resource "coralogix_alert" "test_4" {
       }
     }
   }
-  description = "@{run}-description-4"
+  description = "@{run}-description-5"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -3030,21 +2929,11 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_5" {
+resource "coralogix_alert" "test_6" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -3057,7 +2946,7 @@ resource "coralogix_alert" "test_5" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-5"
+        promql = "@{run}-promql-6"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -3112,102 +3001,6 @@ resource "coralogix_alert" "test_5" {
       }
     }
   }
-  description = "@{run}-description-5"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_6" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-6"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "48_HOURS"
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
   description = "@{run}-description-6"
   enabled = true
   incidents_settings = {
@@ -3217,17 +3010,7 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -3241,36 +3024,29 @@ resource "coralogix_alert" "test_7" {
     }
   }
   type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-7"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "LESS_THAN"
       rules = [
         {
           condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "72_HOURS"
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
           }
         },
       ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -3313,17 +3089,7 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -3337,36 +3103,29 @@ resource "coralogix_alert" "test_8" {
     }
   }
   type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-8"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "MORE_THAN_OR_EQUALS"
       rules = [
         {
           condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "1_WEEK"
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
           }
         },
       ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -3409,17 +3168,7 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -3433,36 +3182,29 @@ resource "coralogix_alert" "test_9" {
     }
   }
   type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-9"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "LESS_THAN_OR_EQUALS"
       rules = [
         {
           condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "1_MONTH"
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
           }
         },
       ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -3505,17 +3247,7 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -3529,36 +3261,29 @@ resource "coralogix_alert" "test_10" {
     }
   }
   type_definition = {
-    logs_new_value = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-10"
-        }
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      custom_evaluation_delay = 300000
+      evaluation_period_minutes = 10
+      no_data_policy = {
+        auto_retire_seconds = 60
+        state = "ALERTING"
+      }
+      operator = "NOT_EQUALS"
       rules = [
         {
           condition = {
-            keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "2_MONTHS"
+            count_threshold = 10
+            expression = "errors > 100"
+          }
+          override = {
+            priority = "P1"
           }
         },
       ]
+      timeframe_minutes = 60
     }
   }
   case_settings = {
@@ -3601,17 +3326,7 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -3622,15 +3337,13 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.state", "NO_DATA"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.tracing_immediate.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3650,7 +3363,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -3684,18 +3396,20 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3715,7 +3429,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
@@ -3746,7 +3459,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
@@ -3777,18 +3489,17 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3808,18 +3519,21 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.operator", "LESS_THAN"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3839,18 +3553,21 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.operator", "MORE_THAN_OR_EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3870,18 +3587,21 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.operator", "LESS_THAN_OR_EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3901,18 +3621,21 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_new_value.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.custom_evaluation_delay", "300000"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.evaluation_period_minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.operator", "NOT_EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.rules.0.condition.count_threshold", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -3932,7 +3655,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -3973,7 +3695,7 @@ const variant3Config = `resource "coralogix_alert" "test" {
         {
           condition = {
             keypath_to_track = "@{run}-keypath_to_track"
-            time_window = "3_MONTHS"
+            time_window = "48_HOURS"
           }
         },
       ]
@@ -4019,17 +3741,7 @@ const variant3Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4043,8 +3755,8 @@ resource "coralogix_alert" "test_2" {
     }
   }
   type_definition = {
-    logs_ratio_threshold = {
-      denominator = {
+    logs_new_value = {
+      logs_filter = {
         simple_filter = {
           label_filters = {
             application_name = [
@@ -4064,40 +3776,12 @@ resource "coralogix_alert" "test_2" {
           lucene_query = "@{run}-lucene_query-2"
         }
       }
-      denominator_alias = "@{run}-denominator_alias-2"
-      custom_evaluation_delay = 1
-      ignore_infinity = true
       notification_payload_filter = ["@{run}-notification_payload_filter"]
-      numerator = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-2"
-        }
-      }
-      numerator_alias = "@{run}-numerator_alias-2"
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            threshold = 1.5
-            time_window = "15_MINUTES"
-          }
-          override = {
-            priority = "P1"
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "72_HOURS"
           }
         },
       ]
@@ -4143,17 +3827,7 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4167,8 +3841,8 @@ resource "coralogix_alert" "test_3" {
     }
   }
   type_definition = {
-    logs_ratio_threshold = {
-      denominator = {
+    logs_new_value = {
+      logs_filter = {
         simple_filter = {
           label_filters = {
             application_name = [
@@ -4188,40 +3862,12 @@ resource "coralogix_alert" "test_3" {
           lucene_query = "@{run}-lucene_query-3"
         }
       }
-      denominator_alias = "@{run}-denominator_alias-3"
-      custom_evaluation_delay = 1
-      ignore_infinity = true
       notification_payload_filter = ["@{run}-notification_payload_filter"]
-      numerator = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-3"
-        }
-      }
-      numerator_alias = "@{run}-numerator_alias-3"
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            threshold = 1.5
-            time_window = "30_MINUTES"
-          }
-          override = {
-            priority = "P1"
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "1_WEEK"
           }
         },
       ]
@@ -4267,17 +3913,7 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4291,8 +3927,8 @@ resource "coralogix_alert" "test_4" {
     }
   }
   type_definition = {
-    logs_ratio_threshold = {
-      denominator = {
+    logs_new_value = {
+      logs_filter = {
         simple_filter = {
           label_filters = {
             application_name = [
@@ -4312,40 +3948,12 @@ resource "coralogix_alert" "test_4" {
           lucene_query = "@{run}-lucene_query-4"
         }
       }
-      denominator_alias = "@{run}-denominator_alias-4"
-      custom_evaluation_delay = 1
-      ignore_infinity = true
       notification_payload_filter = ["@{run}-notification_payload_filter"]
-      numerator = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-4"
-        }
-      }
-      numerator_alias = "@{run}-numerator_alias-4"
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            threshold = 1.5
-            time_window = "1_HOUR"
-          }
-          override = {
-            priority = "P1"
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "1_MONTH"
           }
         },
       ]
@@ -4391,17 +3999,7 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4415,8 +4013,8 @@ resource "coralogix_alert" "test_5" {
     }
   }
   type_definition = {
-    logs_ratio_threshold = {
-      denominator = {
+    logs_new_value = {
+      logs_filter = {
         simple_filter = {
           label_filters = {
             application_name = [
@@ -4436,40 +4034,12 @@ resource "coralogix_alert" "test_5" {
           lucene_query = "@{run}-lucene_query-5"
         }
       }
-      denominator_alias = "@{run}-denominator_alias-5"
-      custom_evaluation_delay = 1
-      ignore_infinity = true
       notification_payload_filter = ["@{run}-notification_payload_filter"]
-      numerator = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-5"
-        }
-      }
-      numerator_alias = "@{run}-numerator_alias-5"
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            threshold = 1.5
-            time_window = "2_HOURS"
-          }
-          override = {
-            priority = "P1"
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "2_MONTHS"
           }
         },
       ]
@@ -4515,17 +4085,7 @@ resource "coralogix_alert" "test_5" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4539,8 +4099,8 @@ resource "coralogix_alert" "test_6" {
     }
   }
   type_definition = {
-    logs_ratio_threshold = {
-      denominator = {
+    logs_new_value = {
+      logs_filter = {
         simple_filter = {
           label_filters = {
             application_name = [
@@ -4560,40 +4120,12 @@ resource "coralogix_alert" "test_6" {
           lucene_query = "@{run}-lucene_query-6"
         }
       }
-      denominator_alias = "@{run}-denominator_alias-6"
-      custom_evaluation_delay = 1
-      ignore_infinity = true
       notification_payload_filter = ["@{run}-notification_payload_filter"]
-      numerator = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-6"
-        }
-      }
-      numerator_alias = "@{run}-numerator_alias-6"
       rules = [
         {
           condition = {
-            condition_type = "LESS_THAN"
-            threshold = 1.5
-            time_window = "4_HOURS"
-          }
-          override = {
-            priority = "P1"
+            keypath_to_track = "@{run}-keypath_to_track"
+            time_window = "3_MONTHS"
           }
         },
       ]
@@ -4639,17 +4171,7 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4714,7 +4236,7 @@ resource "coralogix_alert" "test_7" {
           condition = {
             condition_type = "LESS_THAN"
             threshold = 1.5
-            time_window = "6_HOURS"
+            time_window = "15_MINUTES"
           }
           override = {
             priority = "P1"
@@ -4763,17 +4285,7 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4838,7 +4350,7 @@ resource "coralogix_alert" "test_8" {
           condition = {
             condition_type = "LESS_THAN"
             threshold = 1.5
-            time_window = "12_HOURS"
+            time_window = "30_MINUTES"
           }
           override = {
             priority = "P1"
@@ -4887,17 +4399,7 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -4962,7 +4464,7 @@ resource "coralogix_alert" "test_9" {
           condition = {
             condition_type = "LESS_THAN"
             threshold = 1.5
-            time_window = "24_HOURS"
+            time_window = "1_HOUR"
           }
           override = {
             priority = "P1"
@@ -5011,17 +4513,7 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -5086,7 +4578,7 @@ resource "coralogix_alert" "test_10" {
           condition = {
             condition_type = "LESS_THAN"
             threshold = 1.5
-            time_window = "36_HOURS"
+            time_window = "2_HOURS"
           }
           override = {
             priority = "P1"
@@ -5135,17 +4627,7 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -5181,26 +4663,17 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_new_value.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -5220,26 +4693,17 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_new_value.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -5259,26 +4723,17 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -5298,26 +4753,17 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_new_value.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -5337,26 +4783,17 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_new_value.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -5376,7 +4813,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
@@ -5415,7 +4851,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -5454,7 +4889,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -5493,7 +4927,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -5532,12 +4965,581 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
 
 const variant4Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_ratio_threshold = {
+      denominator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query"
+        }
+      }
+      denominator_alias = "@{run}-denominator_alias"
+      custom_evaluation_delay = 1
+      ignore_infinity = true
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      numerator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query"
+        }
+      }
+      numerator_alias = "@{run}-numerator_alias"
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            threshold = 1.5
+            time_window = "4_HOURS"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_2" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_ratio_threshold = {
+      denominator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-2"
+        }
+      }
+      denominator_alias = "@{run}-denominator_alias-2"
+      custom_evaluation_delay = 1
+      ignore_infinity = true
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      numerator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-2"
+        }
+      }
+      numerator_alias = "@{run}-numerator_alias-2"
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            threshold = 1.5
+            time_window = "6_HOURS"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-2"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_3" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_ratio_threshold = {
+      denominator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-3"
+        }
+      }
+      denominator_alias = "@{run}-denominator_alias-3"
+      custom_evaluation_delay = 1
+      ignore_infinity = true
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      numerator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-3"
+        }
+      }
+      numerator_alias = "@{run}-numerator_alias-3"
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            threshold = 1.5
+            time_window = "12_HOURS"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-3"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_4" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_ratio_threshold = {
+      denominator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-4"
+        }
+      }
+      denominator_alias = "@{run}-denominator_alias-4"
+      custom_evaluation_delay = 1
+      ignore_infinity = true
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      numerator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-4"
+        }
+      }
+      numerator_alias = "@{run}-numerator_alias-4"
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            threshold = 1.5
+            time_window = "24_HOURS"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-4"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_ratio_threshold = {
+      denominator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-5"
+        }
+      }
+      denominator_alias = "@{run}-denominator_alias-5"
+      custom_evaluation_delay = 1
+      ignore_infinity = true
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      numerator = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-5"
+        }
+      }
+      numerator_alias = "@{run}-numerator_alias-5"
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            threshold = 1.5
+            time_window = "36_HOURS"
+          }
+          override = {
+            priority = "P1"
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-5"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_6" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -5566,7 +5568,7 @@ const variant4Config = `resource "coralogix_alert" "test" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query"
+          lucene_query = "@{run}-lucene_query-6"
         }
       }
       no_data_policy = {
@@ -5619,7 +5621,7 @@ const variant4Config = `resource "coralogix_alert" "test" {
       }
     }
   }
-  description = "@{run}-description"
+  description = "@{run}-description-6"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -5628,21 +5630,11 @@ const variant4Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_2" {
+resource "coralogix_alert" "test_7" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -5671,7 +5663,7 @@ resource "coralogix_alert" "test_2" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-2"
+          lucene_query = "@{run}-lucene_query-7"
         }
       }
       no_data_policy = {
@@ -5724,7 +5716,7 @@ resource "coralogix_alert" "test_2" {
       }
     }
   }
-  description = "@{run}-description-2"
+  description = "@{run}-description-7"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -5733,21 +5725,11 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_3" {
+resource "coralogix_alert" "test_8" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -5776,7 +5758,7 @@ resource "coralogix_alert" "test_3" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-3"
+          lucene_query = "@{run}-lucene_query-8"
         }
       }
       no_data_policy = {
@@ -5829,7 +5811,7 @@ resource "coralogix_alert" "test_3" {
       }
     }
   }
-  description = "@{run}-description-3"
+  description = "@{run}-description-8"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -5838,21 +5820,11 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_4" {
+resource "coralogix_alert" "test_9" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -5881,7 +5853,7 @@ resource "coralogix_alert" "test_4" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-4"
+          lucene_query = "@{run}-lucene_query-9"
         }
       }
       no_data_policy = {
@@ -5934,7 +5906,7 @@ resource "coralogix_alert" "test_4" {
       }
     }
   }
-  description = "@{run}-description-4"
+  description = "@{run}-description-9"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -5943,21 +5915,11 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_5" {
+resource "coralogix_alert" "test_10" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -5986,7 +5948,7 @@ resource "coralogix_alert" "test_5" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-5"
+          lucene_query = "@{run}-lucene_query-10"
         }
       }
       no_data_policy = {
@@ -6039,7 +6001,7 @@ resource "coralogix_alert" "test_5" {
       }
     }
   }
-  description = "@{run}-description-5"
+  description = "@{run}-description-10"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6048,21 +6010,372 @@ resource "coralogix_alert" "test_5" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
+}`
+
+// variant4Checks assert what the step sets: each attribute that the config states has its value.
+func variant4Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_ratio_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
+	)
 }
 
-resource "coralogix_alert" "test_6" {
+const variant5Config = `resource "coralogix_alert" "test" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6091,7 +6404,7 @@ resource "coralogix_alert" "test_6" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-6"
+          lucene_query = "@{run}-lucene_query"
         }
       }
       no_data_policy = {
@@ -6144,7 +6457,7 @@ resource "coralogix_alert" "test_6" {
       }
     }
   }
-  description = "@{run}-description-6"
+  description = "@{run}-description"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6153,21 +6466,11 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_7" {
+resource "coralogix_alert" "test_2" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6196,7 +6499,7 @@ resource "coralogix_alert" "test_7" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-7"
+          lucene_query = "@{run}-lucene_query-2"
         }
       }
       no_data_policy = {
@@ -6249,7 +6552,7 @@ resource "coralogix_alert" "test_7" {
       }
     }
   }
-  description = "@{run}-description-7"
+  description = "@{run}-description-2"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6258,21 +6561,11 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_8" {
+resource "coralogix_alert" "test_3" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6301,7 +6594,7 @@ resource "coralogix_alert" "test_8" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-8"
+          lucene_query = "@{run}-lucene_query-3"
         }
       }
       no_data_policy = {
@@ -6354,7 +6647,7 @@ resource "coralogix_alert" "test_8" {
       }
     }
   }
-  description = "@{run}-description-8"
+  description = "@{run}-description-3"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6363,21 +6656,11 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_9" {
+resource "coralogix_alert" "test_4" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6407,7 +6690,7 @@ resource "coralogix_alert" "test_9" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-9"
+          lucene_query = "@{run}-lucene_query-4"
         }
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -6456,7 +6739,7 @@ resource "coralogix_alert" "test_9" {
       }
     }
   }
-  description = "@{run}-description-9"
+  description = "@{run}-description-4"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6465,21 +6748,11 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_10" {
+resource "coralogix_alert" "test_5" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6509,7 +6782,7 @@ resource "coralogix_alert" "test_10" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-10"
+          lucene_query = "@{run}-lucene_query-5"
         }
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -6558,7 +6831,7 @@ resource "coralogix_alert" "test_10" {
       }
     }
   }
-  description = "@{run}-description-10"
+  description = "@{run}-description-5"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -6567,365 +6840,11 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
-}`
-
-// variant4Checks assert what the step sets: each attribute that the config states has its value.
-func variant4Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.logs_time_relative_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.logs_time_relative_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
-	)
 }
 
-const variant5Config = `resource "coralogix_alert" "test" {
+resource "coralogix_alert" "test_6" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -6955,7 +6874,7 @@ const variant5Config = `resource "coralogix_alert" "test" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query"
+          lucene_query = "@{run}-lucene_query-6"
         }
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -7004,7 +6923,7 @@ const variant5Config = `resource "coralogix_alert" "test" {
       }
     }
   }
-  description = "@{run}-description"
+  description = "@{run}-description-6"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -7013,21 +6932,11 @@ const variant5Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_2" {
+resource "coralogix_alert" "test_7" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -7057,7 +6966,7 @@ resource "coralogix_alert" "test_2" {
               },
             ]
           }
-          lucene_query = "@{run}-lucene_query-2"
+          lucene_query = "@{run}-lucene_query-7"
         }
       }
       notification_payload_filter = ["@{run}-notification_payload_filter"]
@@ -7106,491 +7015,6 @@ resource "coralogix_alert" "test_2" {
       }
     }
   }
-  description = "@{run}-description-2"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_3" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_unique_count = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-3"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            max_unique_count = 1
-            time_window = "10_MINUTES"
-          }
-        },
-      ]
-      unique_count_keypath = "@{run}-unique_count_keypath-3"
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-3"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_4" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_unique_count = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-4"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            max_unique_count = 1
-            time_window = "15_MINUTES"
-          }
-        },
-      ]
-      unique_count_keypath = "@{run}-unique_count_keypath-4"
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-4"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_5" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_unique_count = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-5"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            max_unique_count = 1
-            time_window = "20_MINUTES"
-          }
-        },
-      ]
-      unique_count_keypath = "@{run}-unique_count_keypath-5"
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-5"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_6" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_unique_count = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-6"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            max_unique_count = 1
-            time_window = "30_MINUTES"
-          }
-        },
-      ]
-      unique_count_keypath = "@{run}-unique_count_keypath-6"
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-6"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_7" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    logs_unique_count = {
-      logs_filter = {
-        simple_filter = {
-          label_filters = {
-            application_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-            severities = ["Critical"]
-            subsystem_name = [
-              {
-                operation = "ENDS_WITH"
-                value = "@{run}-value"
-              },
-            ]
-          }
-          lucene_query = "@{run}-lucene_query-7"
-        }
-      }
-      notification_payload_filter = ["@{run}-notification_payload_filter"]
-      rules = [
-        {
-          condition = {
-            max_unique_count = 1
-            time_window = "1_HOUR"
-          }
-        },
-      ]
-      unique_count_keypath = "@{run}-unique_count_keypath-7"
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
   description = "@{run}-description-7"
   enabled = true
   incidents_settings = {
@@ -7600,17 +7024,7 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -7650,7 +7064,7 @@ resource "coralogix_alert" "test_8" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "2_HOURS"
+            time_window = "10_MINUTES"
           }
         },
       ]
@@ -7697,17 +7111,7 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -7747,7 +7151,7 @@ resource "coralogix_alert" "test_9" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "4_HOURS"
+            time_window = "15_MINUTES"
           }
         },
       ]
@@ -7794,17 +7198,7 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -7844,7 +7238,7 @@ resource "coralogix_alert" "test_10" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "6_HOURS"
+            time_window = "20_MINUTES"
           }
         },
       ]
@@ -7891,17 +7285,7 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -7912,14 +7296,15 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_time_relative_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -7939,20 +7324,20 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_time_relative_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -7972,19 +7357,20 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -8004,19 +7390,19 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_time_relative_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -8036,19 +7422,19 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_time_relative_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -8068,19 +7454,19 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -8100,19 +7486,19 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_time_relative_threshold.rules.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -8132,7 +7518,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
@@ -8164,7 +7549,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -8196,7 +7580,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -8228,7 +7611,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -8269,7 +7651,7 @@ const variant6Config = `resource "coralogix_alert" "test" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "12_HOURS"
+            time_window = "30_MINUTES"
           }
         },
       ]
@@ -8316,17 +7698,7 @@ const variant6Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -8366,7 +7738,7 @@ resource "coralogix_alert" "test_2" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "24_HOURS"
+            time_window = "1_HOUR"
           }
         },
       ]
@@ -8413,17 +7785,7 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -8463,7 +7825,7 @@ resource "coralogix_alert" "test_3" {
         {
           condition = {
             max_unique_count = 1
-            time_window = "36_HOURS"
+            time_window = "2_HOURS"
           }
         },
       ]
@@ -8510,17 +7872,7 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -8534,11 +7886,446 @@ resource "coralogix_alert" "test_4" {
     }
   }
   type_definition = {
+    logs_unique_count = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-4"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      rules = [
+        {
+          condition = {
+            max_unique_count = 1
+            time_window = "4_HOURS"
+          }
+        },
+      ]
+      unique_count_keypath = "@{run}-unique_count_keypath-4"
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-4"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_5" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_unique_count = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-5"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      rules = [
+        {
+          condition = {
+            max_unique_count = 1
+            time_window = "6_HOURS"
+          }
+        },
+      ]
+      unique_count_keypath = "@{run}-unique_count_keypath-5"
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-5"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_6" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_unique_count = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-6"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      rules = [
+        {
+          condition = {
+            max_unique_count = 1
+            time_window = "12_HOURS"
+          }
+        },
+      ]
+      unique_count_keypath = "@{run}-unique_count_keypath-6"
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-6"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_unique_count = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-7"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      rules = [
+        {
+          condition = {
+            max_unique_count = 1
+            time_window = "24_HOURS"
+          }
+        },
+      ]
+      unique_count_keypath = "@{run}-unique_count_keypath-7"
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-7"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    logs_unique_count = {
+      logs_filter = {
+        simple_filter = {
+          label_filters = {
+            application_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+            severities = ["Critical"]
+            subsystem_name = [
+              {
+                operation = "ENDS_WITH"
+                value = "@{run}-value"
+              },
+            ]
+          }
+          lucene_query = "@{run}-lucene_query-8"
+        }
+      }
+      notification_payload_filter = ["@{run}-notification_payload_filter"]
+      rules = [
+        {
+          condition = {
+            max_unique_count = 1
+            time_window = "36_HOURS"
+          }
+        },
+      ]
+      unique_count_keypath = "@{run}-unique_count_keypath-8"
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-8"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
     metric_anomaly = {
       percentage_of_deviation = 1.5
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-4"
+        promql = "@{run}-promql-9"
       }
       rules = [
         {
@@ -8584,7 +8371,7 @@ resource "coralogix_alert" "test_4" {
       }
     }
   }
-  description = "@{run}-description-4"
+  description = "@{run}-description-9"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -8593,21 +8380,11 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_5" {
+resource "coralogix_alert" "test_10" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -8621,7 +8398,7 @@ resource "coralogix_alert" "test_5" {
       percentage_of_deviation = 1.5
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-5"
+        promql = "@{run}-promql-10"
       }
       rules = [
         {
@@ -8667,421 +8444,6 @@ resource "coralogix_alert" "test_5" {
       }
     }
   }
-  description = "@{run}-description-5"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_6" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-6"
-      }
-      rules = [
-        {
-          condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "1_HOUR"
-            threshold = 1.5
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-6"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_7" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-7"
-      }
-      rules = [
-        {
-          condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "1_MINUTE"
-            threshold = 1.5
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-7"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_8" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-8"
-      }
-      rules = [
-        {
-          condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "20_MINUTES"
-            threshold = 1.5
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-8"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_9" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-9"
-      }
-      rules = [
-        {
-          condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "24_HOURS"
-            threshold = 1.5
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
-  description = "@{run}-description-9"
-  enabled = true
-  incidents_settings = {
-    retriggering_period = {
-      minutes = 10
-    }
-    notify_on = "Triggered Only"
-  }
-  name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
-  priority = "P1"
-}
-
-resource "coralogix_alert" "test_10" {
-  schedule = {
-    active_on = {
-      days_of_week = ["Friday"]
-      end_time = "00:00"
-      start_time = "00:00"
-      time_zone = "Europe/Berlin"
-    }
-  }
-  type_definition = {
-    metric_anomaly = {
-      percentage_of_deviation = 1.5
-      custom_evaluation_delay = 1
-      metric_filter = {
-        promql = "@{run}-promql-10"
-      }
-      rules = [
-        {
-          condition = {
-            condition_type = "LESS_THAN"
-            for_over_pct = 1
-            min_non_null_values_pct = 1
-            of_the_last = "2_HOURS"
-            threshold = 1.5
-          }
-        },
-      ]
-    }
-  }
-  case_settings = {
-    auto_resolve_mode = "disabled"
-    enrichment_queries = [
-      {
-        query = "source logs | limit 1"
-        type = "dataprime"
-      },
-    ]
-    overrides = {
-      kpi = {
-        thresholds = [
-          {
-            enabled = true
-            priority = "ALERT_DEF_CASE_PRIORITY_P1"
-            threshold = "300s"
-            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
-          },
-        ]
-      }
-      priority_escalation = {
-        enabled = true
-        rules = [
-          {
-            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
-            period = "36000s"
-            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
-          },
-        ]
-      }
-    }
-  }
   description = "@{run}-description-10"
   enabled = true
   incidents_settings = {
@@ -9091,17 +8453,7 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -9138,7 +8490,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -9170,7 +8521,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -9202,16 +8552,18 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -9231,16 +8583,18 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -9260,16 +8614,18 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -9289,16 +8645,18 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -9318,16 +8676,18 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.logs_unique_count.unique_count_keypath", render(run, "@{run}-unique_count_keypath-8")),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
@@ -9347,7 +8707,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
@@ -9376,7 +8735,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
@@ -9405,7 +8763,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
 	)
 }
@@ -9432,7 +8789,7 @@ const variant7Config = `resource "coralogix_alert" "test" {
             condition_type = "LESS_THAN"
             for_over_pct = 1
             min_non_null_values_pct = 1
-            of_the_last = "30_MINUTES"
+            of_the_last = "1_HOUR"
             threshold = 1.5
           }
         },
@@ -9479,17 +8836,7 @@ const variant7Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -9515,7 +8862,7 @@ resource "coralogix_alert" "test_2" {
             condition_type = "LESS_THAN"
             for_over_pct = 1
             min_non_null_values_pct = 1
-            of_the_last = "36_HOURS"
+            of_the_last = "1_MINUTE"
             threshold = 1.5
           }
         },
@@ -9562,17 +8909,7 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -9598,7 +8935,7 @@ resource "coralogix_alert" "test_3" {
             condition_type = "LESS_THAN"
             for_over_pct = 1
             min_non_null_values_pct = 1
-            of_the_last = "4_HOURS"
+            of_the_last = "20_MINUTES"
             threshold = 1.5
           }
         },
@@ -9645,17 +8982,7 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -9681,7 +9008,7 @@ resource "coralogix_alert" "test_4" {
             condition_type = "LESS_THAN"
             for_over_pct = 1
             min_non_null_values_pct = 1
-            of_the_last = "5_MINUTES"
+            of_the_last = "24_HOURS"
             threshold = 1.5
           }
         },
@@ -9728,17 +9055,7 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -9764,7 +9081,7 @@ resource "coralogix_alert" "test_5" {
             condition_type = "LESS_THAN"
             for_over_pct = 1
             min_non_null_values_pct = 1
-            of_the_last = "6_HOURS"
+            of_the_last = "2_HOURS"
             threshold = 1.5
           }
         },
@@ -9811,17 +9128,7 @@ resource "coralogix_alert" "test_5" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
@@ -9835,10 +9142,661 @@ resource "coralogix_alert" "test_6" {
     }
   }
   type_definition = {
-    metric_threshold = {
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
       custom_evaluation_delay = 1
       metric_filter = {
         promql = "@{run}-promql-6"
+      }
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "30_MINUTES"
+            threshold = 1.5
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-6"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_7" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql-7"
+      }
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "36_HOURS"
+            threshold = 1.5
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-7"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_8" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql-8"
+      }
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "4_HOURS"
+            threshold = 1.5
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-8"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_9" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql-9"
+      }
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "5_MINUTES"
+            threshold = 1.5
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-9"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}
+
+resource "coralogix_alert" "test_10" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    metric_anomaly = {
+      percentage_of_deviation = 1.5
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql-10"
+      }
+      rules = [
+        {
+          condition = {
+            condition_type = "LESS_THAN"
+            for_over_pct = 1
+            min_non_null_values_pct = 1
+            of_the_last = "6_HOURS"
+            threshold = 1.5
+          }
+        },
+      ]
+    }
+  }
+  case_settings = {
+    auto_resolve_mode = "disabled"
+    enrichment_queries = [
+      {
+        query = "source logs | limit 1"
+        type = "dataprime"
+      },
+    ]
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            enabled = true
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+      priority_escalation = {
+        enabled = true
+        rules = [
+          {
+            from_priority = "ALERT_DEF_CASE_PRIORITY_P3"
+            period = "36000s"
+            to_priority = "ALERT_DEF_CASE_PRIORITY_P2"
+          },
+        ]
+      }
+    }
+  }
+  description = "@{run}-description-10"
+  enabled = true
+  incidents_settings = {
+    retriggering_period = {
+      minutes = 10
+    }
+    notify_on = "Triggered Only"
+  }
+  name = "@{run}-alert"
+  notification_group = {}
+  priority = "P1"
+}`
+
+// variant7Checks assert what the step sets: each attribute that the config states has its value.
+func variant7Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_anomaly.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
+	)
+}
+
+const variant8Config = `resource "coralogix_alert" "test" {
+  schedule = {
+    active_on = {
+      days_of_week = ["Friday"]
+      end_time = "00:00"
+      start_time = "00:00"
+      time_zone = "Europe/Berlin"
+    }
+  }
+  type_definition = {
+    metric_threshold = {
+      custom_evaluation_delay = 1
+      metric_filter = {
+        promql = "@{run}-promql"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -9893,7 +9851,7 @@ resource "coralogix_alert" "test_6" {
       }
     }
   }
-  description = "@{run}-description-6"
+  description = "@{run}-description"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -9902,21 +9860,11 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_7" {
+resource "coralogix_alert" "test_2" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -9929,7 +9877,7 @@ resource "coralogix_alert" "test_7" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-7"
+        promql = "@{run}-promql-2"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -9984,7 +9932,7 @@ resource "coralogix_alert" "test_7" {
       }
     }
   }
-  description = "@{run}-description-7"
+  description = "@{run}-description-2"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -9993,21 +9941,11 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_8" {
+resource "coralogix_alert" "test_3" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10020,7 +9958,7 @@ resource "coralogix_alert" "test_8" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-8"
+        promql = "@{run}-promql-3"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10075,7 +10013,7 @@ resource "coralogix_alert" "test_8" {
       }
     }
   }
-  description = "@{run}-description-8"
+  description = "@{run}-description-3"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10084,21 +10022,11 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_9" {
+resource "coralogix_alert" "test_4" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10111,7 +10039,7 @@ resource "coralogix_alert" "test_9" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-9"
+        promql = "@{run}-promql-4"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10166,7 +10094,7 @@ resource "coralogix_alert" "test_9" {
       }
     }
   }
-  description = "@{run}-description-9"
+  description = "@{run}-description-4"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10175,21 +10103,11 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_10" {
+resource "coralogix_alert" "test_5" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10202,7 +10120,7 @@ resource "coralogix_alert" "test_10" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-10"
+        promql = "@{run}-promql-5"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10257,7 +10175,7 @@ resource "coralogix_alert" "test_10" {
       }
     }
   }
-  description = "@{run}-description-10"
+  description = "@{run}-description-5"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10266,327 +10184,11 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
-}`
-
-// variant7Checks assert what the step sets: each attribute that the config states has its value.
-func variant7Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.percentage_of_deviation", "1.5"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.metric_filter.promql", render(run, "@{run}-promql-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_anomaly.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
-	)
 }
 
-const variant8Config = `resource "coralogix_alert" "test" {
+resource "coralogix_alert" "test_6" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10599,7 +10201,7 @@ const variant8Config = `resource "coralogix_alert" "test" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql"
+        promql = "@{run}-promql-6"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10654,7 +10256,7 @@ const variant8Config = `resource "coralogix_alert" "test" {
       }
     }
   }
-  description = "@{run}-description"
+  description = "@{run}-description-6"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10663,21 +10265,11 @@ const variant8Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_2" {
+resource "coralogix_alert" "test_7" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10690,7 +10282,7 @@ resource "coralogix_alert" "test_2" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-2"
+        promql = "@{run}-promql-7"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10745,7 +10337,7 @@ resource "coralogix_alert" "test_2" {
       }
     }
   }
-  description = "@{run}-description-2"
+  description = "@{run}-description-7"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10754,21 +10346,11 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_3" {
+resource "coralogix_alert" "test_8" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10781,7 +10363,7 @@ resource "coralogix_alert" "test_3" {
     metric_threshold = {
       custom_evaluation_delay = 1
       metric_filter = {
-        promql = "@{run}-promql-3"
+        promql = "@{run}-promql-8"
       }
       missing_values = {
         min_non_null_values_pct = 1
@@ -10836,7 +10418,7 @@ resource "coralogix_alert" "test_3" {
       }
     }
   }
-  description = "@{run}-description-3"
+  description = "@{run}-description-8"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10845,21 +10427,11 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_4" {
+resource "coralogix_alert" "test_9" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -10950,7 +10522,7 @@ resource "coralogix_alert" "test_4" {
       }
     }
   }
-  description = "@{run}-description-4"
+  description = "@{run}-description-9"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -10959,21 +10531,11 @@ resource "coralogix_alert" "test_4" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_5" {
+resource "coralogix_alert" "test_10" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11064,7 +10626,7 @@ resource "coralogix_alert" "test_5" {
       }
     }
   }
-  description = "@{run}-description-5"
+  description = "@{run}-description-10"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11073,21 +10635,321 @@ resource "coralogix_alert" "test_5" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
+}`
+
+// variant8Checks assert what the step sets: each attribute that the config states has its value.
+func variant8Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.metric_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
+	)
 }
 
-resource "coralogix_alert" "test_6" {
+const variant9Config = `resource "coralogix_alert" "test" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11178,7 +11040,7 @@ resource "coralogix_alert" "test_6" {
       }
     }
   }
-  description = "@{run}-description-6"
+  description = "@{run}-description"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11187,21 +11049,11 @@ resource "coralogix_alert" "test_6" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_7" {
+resource "coralogix_alert" "test_2" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11292,7 +11144,7 @@ resource "coralogix_alert" "test_7" {
       }
     }
   }
-  description = "@{run}-description-7"
+  description = "@{run}-description-2"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11301,21 +11153,11 @@ resource "coralogix_alert" "test_7" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_8" {
+resource "coralogix_alert" "test_3" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11406,7 +11248,7 @@ resource "coralogix_alert" "test_8" {
       }
     }
   }
-  description = "@{run}-description-8"
+  description = "@{run}-description-3"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11415,21 +11257,11 @@ resource "coralogix_alert" "test_8" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_9" {
+resource "coralogix_alert" "test_4" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11520,7 +11352,7 @@ resource "coralogix_alert" "test_9" {
       }
     }
   }
-  description = "@{run}-description-9"
+  description = "@{run}-description-4"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11529,21 +11361,11 @@ resource "coralogix_alert" "test_9" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_10" {
+resource "coralogix_alert" "test_5" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -11634,7 +11456,7 @@ resource "coralogix_alert" "test_10" {
       }
     }
   }
-  description = "@{run}-description-10"
+  description = "@{run}-description-5"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -11643,351 +11465,11 @@ resource "coralogix_alert" "test_10" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
-}`
-
-// variant8Checks assert what the step sets: each attribute that the config states has its value.
-func variant8Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql")),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
-		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "description", render(run, "@{run}-description-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.custom_evaluation_delay", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.metric_filter.promql", render(run, "@{run}-promql-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.missing_values.min_non_null_values_pct", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.auto_retire_seconds", "60"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.no_data_policy.state", "ALERTING"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.metric_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "description", render(run, "@{run}-description-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "description", render(run, "@{run}-description-9")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_9", "priority", "P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.days_of_week.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.end_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.start_time", "00:00"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "schedule.active_on.time_zone", "Europe/Berlin"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.auto_resolve_mode", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.enrichment_queries.0.type", "dataprime"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "description", render(run, "@{run}-description-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.retriggering_period.minutes", "10"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "incidents_settings.notify_on", "Triggered Only"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "notification_group.webhooks_settings.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_10", "priority", "P1"),
-	)
 }
 
-const variant9Config = `resource "coralogix_alert" "test" {
+resource "coralogix_alert" "test_6" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -12078,7 +11560,7 @@ const variant9Config = `resource "coralogix_alert" "test" {
       }
     }
   }
-  description = "@{run}-description"
+  description = "@{run}-description-6"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -12087,21 +11569,11 @@ const variant9Config = `resource "coralogix_alert" "test" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_2" {
+resource "coralogix_alert" "test_7" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -12192,7 +11664,7 @@ resource "coralogix_alert" "test_2" {
       }
     }
   }
-  description = "@{run}-description-2"
+  description = "@{run}-description-7"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -12201,21 +11673,11 @@ resource "coralogix_alert" "test_2" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }
 
-resource "coralogix_alert" "test_3" {
+resource "coralogix_alert" "test_8" {
   schedule = {
     active_on = {
       days_of_week = ["Friday"]
@@ -12306,7 +11768,7 @@ resource "coralogix_alert" "test_3" {
       }
     }
   }
-  description = "@{run}-description-3"
+  description = "@{run}-description-8"
   enabled = true
   incidents_settings = {
     retriggering_period = {
@@ -12315,17 +11777,7 @@ resource "coralogix_alert" "test_3" {
     notify_on = "Triggered Only"
   }
   name = "@{run}-alert"
-  notification_group = {
-    webhooks_settings = [
-      {
-        recipients = ["@{run}@example.com"]
-        retriggering_period = {
-          minutes = 10
-        }
-        notify_on = "Triggered Only"
-      },
-    ]
-  }
+  notification_group = {}
   priority = "P1"
 }`
 
@@ -12363,7 +11815,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress, "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "schedule.active_on.end_time", "00:00"),
@@ -12396,7 +11847,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "priority", "P1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.days_of_week.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.end_time", "00:00"),
@@ -12429,7 +11879,166 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.retriggering_period.minutes", "10"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "incidents_settings.notify_on", "Triggered Only"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "notification_group.webhooks_settings.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "priority", "P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.days_of_week.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.end_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.start_time", "00:00"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "schedule.active_on.time_zone", "Europe/Berlin"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.notification_payload_filter.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.latency_threshold_ms", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.application_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.operation_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.service_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.span_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "type_definition.tracing_threshold.tracing_filter.tracing_label_filters.subsystem_name.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.auto_resolve_mode", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.enrichment_queries.0.type", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.from_priority", "ALERT_DEF_CASE_PRIORITY_P3"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "case_settings.overrides.priority_escalation.rules.0.to_priority", "ALERT_DEF_CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.retriggering_period.minutes", "10"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "incidents_settings.notify_on", "Triggered Only"),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress+"_8", "priority", "P1"),
 	)
 }
