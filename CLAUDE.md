@@ -168,6 +168,13 @@ When a PR replaces a handwritten resource with a generated one, read and apply t
 [generator migration review rubric](docs/generator-migration-review-rubric.md). It applies only to
 generator migration PRs. Check the PR's latest head before giving an approval answer.
 
+### API gap fixes
+
+A gap fix makes a change of the management API generate. Use the `fix-api-pr-iac-gap` skill to write one and to review one. Two rules are hard. A gap fix that breaks one of them is wrong, even when every test passes:
+
+- **The API goes first.** The generator is mature. When a new API does not generate, check the contract before the generator. A shape that a generator check refuses on purpose, that an API rule names, or that needs a fact only the backend knows is fixed in the API. The provider takes such a shape only when the API fix would break a stable API.
+- **One fix for the shape.** Key the generator on the contract shape, never on a resource, component, or field name. Cover every placement of the shape (top level, nested object, list item, map value, oneOf arm). Test it with a golden contract that has generic names. A gap fix adds no `behavior-overrides.yaml` line, no override key, and no hook.
+
 ## Skill maintenance (dynamic)
 
 Project skills live at `.claude/skills/<skill-name>/SKILL.md`. The directory is symlinked from `.cursor/skills` so Cursor users discover the same files; if a future tool needs them, add a similar symlink for that tool's convention rather than duplicating files.
