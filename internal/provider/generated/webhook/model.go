@@ -8,20 +8,21 @@ import (
 )
 
 type OutgoingWebhookModel struct {
-	AwsEventBridge  *AwsEventBridgeConfigModel  `tfsdk:"event_bridge"`
-	Demisto         *DemistoConfigModel         `tfsdk:"demisto"`
-	EmailGroup      *EmailGroupConfigModel      `tfsdk:"email_group"`
-	GenericWebhook  *GenericWebhookConfigModel  `tfsdk:"custom"`
-	Id              types.String                `tfsdk:"id"`
-	Jira            *JiraConfigModel            `tfsdk:"jira"`
-	MicrosoftTeams  *MicrosoftTeamsConfigModel  `tfsdk:"microsoft_teams"`
-	MsTeamsWorkflow *MSTeamsWorkflowConfigModel `tfsdk:"microsoft_teams_workflow"`
-	Name            types.String                `tfsdk:"name"`
-	Opsgenie        *OpsgenieConfigModel        `tfsdk:"opsgenie"`
-	PagerDuty       *PagerDutyConfigModel       `tfsdk:"pager_duty"`
-	SendLog         *SendLogConfigModel         `tfsdk:"sendlog"`
-	Slack           *SlackConfigModel           `tfsdk:"slack"`
-	ExternalId      types.String                `tfsdk:"external_id"`
+	AwsEventBridge        *AwsEventBridgeConfigModel        `tfsdk:"event_bridge"`
+	Demisto               *DemistoConfigModel               `tfsdk:"demisto"`
+	EmailGroup            *EmailGroupConfigModel            `tfsdk:"email_group"`
+	GenericWebhook        *GenericWebhookConfigModel        `tfsdk:"custom"`
+	IbmEventNotifications *IbmEventNotificationsConfigModel `tfsdk:"ibm_event_notifications"`
+	Id                    types.String                      `tfsdk:"id"`
+	Jira                  *JiraConfigModel                  `tfsdk:"jira"`
+	MicrosoftTeams        *MicrosoftTeamsConfigModel        `tfsdk:"microsoft_teams"`
+	MsTeamsWorkflow       *MSTeamsWorkflowConfigModel       `tfsdk:"microsoft_teams_workflow"`
+	Name                  types.String                      `tfsdk:"name"`
+	Opsgenie              *OpsgenieConfigModel              `tfsdk:"opsgenie"`
+	PagerDuty             *PagerDutyConfigModel             `tfsdk:"pager_duty"`
+	SendLog               *SendLogConfigModel               `tfsdk:"sendlog"`
+	Slack                 *SlackConfigModel                 `tfsdk:"slack"`
+	ExternalId            types.String                      `tfsdk:"external_id"`
 }
 
 type AwsEventBridgeConfigModel struct {
@@ -54,6 +55,14 @@ type GenericWebhookConfigModel struct {
 	Url               types.String `tfsdk:"url"`
 	UrlWo             types.String `tfsdk:"url_wo"`
 	UrlWoVersion      types.Int64  `tfsdk:"url_wo_version"`
+}
+
+type IbmEventNotificationsConfigModel struct {
+	EndpointType                 types.String `tfsdk:"endpoint_type"`
+	EventNotificationsInstanceId types.String `tfsdk:"event_notifications_instance_id"`
+	RegionId                     types.String `tfsdk:"region_id"`
+	SourceId                     types.String `tfsdk:"source_id"`
+	SourceName                   types.String `tfsdk:"source_name"`
 }
 
 type JiraConfigModel struct {

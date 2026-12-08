@@ -297,11 +297,22 @@ func priorityIsUnconfigured(config tftypes.Value, p *tftypes.AttributePath, rule
 	return unconfigured
 }
 
-// valueAtAttributes returns the value that the attribute steps lead to.
+// valueAtAttributes returns the value that the attribute and list index steps lead to.
 func valueAtAttributes(v tftypes.Value, steps []tftypes.AttributePathStep) (tftypes.Value, bool) {
 	for _, step := range steps {
+		if !v.IsKnown() || v.IsNull() {
+			return tftypes.Value{}, false
+		}
+		if index, isIndex := step.(tftypes.ElementKeyInt); isIndex {
+			var items []tftypes.Value
+			if v.As(&items) != nil || int(index) < 0 || int(index) >= len(items) {
+				return tftypes.Value{}, false
+			}
+			v = items[index]
+			continue
+		}
 		name, ok := step.(tftypes.AttributeName)
-		if !ok || !v.IsKnown() || v.IsNull() {
+		if !ok {
 			return tftypes.Value{}, false
 		}
 		var attrs map[string]tftypes.Value
@@ -379,31 +390,56 @@ func setFromConfig(config, plan tftypes.Value) bool {
 // planWebhookAdvancedNotification keeps the notify_on and the retriggering_period of a webhook that the
 // configuration leaves out. The released resource kept the period of the state item at the same position in
 // the set. The plan and the state order a set apart, so this pairs a planned webhook with the state webhook
-// that has the same integration or the same recipients.
+// that has the same integration or the same recipients. It does so in notification_group and in each item of
+// notification_group_excess, whose items pair by their position in the list.
 func planWebhookAdvancedNotification(req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) diag.Diagnostics {
 	var diags diag.Diagnostics
-	webhooks := []tftypes.AttributePathStep{tftypes.AttributeName("notification_group"), tftypes.AttributeName("webhooks_settings")}
-	stateItems := knownItems(req.State.Raw, webhooks)
-	if len(stateItems) == 0 {
-		return diags
-	}
-	configItems := knownItems(req.Config.Raw, webhooks)
-	planned, err := tftypes.Transform(resp.Plan.Raw, func(p *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
-		steps := p.Steps()
-		if len(steps) != 3 || steps[0] != tftypes.AttributePathStep(webhooks[0]) || steps[1] != tftypes.AttributePathStep(webhooks[1]) {
-			return v, nil
+	prefixes := [][]tftypes.AttributePathStep{{tftypes.AttributeName("notification_group"), tftypes.AttributeName("webhooks_settings")}}
+	excess := []tftypes.AttributePathStep{tftypes.AttributeName("notification_group_excess")}
+	if groups, ok := valueAtAttributes(resp.Plan.Raw, excess); ok && groups.IsKnown() && !groups.IsNull() {
+		var items []tftypes.Value
+		if groups.As(&items) == nil {
+			for i := range items {
+				prefixes = append(prefixes, []tftypes.AttributePathStep{excess[0], tftypes.ElementKeyInt(i), tftypes.AttributeName("webhooks_settings")})
+			}
 		}
-		if _, isItem := steps[2].(tftypes.ElementKeyValue); !isItem {
-			return v, nil
-		}
-		return withStateAdvancedNotification(v, stateItems, configItems), nil
-	})
-	if err != nil {
-		diags.AddError("Unable to plan the advanced notification of the webhooks", err.Error())
-		return diags
 	}
-	resp.Plan.Raw = planned
+	for _, webhooks := range prefixes {
+		stateItems := knownItems(req.State.Raw, webhooks)
+		if len(stateItems) == 0 {
+			continue
+		}
+		configItems := knownItems(req.Config.Raw, webhooks)
+		planned, err := tftypes.Transform(resp.Plan.Raw, func(p *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
+			steps := p.Steps()
+			if len(steps) != len(webhooks)+1 || !sameSteps(steps[:len(webhooks)], webhooks) {
+				return v, nil
+			}
+			if _, isItem := steps[len(webhooks)].(tftypes.ElementKeyValue); !isItem {
+				return v, nil
+			}
+			return withStateAdvancedNotification(v, stateItems, configItems), nil
+		})
+		if err != nil {
+			diags.AddError("Unable to plan the advanced notification of the webhooks", err.Error())
+			return diags
+		}
+		resp.Plan.Raw = planned
+	}
 	return diags
+}
+
+// sameSteps reports whether two attribute paths have the same steps.
+func sameSteps(a, b []tftypes.AttributePathStep) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !a[i].Equal(b[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // knownItems returns the items of the known, non-null set at the path, or nil.

@@ -484,6 +484,8 @@ func releasedWebhookType(data *webhooks.OutgoingWebhookInputData) webhooks.Webho
 		return webhooks.WEBHOOKTYPE_DEMISTO
 	case data.AwsEventBridge != nil:
 		return webhooks.WEBHOOKTYPE_AWS_EVENT_BRIDGE
+	case data.IbmEventNotifications != nil:
+		return webhooks.WEBHOOKTYPE_IBM_EVENT_NOTIFICATIONS
 	}
 	return ""
 }

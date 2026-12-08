@@ -40,6 +40,9 @@ skip:
   - notification_group.destinations
   - notification_group.router
   - notification_group.webhooks_settings[].integration_id
+  # The API refuses an excess group that duplicates notification_group, and only group-by keys set
+  # them apart, which an immediate alert does not have. A fake API test covers the attribute.
+  - notification_group_excess
 
 # The API takes one rule for some types, and gives each rule of the others its own priority. The
 # values-and-choices subtest puts one rule in a resource, and covers the other values in copies.

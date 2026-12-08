@@ -36,6 +36,18 @@ var methodTypeFromAPI = map[outgoing_webhooks_service.MethodType]string{
 	outgoing_webhooks_service.MethodType("PUT"):  "put",
 }
 
+// endpointTypeToAPI maps the Terraform values of the enum to its API values.
+var endpointTypeToAPI = map[string]outgoing_webhooks_service.EndpointType{
+	"default_or_public": outgoing_webhooks_service.EndpointType("ENDPOINT_TYPE_DEFAULT_OR_PUBLIC"),
+	"private":           outgoing_webhooks_service.EndpointType("ENDPOINT_TYPE_PRIVATE"),
+}
+
+// endpointTypeFromAPI maps the API values of the enum to its Terraform values.
+var endpointTypeFromAPI = map[outgoing_webhooks_service.EndpointType]string{
+	outgoing_webhooks_service.EndpointType("ENDPOINT_TYPE_DEFAULT_OR_PUBLIC"): "default_or_public",
+	outgoing_webhooks_service.EndpointType("ENDPOINT_TYPE_PRIVATE"):           "private",
+}
+
 // attachmentTypeToAPI maps the Terraform values of the enum to its API values.
 var attachmentTypeToAPI = map[string]outgoing_webhooks_service.AttachmentType{
 	"empty":           outgoing_webhooks_service.AttachmentType("EMPTY"),
@@ -62,6 +74,7 @@ var createFields = []struct {
 	{attr: "demisto", serverDefault: false},
 	{attr: "email_group", serverDefault: false},
 	{attr: "custom", serverDefault: false},
+	{attr: "ibm_event_notifications", serverDefault: false},
 	{attr: "jira", serverDefault: false},
 	{attr: "microsoft_teams", serverDefault: false},
 	{attr: "microsoft_teams_workflow", serverDefault: false},
@@ -181,10 +194,6 @@ func flatten(ctx context.Context, v *outgoing_webhooks_service.OutgoingWebhook) 
 		diags.AddError("Missing resource", "The API response has no OutgoingWebhook.")
 		return nil, diags
 	}
-	if v.IbmEventNotifications != nil && !unsupportedAllowed(ctx) {
-		diags.AddError("Error flattening webhook", "Unknown webhook type: IBM Event Notifications")
-		return nil, diags
-	}
 	out := flattenOutgoingWebhook(ctx, path.Empty(), v, &diags)
 	if out.Id.IsNull() || out.Id.ValueString() == "" {
 		diags.AddError("Missing id", "The API response has no id. Without it, Terraform cannot read, update, or delete the resource.")
@@ -206,25 +215,27 @@ var oneOfArms = map[string]bool{
 	"opsgenie":                 true,
 	"demisto":                  true,
 	"event_bridge":             true,
+	"ibm_event_notifications":  true,
 	"microsoft_teams_workflow": true,
 }
 
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
-	"demisto.payload":          true,
-	"demisto.uuid":             true,
-	"email_group.emails":       true,
-	"custom.headers":           true,
-	"custom.payload":           true,
-	"custom.uuid":              true,
-	"id":                       true,
-	"sendlog.payload":          true,
-	"sendlog.uuid":             true,
-	"sendlog.url":              true,
-	"slack.attachments":        true,
-	"slack.attachments.active": true,
-	"external_id":              true,
+	"demisto.payload":                       true,
+	"demisto.uuid":                          true,
+	"email_group.emails":                    true,
+	"custom.headers":                        true,
+	"custom.payload":                        true,
+	"custom.uuid":                           true,
+	"ibm_event_notifications.endpoint_type": true,
+	"id":                                    true,
+	"sendlog.payload":                       true,
+	"sendlog.uuid":                          true,
+	"sendlog.url":                           true,
+	"slack.attachments":                     true,
+	"slack.attachments.active":              true,
+	"external_id":                           true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -474,6 +485,7 @@ func expandOutgoingWebhookCreate(ctx context.Context, p path.Path, m *OutgoingWe
 	out.Demisto = expandDemistoConfig(ctx, p.AtName("demisto"), m.Demisto, diags)
 	out.EmailGroup = expandEmailGroupConfig(ctx, p.AtName("email_group"), m.EmailGroup, diags)
 	out.GenericWebhook = expandGenericWebhookConfig(ctx, p.AtName("custom"), m.GenericWebhook, diags)
+	out.IbmEventNotifications = expandIbmEventNotificationsConfig(ctx, p.AtName("ibm_event_notifications"), m.IbmEventNotifications, diags)
 	out.Jira = expandJiraConfig(ctx, p.AtName("jira"), m.Jira, diags)
 	if m.MicrosoftTeams != nil {
 		out.MicrosoftTeams = map[string]interface{}{}
@@ -588,6 +600,36 @@ func flattenGenericWebhookConfig(ctx context.Context, p path.Path, v *outgoing_w
 	out.Url = types.StringNull()
 	out.UrlWo = types.StringNull()
 	out.UrlWoVersion = types.Int64Null()
+	return out
+}
+
+func expandIbmEventNotificationsConfig(ctx context.Context, p path.Path, m *IbmEventNotificationsConfigModel, diags *diag.Diagnostics) *outgoing_webhooks_service.IbmEventNotificationsConfig {
+	if m == nil {
+		return nil
+	}
+	out := &outgoing_webhooks_service.IbmEventNotificationsConfig{}
+	out.EndpointType = expandEnumMapped(p.AtName("endpoint_type"), m.EndpointType, endpointTypeToAPI, diags)
+	out.EventNotificationsInstanceId = expandString(m.EventNotificationsInstanceId)
+	out.RegionId = expandString(m.RegionId)
+	out.SourceId = expandString(m.SourceId)
+	out.SourceName = expandString(m.SourceName)
+	return out
+}
+
+func flattenIbmEventNotificationsConfig(ctx context.Context, p path.Path, v *outgoing_webhooks_service.IbmEventNotificationsConfig, diags *diag.Diagnostics) *IbmEventNotificationsConfigModel {
+	if v == nil {
+		return nil
+	}
+	out := &IbmEventNotificationsConfigModel{}
+	if v.EndpointType == nil {
+		out.EndpointType = types.StringValue("default_or_public")
+	} else {
+		out.EndpointType = flattenEnumMapped(p.AtName("endpoint_type"), v.EndpointType, endpointTypeFromAPI, diags)
+	}
+	out.EventNotificationsInstanceId = types.StringPointerValue(v.EventNotificationsInstanceId)
+	out.RegionId = types.StringPointerValue(v.RegionId)
+	out.SourceId = types.StringPointerValue(v.SourceId)
+	out.SourceName = types.StringPointerValue(v.SourceName)
 	return out
 }
 
@@ -727,6 +769,7 @@ func expandOutgoingWebhookUpdate(ctx context.Context, p path.Path, m *OutgoingWe
 	out.Demisto = expandDemistoConfig(ctx, p.AtName("demisto"), m.Demisto, diags)
 	out.EmailGroup = expandEmailGroupConfig(ctx, p.AtName("email_group"), m.EmailGroup, diags)
 	out.GenericWebhook = expandGenericWebhookConfig(ctx, p.AtName("custom"), m.GenericWebhook, diags)
+	out.IbmEventNotifications = expandIbmEventNotificationsConfig(ctx, p.AtName("ibm_event_notifications"), m.IbmEventNotifications, diags)
 	out.Jira = expandJiraConfig(ctx, p.AtName("jira"), m.Jira, diags)
 	if m.MicrosoftTeams != nil {
 		out.MicrosoftTeams = map[string]interface{}{}
@@ -753,6 +796,7 @@ func flattenOutgoingWebhook(ctx context.Context, p path.Path, v *outgoing_webhoo
 	out.Demisto = flattenDemistoConfig(ctx, p.AtName("demisto"), v.Demisto, diags)
 	out.EmailGroup = flattenEmailGroupConfig(ctx, p.AtName("email_group"), v.EmailGroup, diags)
 	out.GenericWebhook = flattenGenericWebhookConfig(ctx, p.AtName("custom"), v.GenericWebhook, diags)
+	out.IbmEventNotifications = flattenIbmEventNotificationsConfig(ctx, p.AtName("ibm_event_notifications"), v.IbmEventNotifications, diags)
 	out.Id = types.StringPointerValue(&v.Id)
 	out.Jira = flattenJiraConfig(ctx, p.AtName("jira"), v.Jira, diags)
 	if v.MicrosoftTeams != nil {
@@ -1088,17 +1132,4 @@ func flattenEnumMap[T ~string](ctx context.Context, p path.Path, v map[string]T,
 		invalidEnumElement(p.AtMapKey(key), items[key], zero, diags)
 	}
 	return flattenMap(ctx, types.StringType, items, diags)
-}
-
-type unsupportedAllowedKey struct{}
-
-// withUnsupportedAllowed returns a context in which flatten does not report the unsupported fields
-// and arms of the resource (the AllowUnsupported hook).
-func withUnsupportedAllowed(ctx context.Context) context.Context {
-	return context.WithValue(ctx, unsupportedAllowedKey{}, true)
-}
-
-func unsupportedAllowed(ctx context.Context) bool {
-	allowed, _ := ctx.Value(unsupportedAllowedKey{}).(bool)
-	return allowed
 }

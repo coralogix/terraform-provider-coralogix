@@ -111,28 +111,37 @@ func (c *planCheck) modifyPlan(ctx context.Context, req resource.ModifyPlanReque
 	c.report(ctx, req, resp)
 }
 
-// planNullWhenContentJSONManages plans a null value for auto_refresh when content_json manages the
-// dashboard: the read path writes null into it whatever the API returns, so the unknown value that
-// the framework plans for an omitted computed attribute would resolve back to null, and the plan
-// would never be empty. Planning null states the outcome of the apply. A configured value is the
-// practitioner's, and there is no prior plan to stabilize while the resource is created.
+// planNullWhenContentJSONManages plans a null value for auto_refresh and slug_name when content_json
+// manages the dashboard: the read path writes null into them whatever the API returns. Without this,
+// the framework plans an omitted computed attribute as unknown, or slug_name keeps a slug of the
+// state when a typed dashboard switches to content_json, and the apply reads null: the plan would
+// never be empty, or the apply would fail with an inconsistent result. Planning null states the
+// outcome of the apply. A configured value is the practitioner's, and there is no prior plan to
+// stabilize while the resource is created.
 func planNullWhenContentJSONManages(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.State.Raw.IsNull() || req.Config.Raw.IsNull() {
-		return
-	}
-	var configured types.Object
-	if resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("auto_refresh"), &configured)...); resp.Diagnostics.HasError() || !configured.IsNull() {
 		return
 	}
 	var contentJSON types.String
 	if resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("content_json"), &contentJSON)...); resp.Diagnostics.HasError() || contentJSON.IsNull() || contentJSON.IsUnknown() {
 		return
 	}
-	var planned types.Object
-	if resp.Diagnostics.Append(resp.Plan.GetAttribute(ctx, path.Root("auto_refresh"), &planned)...); resp.Diagnostics.HasError() {
+	var autoRefresh types.Object
+	if resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("auto_refresh"), &autoRefresh)...); resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("auto_refresh"), types.ObjectNull(planned.AttributeTypes(ctx)))...)
+	if autoRefresh.IsNull() {
+		var planned types.Object
+		if resp.Diagnostics.Append(resp.Plan.GetAttribute(ctx, path.Root("auto_refresh"), &planned)...); resp.Diagnostics.HasError() {
+			return
+		}
+		resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("auto_refresh"), types.ObjectNull(planned.AttributeTypes(ctx)))...)
+	}
+	var slugName types.String
+	if resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("slug_name"), &slugName)...); resp.Diagnostics.HasError() || !slugName.IsNull() {
+		return
+	}
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("slug_name"), types.StringNull())...)
 }
 
 func (c *planCheck) report(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {

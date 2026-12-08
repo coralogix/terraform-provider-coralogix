@@ -104,6 +104,12 @@ minimal:
   - layout.sections[].rows[].widgets[].title
 
 skip:
+  # A slug is unique within the company, and the copies of the test resources would share one value.
+  # A fake API test covers it.
+  - slug_name
+  # The deprecated query of a dynamic widget is there so that the provider reads dashboards made in
+  # the UI. New configurations use query_definitions, and a fake API test covers the read.
+  - layout.sections[].rows[].widgets[].definition.dynamic.query
   # The API refuses a relation type in a global filter (other, root): it works in widget filters only.
   # The widgets still set every value.
   - filters[].source.spans.observation_field.relation_type
@@ -128,6 +134,9 @@ skip:
   - layout.sections[].rows[].widgets[].id
   # The time block of the x axis is deprecated: the UI rewrites it to time_buckets.
   - layout.sections[].rows[].widgets[].definition.bar_chart.xaxis.time
+  # An action opens a URL or another dashboard, not both. The handwritten tests cover the dashboard,
+  # which needs a second dashboard to point to.
+  - layout.sections[].rows[].widgets[].custom_actions[].go_to_dashboard_action
   # collapsed and internal exclude each other.
   - layout.sections[].options.internal
   # A widget scope is all_widgets or specific_widgets, not both: the API rejects both.

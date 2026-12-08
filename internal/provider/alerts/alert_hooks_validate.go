@@ -350,10 +350,24 @@ func warnEvaluationPeriodLongerThanTimeframe(typeDefinition types.Object) diag.D
 	return diags
 }
 
-// checkWebhookTargets requires each webhook to name an integration or recipients. The generated schema
-// rejects both together, and this rejects neither.
+// checkWebhookTargets requires each webhook to name an integration or recipients, in notification_group and
+// in each item of notification_group_excess. The generated schema rejects both together, and this rejects
+// neither.
 func checkWebhookTargets(ctx context.Context, config tfsdk.Config) diag.Diagnostics {
-	webhooksPath := path.Root("notification_group").AtName("webhooks_settings")
+	diags := checkWebhookTargetsAt(ctx, config, path.Root("notification_group").AtName("webhooks_settings"))
+	var groups types.List
+	excess := path.Root("notification_group_excess")
+	if groupDiags := config.GetAttribute(ctx, excess, &groups); groupDiags.HasError() || groups.IsNull() || groups.IsUnknown() {
+		return append(diags, groupDiags...)
+	}
+	for i := range groups.Elements() {
+		diags.Append(checkWebhookTargetsAt(ctx, config, excess.AtListIndex(i).AtName("webhooks_settings"))...)
+	}
+	return diags
+}
+
+// checkWebhookTargetsAt requires each webhook of the set at webhooksPath to name an integration or recipients.
+func checkWebhookTargetsAt(ctx context.Context, config tfsdk.Config, webhooksPath path.Path) diag.Diagnostics {
 	var webhooks types.Set
 	diags := config.GetAttribute(ctx, webhooksPath, &webhooks)
 	if diags.HasError() || webhooks.IsNull() || webhooks.IsUnknown() {
