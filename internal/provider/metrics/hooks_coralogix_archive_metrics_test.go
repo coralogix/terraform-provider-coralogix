@@ -93,7 +93,7 @@ func archiveMetricsResource(t *testing.T, url string, client *http.Client) (reso
 	cfg := ams.NewConfiguration()
 	cfg.Servers = ams.ServerConfigurations{{URL: url}}
 	cfg.HTTPClient = client
-	r := archivemetrics.NewResourceWithClient(ams.NewAPIClient(cfg).MetricsDataArchiveServiceAPI, ArchiveMetricsHooks())
+	r := newArchiveMetricsResourceWithClient(ams.NewAPIClient(cfg).MetricsDataArchiveServiceAPI)
 	var schemaResp resource.SchemaResponse
 	r.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
 	return r, schemaFixture{schema: schemaResp.Schema, typ: schemaResp.Schema.Type().TerraformType(ctx).(tftypes.Object)}

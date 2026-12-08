@@ -56,12 +56,21 @@ types:
       enableTags:
         useStateForUnknown: true
         markdownDescription: "" # the released attribute had none; the contract text adds nothing
-      # The API has one format, and Get always returns it.
+      # The API has one format, and Get always returns it. A request that leaves it out keeps the
+      # stored format, so the resource only reads it. It shows the API value: a format that the
+      # API adds later must not fail a read.
       format:
-        skip: true
-      # The released resource does not manage the role. A role set outside Terraform would read
-      # back and plan its removal after an upgrade, so it stays out until it can be added safely.
+        readOnly: true
+        useStateForUnknown: true
+        markdownDescription: "The format the archive is written in. The API sets it; today it has one format, `TARGET_FORMAT_CX_DATA_V1`."
+      # Optional and Computed: an upgraded state or an import reads a role set outside Terraform,
+      # and a configuration without the attribute keeps that role and sends it back on update.
       roleArn:
-        skip: true
+        computed: true
+        useStateForUnknown: true
+        markdownDescription: "The ARN of the AWS IAM role that Coralogix assumes to write to the bucket. Leave it out to keep the role that the archive has, for example one set in the Coralogix UI: removing the attribute from the configuration does not remove the role. To change it, set another value."
       externalId:
-        skip: true
+        computed: true
+        useStateForUnknown: true
+        markdownDescription: "The external ID that Coralogix sends when it assumes `role_arn`, for the trust policy of the role. Leave it out to keep the value that the archive has: removing the attribute from the configuration does not remove it. To change it, set another value."
+

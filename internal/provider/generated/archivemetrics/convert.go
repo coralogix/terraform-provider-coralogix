@@ -91,6 +91,7 @@ var oneOfArms = map[string]bool{
 // steps left out.
 var computedAttrs = map[string]bool{
 	"id":        true,
+	"disabled":  true,
 	"prefix":    true,
 	"tenant_id": true,
 }
@@ -432,6 +433,7 @@ func flattenTenantConfigV2(ctx context.Context, p path.Path, v *metrics_data_arc
 		return nil
 	}
 	out := &TenantConfigV2Model{}
+	out.Disabled = types.BoolPointerValue(v.Disabled)
 	out.Gcs = flattenGcsConfig(ctx, p.AtName("gcs"), v.Gcs, diags)
 	out.Ibm = flattenIbmConfigV2(ctx, p.AtName("ibm"), v.Ibm, diags)
 	out.Prefix = types.StringPointerValue(v.Prefix)

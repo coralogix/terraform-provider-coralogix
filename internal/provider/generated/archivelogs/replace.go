@@ -27,7 +27,9 @@ var updateFields = []struct {
 }{
 	{attr: "active", serverDefault: false},
 	{attr: "bucket", serverDefault: false},
+	{attr: "external_id", serverDefault: false},
 	{attr: "region", serverDefault: false},
+	{attr: "role_arn", serverDefault: false},
 }
 
 // updateChanged reports whether an Update field has a different value in the

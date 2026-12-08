@@ -31,7 +31,9 @@ var createFields = []struct {
 }{
 	{attr: "active", serverDefault: false},
 	{attr: "bucket", serverDefault: false},
+	{attr: "external_id", serverDefault: false},
 	{attr: "region", serverDefault: false},
+	{attr: "role_arn", serverDefault: false},
 }
 
 func validateCreate(ctx context.Context, config, plan tfData) diag.Diagnostics {
@@ -93,8 +95,11 @@ var computedAttrs = map[string]bool{
 	"id":                  true,
 	"archiving_format_id": true,
 	"enable_tags":         true,
+	"format":              true,
 	"active":              true,
+	"external_id":         true,
 	"region":              true,
+	"role_arn":            true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -337,7 +342,9 @@ func expandSetTargetResponse(ctx context.Context, p path.Path, m *V2TargetModel,
 	out := &target_service.SetTargetResponse{}
 	out.IsActive = valueOf(expandBool(m.IsActive))
 	out.S3.Bucket = valueOf(expandString(m.Bucket))
+	out.S3.ExternalId = expandString(m.ExternalId)
 	out.S3.Region = expandString(m.Region)
+	out.S3.RoleArn = expandString(m.RoleArn)
 	return out
 }
 
@@ -354,9 +361,12 @@ func flattenV2Target(ctx context.Context, p path.Path, v *target_service.V2Targe
 	out := &V2TargetModel{}
 	out.ArchivingFormatId = types.StringPointerValue(v.ArchiveSpec.ArchivingFormatId)
 	out.EnableTags = types.BoolPointerValue(v.ArchiveSpec.EnableTags)
+	out.Format = flattenEnum(v.ArchiveSpec.Format, "TARGET_FORMAT_UNSPECIFIED")
 	out.IsActive = types.BoolPointerValue(v.ArchiveSpec.IsActive)
 	out.Bucket = types.StringPointerValue(&v.S3.Bucket)
+	out.ExternalId = types.StringPointerValue(v.S3.ExternalId)
 	out.Region = types.StringPointerValue(v.S3.Region)
+	out.RoleArn = types.StringPointerValue(v.S3.RoleArn)
 	return out
 }
 
