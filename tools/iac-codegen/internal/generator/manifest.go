@@ -389,7 +389,9 @@ func (b *manifestBuilder) below(p placeOf, entry manifest.Field, t *model.Type, 
 		return
 	}
 	prefix, target := entry.Path+step, entry.Target+step
-	if wrapper := item.WrapperPath(); wrapper != "" {
+	if wrapper := item.WrapperPath(); wrapper != "" && step != "" {
+		// The path of an object field has its wrapper already. The wrapper around each item of a
+		// collection comes after the step.
 		prefix += "." + wrapper
 	}
 	if len(item.Fields) == 0 {
