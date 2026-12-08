@@ -22,7 +22,7 @@ Legend: ✅ works the same, ⚠️ works but behaves differently.
 | `name`, `description` | `name`, `description` (optional in v2) | ✅ |
 | `type = "latency"` with `threshold_symbol_type = "greater"` | `request_based.apm.latency.threshold_ms` | ⚠️ unit and rules differ |
 | Filter `field` | Filter `key` | ⚠️ depends on your APM metric source |
-| Create, update, import, destroy | The same | ✅ |
+| Create, update, import, destroy | The same. Import takes a v2 SLO ID only. | ✅ |
 | Data source `coralogix_slo` | Data source `coralogix_slo_v2` | ✅ |
 
 Keep the v1 time frame: v2 has all three v1 values. New in v2, with no v1 equivalent: targets with decimals (`99.9`, `99.99`; v1 allows whole numbers only) and the time frames `1_day`, `21_days`, `28_days` and `calendar_month`.
@@ -94,6 +94,8 @@ Rules:
 
 ### Filters
 
+Filters work the same in error SLOs and latency SLOs.
+
 Before:
 
 ```hcl
@@ -117,12 +119,13 @@ selector = {
 
 Rules:
 
-- Set `match_operator` on **every** filter. v2 rejects one list that mixes filters with and without it.
+- Always set `match_operator`, also for `is`. A filter without it uses an older mode that is deprecated. v2 also rejects a list that mixes filters with and without it.
 - Give every filter at least one value. v1 accepted a filter without `field_values`. v2 rejects it.
 - A v2 filter matches the text as it is. v1 put `starts_with`, `ends_with` and `includes` values into a regular expression. A value such as `a.b` can match more text in v1.
+- Remove regular expression syntax from v1 values. v2 reads it as plain text, so the filter matches nothing. For example, `\/api\/job` becomes `/api/job`.
 - The filter key depends on your APM metric source:
   - **Span metrics:** keep the old `field` as the `key`. v2 does not check the key. A wrong key gives no error. Check in the UI that the filter matches the spans you expect.
-  - **E2M:** the `key` must be a label of the service catalog span duration metric. Replace every character that is not a letter, digit or `_` with `_`. For example, `tags.env` becomes `tags_env`. The API rejects an unknown key.
+  - **E2M:** the `key` must be a label of the APM Service Catalog duration metric. Each filter that you add in the APM service drilldown adds its field to this metric as a label. Replace every character that is not a letter, digit or `_` with `_`. For example, `tags.env` becomes `tags_env`. The API rejects an unknown key. If the field you need is not a label yet, add it as a filter in the APM service drilldown. Its data starts from that moment.
 
 ### Latency SLO
 
@@ -173,8 +176,17 @@ Rules:
 
 1. Add the `coralogix_slo_v2` resource next to the old one. Do not remove the old one yet.
 2. Run `terraform apply`. The new SLO has a new ID.
-3. Wait for one full SLO window. The new SLO collects data from the moment you create it. For a `7_days` SLO, wait 7 days.
-4. Update the places that use the old ID, such as alerts. Use `coralogix_slo_v2.<name>.id`.
+3. Wait for one full SLO window. The new SLO collects data from the moment you create it. For a `7_days` SLO, wait 7 days. Do not change `sli_definition` or `target_threshold_percentage` while you wait: a change restarts the window, and the wait starts again.
+4. Create new alerts for the new SLO. An alert watches one SLO by its ID, so the alerts of the old SLO do not move. Point each alert at the new ID:
+
+   ```hcl
+   type_definition = {
+     slo_threshold = {
+       slo_definition = { slo_id = coralogix_slo_v2.checkout.id }
+       # ...
+     }
+   }
+   ```
 5. Remove the `coralogix_slo` block and run `terraform apply`. This deletes the old SLO.
 
 Two SLOs can have the same name. You do not have to rename the new one.
@@ -183,7 +195,9 @@ Two SLOs can have the same name. You do not have to rename the new one.
 
 After you create the new SLO, run `terraform plan`. The plan must show no change.
 
-To bring an SLO that exists already under Terraform control, import it by ID:
+A change to `sli_definition` or `target_threshold_percentage` restarts the SLO window at any time, also after the migration.
+
+To bring an SLO that exists already under Terraform control, import it by its v2 ID. An old `coralogix_slo` ID does not work.
 
 ```shell
 terraform import coralogix_slo_v2.checkout <slo-id>
