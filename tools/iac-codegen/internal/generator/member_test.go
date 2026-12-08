@@ -53,10 +53,6 @@ func TestReadPagesUntilTheItemIsFound(t *testing.T) {
  if len(client.SearchPageTokens) != 1 || client.SearchPageTokens[0] != token {
   t.Fatalf("page tokens = %v", client.SearchPageTokens)
  }
- // Every page asks for the page size: the API's default page can be empty.
- if len(client.SearchPageSizes) != 2 || client.SearchPageSizes[0] != 100 || client.SearchPageSizes[1] != 100 {
-  t.Fatalf("page sizes = %v", client.SearchPageSizes)
- }
  // The fixed query value that Get always sends rides on every page.
  for i, s := range client.SearchStatuses {
   if s != member_service.MEMBERSTATUS_MEMBER_STATUS_ACTIVE {

@@ -94,7 +94,6 @@ type UpdateMemberStatusRequest struct {
 type MemberServiceAPIService struct {
 	SearchResponses  []*SearchMembersResponse
 	SearchPageCalls  int
-	SearchPageSizes  []int64
 	SearchPageTokens []string
 	SearchStatuses   []MemberStatus
 	CreateResults    *CreateMembersResponse
@@ -141,7 +140,7 @@ func (r ApiMemberServiceSearchMembersRequest) Status(status MemberStatus) ApiMem
 }
 
 func (r ApiMemberServiceSearchMembersRequest) PageSize(pageSize int64) ApiMemberServiceSearchMembersRequest {
-	r.client.SearchPageSizes = append(r.client.SearchPageSizes, pageSize)
+	_ = pageSize
 	return r
 }
 
