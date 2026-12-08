@@ -159,29 +159,38 @@ func (f *dashboardFake) handle(method, path string, body any) (int, any) {
 		f.setLock(id, in)
 		return http.StatusOK, map[string]any{}
 	case method == http.MethodGet && id != "":
-		if d, found := f.dashboards[id]; found {
-			out := map[string]any{"dashboard": d, "permissions": map[string]any{
-				"canRead": true, "canReadAccessPolicy": true, "canUpdate": true, "canUpdateAccessPolicy": true,
-			}}
-			if user, locked := f.lockedBy[id]; locked {
-				out["isLocked"] = true
-				out["lockerName"] = user
-			}
-			return http.StatusOK, out
-		}
-		return grFail(http.StatusNotFound, "dashboard not found")
+		return f.get(id)
 	case method == http.MethodDelete && id != "":
-		if _, found := f.dashboards[id]; !found {
-			return grFail(http.StatusNotFound, "dashboard not found")
-		}
-		if f.lockedByOther(id) {
-			return grFail(http.StatusForbidden, "permission denied")
-		}
-		delete(f.dashboards, id)
-		delete(f.lockedBy, id)
-		return http.StatusOK, map[string]any{}
+		return f.delete(id)
 	}
 	return grFail(http.StatusMethodNotAllowed, "unsupported "+method+" "+path)
+}
+
+func (f *dashboardFake) get(id string) (int, any) {
+	d, found := f.dashboards[id]
+	if !found {
+		return grFail(http.StatusNotFound, "dashboard not found")
+	}
+	out := map[string]any{"dashboard": d, "permissions": map[string]any{
+		"canRead": true, "canReadAccessPolicy": true, "canUpdate": true, "canUpdateAccessPolicy": true,
+	}}
+	if user, locked := f.lockedBy[id]; locked {
+		out["isLocked"] = true
+		out["lockerName"] = user
+	}
+	return http.StatusOK, out
+}
+
+func (f *dashboardFake) delete(id string) (int, any) {
+	if _, found := f.dashboards[id]; !found {
+		return grFail(http.StatusNotFound, "dashboard not found")
+	}
+	if f.lockedByOther(id) {
+		return grFail(http.StatusForbidden, "permission denied")
+	}
+	delete(f.dashboards, id)
+	delete(f.lockedBy, id)
+	return http.StatusOK, map[string]any{}
 }
 
 // record stores the dashboard of a request. Dashboard ids have 21 characters.

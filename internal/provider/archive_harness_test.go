@@ -99,6 +99,13 @@ func (f *archiveFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (f *archiveFake) handle(method, path string, body any) (int, any) {
 	in, _ := body.(map[string]any)
+	if strings.HasPrefix(path, archiveLogsPath) {
+		return f.handleLogs(method, path, in)
+	}
+	return f.handleMetrics(method, path, in)
+}
+
+func (f *archiveFake) handleMetrics(method, path string, in map[string]any) (int, any) {
 	switch {
 	case method == http.MethodPost && path == archiveMetricsPath:
 		// ConfigureTenant replaces the storage and the retention policy.
@@ -128,6 +135,12 @@ func (f *archiveFake) handle(method, path string, body any) (int, any) {
 	case method == http.MethodPost && path == archiveMetricsPath+"/enable":
 		f.metricsDisabled = false
 		return http.StatusOK, map[string]any{}
+	}
+	return grFail(http.StatusMethodNotAllowed, "unsupported "+method+" "+path)
+}
+
+func (f *archiveFake) handleLogs(method, path string, in map[string]any) (int, any) {
+	switch {
 	case method == http.MethodPost && path == archiveLogsPath:
 		// SetTarget replaces the target: a role that the request leaves out is removed.
 		s3, _ := in["s3"].(map[string]any)

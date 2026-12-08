@@ -19,6 +19,8 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 // settledStep returns the last step and fails the test on an error, an inconsistent result, or a next
@@ -96,38 +98,28 @@ func TestDashboardIsLocked(t *testing.T) {
 		t.Fatalf("create sent isLocked: %v", step.Requests[0].Body)
 	}
 	// The API leaves isLocked out for an unlocked dashboard: that reads as false.
-	if got := attrOf(t, toJSON(state), "is_locked"); got != false {
-		t.Fatalf("is_locked = %v, want false", got)
-	}
+	requireIsLocked(t, state, false)
 	id, _ := attrOf(t, toJSON(state), "id").(string)
 
 	// A lock set in the UI by the user of the API key is kept by an update that does not configure it.
 	f.lock(id, dashboardFakeCaller)
 	state = h.RefreshPlan("refresh the UI lock", state)
 	settledStep(t, h)
-	if got := attrOf(t, toJSON(state), "is_locked"); got != true {
-		t.Fatalf("is_locked after the UI lock = %v, want true", got)
-	}
+	requireIsLocked(t, state, true)
 	renamed := dashboardWithWidget(j{"name": "renamed"}, nil)
 	state = h.Apply("rename a locked dashboard", state, renamed)
 	step = lastStep(t, h)
-	if got := requestBody(t, step, http.MethodPut)["isLocked"]; got != true {
-		t.Fatalf("the update sent isLocked %v, want true", got)
-	}
+	requireSentLock(t, step, true)
 	if _, locked := f.lockedBy[id]; !locked {
 		t.Fatal("the update unlocked the dashboard")
 	}
 
 	state = h.Apply("unlock", state, dashboardWithWidget(j{"name": "renamed", "is_locked": false}, nil))
 	step = lastStep(t, h)
-	if got := requestBody(t, step, http.MethodPut)["isLocked"]; got != false {
-		t.Fatalf("the unlock sent isLocked %v, want false", got)
-	}
+	requireSentLock(t, step, false)
 	state = h.Apply("lock", state, dashboardWithWidget(j{"name": "renamed", "is_locked": true}, nil))
 	lastStep(t, h)
-	if got := attrOf(t, toJSON(state), "is_locked"); got != true {
-		t.Fatalf("is_locked = %v, want true", got)
-	}
+	requireIsLocked(t, state, true)
 	state = h.Apply("remove the attribute", state, renamed)
 	if step := h.steps[len(h.steps)-1]; !step.NoChange {
 		t.Fatalf("removing is_locked plans a change: %v %v", step.PlanDiags, step.Plan)
@@ -138,21 +130,13 @@ func TestDashboardIsLocked(t *testing.T) {
 	state = h.RefreshPlan("refresh the lock of another user", state)
 	settledStep(t, h)
 	h.Apply("rename while another user holds the lock", state, dashboardWithWidget(j{"name": "again"}, nil))
-	step = h.steps[len(h.steps)-1]
-	if len(step.ApplyDiags) != 1 || !strings.Contains(step.ApplyDiags[0], "Dashboard is locked") || !strings.Contains(step.ApplyDiags[0], "Jane Doe") || !strings.Contains(step.ApplyDiags[0], "403") {
-		t.Fatalf("update diagnostics = %v, want the locked error", step.ApplyDiags)
-	}
+	requireLockedError(t, h, "Jane Doe", "403")
 	h.Destroy("delete while another user holds the lock", state)
-	step = h.steps[len(h.steps)-1]
-	if len(step.ApplyDiags) != 1 || !strings.Contains(step.ApplyDiags[0], "Dashboard is locked") || !strings.Contains(step.ApplyDiags[0], "unlock it in the Coralogix UI") {
-		t.Fatalf("delete diagnostics = %v, want the locked error", step.ApplyDiags)
-	}
+	requireLockedError(t, h, "unlock it in the Coralogix UI")
 
 	// An import reads the lock of the UI, and a configuration without the attribute plans no change.
 	imported := h.Import("import the locked dashboard", id)
-	if got := attrOf(t, toJSON(imported), "is_locked"); got != true {
-		t.Fatalf("imported is_locked = %v, want true", got)
-	}
+	requireIsLocked(t, imported, true)
 	planIsEmpty(t, h, toJSON(imported), renamed)
 
 	h.ReadDataSource("data source", j{"id": id})
@@ -164,6 +148,34 @@ func TestDashboardIsLocked(t *testing.T) {
 	h.Destroy("delete after the unlock", imported)
 	if step := h.steps[len(h.steps)-1]; len(step.ApplyDiags) != 0 {
 		t.Fatalf("delete diagnostics = %v", step.ApplyDiags)
+	}
+}
+
+func requireIsLocked(t *testing.T, state tftypes.Value, want bool) {
+	t.Helper()
+	if got := attrOf(t, toJSON(state), "is_locked"); got != want {
+		t.Fatalf("is_locked = %v, want %v", got, want)
+	}
+}
+
+func requireSentLock(t *testing.T, step grStep, want bool) {
+	t.Helper()
+	if got := requestBody(t, step, http.MethodPut)["isLocked"]; got != want {
+		t.Fatalf("the update sent isLocked %v, want %v", got, want)
+	}
+}
+
+// requireLockedError checks that the last step failed with the locked error and its details.
+func requireLockedError(t *testing.T, h *grHarness, details ...string) {
+	t.Helper()
+	diags := h.steps[len(h.steps)-1].ApplyDiags
+	if len(diags) != 1 || !strings.Contains(diags[0], "Dashboard is locked") {
+		t.Fatalf("diagnostics = %v, want the locked error", diags)
+	}
+	for _, d := range details {
+		if !strings.Contains(diags[0], d) {
+			t.Fatalf("diagnostics = %v, want %q", diags, d)
+		}
 	}
 }
 
@@ -368,8 +380,13 @@ func TestDashboardSortNoneAndSimpleValueLegend(t *testing.T) {
 		t.Fatalf("stored directions after the removal = %v %v, want unspecified", table, bars)
 	}
 
-	// The same settings made in the UI import as none and simple_value, and the matching
-	// configuration plans no change.
+	importUISortNone(t, h, id)
+}
+
+// importUISortNone sets none and simple_value as the UI does, imports the dashboard, and checks that
+// they read back and that the matching configuration plans no change.
+func importUISortNone(t *testing.T, h *grHarness, id string) {
+	t.Helper()
 	editStored(h, id, func(d map[string]any) {
 		sections := d["layout"].(map[string]any)["sections"].([]any)
 		widgets := sections[0].(map[string]any)["rows"].([]any)[0].(map[string]any)["widgets"].([]any)
