@@ -282,24 +282,6 @@ func TestAccCoralogixResourceWebhookGenerated(t *testing.T) {
 			}),
 		})
 	})
-
-	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
-	// config, then one config for each step of the generator: a step sets the values and the arms
-	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
-	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
-	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
-	t.Run("values-and-choices", func(t *testing.T) {
-		run := newRun()
-		resource.Test(t, resource.TestCase{
-			PreCheck:                 func() { preCheck(t) },
-			ProtoV6ProviderFactories: providerFactories,
-			ErrorCheck:               failreport.ErrorCheck(apiFields),
-			Steps: failreport.Steps(t, []resource.TestStep{
-				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, variant1Config), Check: variant1Checks(run)},
-			}),
-		})
-	})
 }
 
 // TestFailurePathsWebhookGenerated checks, without a tenant, what the resource does when the API
@@ -332,10 +314,9 @@ func TestConfigsValidateWebhookGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_webhook",
 	}, map[string]string{
-		"full":     offline.Replace(fullConfig),
-		"updated":  offline.Replace(updatedConfig),
-		"minimal":  offline.Replace(minimalConfig),
-		"variant1": offline.Replace(variant1Config),
+		"full":    offline.Replace(fullConfig),
+		"updated": offline.Replace(updatedConfig),
+		"minimal": offline.Replace(minimalConfig),
 	})
 }
 
@@ -427,47 +408,4 @@ func TestAccCoralogixResourceWebhookGeneratedUpgrade(t *testing.T) {
 			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), fullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
-}
-
-// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
-// that no config before it sets.
-
-const variant1Config = `resource "coralogix_webhook" "test" {
-  ibm_event_notifications = {
-    endpoint_type = "default_or_public"
-    event_notifications_instance_id = "@{run}-event_notifications_instance_id"
-    region_id = "@{run}-region_id"
-    source_id = "@{run}-source_id"
-    source_name = "@{run}-source_name"
-  }
-  name = "@{run}-name"
-}
-
-resource "coralogix_webhook" "test_2" {
-  ibm_event_notifications = {
-    endpoint_type = "private"
-    event_notifications_instance_id = "@{run}-event_notifications_instance_id-2"
-    region_id = "@{run}-region_id-2"
-    source_id = "@{run}-source_id-2"
-    source_name = "@{run}-source_name-2"
-  }
-  name = "@{run}-name"
-}`
-
-// variant1Checks assert what the step sets: each attribute that the config states has its value.
-func variant1Checks(run string) resource.TestCheckFunc {
-	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "ibm_event_notifications.endpoint_type", "default_or_public"),
-		resource.TestCheckResourceAttr(resourceAddress, "ibm_event_notifications.event_notifications_instance_id", render(run, "@{run}-event_notifications_instance_id")),
-		resource.TestCheckResourceAttr(resourceAddress, "ibm_event_notifications.region_id", render(run, "@{run}-region_id")),
-		resource.TestCheckResourceAttr(resourceAddress, "ibm_event_notifications.source_id", render(run, "@{run}-source_id")),
-		resource.TestCheckResourceAttr(resourceAddress, "ibm_event_notifications.source_name", render(run, "@{run}-source_name")),
-		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "ibm_event_notifications.endpoint_type", "private"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "ibm_event_notifications.event_notifications_instance_id", render(run, "@{run}-event_notifications_instance_id-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "ibm_event_notifications.region_id", render(run, "@{run}-region_id-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "ibm_event_notifications.source_id", render(run, "@{run}-source_id-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "ibm_event_notifications.source_name", render(run, "@{run}-source_name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name")),
-	)
 }

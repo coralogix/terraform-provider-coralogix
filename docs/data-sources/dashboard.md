@@ -31,7 +31,7 @@ Coralogix Custom Dashboard. For more info please review - https://coralogix.com/
 - `folder` (Attributes) The dashboards folder this dashboard belongs to. Exactly one of `id` or `path` is set. (see [below for nested schema](#nestedatt--folder))
 - `layout` (Attributes) The layout configuration for the dashboard's visual elements. (see [below for nested schema](#nestedatt--layout))
 - `name` (String) The display name of the dashboard
-- `slug_name` (String) A unique URL alias of the dashboard. When omitted, Coralogix assigns one, and the provider keeps it. Removing the attribute keeps the current alias: set another value to change it.
+- `slug_name` (String) A URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias: set another value to change it.
 - `time_frame` (Attributes) Specifies the time frame. Can be either absolute or relative. (see [below for nested schema](#nestedatt--time_frame))
 - `variables` (Attributes List) A list of variables that can be used within the dashboard for dynamic content (see [below for nested schema](#nestedatt--variables))
 - `variables_v2` (Attributes List) A list of variables that can be used within the dashboard for dynamic content (see [below for nested schema](#nestedatt--variables_v2))

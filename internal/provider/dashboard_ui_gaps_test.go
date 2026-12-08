@@ -43,22 +43,29 @@ func storedDashboard(t *testing.T, h *grHarness, id string) map[string]any {
 	return f.dashboards[id]
 }
 
-// The server names a dashboard that the configuration gives no slug. The provider keeps that name,
-// sends a configured one, and keeps the last one when the attribute is removed.
+// The API gives a dashboard that the configuration names no slug none. The provider plans that
+// absence as null on every change, sends a configured slug, and keeps the last one when the
+// attribute is removed.
 func TestDashboardSlugName(t *testing.T) {
 	h := newDashboardHarness(t)
 
 	state := h.Apply("create without a slug", h.null(), dashboardWithWidget(nil, nil))
 	lastStep(t, h)
 	id, _ := attrOf(t, toJSON(state), "id").(string)
-	if got := attrOf(t, toJSON(state), "slug_name"); got != "generated-"+id {
-		t.Fatalf("slug_name = %v, want the server's", got)
+	if got := attrOf(t, toJSON(state), "slug_name"); got != nil {
+		t.Fatalf("slug_name = %v, want null", got)
 	}
 
+	// A change elsewhere must not plan the absent slug as unknown: the apply would read null again,
+	// and the plan would never be empty.
+	h.Plan("plan a rename", state, dashboardWithWidget(j{"name": "renamed"}, nil))
+	if got := attrOf(t, h.steps[len(h.steps)-1].Plan, "slug_name"); got != nil {
+		t.Fatalf("a rename plans slug_name %v, want null", got)
+	}
 	state = h.Apply("rename", state, dashboardWithWidget(j{"name": "renamed"}, nil))
 	lastStep(t, h)
-	if got := storedDashboard(t, h, id)["slugName"]; got != "generated-"+id {
-		t.Fatalf("an update that leaves slug_name out sent %v, want the state value", got)
+	if got, ok := storedDashboard(t, h, id)["slugName"]; ok && got != "" {
+		t.Fatalf("a rename sent slugName %v, want none", got)
 	}
 
 	state = h.Apply("set a slug", state, dashboardWithWidget(j{"slug_name": "team-overview"}, nil))
@@ -78,6 +85,11 @@ func TestDashboardSlugName(t *testing.T) {
 		t.Fatalf("removing slug_name plans a change: %v %v", step.PlanDiags, step.Plan)
 	}
 
+	h.Plan("rename after removing the slug", state, dashboardWithWidget(j{"name": "renamed again"}, nil))
+	if got := attrOf(t, h.steps[len(h.steps)-1].Plan, "slug_name"); got != "team_overview_2" {
+		t.Fatalf("a rename after removing slug_name plans %v, want the kept slug", got)
+	}
+
 	if diags := h.validate(h.config(dashboardWithWidget(j{"slug_name": "Not A Slug"}, nil))); !hasError(diags) {
 		t.Fatal("an invalid slug_name passes validation")
 	}
@@ -86,7 +98,26 @@ func TestDashboardSlugName(t *testing.T) {
 	if got := attrOf(t, toJSON(imported), "slug_name"); got != "team_overview_2" {
 		t.Fatalf("imported slug_name = %v", got)
 	}
-	_ = state
+}
+
+// content_json manages every attribute that it does not exclude, so the read leaves slug_name null.
+// A change of another attribute must plan it null too, or the plan is never empty.
+func TestDashboardSlugNameContentJSON(t *testing.T) {
+	h := newDashboardHarness(t)
+	content := `{"name":"json dashboard","layout":{"sections":[]}}`
+	state := h.Apply("create from json", h.null(), j{"content_json": content})
+	lastStep(t, h)
+	if got := attrOf(t, toJSON(state), "slug_name"); got != nil {
+		t.Fatalf("slug_name = %v, want null", got)
+	}
+	h.Plan("change access_policy", state, j{"content_json": content, "access_policy": `{"version":"2025-01-01","default":{"permissions":{}},"rules":[]}`})
+	step := h.steps[len(h.steps)-1]
+	if step.Plan == nil {
+		t.Fatalf("plan failed: %v %v", step.ValidateDiags, step.PlanDiags)
+	}
+	if got := attrOf(t, step.Plan, "slug_name"); got != nil {
+		t.Fatalf("slug_name plans %v, want null", got)
+	}
 }
 
 // A widget action opens a URL or another dashboard.

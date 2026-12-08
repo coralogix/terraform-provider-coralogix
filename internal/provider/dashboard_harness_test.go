@@ -33,7 +33,7 @@ import (
 const dashboardBasePath = "/dashboards/dashboards/v1"
 
 // dashboardFake is an in-memory backend for dashboards. Like the real API, it gives a dashboard
-// without a slug name one of its own.
+// without a slug name none: a dashboard made in the UI can still have one.
 type dashboardFake struct {
 	mu         sync.Mutex
 	dashboards map[string]map[string]any
@@ -132,12 +132,9 @@ func (f *dashboardFake) handle(method, path string, body any) (int, any) {
 	return grFail(http.StatusMethodNotAllowed, "unsupported "+method+" "+path)
 }
 
-// record stores the dashboard of a request. Dashboard ids have 21 characters. A dashboard without a slug name gets one.
+// record stores the dashboard of a request. Dashboard ids have 21 characters.
 func (f *dashboardFake) record(id string, dashboard map[string]any) map[string]any {
 	out := maps.Clone(dashboard)
 	out["id"] = id
-	if slug, _ := out["slugName"].(string); slug == "" {
-		out["slugName"] = "generated-" + id
-	}
 	return out
 }

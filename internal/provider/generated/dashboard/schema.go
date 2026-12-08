@@ -13524,9 +13524,9 @@ func Schema() schema.Schema {
 					stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z0-9]+(?:[-_]+[a-z0-9]+)*$`), "must be lowercase letters and digits, separated by single runs of - or _"),
 				},
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseNonNullStateForUnknown(),
+					stringplanmodifier.UseStateForUnknown(),
 				},
-				MarkdownDescription: "A unique URL alias of the dashboard. When omitted, Coralogix assigns one, and the provider keeps it. Removing the attribute keeps the current alias: set another value to change it.",
+				MarkdownDescription: "A URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias: set another value to change it.",
 			},
 			"variables": schema.ListNestedAttribute{
 				Optional:           true,

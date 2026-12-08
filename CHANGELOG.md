@@ -53,7 +53,7 @@
 
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
-- FEAT: Add `slug_name`, the URL alias of the dashboard. Coralogix assigns one when it is omitted, and removing the attribute keeps the current alias.
+- FEAT: Add `slug_name`, the URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias.
 - FEAT: Add `go_to_dashboard_action` to `custom_actions`, an action that opens another dashboard. Set it or `url`.
 - FIX: A dashboard made in the Coralogix UI whose dynamic widget holds the deprecated top-level `query` can be read and imported. The widget takes `query`, `query_definitions`, or both.
 - FIX: A widget action that opens another dashboard is no longer dropped from the read.

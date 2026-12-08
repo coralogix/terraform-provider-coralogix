@@ -104,6 +104,9 @@ minimal:
   - layout.sections[].rows[].widgets[].title
 
 skip:
+  # A slug is unique within the company, and the copies of the test resources would share one value.
+  # A fake API test covers it.
+  - slug_name
   # The API refuses a relation type in a global filter (other, root): it works in widget filters only.
   # The widgets still set every value.
   - filters[].source.spans.observation_field.relation_type

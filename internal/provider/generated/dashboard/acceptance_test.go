@@ -2382,7 +2382,6 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -2608,7 +2607,6 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name-updated"
-  slug_name = "@{run}-slug_name-updated"
   variables_v2 = [
     {
       description = "@{run}-description-updated"
@@ -2845,7 +2843,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "slug_name", resourceAddress, "slug_name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.#", resourceAddress, "variables_v2.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.0.description", resourceAddress, "variables_v2.0.description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.0.display_full_row", resourceAddress, "variables_v2.0.display_full_row"),
@@ -2959,7 +2956,6 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -3073,7 +3069,6 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -4149,7 +4144,6 @@ const variant1Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -4750,7 +4744,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -5604,7 +5597,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -5996,7 +5988,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -6262,7 +6253,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -6647,7 +6637,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -7144,7 +7133,6 @@ const variant2Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -8017,7 +8005,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -9135,7 +9122,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -9391,7 +9377,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -9830,7 +9815,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -10418,7 +10402,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -11554,7 +11537,6 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -12442,7 +12424,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -12826,7 +12807,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -13478,7 +13458,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "8"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -13926,7 +13905,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -14129,7 +14107,6 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -14626,7 +14603,6 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -15586,7 +15562,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -16708,7 +16683,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -16999,7 +16973,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -17532,7 +17505,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -18167,7 +18139,6 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -19372,7 +19343,6 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -20464,7 +20434,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -21543,7 +21512,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -22241,7 +22209,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -22841,7 +22808,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -23442,7 +23408,6 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -24523,7 +24488,6 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -25694,7 +25658,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -27599,7 +27562,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -28234,7 +28196,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -28895,7 +28856,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -29929,7 +29889,6 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -31205,7 +31164,6 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -32400,7 +32358,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -33491,7 +33448,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -34262,7 +34218,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -34910,7 +34865,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -35510,7 +35464,6 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -36631,7 +36584,6 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -37736,7 +37688,6 @@ resource "coralogix_dashboard" "test_2" {
     ]
   }
   name = "@{run}-name-2"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -39261,7 +39212,6 @@ resource "coralogix_dashboard" "test_3" {
     ]
   }
   name = "@{run}-name-3"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -39912,7 +39862,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
@@ -40520,7 +40469,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.display_full_row", "false"),
@@ -41411,7 +41359,6 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "name", render(run, "@{run}-name-3")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.display_full_row", "false"),
@@ -43464,7 +43411,6 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
     ]
   }
   name = "@{run}-name"
-  slug_name = "@{run}-slug_name"
   variables_v2 = [
     {
       description = "@{run}-description"
@@ -44640,7 +44586,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slug_name", render(run, "@{run}-slug_name")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
