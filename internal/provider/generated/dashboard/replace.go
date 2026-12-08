@@ -39,6 +39,7 @@ var updateFields = []struct {
 	{attr: "variables_v2", serverDefault: false},
 	{attr: "access_policy", serverDefault: false},
 	{attr: "content_json", serverDefault: false},
+	{attr: "is_locked", serverDefault: false},
 }
 
 // updateChanged reports whether an Update field has a different value in the

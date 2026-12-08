@@ -218,8 +218,8 @@ resource "coralogix_dashboard" "dashboard" {
                 title = "gauge"
                 definition = {
                   gauge = {
-                    unit         = "custom"
-                    custom_unit  = "ms"
+                    unit              = "custom"
+                    custom_unit       = "ms"
                     show_min_max      = true
                     legend_by         = "thresholds"
                     decimal_precision = true
@@ -598,6 +598,8 @@ resource "coralogix_dashboard" "dashboard" {
               },
               {
                 title = "Data Table"
+                # The number of columns of the row that the widget takes.
+                layout_columns = 12
                 definition = {
                   data_table = {
                     results_per_page = 10

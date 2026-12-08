@@ -91,12 +91,22 @@ values:
   layout.sections[].rows[].widgets[].definition.pie_chart.query.data_prime.query: '"source logs | limit 1"'
   # A folder of the tenant.
   folder.id: coralogix_dashboards_folder.folder.id
+  # The width of a widget in the columns of its row. The UI uses a grid of 12 columns.
+  layout.sections[].rows[].widgets[].layout_columns: "6"
+  # An unlocked dashboard: a lock of the test identity could block the destroy, and the fake API
+  # tests cover a locked one.
+  is_locked: "false"
+  # The UI sets "none" as an order direction. The other values are the released ones.
+  layout.sections[].rows[].widgets[].definition.data_table.order_by.order_direction: '"none"'
+  layout.sections[].rows[].widgets[].definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction: '"none"'
+  layout.sections[].rows[].widgets[].definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction: '"none"'
 
 updatedValues:
   variables_v2[].display_full_row: "false"
   layout.sections[].rows[].widgets[].definition.bar_chart.y_axis_min: "2"
   layout.sections[].rows[].widgets[].definition.bar_chart.y_axis_max: "3"
   layout.sections[].rows[].widgets[].definition.bar_chart.xaxis.time_buckets.auto.minimum_interval: '"120s"'
+  layout.sections[].rows[].widgets[].layout_columns: "12"
 
 minimal:
   - name

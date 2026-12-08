@@ -34,16 +34,27 @@ const dashboardBasePath = "/dashboards/dashboards/v1"
 
 // dashboardFake is an in-memory backend for dashboards. Like the real API, it gives a dashboard
 // without a slug name none: a dashboard made in the UI can still have one.
+//
+// It keeps the lock beside the dashboard, as the API does. A Create or Replace without isLocked
+// leaves the dashboard unlocked, a Get leaves isLocked out of the response of an unlocked dashboard,
+// and a Replace or Delete of a dashboard that another user locked fails with 403.
 type dashboardFake struct {
 	mu         sync.Mutex
 	dashboards map[string]map[string]any
-	seq        int
-	requests   []grRequest
+	// lockedBy holds the name of the user who locked each locked dashboard.
+	lockedBy map[string]string
+	// forbidden refuses every Replace and Delete with 403, as for a caller without the permission.
+	forbidden bool
+	seq       int
+	requests  []grRequest
 }
+
+// dashboardFakeCaller is the name of the user of the API key that the provider calls with.
+const dashboardFakeCaller = "terraform"
 
 func newDashboardHarness(t *testing.T) *grHarness {
 	t.Helper()
-	f := &dashboardFake{dashboards: map[string]map[string]any{}}
+	f := &dashboardFake{dashboards: map[string]map[string]any{}, lockedBy: map[string]string{}}
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
 	target, err := url.Parse(srv.URL)
@@ -71,6 +82,33 @@ func (f *dashboardFake) seed(id string, dashboard map[string]any) {
 	stored := maps.Clone(dashboard)
 	stored["id"] = id
 	f.dashboards[id] = stored
+}
+
+// lock locks a dashboard as the named user did in the UI. An empty name unlocks it.
+func (f *dashboardFake) lock(id, user string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if user == "" {
+		delete(f.lockedBy, id)
+		return
+	}
+	f.lockedBy[id] = user
+}
+
+// setLock applies the isLocked of a Create or Replace request: the caller holds a lock it sets, and
+// a request without the field unlocks the dashboard.
+func (f *dashboardFake) setLock(id string, in map[string]any) {
+	if locked, _ := in["isLocked"].(bool); locked {
+		f.lockedBy[id] = dashboardFakeCaller
+		return
+	}
+	delete(f.lockedBy, id)
+}
+
+// lockedByOther reports whether a user other than the caller holds the lock of a dashboard.
+func (f *dashboardFake) lockedByOther(id string) bool {
+	user, locked := f.lockedBy[id]
+	return f.forbidden || locked && user != dashboardFakeCaller
 }
 
 func (f *dashboardFake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -107,26 +145,40 @@ func (f *dashboardFake) handle(method, path string, body any) (int, any) {
 		f.seq++
 		id = fmt.Sprintf("dashboard%012d", f.seq)
 		f.dashboards[id] = f.record(id, dashboard)
+		f.setLock(id, in)
 		return http.StatusOK, map[string]any{"dashboardId": id}
 	case method == http.MethodPut && rest == "":
 		id, _ = dashboard["id"].(string)
 		if _, found := f.dashboards[id]; !found {
 			return grFail(http.StatusNotFound, "dashboard not found")
 		}
+		if f.lockedByOther(id) {
+			return grFail(http.StatusForbidden, "permission denied")
+		}
 		f.dashboards[id] = f.record(id, dashboard)
+		f.setLock(id, in)
 		return http.StatusOK, map[string]any{}
 	case method == http.MethodGet && id != "":
 		if d, found := f.dashboards[id]; found {
-			return http.StatusOK, map[string]any{"dashboard": d, "permissions": map[string]any{
+			out := map[string]any{"dashboard": d, "permissions": map[string]any{
 				"canRead": true, "canReadAccessPolicy": true, "canUpdate": true, "canUpdateAccessPolicy": true,
 			}}
+			if user, locked := f.lockedBy[id]; locked {
+				out["isLocked"] = true
+				out["lockerName"] = user
+			}
+			return http.StatusOK, out
 		}
 		return grFail(http.StatusNotFound, "dashboard not found")
 	case method == http.MethodDelete && id != "":
 		if _, found := f.dashboards[id]; !found {
 			return grFail(http.StatusNotFound, "dashboard not found")
 		}
+		if f.lockedByOther(id) {
+			return grFail(http.StatusForbidden, "permission denied")
+		}
 		delete(f.dashboards, id)
+		delete(f.lockedBy, id)
 		return http.StatusOK, map[string]any{}
 	}
 	return grFail(http.StatusMethodNotAllowed, "unsupported "+method+" "+path)

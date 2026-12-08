@@ -1958,6 +1958,7 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.description":                                                                                               "Widget.description",
 	"layout.sections.rows.widgets.highlighted":                                                                                               "Widget.highlighted",
 	"layout.sections.rows.widgets.id":                                                         "Widget.id",
+	"layout.sections.rows.widgets.layout_columns":                                             "Widget.layoutColumns",
 	"layout.sections.rows.widgets.reference":                                                  "Widget.reference",
 	"layout.sections.rows.widgets.reference.dashboard_id":                                     "WidgetReference.dashboardId",
 	"layout.sections.rows.widgets.reference.widget_id":                                        "WidgetReference.widgetId",
@@ -2363,6 +2364,7 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -2419,6 +2421,7 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }`
 
 const updatedConfig = `resource "coralogix_dashboard" "test" {
@@ -2588,6 +2591,7 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-updated"
                 highlighted = false
+                layout_columns = 12
                 title = "@{run}-title-updated"
                 custom_actions = [
                   {
@@ -2644,6 +2648,7 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }`
 
 const minimalConfig = `resource "coralogix_dashboard" "test" {
@@ -2859,6 +2864,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.0.source.query.values_order_direction", resourceAddress, "variables_v2.0.source.query.values_order_direction"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.0.value.interval.label", resourceAddress, "variables_v2.0.value.interval.label"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "variables_v2.0.value.interval.value", resourceAddress, "variables_v2.0.value.interval.value"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "is_locked", resourceAddress, "is_locked"),
 	)
 }
 
@@ -2972,6 +2978,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 	)
 }
 
@@ -3085,6 +3092,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value-updated")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 	)
 }
 
@@ -3135,6 +3143,15 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "content_json"),
+	)
+}
+
+// removedChecks are the checks after the full config, when the minimal config removes attributes:
+// an attribute that keeps its state value still has the value of the full config.
+func removedChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		minimalChecks(run),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 	)
 }
 
@@ -3192,7 +3209,7 @@ func TestAccCoralogixResourceDashboardGenerated(t *testing.T) {
 				importStep,
 				importPlanStep,
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
+				{Config: config(run, minimalConfig), Check: removedChecks(run)},
 				importStep,
 			}),
 		})
@@ -4089,6 +4106,7 @@ const variant1Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -4166,6 +4184,7 @@ const variant1Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -4845,6 +4864,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -4931,6 +4951,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -5596,6 +5617,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -5639,6 +5661,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
@@ -6007,6 +6030,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.value_display_options.label_regex", render(run, "@{run}-label_regex")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.value_display_options.value_regex", render(run, "@{run}-value_regex")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "desc"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "12"),
@@ -6356,6 +6380,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.multi_string.list.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.multi_string.list.values.0.value.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.multi_string.list.values.0.value.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "11"),
@@ -6666,6 +6691,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.textbox.default_value.default_interval_value.value", render(run, "@{run}-value")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.lucene.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.lucene.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -6826,6 +6852,7 @@ const variant2Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -6979,6 +7006,7 @@ const variant2Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -7337,6 +7365,7 @@ const variant2Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -7691,6 +7720,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -7773,6 +7803,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -7852,6 +7883,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -7924,7 +7956,7 @@ resource "coralogix_dashboard" "test_2" {
                         ]
                         scale_type = "logarithmic"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-4"
@@ -7940,6 +7972,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -8012,7 +8045,7 @@ resource "coralogix_dashboard" "test_2" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-5"
@@ -8027,6 +8060,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -8181,6 +8215,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -8237,6 +8272,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -8398,6 +8434,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -8427,7 +8464,7 @@ resource "coralogix_dashboard" "test_3" {
                     group_name_template = "@{run}-group_name_template-2"
                     hash_colors = true
                     legend = {
-                      columns = ["avg"]
+                      columns = ["simple_value"]
                       group_by_query = true
                       is_visible = true
                       placement = "auto"
@@ -8479,6 +8516,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -8563,6 +8601,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -8644,6 +8683,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -8669,7 +8709,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -8707,6 +8747,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -8779,6 +8820,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -8897,6 +8939,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -8987,6 +9030,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -9066,6 +9110,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -9151,6 +9196,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -9223,7 +9269,7 @@ resource "coralogix_dashboard" "test_3" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             query_value = {
                               query_id = "@{run}-query_id-11"
@@ -9241,6 +9287,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -9317,6 +9364,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -9373,6 +9421,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant2Checks assert what the step sets: each attribute that the config states has its value.
@@ -9679,6 +9728,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.11.source.textbox.default_value.single_string", render(run, "@{run}-single_string-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.11.value.interval.label", render(run, "@{run}-label-12")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.11.value.interval.value", render(run, "@{run}-value-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -9958,7 +10008,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "logarithmic"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.unit", "bytes"),
@@ -10007,7 +10057,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.vertical_bars_multi.unit", "bytes"),
@@ -10121,6 +10171,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -10212,7 +10263,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.group_name_template", render(run, "@{run}-group_name_template-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.hash_colors", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.columns.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.columns.0", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.columns.0", "simple_value"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.group_by_query", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.is_visible", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.1.definition.horizontal_bar_chart.legend.placement", "auto"),
@@ -10351,7 +10402,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -10654,7 +10705,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.query_value.query_id", render(run, "@{run}-query_id-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-11")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.horizontal_bars_multi.unit", "bytes"),
@@ -10731,6 +10782,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -10894,6 +10946,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -10970,6 +11023,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -10995,7 +11049,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-3"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -11028,6 +11082,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -11095,6 +11150,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -11222,6 +11278,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -11308,6 +11365,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -11395,6 +11453,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -11519,6 +11578,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -11575,6 +11635,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -12521,6 +12582,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -12577,6 +12639,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -12787,6 +12850,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -12904,6 +12968,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -12960,6 +13025,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant3Checks assert what the step sets: each attribute that the config states has its value.
@@ -13105,7 +13171,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.field", render(run, "@{run}-field-3")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
@@ -13421,6 +13487,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -13952,6 +14019,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -14154,6 +14222,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -14263,7 +14332,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -14417,6 +14486,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -14525,6 +14595,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -14609,6 +14680,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -14665,6 +14737,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -14858,6 +14931,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -14959,6 +15033,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -15063,6 +15138,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -15160,6 +15236,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -15248,6 +15325,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -15273,7 +15351,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-6"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       logs = {
@@ -15391,6 +15469,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -15469,6 +15548,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -15556,6 +15636,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -15612,6 +15693,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -15788,6 +15870,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -15872,6 +15955,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -15959,6 +16043,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -16043,6 +16128,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -16118,6 +16204,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -16200,6 +16287,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -16225,7 +16313,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-7"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       metrics = {
@@ -16265,6 +16353,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -16357,6 +16446,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -16440,6 +16530,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -16514,6 +16605,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -16591,6 +16683,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -16665,6 +16758,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -16721,6 +16815,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant4Checks assert what the step sets: each attribute that the config states has its value.
@@ -16775,7 +16870,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.field", render(run, "@{run}-field")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.value", "application_name"),
@@ -16988,6 +17083,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -17337,7 +17433,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.field", render(run, "@{run}-field-6")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.0.field", render(run, "@{run}-field")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.5.definition.data_table.query.logs.filters.0.observation_field.keypath.#", "1"),
@@ -17516,6 +17612,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -17868,7 +17965,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.field", render(run, "@{run}-field-7")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.editor_mode", "builder"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.filters.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.data_table.query.metrics.filters.0.label", render(run, "@{run}-label")),
@@ -18146,6 +18243,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -18295,6 +18393,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -18367,7 +18466,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             query_value = {
                               query_id = "@{run}-query_id-2"
@@ -18384,6 +18483,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -18409,7 +18509,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-3"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -18440,6 +18540,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -18553,6 +18654,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -18657,6 +18759,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -18764,6 +18867,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -18861,6 +18965,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -18949,6 +19054,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -19037,6 +19143,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -19062,7 +19169,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-10"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -19124,6 +19231,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -19220,6 +19328,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -19303,6 +19412,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -19359,6 +19469,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -19529,6 +19640,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -19619,6 +19731,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -19693,6 +19806,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -19767,6 +19881,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -19792,7 +19907,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       logs = {
@@ -19843,6 +19958,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -19926,6 +20042,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -20000,6 +20117,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -20111,6 +20229,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -20185,6 +20304,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -20262,6 +20382,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -20327,6 +20448,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -20352,7 +20474,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-12"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       metrics = {
@@ -20382,6 +20504,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -20438,6 +20561,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -20543,6 +20667,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -20625,6 +20750,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -20716,6 +20842,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -20795,6 +20922,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -20874,6 +21002,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -20953,6 +21082,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -21035,6 +21165,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -21120,6 +21251,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -21198,6 +21330,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -21271,6 +21404,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -21357,6 +21491,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -21436,6 +21571,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -21492,6 +21628,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant5Checks assert what the step sets: each attribute that the config states has its value.
@@ -21606,7 +21743,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.query_value.query_id", render(run, "@{run}-query_id-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.unit", "bytes"),
@@ -21626,7 +21763,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.field", render(run, "@{run}-field-3")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.data_table.query.data_prime.filters.0.metrics.label", render(run, "@{run}-label")),
@@ -22004,7 +22141,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.field", render(run, "@{run}-field-10")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.type", "process_tag"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.value", render(run, "@{run}-value")),
@@ -22164,6 +22301,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -22401,7 +22539,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.0.field", render(run, "@{run}-field")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.4.definition.data_table.query.logs.filters.0.observation_field.keypath.#", "1"),
@@ -22720,7 +22858,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.field", render(run, "@{run}-field-12")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.editor_mode", "builder"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.metrics.filters.0.label", render(run, "@{run}-label")),
@@ -22759,6 +22897,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -23351,6 +23490,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -23514,6 +23654,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -23593,6 +23734,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -23672,6 +23814,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -23751,6 +23894,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -23830,6 +23974,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -23909,6 +24054,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -23987,6 +24133,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -24068,6 +24215,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -24093,7 +24241,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-9"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -24132,6 +24280,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -24207,6 +24356,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -24276,6 +24426,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -24360,6 +24511,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -24416,6 +24568,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -24584,6 +24737,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -24659,6 +24813,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -24737,6 +24892,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -24762,7 +24918,7 @@ resource "coralogix_dashboard" "test_2" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-4"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -24797,6 +24953,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -24882,6 +25039,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -24967,6 +25125,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -25052,6 +25211,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -25149,6 +25309,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -25246,6 +25407,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -25343,6 +25505,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -25440,6 +25603,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -25506,6 +25670,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -25562,6 +25727,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -25758,6 +25924,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -25871,6 +26038,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -25984,6 +26152,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -26097,6 +26266,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -26169,7 +26339,7 @@ resource "coralogix_dashboard" "test_3" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-5"
@@ -26185,6 +26355,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -26257,7 +26428,7 @@ resource "coralogix_dashboard" "test_3" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-6"
@@ -26273,6 +26444,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -26345,7 +26517,7 @@ resource "coralogix_dashboard" "test_3" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-7"
@@ -26361,6 +26533,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -26442,6 +26615,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -26523,6 +26697,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -26604,6 +26779,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -26685,6 +26861,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -26789,6 +26966,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -26845,6 +27023,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant6Checks assert what the step sets: each attribute that the config states has its value.
@@ -27274,7 +27453,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.field", render(run, "@{run}-field-9")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.data_table.query.data_prime.filters.0.spans.field.type", "process_tag"),
@@ -27446,6 +27625,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -27641,7 +27821,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.field", render(run, "@{run}-field-4")),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.3.definition.data_table.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
@@ -28098,6 +28278,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -28431,7 +28612,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.horizontal_bars_multi.unit", "bytes"),
@@ -28480,7 +28661,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.horizontal_bars_multi.unit", "bytes"),
@@ -28529,7 +28710,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.horizontal_bars_multi.unit", "bytes"),
@@ -28807,6 +28988,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -28995,6 +29177,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -29099,6 +29282,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -29203,6 +29387,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -29310,6 +29495,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -29417,6 +29603,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -29524,6 +29711,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -29631,6 +29819,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -29656,7 +29845,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-8"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -29688,6 +29877,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -29775,6 +29965,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -29860,6 +30051,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -29945,6 +30137,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -30033,6 +30226,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -30126,6 +30320,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -30214,6 +30409,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -30302,6 +30498,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -30358,6 +30555,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -31299,6 +31497,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -31389,6 +31588,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -31479,6 +31679,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -31569,6 +31770,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -31659,6 +31861,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -31741,6 +31944,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -31826,6 +32030,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -31912,6 +32117,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -31997,6 +32203,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -32069,6 +32276,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -32125,6 +32333,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -32280,6 +32489,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -32352,6 +32562,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -32424,6 +32635,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -32505,6 +32717,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -32586,6 +32799,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -32667,6 +32881,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -32748,6 +32963,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -32832,6 +33048,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -32916,6 +33133,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -33000,6 +33218,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -33084,6 +33303,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -33182,6 +33402,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -33238,6 +33459,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant7Checks assert what the step sets: each attribute that the config states has its value.
@@ -33738,7 +33960,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.field", render(run, "@{run}-field-8")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.0.metrics.label", render(run, "@{run}-label")),
@@ -34121,6 +34343,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -35082,6 +35305,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -35703,6 +35927,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -35885,6 +36110,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -35983,6 +36209,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -36082,6 +36309,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -36180,6 +36408,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -36205,7 +36434,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-5"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -36243,6 +36472,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -36268,7 +36498,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-6"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -36306,6 +36536,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -36331,7 +36562,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-7"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -36369,6 +36600,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -36394,7 +36626,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-8"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       data_prime = {
@@ -36432,6 +36664,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -36516,6 +36749,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -36600,6 +36834,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -36684,6 +36919,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -36768,6 +37004,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -36824,6 +37061,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_2" {
@@ -36982,6 +37220,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -37057,6 +37296,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -37132,6 +37372,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -37208,6 +37449,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -37284,6 +37526,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -37360,6 +37603,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -37437,6 +37681,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -37513,6 +37758,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -37602,6 +37848,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -37691,6 +37938,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -37780,6 +38028,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -37870,6 +38119,7 @@ resource "coralogix_dashboard" "test_2" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -37926,6 +38176,7 @@ resource "coralogix_dashboard" "test_2" {
       }
     },
   ]
+  is_locked = false
 }
 
 resource "coralogix_dashboard" "test_3" {
@@ -38098,6 +38349,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -38190,6 +38442,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -38282,6 +38535,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -38374,6 +38628,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -38467,6 +38722,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -38559,6 +38815,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -38672,6 +38929,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -38785,6 +39043,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -38898,6 +39157,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -38923,7 +39183,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-10"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -38985,6 +39245,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -39010,7 +39271,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-11"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -39072,6 +39333,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -39097,7 +39359,7 @@ resource "coralogix_dashboard" "test_3" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field-12"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -39159,6 +39421,7 @@ resource "coralogix_dashboard" "test_3" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -39215,6 +39478,7 @@ resource "coralogix_dashboard" "test_3" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant8Checks assert what the step sets: each attribute that the config states has its value.
@@ -39498,7 +39762,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.field", render(run, "@{run}-field-5")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.data_table.query.data_prime.filters.0.spans.field.type", "tag"),
@@ -39529,7 +39793,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.field", render(run, "@{run}-field-6")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -39560,7 +39824,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.field", render(run, "@{run}-field-7")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -39591,7 +39855,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.field", render(run, "@{run}-field-8")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.query", "source logs | limit 1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.data_table.query.data_prime.filters.0.spans.field.type", "metadata"),
@@ -39833,6 +40097,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.#", "1"),
@@ -40450,6 +40715,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "is_locked", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.#", "1"),
@@ -41037,7 +41303,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.field", render(run, "@{run}-field-10")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.type", "tag"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.9.definition.data_table.query.spans.filters.0.field.value", render(run, "@{run}-value")),
@@ -41082,7 +41348,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.field", render(run, "@{run}-field-11")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.10.definition.data_table.query.spans.filters.0.field.value", "operation_name"),
@@ -41127,7 +41393,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.field", render(run, "@{run}-field-12")),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.11.definition.data_table.query.spans.filters.0.field.value", "service_name"),
@@ -41183,6 +41449,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
 	)
 }
 
@@ -41292,7 +41559,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                     data_mode_type = "archive"
                     order_by = {
                       field = "@{run}-field"
-                      order_direction = "asc"
+                      order_direction = "none"
                     }
                     query = {
                       spans = {
@@ -41354,6 +41621,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -41426,7 +41694,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-2"
@@ -41441,6 +41709,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -41513,7 +41782,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-3"
@@ -41528,6 +41797,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -41600,7 +41870,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                         ]
                         scale_type = "linear"
                         sort_order = {
-                          order_direction = "asc"
+                          order_direction = "none"
                           strategy = {
                             category = true
                             strategy_type = "@{run}-strategy_type-4"
@@ -41615,6 +41885,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -41712,6 +41983,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -41809,6 +42081,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-6"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-6"
                 custom_actions = [
                   {
@@ -41906,6 +42179,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-7"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-7"
                 custom_actions = [
                   {
@@ -41994,6 +42268,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-8"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-8"
                 custom_actions = [
                   {
@@ -42082,6 +42357,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-9"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-9"
                 custom_actions = [
                   {
@@ -42170,6 +42446,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-10"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-10"
                 custom_actions = [
                   {
@@ -42274,6 +42551,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-11"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-11"
                 custom_actions = [
                   {
@@ -42378,6 +42656,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-12"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-12"
                 custom_actions = [
                   {
@@ -42487,6 +42766,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title"
                 custom_actions = [
                   {
@@ -42681,6 +42961,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-2"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-2"
                 custom_actions = [
                   {
@@ -42788,6 +43069,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-3"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-3"
                 custom_actions = [
                   {
@@ -42895,6 +43177,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-4"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-4"
                 custom_actions = [
                   {
@@ -43002,6 +43285,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
                 }
                 description = "@{run}-description-5"
                 highlighted = true
+                layout_columns = 6
                 title = "@{run}-title-5"
                 custom_actions = [
                   {
@@ -43058,6 +43342,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
       }
     },
   ]
+  is_locked = false
 }`
 
 // variant9Checks assert what the step sets: each attribute that the config states has its value.
@@ -43112,7 +43397,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.columns.0.width", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.data_mode_type", "archive"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.field", render(run, "@{run}-field")),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.order_by.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.type", "metadata"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.data_table.query.spans.filters.0.field.value", "subsystem_name"),
@@ -43185,7 +43470,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-2")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.vertical_bars_multi.unit", "bytes"),
@@ -43233,7 +43518,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-3")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.vertical_bars_multi.unit", "bytes"),
@@ -43281,7 +43566,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
-		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.category", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-4")),
 		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.vertical_bars_multi.unit", "bytes"),
@@ -44116,5 +44401,6 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 	)
 }

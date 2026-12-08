@@ -1347,7 +1347,7 @@ func Schema() schema.Schema {
 														"width": schema.Int64Attribute{
 															Optional:           true,
 															Computed:           true,
-															DeprecationMessage: "Widget appearance.width is ignored by the API and has no effect.",
+															DeprecationMessage: "Widget appearance.width is ignored by the API and has no effect. Use `layout_columns` to set the width of the widget.",
 															PlanModifiers: []planmodifier.Int64{
 																int64planmodifier.UseNonNullStateForUnknown(),
 															},
@@ -1439,10 +1439,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -2568,9 +2568,9 @@ func Schema() schema.Schema {
 																					Computed: true,
 																					Default:  stringdefault.StaticString("unspecified"),
 																					Validators: []validator.String{
-																						stringvalidator.OneOf("asc", "desc", "unspecified"),
+																						stringvalidator.OneOf("asc", "desc", "none", "unspecified"),
 																					},
-																					MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"unspecified\"].",
+																					MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
 																				},
 																			},
 																			MarkdownDescription: "Defines how to order the results in the table",
@@ -4420,10 +4420,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -5207,10 +5207,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -5407,10 +5407,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -5643,10 +5643,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -5734,9 +5734,9 @@ func Schema() schema.Schema {
 																									Computed: true,
 																									Default:  stringdefault.StaticString("unspecified"),
 																									Validators: []validator.String{
-																										stringvalidator.OneOf("asc", "desc", "unspecified"),
+																										stringvalidator.OneOf("asc", "desc", "none", "unspecified"),
 																									},
-																									MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"unspecified\"].",
+																									MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
 																								},
 																								"strategy": schema.SingleNestedAttribute{
 																									Optional: true,
@@ -5913,10 +5913,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -6087,10 +6087,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -6524,10 +6524,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -7193,10 +7193,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -7425,10 +7425,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -7596,10 +7596,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -7921,10 +7921,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -8153,10 +8153,10 @@ func Schema() schema.Schema {
 																									Optional:    true,
 																									ElementType: types.StringType,
 																									Validators: []validator.List{
-																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																										listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																										listvalidator.SizeAtLeast(1),
 																									},
-																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																									MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																								},
 																								"group_by_query": schema.BoolAttribute{
 																									Optional:            true,
@@ -8244,9 +8244,9 @@ func Schema() schema.Schema {
 																									Computed: true,
 																									Default:  stringdefault.StaticString("unspecified"),
 																									Validators: []validator.String{
-																										stringvalidator.OneOf("asc", "desc", "unspecified"),
+																										stringvalidator.OneOf("asc", "desc", "none", "unspecified"),
 																									},
-																									MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"unspecified\"].",
+																									MarkdownDescription: "Order direction, ascending or descending Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
 																								},
 																								"strategy": schema.SingleNestedAttribute{
 																									Optional: true,
@@ -8368,10 +8368,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -9317,10 +9317,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -10265,10 +10265,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -11266,10 +11266,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -12439,10 +12439,10 @@ func Schema() schema.Schema {
 																					Optional:    true,
 																					ElementType: types.StringType,
 																					Validators: []validator.List{
-																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "sum", "unspecified")),
+																						listvalidator.ValueStringsAre(stringvalidator.OneOf("avg", "last", "max", "min", "name", "simple_value", "sum", "unspecified")),
 																						listvalidator.SizeAtLeast(1),
 																					},
-																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"sum\" \"unspecified\"].",
+																					MarkdownDescription: "List of columns to display in legend Valid values: [\"avg\" \"last\" \"max\" \"min\" \"name\" \"simple_value\" \"sum\" \"unspecified\"].",
 																				},
 																				"group_by_query": schema.BoolAttribute{
 																					Optional:            true,
@@ -13421,6 +13421,14 @@ func Schema() schema.Schema {
 															},
 															MarkdownDescription: "Widget unique identifier",
 														},
+														"layout_columns": schema.Int64Attribute{
+															Optional: true,
+															Computed: true,
+															PlanModifiers: []planmodifier.Int64{
+																int64planmodifier.UseStateForUnknown(),
+															},
+															MarkdownDescription: "Number of columns that the widget occupies in its row of the dashboard layout. The Coralogix UI sets it when a widget is resized. Deleting the line keeps the current value: set another value to change it.",
+														},
 														"reference": schema.SingleNestedAttribute{
 															Optional: true,
 															Attributes: map[string]schema.Attribute{
@@ -13881,9 +13889,9 @@ func Schema() schema.Schema {
 										"values_order_direction": schema.StringAttribute{
 											Required: true,
 											Validators: []validator.String{
-												stringvalidator.OneOf("asc", "desc", "unspecified"),
+												stringvalidator.OneOf("asc", "desc", "none", "unspecified"),
 											},
-											MarkdownDescription: "Order direction. Valid values: [\"asc\" \"desc\" \"unspecified\"].",
+											MarkdownDescription: "Order direction. Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
 										},
 									},
 									MarkdownDescription: "A dashboard variable that allows selecting one or more values from a dynamically or statically populated list.",
@@ -14629,7 +14637,15 @@ func Schema() schema.Schema {
 					stringvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("id"), path.MatchRelative().AtParent().AtName("name"), path.MatchRelative().AtParent().AtName("description"), path.MatchRelative().AtParent().AtName("layout"), path.MatchRelative().AtParent().AtName("variables"), path.MatchRelative().AtParent().AtName("variables_v2"), path.MatchRelative().AtParent().AtName("filters"), path.MatchRelative().AtParent().AtName("time_frame"), path.MatchRelative().AtParent().AtName("annotations"), path.MatchRelative().AtParent().AtName("slug_name")),
 					stringvalidator.ExactlyOneOf(path.MatchRelative().AtParent().AtName("layout")),
 				},
-				MarkdownDescription: "An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.",
+				MarkdownDescription: "An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, `access_policy`, and `is_locked`.",
+			},
+			"is_locked": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+				MarkdownDescription: "Whether the dashboard is locked against edits, as the lock of the Coralogix UI. While another user holds the lock, Terraform cannot change or delete the dashboard: that user unlocks it in the UI. When the attribute is omitted, Terraform keeps the current lock, also one set in the UI; set `false` to unlock the dashboard.",
 			},
 		},
 		MarkdownDescription: "Coralogix Custom Dashboard. For more info please review - https://coralogix.com/docs/user-guides/custom-dashboards/introduction/.",
