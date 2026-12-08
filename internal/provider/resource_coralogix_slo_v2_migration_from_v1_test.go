@@ -40,6 +40,9 @@ import (
 // A "rejected" test applies an input that v1 accepts and that v2 rejects on purpose. PASS means v2
 // rejects it with an error that tells the customer what to change.
 //
+// The tests need an account with span metrics. Several configs use fixed filter keys, such as
+// `operationname` and `span_kind`, and an E2M account accepts only its own labels as keys.
+//
 // Environment:
 //   - CORALOGIX_SLO_V2_APM_SERVICE: an APM Service Catalog service (required, as in the v2 tests).
 //   - CORALOGIX_SLO_MIGRATION_LATENCY_SERVICE: the APM service of the window-based latency test. A live
