@@ -115,6 +115,7 @@
 - FEAT: Add `slack.digests`, one attribute per Slack notification type with `is_active`, generated from the API contract. It also holds a notification that is switched off, as the Coralogix UI can store it. A webhook made in the UI imports into `digests` and plans no change.
 - FIX: An update of a webhook that does not set `slack.notify_on` no longer drops the Slack notifications that the webhook has in Coralogix, switched-off ones included. Such a webhook reads `slack.notify_on` as null, so notifications switched on in the UI no longer plan a change.
 - DEPRECATION: `slack.notify_on` is deprecated in favor of `slack.digests`, and cannot be set together with it. A webhook that sets it keeps the released behavior and reads `slack.digests` as null. An import reads `slack.digests` and leaves `slack.notify_on` null.
+- FIX: `slack.attachments` keeps the configured order when the API returns the attachments in another order. Before, an apply with more than one attachment could fail with `Provider produced inconsistent result after apply`.
 - FIX: Changing the type of a webhook, for example from `custom` to `slack`, replaces it. Before, the apply failed with "Webhook type mismatch", because the API cannot change the type of a webhook.
 
 #### data-source/coralogix_webhook

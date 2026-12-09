@@ -316,6 +316,7 @@ types:
       attachments:
         markdownDescription: Slack attachments.
         computed: true
+        keepPriorOrder: true  # the API returns the attachments in its own order (logs before metric_snapshot)
       digests:
         computed: true
         useNonNullStateForUnknown: true

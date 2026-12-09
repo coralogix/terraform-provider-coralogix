@@ -189,13 +189,13 @@ func expandUpdate(ctx context.Context, m *OutgoingWebhookModel) (*outgoing_webho
 
 // flatten returns the Terraform model of the resource in an API response.
 // A value that the response does not have is null.
-func flatten(ctx context.Context, v *outgoing_webhooks_service.OutgoingWebhook) (*OutgoingWebhookModel, diag.Diagnostics) {
+func flatten(ctx context.Context, v *outgoing_webhooks_service.OutgoingWebhook, prior *OutgoingWebhookModel) (*OutgoingWebhookModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	if v == nil {
 		diags.AddError("Missing resource", "The API response has no OutgoingWebhook.")
 		return nil, diags
 	}
-	out := flattenOutgoingWebhook(ctx, path.Empty(), v, &diags)
+	out := flattenOutgoingWebhook(ctx, path.Empty(), v, prior, &diags)
 	if out.Id.IsNull() || out.Id.ValueString() == "" {
 		diags.AddError("Missing id", "The API response has no id. Without it, Terraform cannot read, update, or delete the resource.")
 	}
@@ -732,16 +732,20 @@ func expandSlackConfig(ctx context.Context, p path.Path, m *SlackConfigModel, di
 	return out
 }
 
-func flattenSlackConfig(ctx context.Context, p path.Path, v *outgoing_webhooks_service.SlackConfig, diags *diag.Diagnostics) *SlackConfigModel {
+func flattenSlackConfig(ctx context.Context, p path.Path, v *outgoing_webhooks_service.SlackConfig, prior *SlackConfigModel, diags *diag.Diagnostics) *SlackConfigModel {
 	if v == nil {
 		return nil
 	}
 	out := &SlackConfigModel{}
 	out.Attachments = types.ListNull(types.ObjectType{AttrTypes: attachmentAttrTypes()})
-	if len(v.Attachments) != 0 {
-		items := make([]AttachmentModel, 0, len(v.Attachments))
-		for i := range v.Attachments {
-			items = append(items, *flattenAttachment(ctx, p.AtName("attachments").AtListIndex(i), &v.Attachments[i], diags))
+	srcAttachments := v.Attachments
+	if prior != nil {
+		srcAttachments = keepOrder(ctx, srcAttachments, prior.Attachments, expandAttachment, sameAttachment)
+	}
+	if len(srcAttachments) != 0 {
+		items := make([]AttachmentModel, 0, len(srcAttachments))
+		for i := range srcAttachments {
+			items = append(items, *flattenAttachment(ctx, p.AtName("attachments").AtListIndex(i), &srcAttachments[i], diags))
 		}
 		out.Attachments = flattenList(ctx, types.ObjectType{AttrTypes: attachmentAttrTypes()}, items, diags)
 	}
@@ -779,6 +783,13 @@ func flattenAttachment(ctx context.Context, p path.Path, v *outgoing_webhooks_se
 	out.IsActive = types.BoolPointerValue(v.IsActive)
 	out.Type = flattenEnumMapped(p.AtName("type"), &v.Type, attachmentTypeFromAPI, diags)
 	return out
+}
+
+// sameAttachment reports whether two SDK values are equal. It compares the fields that the resource
+// manages. A missing value and an empty one are equal.
+func sameAttachment(a, b *outgoing_webhooks_service.Attachment) bool {
+	return pointerValue(a.IsActive) == pointerValue(b.IsActive) &&
+		a.Type == b.Type
 }
 
 func attachmentAttrTypes() map[string]attr.Type {
@@ -980,7 +991,7 @@ func expandOutgoingWebhookUpdate(ctx context.Context, p path.Path, m *OutgoingWe
 	return out
 }
 
-func flattenOutgoingWebhook(ctx context.Context, p path.Path, v *outgoing_webhooks_service.OutgoingWebhook, diags *diag.Diagnostics) *OutgoingWebhookModel {
+func flattenOutgoingWebhook(ctx context.Context, p path.Path, v *outgoing_webhooks_service.OutgoingWebhook, prior *OutgoingWebhookModel, diags *diag.Diagnostics) *OutgoingWebhookModel {
 	if v == nil {
 		return nil
 	}
@@ -1011,7 +1022,11 @@ func flattenOutgoingWebhook(ctx context.Context, p path.Path, v *outgoing_webhoo
 	}
 	out.PagerDuty = flattenPagerDutyConfig(ctx, p.AtName("pager_duty"), v.PagerDuty, diags)
 	out.SendLog = flattenSendLogConfig(ctx, p.AtName("sendlog"), v.SendLog, diags)
-	out.Slack = flattenSlackConfig(ctx, p.AtName("slack"), v.Slack, diags)
+	var priorSlack *SlackConfigModel
+	if prior != nil {
+		priorSlack = prior.Slack
+	}
+	out.Slack = flattenSlackConfig(ctx, p.AtName("slack"), v.Slack, priorSlack, diags)
 	out.ExternalId = types.StringNull()
 	return out
 }
@@ -1257,6 +1272,109 @@ func flattenEnum[T ~string](v *T, zero string) types.String {
 		return types.StringNull()
 	}
 	return types.StringValue(string(*v))
+}
+
+// priorItems returns the items of the prior list, or nil when it cannot be read. The prior only
+// keeps an order or the text of a document, so a prior that cannot be read is not an error.
+func priorItems[T any](ctx context.Context, v elements) []T {
+	var scratch diag.Diagnostics
+	items := expandElements[T](ctx, path.Empty(), v, &scratch)
+	if scratch.HasError() {
+		return nil
+	}
+	return items
+}
+
+// keepOrder returns the items in the order of the prior list, when the API returned the same items in
+// another order. It expands the prior list to SDK values and compares them with same. The prior only
+// keeps an order, so a prior that cannot be read is not an error.
+func keepOrder[M, S any](ctx context.Context, items []S, prior types.List, expand func(context.Context, path.Path, *M, *diag.Diagnostics) *S, same func(a, b *S) bool) []S {
+	var scratch diag.Diagnostics
+	models := priorItems[M](ctx, prior)
+	var priorSDK []S // nil for a prior list that is null: an empty API list then reads as null, as before
+	if models != nil {
+		priorSDK = make([]S, 0, len(models))
+	}
+	for i := range models {
+		priorSDK = append(priorSDK, *expand(ctx, path.Empty(), &models[i], &scratch))
+	}
+	if scratch.HasError() {
+		return items
+	}
+	return orderLike(items, priorSDK, same)
+}
+
+// orderLike returns prior when it holds the same items as items, in another order. Otherwise
+// the items really changed, and the API order stays, so the plan shows the change.
+func orderLike[T any](items, prior []T, same func(a, b *T) bool) []T {
+	if items == nil || len(items) != len(prior) {
+		return items // a missing list stays missing
+	}
+	used := make([]bool, len(prior))
+	for i := range items {
+		found := false
+		for j := range prior {
+			if !used[j] && same(&items[i], &prior[j]) {
+				used[j], found = true, true
+				break
+			}
+		}
+		if !found {
+			return items
+		}
+	}
+	return prior
+}
+
+// pointerValue returns the value of p, or the zero value for nil. A missing value equals an empty one.
+func pointerValue[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
+}
+
+func sameObject[T any](a, b *T, same func(a, b *T) bool) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return same(a, b)
+}
+
+func sameList[T any](a, b []T, same func(a, b *T) bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if !same(&a[i], &b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// sameUnordered reports whether a and b hold the same items, ignoring order. A nested list that
+// keepPriorOrder restores can come back from the API shuffled; matching the parent object must
+// still succeed so flatten can attach the prior nested list.
+func sameUnordered[T any](a, b []T, same func(a, b *T) bool) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	used := make([]bool, len(b))
+	for i := range a {
+		found := false
+		for j := range b {
+			if !used[j] && same(&a[i], &b[j]) {
+				used[j], found = true, true
+				break
+			}
+		}
+		if !found {
+			return false
+		}
+	}
+	return true
 }
 
 func flattenTime(v *time.Time) types.String {
