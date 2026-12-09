@@ -10,20 +10,15 @@ resource: AlertDef
 
 values:
   name: '"@{run}-alert"'
-  # The query of the contract example is no valid DataPrime, and its expression names other columns.
-  type_definition.analytics_result_count.dataprime_query.query: '"source logs | groupby $l.applicationName aggregate count() as errors"'
-  type_definition.analytics_result_count.rules[].condition.expression: '"errors > 100"'
-
-# The rules need an operator. The minimal rule sets only expression, so the minimal-lifecycle test checks the count_threshold default of 0.
-minimal:
-  - type_definition.analytics_result_count.operator
-  - type_definition.analytics_result_count.rules[].condition.expression
+  # The API drops the fraction of this threshold.
+  type_definition.logs_anomaly.rules[].condition.minimum_threshold: "2"
 
 skip:
-  # A preview arm that the test does not need, and an alert that refers to other alerts.
+  # The upgrade test makes the first arm with provider 3.24.0, which cannot apply this one: it does
+  # not expect the group_by and use_rows_as_permutations values that the API derives from the query.
   - type_definition.analytics_threshold
+  # An alert that refers to other alerts.
   - type_definition.flow
-  - type_definition.logs_anomaly
   # The labels of an alert are limited per tenant, and a tenant at the limit refuses the alert.
   - labels
   # A phantom alert may not have a notification group.
@@ -55,6 +50,7 @@ skip:
 # The API takes one rule for some types, and gives each rule of the others its own priority. The
 # values-and-choices subtest puts one rule in a resource, and covers the other values in copies.
 maxElements:
+  type_definition.logs_anomaly.rules: 1
   type_definition.logs_new_value.rules: 1
   type_definition.logs_ratio_threshold.rules: 1
   type_definition.logs_threshold.rules: 1
