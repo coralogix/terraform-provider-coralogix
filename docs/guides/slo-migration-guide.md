@@ -124,7 +124,7 @@ Rules:
 - A v2 filter matches the text as it is. v1 put `starts_with`, `ends_with` and `includes` values into a regular expression. A value such as `a.b` can match more text in v1.
 - Remove regular expression syntax from v1 values. v2 reads it as plain text, so the filter matches nothing. For example, `\/api\/job` becomes `/api/job`.
 - The filter key depends on your APM metric source:
-  - **Span metrics:** keep the old `field` as the `key`. v2 does not check the key. A wrong key gives no error. Check in the UI that the filter matches the spans you expect.
+  - **Span metrics:** keep the old `field` as the `key`. v2 does not check the key. A wrong key gives no error. The [span metrics labels](https://coralogix.com/docs/user-guides/apm/getting-started/span-metrics-quick-start/#minimal-set-of-metrics-and-labels-service-catalog-and-db-catalog-drilldown-pages) list the keys that you can use. Check in the UI that the filter matches the spans you expect.
   - **E2M:** the `key` must be a label of the APM Service Catalog duration metric. Each filter that you add in the APM service drilldown adds its field to this metric as a label. Replace every character that is not a letter, digit or `_` with `_`. For example, `tags.env` becomes `tags_env`. The API rejects an unknown key. If the field you need is not a label yet, add it as a filter in the APM service drilldown. Its data starts from that moment.
 
 ### Latency SLO
