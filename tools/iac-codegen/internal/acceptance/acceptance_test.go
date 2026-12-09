@@ -80,6 +80,9 @@ func TestParseRejectsWhatCannotWork(t *testing.T) {
 		"skipValues twice":       {"resource: R\nskipValues:\n  Kind:\n    values: [KIND_A, KIND_A]\n    reason: flag\n", "twice or empty"},
 		"skipChoices no reason":  {"resource: R\nskipChoices:\n  Widget:\n    choices: [geomap]\n", "skipChoices.Widget.reason is required"},
 		"skipChoices no choices": {"resource: R\nskipChoices:\n  Widget:\n    reason: flag\n", "skipChoices.Widget.choices is empty"},
+		"firstChoices empty":     {"resource: R\nfirstChoices:\n  Widget: ''\n", "firstChoices.Widget is empty"},
+		"envOffline not in env":  {"resource: R\nenvOffline:\n  TEAM: \"1\"\n", "envOffline.TEAM: the variable is not in env"},
+		"envOffline placeholder": {"resource: R\nenv: [TEAM]\nenvOffline:\n  TEAM: \"@{run}\"\n", "envOffline.TEAM: give a plain value"},
 		"skipValues unknown key": {"resource: R\nskipValues:\n  Kind:\n    values: [KIND_A]\n    reason: flag\n    why: x\n", "why"},
 	}
 	for name, test := range tests {

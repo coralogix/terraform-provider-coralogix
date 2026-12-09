@@ -370,35 +370,58 @@ func (s *accSynth) sweepSteps(res *tfResource) ([]*accStep, error) {
 	return nil, fmt.Errorf("acceptance test: the values-and-choices sweep did not end after %d steps", maxSweepSteps)
 }
 
-// checkSkipLists reports a skipValues or skipChoices entry that names nothing in the schema.
-func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
-	enums := map[string]map[string]bool{}
-	arms := map[string]map[string]bool{}
-	var walk func(attrs []*tfAttr)
-	walk = func(attrs []*tfAttr) {
+// schemaChoices are the enums and the oneOf arms of a schema, by name, for the checks of the skip
+// lists and of firstChoices.
+type schemaChoices struct {
+	enums   map[string]map[string]bool   // enum component -> accepted API value
+	arms    map[string]map[string]bool   // component -> arm
+	armKeys map[string]map[string]string // component -> arm -> the path of the arm attribute, "" when refused
+}
+
+// collectChoices walks the attributes for the enums and the optional oneOf arms that they hold.
+func collectChoices(attrs []*tfAttr) schemaChoices {
+	c := schemaChoices{enums: map[string]map[string]bool{}, arms: map[string]map[string]bool{}, armKeys: map[string]map[string]string{}}
+	var walk func(attrs []*tfAttr, key string)
+	walk = func(attrs []*tfAttr, key string) {
 		for _, a := range attrs {
 			if a.EnumSchema != "" {
-				if enums[a.EnumSchema] == nil {
-					enums[a.EnumSchema] = map[string]bool{}
+				if c.enums[a.EnumSchema] == nil {
+					c.enums[a.EnumSchema] = map[string]bool{}
 				}
 				for _, o := range choices(a) {
-					enums[a.EnumSchema][o.API] = true
+					c.enums[a.EnumSchema][o.API] = true
 				}
 			}
 			if a.OneOfGroup != "" && !a.Required {
-				if arms[a.Component] == nil {
-					arms[a.Component] = map[string]bool{}
-				}
-				arms[a.Component][a.Property] = true
+				c.addArm(a, joinPath(key, a.Name))
 			}
-			walk(a.Attributes)
+			walk(a.Attributes, joinPath(key, a.Name))
 		}
 	}
-	walk(attrs)
+	walk(attrs, "")
+	return c
+}
+
+func (c schemaChoices) addArm(a *tfAttr, key string) {
+	if c.arms[a.Component] == nil {
+		c.arms[a.Component] = map[string]bool{}
+		c.armKeys[a.Component] = map[string]string{}
+	}
+	c.arms[a.Component][a.Property] = true
+	if refused(a) {
+		key = ""
+	}
+	c.armKeys[a.Component][a.Property] = key
+}
+
+// checkSkipLists reports a skipValues, skipChoices, or firstChoices entry that names nothing in the
+// schema, and a firstChoices arm that no config can take.
+func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
+	c := collectChoices(attrs)
 	for _, name := range sortedStringKeys(s.file.SkipValues) {
-		values, ok := enums[name]
+		values, ok := c.enums[name]
 		if !ok {
-			return fmt.Errorf("%s: skipValues.%s: the schema has no enum %q. The enums: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(enums), ", "))
+			return fmt.Errorf("%s: skipValues.%s: the schema has no enum %q. The enums: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(c.enums), ", "))
 		}
 		for _, v := range s.file.SkipValues[name].Values {
 			if !values[v] {
@@ -407,14 +430,36 @@ func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
 		}
 	}
 	for _, name := range sortedStringKeys(s.file.SkipChoices) {
-		props, ok := arms[name]
+		props, ok := c.arms[name]
 		if !ok {
-			return fmt.Errorf("%s: skipChoices.%s: the schema has no oneOf group in the component %q. The components with one: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(arms), ", "))
+			return fmt.Errorf("%s: skipChoices.%s: the schema has no oneOf group in the component %q. The components with one: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(c.arms), ", "))
 		}
-		for _, c := range s.file.SkipChoices[name].Choices {
-			if !props[c] {
-				return fmt.Errorf("%s: skipChoices.%s: the component has no oneOf arm %s", acceptance.FileName, name, strconv.Quote(c))
+		for _, choice := range s.file.SkipChoices[name].Choices {
+			if !props[choice] {
+				return fmt.Errorf("%s: skipChoices.%s: the component has no oneOf arm %s", acceptance.FileName, name, strconv.Quote(choice))
 			}
+		}
+	}
+	return s.checkFirstChoices(c)
+}
+
+// checkFirstChoices reports a firstChoices entry that names no group or no arm, an arm that
+// skipChoices skips too, and an arm that the file skips or the resource refuses.
+func (s *accSynth) checkFirstChoices(c schemaChoices) error {
+	for _, name := range sortedStringKeys(s.file.FirstChoices) {
+		choice := s.file.FirstChoices[name]
+		props, ok := c.arms[name]
+		if !ok {
+			return fmt.Errorf("%s: firstChoices.%s: the schema has no oneOf group in the component %q. The components with one: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(c.arms), ", "))
+		}
+		if !props[choice] {
+			return fmt.Errorf("%s: firstChoices.%s: the component has no oneOf arm %s", acceptance.FileName, name, strconv.Quote(choice))
+		}
+		if slices.Contains(s.file.SkipChoices[name].Choices, choice) {
+			return fmt.Errorf("%s: firstChoices.%s: the arm %s is in skipChoices too: the configs take it, so the test sets it", acceptance.FileName, name, strconv.Quote(choice))
+		}
+		if key := c.armKeys[name][choice]; key == "" || slices.Contains(s.file.Skip, key) {
+			return fmt.Errorf("%s: firstChoices.%s: no config can take the arm %s: the file skips it, or the resource refuses it", acceptance.FileName, name, strconv.Quote(choice))
 		}
 	}
 	return nil
