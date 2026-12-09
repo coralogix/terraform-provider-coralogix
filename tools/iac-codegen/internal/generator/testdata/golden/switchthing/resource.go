@@ -146,9 +146,10 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	diags = r.setState(ctx, v, req.Plan, &resp.State)
 	resp.Diagnostics.Append(diags...)
-	if !diags.HasError() {
-		// The resource exists and the state is complete. An error here leaves
-		// the state, so Terraform marks the resource as tainted.
+	if !resp.Diagnostics.HasError() {
+		// Last, after the follow-up Update, which can change the field as a side effect. The
+		// resource exists and the state is complete. An error here leaves the state, so
+		// Terraform marks the resource as tainted.
 		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
 	}
 	if diags.HasError() {

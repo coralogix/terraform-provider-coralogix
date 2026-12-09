@@ -165,3 +165,18 @@ func generateSwitchThingWith(t *testing.T) (string, source.Input) {
 	}
 	return out, input
 }
+
+// Create sets the switch after its follow-up Update of the attributes that only Update sends,
+// because that Update can change the field as a side effect.
+func TestCreateSwitchesAfterTheFollowUpUpdate(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("templates", "resource.go.tmpl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(data)
+	update := strings.Index(text, "r.applyUpdateOnly(ctx, req.Config, req.Plan, &resp.State)")
+	last := strings.LastIndex(text[:strings.Index(text, "func (r *Resource) Read(")], "r.applySwitch(ctx, req.Plan, &resp.State)")
+	if update < 0 || last < 0 || last < update {
+		t.Fatalf("Create must call applySwitch after applyUpdateOnly (applyUpdateOnly at %d, last applySwitch of Create at %d)", update, last)
+	}
+}
