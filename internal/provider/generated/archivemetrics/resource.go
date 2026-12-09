@@ -6,6 +6,7 @@ package archivemetrics
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -145,6 +146,12 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	diags = r.setState(ctx, v, req.Plan, &resp.State)
 	resp.Diagnostics.Append(diags...)
+	if !resp.Diagnostics.HasError() {
+		// Last, after the follow-up Update, which can change the field as a side effect. The
+		// resource exists and the state is complete. An error here leaves the state, so
+		// Terraform marks the resource as tainted.
+		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
+	}
 	if diags.HasError() {
 		// The singleton exists, but the state is not complete. Keep the id, so
 		// Terraform marks the resource as tainted and can delete it.
@@ -215,6 +222,45 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 	resp.Diagnostics.Append(r.setState(ctx, v, req.Plan, &resp.State)...)
+	if !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
+	}
+}
+
+// applySwitch sets disabled with the operation of the planned value, when the read after the
+// write returned the other value, and writes a new read to the state. The write requests do not
+// hold the field. A plan that does not know the value (a configuration that leaves it out on
+// Create) keeps what the API has. The planned value is the configured one, or the state value
+// when the configuration leaves it out, so a write that changes the field as a side effect is
+// undone too.
+func (r *Resource) applySwitch(ctx context.Context, plan tfsdk.Plan, state *tfsdk.State) diag.Diagnostics {
+	var diags diag.Diagnostics
+	var want, got types.Bool
+	diags.Append(plan.GetAttribute(ctx, path.Root("disabled"), &want)...)
+	diags.Append(state.GetAttribute(ctx, path.Root("disabled"), &got)...)
+	if diags.HasError() || want.IsNull() || want.IsUnknown() || want.Equal(got) {
+		return diags
+	}
+	var httpResp *http.Response
+	var err error
+	if want.ValueBool() {
+		_, httpResp, err = r.client.MetricsConfiguratorPublicServiceDisableArchive(ctx).Execute()
+	} else {
+		_, httpResp, err = r.client.MetricsConfiguratorPublicServiceEnableArchive(ctx).Execute()
+	}
+	if err != nil {
+		diags.AddError("Unable to set disabled of "+TypeName,
+			fmt.Sprintf("The other attributes are set, but setting disabled to %t failed: %s", want.ValueBool(), cxsdk.NewAPIError(httpResp, err)))
+		return diags
+	}
+	v, err := r.get(ctx, SingletonID)
+	if err != nil {
+		diags.AddError("Unable to read "+TypeName,
+			fmt.Sprintf("disabled is set to %t, but reading %s failed: %s", want.ValueBool(), TypeName, err))
+		return diags
+	}
+	diags.Append(r.setState(ctx, v, plan, state)...)
+	return diags
 }
 
 // Delete removes the resource from the state only. The API cannot remove it, so

@@ -33,7 +33,10 @@ var apiFields = map[string]string{
 	"archiving_format_id": "v2.Target.archivingFormatId",
 	"bucket":              "v2.Target.bucket",
 	"enable_tags":         "v2.Target.enableTags",
+	"external_id":         "v2.Target.externalId",
+	"format":              "v2.Target.format",
 	"region":              "v2.Target.region",
+	"role_arn":            "v2.Target.roleArn",
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.

@@ -150,7 +150,9 @@ types:
   NotificationDestination:
     fields:
       connectorId: {required: true}
-      presetId: {required: true}
+      # The API stores no preset for a destination that has none (as for case destinations), and
+      # Notification Center then uses the default preset of the connector type.
+      presetId: {markdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset."}
       notifyOn: {computed: true, default: Triggered Only, validators: [{enum: true}]}
       resolvedRouteOverrides: {name: resolved_routing_overrides, unwrap: true}
       triggeredRoutingOverrides: {unwrap: true}

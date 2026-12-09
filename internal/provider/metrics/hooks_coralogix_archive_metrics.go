@@ -29,7 +29,15 @@ import (
 // A response with no S3, IBM or GCS storage is an error, as in the released resource: the
 // generated flatten would read it as an archive without storage.
 func ArchiveMetricsHooks() archivemetrics.Hooks {
-	return archivemetrics.Hooks{BeforeFlatten: requireStorage}
+	return archivemetrics.Hooks{BeforeFlatten: beforeFlattenArchiveMetrics}
+}
+
+func beforeFlattenArchiveMetrics(ctx context.Context, v *ams.TenantConfigV2) diag.Diagnostics {
+	// disabled is a proto3 bool: a response leaves it out when it is false.
+	if v.Disabled == nil {
+		v.Disabled = ams.PtrBool(false)
+	}
+	return requireStorage(ctx, v)
 }
 
 func requireStorage(_ context.Context, v *ams.TenantConfigV2) diag.Diagnostics {

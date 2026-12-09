@@ -5221,6 +5221,19 @@ func TestAccCoralogixResourceAlert_destinations_deletion(t *testing.T) {
 				),
 			},
 			{
+				// A destination without a preset uses the default preset of the connector type.
+				// Removing preset_id removes the preset, and the API reads none back.
+				Config: testAccCoralogixResourceAlertDestinationsWithoutPreset(name),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(alertResourceName, "notification_group.destinations.#", "1"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "notification_group.destinations.0.preset_id"),
+				),
+			},
+			{
+				ResourceName: alertResourceName,
+				ImportState:  true,
+			},
+			{
 				Config: testAccCoralogixResourceAlertDestinationsSetWithRetriggering(name, 600),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(alertResourceName, "notification_group.destinations.#", "1"),
@@ -5338,6 +5351,13 @@ func testAccCoralogixResourceAlertDestinationsSet(name string) string {
     }
   }
 `
+}
+
+// testAccCoralogixResourceAlertDestinationsWithoutPreset is testAccCoralogixResourceAlertDestinationsSet
+// with a destination that has no preset_id.
+func testAccCoralogixResourceAlertDestinationsWithoutPreset(name string) string {
+	return strings.Replace(testAccCoralogixResourceAlertDestinationsSet(name),
+		"          preset_id    = coralogix_preset.slack_example.id\n", "", 1)
 }
 
 func testAccCoralogixResourceAlertDestinationsSetWithRetriggering(name string, retriggeringPeriodMinutes int) string {

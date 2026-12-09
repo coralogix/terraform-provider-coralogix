@@ -3,6 +3,8 @@ mode: existing
 typeName: webhook
 markdownDescription: Coralogix webhook. For more info please review - https://coralogix.com/docs/coralogix-Webhook-extension/.
 afterFlatten: true
+# The Update refuses another type ("Webhook type mismatch"), so a change of the type arm replaces the webhook.
+replaceOnArmChange: true
 validators:
   inferred: false
 api:
@@ -314,8 +316,12 @@ types:
       attachments:
         markdownDescription: Slack attachments.
         computed: true
+        keepPriorOrder: true  # the API returns the attachments in its own order (logs before metric_snapshot)
       digests:
-        skip: true
+        computed: true
+        useNonNullStateForUnknown: true
+        keyedBy: {key: type, object: true}
+        markdownDescription: 'Slack notifications, one attribute per notification type. `data_usage = { is_active = true }` switches a notification on, and `data_usage = { is_active = false }` keeps it switched off, as the Coralogix UI can store it. A notification type that the attribute leaves out, and the whole attribute left out, keep the values that the webhook has in Coralogix. It cannot be set together with `notify_on`.'
     extraAttributes:
       url:
         markdownDescription: 'Slack URL. A URL that carries a secret belongs in `url_wo` instead, so its value is never written to state.'
@@ -336,15 +342,31 @@ types:
         - alsoRequires:
           - url_wo
       notify_on:
-        markdownDescription: 'Slack notifications. can be one of: data_usage, error_and_critical_logs,
-          flow_anomalies, spike_anomalies'
+        markdownDescription: 'Deprecated: use `digests`, which also keeps a notification that is switched
+          off. Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies,
+          spike_anomalies'
         type: set
         elementType: string
+        validators:
+        - conflictsWith:
+          - digests
         elementValues:
         - data_usage
         - error_and_critical_logs
         - flow_anomalies
         - spike_anomalies
+  Digest:
+    fields:
+      # The API reads an omitted isActive and false the same: a Get response has neither. The
+      # contract declares no default, so the AfterFlatten hook reads a missing isActive as false.
+      # Computed, so that a configuration without digests keeps the digests of the state:
+      # Terraform drops the prior value of an optional and computed object that holds a value that
+      # is not computed. No static default: the framework would apply it inside digests that the
+      # configuration leaves out, and plan a change.
+      isActive:
+        computed: true
+        useNonNullStateForUnknown: true
+        markdownDescription: Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
   Attachment:
     fields:
       isActive:

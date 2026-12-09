@@ -141,7 +141,9 @@ types:
     fields:
       # An aggregation sent without enabled is stored disabled.
       enabled: {computed: true, useNonNullStateForUnknown: true, name: enable, markdownDescription: ""}
-      # Create sends the attribute name; the API stores cx_<name>.
+      # The API names each aggregation itself (cx_min, cx_max, cx_count, cx_avg, cx_sum, cx_value
+      # for samples, cx_bucket for histogram) whatever Create sends: Create sends the attribute name,
+      # and the UI shows the name without letting a user change it.
       targetMetricName: {readOnly: true, useNonNullStateForUnknown: true, markdownDescription: ""}
       none: {skip: true}
       samples: {unwrap: true, name: type, markdownDescription: "Can be one of [\"Max\" \"Min\"].", validators: [{enumExceptZero: true}]}

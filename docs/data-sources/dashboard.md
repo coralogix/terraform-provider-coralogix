@@ -25,10 +25,11 @@ Coralogix Custom Dashboard. For more info please review - https://coralogix.com/
 - `annotations` (Attributes List) A list of annotations that can be used within the dashboard's visualizations (see [below for nested schema](#nestedatt--annotations))
 - `auto_refresh` (Attributes) (see [below for nested schema](#nestedatt--auto_refresh))
 - `color_overrides` (Attributes Map) Per-series color overrides shared by widgets on the dashboard. Keys are case-sensitive. With the Semantic scheme, use the value of the group-by field used to color the series, when available. Otherwise, use the series name before any name template is applied. An entry with a missing preset or SERIES_COLOR_UNSPECIFIED is ignored. A widget-specific preset for the same key takes precedence. (see [below for nested schema](#nestedatt--color_overrides))
-- `content_json` (String) An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.
+- `content_json` (String) An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, `access_policy`, and `is_locked`.
 - `description` (String) A brief description or summary of the dashboard's purpose or content
 - `filters` (Attributes List) A list of filters that can be applied to the dashboard's data (see [below for nested schema](#nestedatt--filters))
 - `folder` (Attributes) The dashboards folder this dashboard belongs to. Exactly one of `id` or `path` is set. (see [below for nested schema](#nestedatt--folder))
+- `is_locked` (Boolean) Whether the dashboard is locked against edits, as the lock of the Coralogix UI. While another user holds the lock, Terraform cannot change or delete the dashboard: that user unlocks it in the UI. When the attribute is omitted, Terraform keeps the current lock, also one set in the UI; set `false` to unlock the dashboard.
 - `layout` (Attributes) The layout configuration for the dashboard's visual elements. (see [below for nested schema](#nestedatt--layout))
 - `name` (String) The display name of the dashboard
 - `slug_name` (String) A URL alias of the dashboard, unique within the company. Removing the attribute keeps the current alias: set another value to change it.
@@ -758,6 +759,7 @@ Read-Only:
 - `description` (String) Short description of the widget
 - `highlighted` (Boolean) Marks the widget as highlighted for every user of the dashboard. Set `false` to stop highlighting it: the API returns a value for every widget, so deleting the line keeps the last value. The API rejects it on a widget that only holds a `reference`.
 - `id` (String) Widget unique identifier
+- `layout_columns` (Number) Number of columns that the widget occupies in its row of the dashboard layout. The Coralogix UI sets it when a widget is resized. Deleting the line keeps the current value: set another value to change it.
 - `reference` (Attributes) Reference to a widget from another dashboard (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--reference))
 - `title` (String) Name of the widget
 - `width` (Number) The width.
@@ -839,7 +841,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -1378,7 +1380,7 @@ Read-Only:
 Read-Only:
 
 - `field` (String) Field name to order by
-- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "unspecified"].
+- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "none" "unspecified"].
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--data_table--query"></a>
@@ -2306,7 +2308,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -2671,7 +2673,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -2747,7 +2749,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -2819,7 +2821,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -2848,7 +2850,7 @@ Read-Only:
 
 Read-Only:
 
-- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "unspecified"].
+- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "none" "unspecified"].
 - `strategy` (Attributes) How to determine sort key - by category or by query value (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--sort_order--strategy))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--sort_order--strategy"></a>
@@ -2929,7 +2931,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -2989,7 +2991,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3179,7 +3181,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3490,7 +3492,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3573,7 +3575,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3625,7 +3627,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3748,7 +3750,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3819,7 +3821,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -3848,7 +3850,7 @@ Read-Only:
 
 Read-Only:
 
-- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "unspecified"].
+- `order_direction` (String) Order direction, ascending or descending Valid values: ["asc" "desc" "none" "unspecified"].
 - `strategy` (Attributes) How to determine sort key - by category or by query value (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--sort_order--strategy))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--sort_order--strategy"></a>
@@ -3913,7 +3915,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -4360,7 +4362,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -4823,7 +4825,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -5301,7 +5303,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -5854,7 +5856,7 @@ Read-Only:
 
 Read-Only:
 
-- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "sum" "unspecified"].
+- `columns` (List of String) List of columns to display in legend Valid values: ["avg" "last" "max" "min" "name" "simple_value" "sum" "unspecified"].
 - `group_by_query` (Boolean) In case of multiple queries, whether legend items should be grouped by their respective queries
 - `is_visible` (Boolean) Is the legend visible in the widget
 - `placement` (String) Location of the legend in the widget Valid values: ["auto" "bottom" "hidden" "side" "unspecified"].
@@ -6380,7 +6382,7 @@ Read-Only:
 - `selected_values` (List of String) Discriminated union defining the current selection state: all values or a specific list of values.
 - `selection_type` (String) Selection type. Valid values: ["multi" "single"].
 - `source` (Attributes) Source. (see [below for nested schema](#nestedatt--variables--definition--multi_select--source))
-- `values_order_direction` (String) Order direction. Valid values: ["asc" "desc" "unspecified"].
+- `values_order_direction` (String) Order direction. Valid values: ["asc" "desc" "none" "unspecified"].
 
 <a id="nestedatt--variables--definition--multi_select--source"></a>
 ### Nested Schema for `variables.definition.multi_select.source`

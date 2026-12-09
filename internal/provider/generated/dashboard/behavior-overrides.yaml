@@ -106,8 +106,6 @@ enums:
   LegendColumn:
     trimPrefix: LEGEND_COLUMN_
     zero: unspecified
-    rejected: [LEGEND_COLUMN_SIMPLE_VALUE]
-    readRejectedAs: unspecified
   LegendPlacement:
     trimPrefix: LEGEND_PLACEMENT_
     zero: unspecified
@@ -272,11 +270,21 @@ types:
       content_json:
         type: string
         inUpdate: true
-        markdownDescription: An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, and `access_policy`.
+        markdownDescription: An option to set the dashboard content from a json file. It excludes every other attribute of the dashboard, except `folder`, `auto_refresh`, `access_policy`, and `is_locked`.
         validators:
         - conflictsWith: [id, name, description, layout, variables, variables_v2, filters, time_frame, annotations, slug_name]
         - exactlyOneOf: [layout]
       access_policy: {type: string, optional: true, computed: true, equality: json, useStateForUnknown: true, markdownDescription: JSON-encoded access policy for this dashboard., inUpdate: true}
+      # The lock is a field of the Create and Replace requests and of the Get response, not of the
+      # dashboard: the hooks send and read it. A Replace without it unlocks the dashboard, so the
+      # update sends the state value when the configuration leaves it out.
+      is_locked:
+        type: bool
+        optional: true
+        computed: true
+        useStateForUnknown: true
+        inUpdate: true
+        markdownDescription: 'Whether the dashboard is locked against edits, as the lock of the Coralogix UI. While another user holds the lock, Terraform cannot change or delete the dashboard: that user unlocks it in the UI. When the attribute is omitted, Terraform keeps the current lock, also one set in the UI; set `false` to unlock the dashboard.'
   LogsAggregation: {typedArms: {names: {average: avg}}}
   SpansAggregation: {typedArms: {names: {metricAggregation: metric, dimensionAggregation: dimension}}}
   Filter.Operator: {typedArms: {names: {notEquals: not_equals}}}
@@ -470,7 +478,7 @@ types:
   Widget:
     fields:
       appearance: {inline: true}
-      width: {terraformType: Int64, computed: true, useNonNullStateForUnknown: true, deprecation: Widget appearance.width is ignored by the API and has no effect.}
+      width: {terraformType: Int64, computed: true, useNonNullStateForUnknown: true, deprecation: Widget appearance.width is ignored by the API and has no effect. Use `layout_columns` to set the width of the widget.}
       id: {clientID: uuid}
       definition:
         requireOne: true
@@ -479,7 +487,15 @@ types:
       createdAt: {skip: true}
       updatedAt: {skip: true}
       highlighted: {computed: true, useNonNullStateForUnknown: true, markdownDescription: 'Marks the widget as highlighted for every user of the dashboard. Set `false` to stop highlighting it: the API returns a value for every widget, so deleting the line keeps the last value. The API rejects it on a widget that only holds a `reference`.'}
-      layoutColumns: {skip: true}
+      # The UI sets it on every widget, so a read of a UI-made widget returns it: computed. A widget
+      # that Terraform made without it plans unknown on Create, which takes any value the API fills
+      # in; after that a null state is an absent value and stays null, or every change of the
+      # dashboard would plan each such widget unknown.
+      layoutColumns:
+        terraformType: Int64
+        computed: true
+        useStateForUnknown: true
+        markdownDescription: 'Number of columns that the widget occupies in its row of the dashboard layout. The Coralogix UI sets it when a widget is resized. Deleting the line keeps the current value: set another value to change it.'
   Variable.Definition:
     fields:
       constant: {name: constant_value, deprecation: '`constant_value` is deprecated and rejected by the Coralogix API. Use a `multi_select` variable with a `constant_list` source and a single `selected_values` entry instead, e.g. `multi_select = { source = { constant_list = ["value"] }, selected_values = ["value"], values_order_direction = "asc" }`.'}
@@ -568,7 +584,7 @@ types:
       valuesOrderDirection:
         required: true
         validators:
-        - oneOf: [asc, desc, unspecified]
+        - {enum: true}
       selectionType:
         validators:
         - oneOf: [multi, single]
@@ -1692,7 +1708,7 @@ types:
   ManualSource.Strategy.Instant: {fields: {unit: {computed: true, default: unspecified, validators: [{enum: true}]}}}
   ManualSource.Strategy.Range: {fields: {unit: {computed: true, default: unspecified, validators: [{enum: true}]}}}
   MappingSection: {fields: {color: {computed: true, default: unspecified, validators: [{enum: true}]}}}
-  OrderingField: {fields: {orderDirection: {computed: true, default: unspecified, validators: [{oneOf: [asc, desc, unspecified]}]}}}
+  OrderingField: {fields: {orderDirection: {computed: true, default: unspecified, validators: [{enum: true}]}}}
   Property: {fields: {id: {clientID: uuid}, definition: {requireOne: true}}}
   PropertyThresholds: {fields: {type: {computed: true, default: unspecified, validators: [{enum: true}]}, values: {validators: [{sizeAtLeast: 1}]}}}
   PropertyValuesMapping.ValueMapping: {fields: {type: {computed: true, default: unspecified, validators: [{enum: true}]}}}
@@ -1739,7 +1755,7 @@ types:
       source: {requireOne: true}
       value: {requireOne: true}
   Visualization.PieChart.LabelDefinition: {fields: {labelSource: {computed: true, default: unspecified, validators: [{enum: true}]}}}
-  Visualization.SortOrder: {fields: {orderDirection: {computed: true, default: unspecified, validators: [{oneOf: [asc, desc, unspecified]}]}, strategy: {requireOne: true}}}
+  Visualization.SortOrder: {fields: {orderDirection: {computed: true, default: unspecified, validators: [{enum: true}]}, strategy: {requireOne: true}}}
   widgets.PieChart.LabelDefinition:
     fields:
       isVisible: {computed: true, default: true}

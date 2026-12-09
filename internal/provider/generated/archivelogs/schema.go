@@ -36,6 +36,13 @@ func Schema() schema.Schema {
 				},
 				MarkdownDescription: "",
 			},
+			"format": schema.StringAttribute{
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				MarkdownDescription: "The format the archive is written in. The API sets it; today it has one format, `TARGET_FORMAT_CX_DATA_V1`.",
+			},
 			"active": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -46,6 +53,14 @@ func Schema() schema.Schema {
 				Required:            true,
 				MarkdownDescription: "The bucket name to store the archived logs in. In a GCP environment (US3) this is a Google Cloud Storage bucket.",
 			},
+			"external_id": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				MarkdownDescription: "The external ID that Coralogix sends when it assumes `role_arn`, for the trust policy of the role. Leave it out to keep the value that the archive has: removing the attribute from the configuration does not remove it. To change it, set another value.",
+			},
 			"region": schema.StringAttribute{
 				Optional: true,
 				Computed: true,
@@ -53,6 +68,14 @@ func Schema() schema.Schema {
 					stringplanmodifier.UseStateForUnknown(),
 				},
 				MarkdownDescription: "The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions. In a GCP environment (US3) the API checks it against the environment's region (`us-central1`): leave it out or set exactly that value, because any other value is rejected.",
+			},
+			"role_arn": schema.StringAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
+				MarkdownDescription: "The ARN of the AWS IAM role that Coralogix assumes to write to the bucket. Leave it out to keep the role that the archive has, for example one set in the Coralogix UI: removing the attribute from the configuration does not remove the role. To change it, set another value.",
 			},
 		},
 		MarkdownDescription: "Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and traces into. In a GCP environment (US3), the bucket is a Google Cloud Storage bucket: set `bucket`, leave `region` out or set it to the environment's region (`us-central1` on US3), and grant Storage Object Admin on the bucket to the Coralogix archive service account; see https://coralogix.com/docs/user-guides/data-flow/gcs-archive/. For more info please review - https://coralogix.com/docs/user-guides/data-flow/s3-archive/connect-s3-archive/.",
