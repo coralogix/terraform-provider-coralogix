@@ -482,7 +482,9 @@ func (b *tfBuilder) scalarArmChecks(a *tfAttr) ([]string, error) {
 	} else if inferred := b.file.Validators.Inferred; inferred == nil || *inferred {
 		checks = append(checks, a.Validators...)
 	}
-	a.Validators, a.EnumSchema = nil, ""
+	// The attribute is shared with the other scalar arms, so the values of this arm's enum are not
+	// the values of the attribute.
+	a.Validators, a.EnumSchema, a.ContractEnum = nil, "", nil
 	return checks, nil
 }
 
