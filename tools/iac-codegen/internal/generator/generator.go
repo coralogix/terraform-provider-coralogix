@@ -512,6 +512,13 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 			return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName, err, "Fix the dropItemWhen line.")
 		}
 	}
+	if err := switchIssue(doc, resource, file); err != nil {
+		return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName+":api.switch", err,
+			"Name a top-level bool field of a singleton that no write request holds, and two POST operations with no parameter and no body.")
+	}
+	if refs, err = switchSDKNames(refs, file); err != nil {
+		return nil, eligibilityIssue("SDK_SHAPE_UNSUPPORTED", overrides.FileName+":api.switch", err, "Use an SDK that has the switch operations.")
+	}
 	if file != nil && file.DataSource != nil && file.DataSource.QueryID {
 		if err := validateDataSourceQueryID(doc, resource); err != nil {
 			return nil, eligibilityIssue("DATASOURCE_QUERY_ID_UNSUPPORTED", overrides.FileName+":dataSource.queryID", err,

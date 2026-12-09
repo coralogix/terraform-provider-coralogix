@@ -39,6 +39,11 @@ type File struct {
 	// The tfgen commands set it, so an API that adds a value needs no edit of this file. It is not
 	// a key of the file.
 	PlainNewValues bool `yaml:"-"`
+	// ReplaceOnArmChange makes a change of the selected arm of a oneOf at the top level of the
+	// resource replace it, for an API that keeps the arm of a resource for its lifetime: its Update
+	// refuses another arm (the type of a webhook). A change inside the selected arm stays an update.
+	// Each arm must be an object.
+	ReplaceOnArmChange bool `yaml:"replaceOnArmChange"`
 	// AfterFlatten gives a released resource a hook that can project API fields into
 	// Terraform attributes after the generated conversion. The data source runs it too.
 	AfterFlatten bool `yaml:"afterFlatten"`
@@ -138,6 +143,22 @@ const UpdateMaskOmit = "omit"
 // API is the api section of the file: the API keys of the iac module.
 type API struct {
 	iacoverrides.API `yaml:",inline"`
+	// Switch sets a bool field of the resource with two operations of its own, for an API whose
+	// write requests do not hold the field: one operation sets it to true, the other to false.
+	Switch *Switch `yaml:"switch"`
+}
+
+// Switch is the api.switch key: a top-level bool field of the resource response that no write
+// request holds, and the operations that set it. Each operation is a POST that takes no parameter
+// and no body, and returns an empty object. Terraform shows the field as an optional and computed
+// attribute. After Create and Update, the resource calls the operation of the planned value when
+// the read after the write returns the other value, and reads the resource again.
+type Switch struct {
+	// Field is the property of the resource response, for example disabled.
+	Field string `yaml:"field"`
+	// True is the operationId that sets the field to true, False the one that sets it to false.
+	True  string `yaml:"true"`
+	False string `yaml:"false"`
 }
 
 // updateByPOST reports whether api.methods.update is POST: an Update that has no update mask.
@@ -154,6 +175,9 @@ const OperationNone = "none"
 func (a API) Check() error {
 	if err := a.API.Check(); err != nil {
 		return err
+	}
+	if w := a.Switch; w != nil && (w.Field == "" || w.True == "" || w.False == "" || w.True == w.False) {
+		return errors.New("api.switch needs field, and two different operations in true and false")
 	}
 	o := a.Operations
 	if o == nil || o.Delete != OperationNone {

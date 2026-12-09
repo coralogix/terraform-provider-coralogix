@@ -105,6 +105,27 @@ func TestGoldenOutputEchoedValues(t *testing.T) {
 	}
 }
 
+// A keyedBy object whose key is an enum written as allOf of one $ref, as the OpenAPI generator
+// writes an enum with a description or an example, generates the same output as a plain $ref.
+func TestKeyedObjectKeyThroughAllOf(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "echoed.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrapped := replaceOnce(t, string(spec), "        kind: {$ref: '#/components/schemas/MeasureKind'}\n",
+		"        kind: {allOf: [{$ref: '#/components/schemas/MeasureKind'}], description: The kind of the measure}\n")
+	input, loadDir := syntheticInput(t)
+	input.OpenAPI = []byte(wrapped)
+	out := filepath.Join(t.TempDir(), "echothing")
+	options := Options{Resource: "EchoThing", OutputDir: out, OverridesPath: filepath.Join("testdata", "echoed-overrides.yaml")}
+	if err := generateFromInput(options, input, loadDir); err != nil {
+		t.Fatal(err)
+	}
+	if diff := compareDirectories(filepath.Join("testdata", "golden", "echothing"), out); diff != "" {
+		t.Fatalf("the allOf key changes the output:\n%s", diff)
+	}
+}
+
 // The golden output of a released resource like the AI evaluation API: updateMask: omit,
 // requiresReplace, unsupportedArms, and readRejected: lower.
 func TestGoldenOutputEvalThing(t *testing.T) {

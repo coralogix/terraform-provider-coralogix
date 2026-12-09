@@ -27,6 +27,8 @@ type keptExtra struct {
 // crudData is the template data for the resource: CRUD, import, and the
 // provider data. Every SDK name comes from the checked sdkRefs.
 type crudData struct {
+	// Switch is the api.switch key: the attribute and the methods that set it. nil without it.
+	Switch   *switchData
 	TypeName string // resource type name without the provider prefix
 	Model    string // Terraform model struct of the resource
 	IDAttr   string // Terraform attribute of the id
@@ -308,6 +310,9 @@ func buildCRUDWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 		return nil, err
 	}
 	out.FixedID = singletonID(file)
+	if out.Switch, err = buildSwitch(r, ix, client.Name, file); err != nil {
+		return nil, err
+	}
 	if file != nil {
 		for _, arm := range file.Types[r.Name].UnsupportedArms {
 			ref, err := ix.fieldRef("fields." + arm)
