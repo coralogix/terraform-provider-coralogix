@@ -1,0 +1,90 @@
+# A new resource whose API binds one request field to the body (gRPC body: "<resource>"). The other
+# request fields are query parameters: the idempotency key request_id of Create, and the AIP-163 flag
+# validate_only of Create and Update. Neither is a field of the resource. The generated Create sends
+# the key with the setter of the request builder, the same key on each repeat of one call.
+openapi: 3.1.0
+info: {title: request query things, version: 1.0.0}
+paths:
+  /request-query-things/v1:
+    post:
+      tags: [Request Query Things Service]
+      operationId: RequestQueryThingsService_CreateRequestQueryThing
+      parameters:
+        - {name: request_id, in: query, schema: {type: string}, description: The idempotency key of the call.}
+        - {name: validate_only, in: query, schema: {type: boolean}, description: When true, the API runs every check and stores nothing.}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Request Query Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestQueryThing'}
+  /request-query-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Request Query Things Service]
+      operationId: RequestQueryThingsService_GetRequestQueryThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestQueryThing'}
+    patch:
+      tags: [Request Query Things Service]
+      operationId: RequestQueryThingsService_UpdateRequestQueryThing
+      parameters:
+        - name: update_mask
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, pattern: '^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$'}
+        - {name: validate_only, in: query, schema: {type: boolean}, description: When true, the API runs every check and stores nothing.}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Update Request Query Thing Request
+              type: object
+              required: []
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing., x-coralogix-presence: true}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RequestQueryThing'}
+    delete:
+      tags: [Request Query Things Service]
+      operationId: RequestQueryThingsService_DeleteRequestQueryThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteRequestQueryThingResponse'}
+components:
+  schemas:
+    RequestQueryThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        description: {type: string, description: A note that can be cleared.}
+    DeleteRequestQueryThingResponse:
+      type: object
+      properties: {}

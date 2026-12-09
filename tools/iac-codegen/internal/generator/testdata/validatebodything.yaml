@@ -1,0 +1,87 @@
+# A new resource whose API binds the whole JSON body to the request (gRPC body: "*"). Such an API
+# reads no query parameters, so the request-level fields are properties at the top level of the body:
+# the idempotency key requestId of Create, and the AIP-163 flag validateOnly of Create and Replace.
+# Neither is a field of the resource. The generated ModifyPlan sends the planned write with
+# validateOnly set in a copy of the body, and the real write never sends it.
+openapi: 3.1.0
+info: {title: validate body things, version: 1.0.0}
+paths:
+  /validate-body-things/v1:
+    post:
+      tags: [Validate Body Things Service]
+      operationId: ValidateBodyThingsService_CreateValidateBodyThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Validate Body Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+                kind: {type: string, minLength: 1, description: The kind of the thing. Only Create sets it.}
+                requestId: {type: string, description: The idempotency key of the call., x-coralogix-presence: true}
+                validateOnly: {type: boolean, description: When true, the API runs every check and stores nothing., x-coralogix-presence: true}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateBodyThing'}
+  /validate-body-things/v1/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Validate Body Things Service]
+      operationId: ValidateBodyThingsService_GetValidateBodyThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateBodyThing'}
+    put:
+      tags: [Validate Body Things Service]
+      operationId: ValidateBodyThingsService_ReplaceValidateBodyThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Replace Validate Body Thing Request
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, description: The name of the thing.}
+                description: {type: string, description: A note that can be cleared., x-coralogix-presence: true}
+                validateOnly: {type: boolean, description: When true, the API runs every check and stores nothing., x-coralogix-presence: true}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ValidateBodyThing'}
+    delete:
+      tags: [Validate Body Things Service]
+      operationId: ValidateBodyThingsService_DeleteValidateBodyThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteValidateBodyThingResponse'}
+components:
+  schemas:
+    ValidateBodyThing:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, description: The server-assigned identifier.}
+        name: {type: string, minLength: 1, description: The name of the thing.}
+        description: {type: string, description: A note that can be cleared.}
+        kind: {type: string, minLength: 1, description: The kind of the thing. Only Create sets it.}
+    DeleteValidateBodyThingResponse:
+      type: object
+      properties: {}
