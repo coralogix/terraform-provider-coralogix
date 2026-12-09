@@ -1813,7 +1813,7 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.count_threshold", "10"),
 					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.expression"),
 					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.override.priority", "P5"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
 					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.expression"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{

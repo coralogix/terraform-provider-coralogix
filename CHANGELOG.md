@@ -89,6 +89,7 @@
 - CHORE: `group_by` is planned the same for every alert type that the API can fill it in for, with no list of those types. When the configuration leaves it out, it is unknown whenever the alert changes and the state value when nothing changes. Only the alert types that the API never fills `group_by` in for (`logs_*`, `analytics_result_count`, `tracing_immediate`) keep the configured value, so removing `group_by` still clears it there. A plan of a `slo_threshold`, `tracing_threshold`, `flow`, or `logs_new_value` alert shows `group_by` as known after apply whenever the alert changes, not only when its query or rules change.
 - FIX: `case_settings.overrides.kpi.thresholds[*].enabled` reads as `false` when the API leaves it out, so a configuration without it plans no change.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+- CHORE: `type_definition.analytics_result_count.rules[*].condition.count_threshold` reads as `0`, the threshold that the API stores, when the configuration leaves it out. Before, the state held null.
 
 #### data-source/coralogix_alert
 - FEAT: Add `notification_group_excess`.
