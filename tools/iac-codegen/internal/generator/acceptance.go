@@ -900,7 +900,41 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 	case a.Required, a.OneOfRequired:
 		return true // a OneOfRequired group needs one arm; the walk takes the first that is included
 	}
-	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a)
+	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a) || s.holdsServerDefault(a, key, mode)
+}
+
+// holdsServerDefault reports whether the minimal config sets an optional object or list because a
+// scalar below it declares a server default. The object then has only its required fields, and the
+// minimal-lifecycle step checks the default that a read writes (nestedDefaultChecks). A oneOf arm, a
+// typed arm, a map, and the minimal config of an upgrade test stay as they are.
+func (s *accSynth) holdsServerDefault(a *tfAttr, key string, mode accMode) bool {
+	if mode != accMinimal || s.released != nil || a.OneOfGroup != "" || a.TypedArm || !a.Optional {
+		return false
+	}
+	return s.hasNestedServerDefault(a, key)
+}
+
+// hasNestedServerDefault reports whether a scalar below the object or list declares a server default.
+// It walks through required objects too: the config sets them with their parent.
+func (s *accSynth) hasNestedServerDefault(a *tfAttr, key string) bool {
+	child := key
+	switch a.Kind {
+	case "SingleNested":
+	case "ListNested", "SetNested":
+		child += "[]"
+	default:
+		return false
+	}
+	for _, c := range a.Attributes {
+		childKey := joinPath(child, c.Name)
+		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm {
+			continue
+		}
+		if c.Optional && c.Computed && slices.ContainsFunc(c.Modifiers, serverDefaultCall.MatchString) || (c.Required || c.Optional) && s.hasNestedServerDefault(c, childKey) {
+			return true
+		}
+	}
+	return false
 }
 
 // requiredByAPI says that the contract knob required_by_api is set: the API refuses a create without the field, so the

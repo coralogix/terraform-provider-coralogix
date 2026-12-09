@@ -668,6 +668,19 @@ const minimalConfig = `resource "coralogix_alert" "test" {
   type_definition = {
     logs_immediate = {}
   }
+  case_settings = {
+    overrides = {
+      kpi = {
+        thresholds = [
+          {
+            priority = "ALERT_DEF_CASE_PRIORITY_P1"
+            threshold = "300s"
+            type = "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+          },
+        ]
+      }
+    }
+  }
   name = "@{run}-alert"
 }`
 
@@ -889,6 +902,11 @@ func updatedChecks(run string) resource.TestCheckFunc {
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
 		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "phantom_mode", "false"),

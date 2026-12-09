@@ -223,6 +223,7 @@ const minimalConfig = `resource "coralogix_thing" "test" {
       endpoint = "@{run}-endpoint"
     }
   }
+  spec = {}
 }`
 
 func config(run, resourceBlock string) string {
@@ -399,6 +400,7 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_STANDARD"),
 		resource.TestCheckResourceAttr(resourceAddress, "config.http.endpoint", render(run, "@{run}-endpoint")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
 		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "paused", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "retries", "0"),

@@ -141,6 +141,9 @@ const updatedConfig = `resource "coralogix_view" "test" {
 
 const minimalConfig = `resource "coralogix_view" "test" {
   name = "@{run}-name"
+  search_query = {
+    query = "@{run}-query"
+  }
   time_selection = {
     quick_selection = {
       seconds = 3600
@@ -181,6 +184,8 @@ func updatedChecks(run string) resource.TestCheckFunc {
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "search_query.query", render(run, "@{run}-query")),
+		resource.TestCheckResourceAttr(resourceAddress, "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
 		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_compact_mode", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_LOGS"),

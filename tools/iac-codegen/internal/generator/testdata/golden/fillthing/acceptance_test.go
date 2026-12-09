@@ -142,7 +142,18 @@ const updatedConfig = `resource "coralogix_fill_thing" "test" {
 
 const minimalConfig = `resource "coralogix_fill_thing" "test" {
   name = "@{run}-name"
-  settings = {}
+  settings = {
+    retention = {}
+    advanced = {
+      window = {}
+    }
+    rules = [
+      {
+        name = "@{run}-name"
+        retention = {}
+      },
+    ]
+  }
 }`
 
 func config(run, resourceBlock string) string {
@@ -206,6 +217,11 @@ func updatedChecks(run string) resource.TestCheckFunc {
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "settings.retention.days", "30"),
+		resource.TestCheckResourceAttr(resourceAddress, "settings.advanced.window.days", "30"),
+		resource.TestCheckResourceAttr(resourceAddress, "settings.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "settings.rules.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "settings.rules.0.retention.days", "30"),
 	)
 }
 

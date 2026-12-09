@@ -155,3 +155,8 @@ tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Re
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Retries = types.Int32Value(0)
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Weight.IsNull() {
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Weight = types.Int32Value(0)
+# The minimal config sets an optional object that holds a nested server default, with only its required
+# fields, and checks the default.
+tools/iac-codegen/internal/generator/testdata/golden/fillthing/acceptance_test.go	settings = {}
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+spec = {}
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
