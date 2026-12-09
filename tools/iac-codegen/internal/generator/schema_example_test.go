@@ -439,3 +439,38 @@ func TestReleasedResourceUsesExamplesOnlyForNewAttributes(t *testing.T) {
 		t.Error("an attribute of the release used its example")
 	}
 }
+
+// An example can read a variable of env: the config keeps the placeholder, and the test replaces it.
+// A variable that env does not list fails, because no test would replace it. envOffline gives the
+// offline tests a value that the validator of the attribute accepts.
+func TestExampleReadsAVariableOfEnv(t *testing.T) {
+	res := func() *tfResource {
+		return exampleResource(
+			&tfAttr{Name: "name", Kind: "String", Required: true},
+			&tfAttr{Name: "external_id", Kind: "String", Required: true, Example: strExample("0123456789abcdef@@{env.TEST_TEAM_ID}")},
+		)
+	}
+	if _, err := buildAcceptance(res(), "example.com/provider", &acceptance.File{Resource: "Thing"}, nil); err == nil || !strings.Contains(err.Error(), "@{env.TEST_TEAM_ID}") {
+		t.Fatalf("err = %v, want the placeholder that env does not list", err)
+	}
+	file, err := acceptance.Parse([]byte("resource: Thing\nenv: [TEST_TEAM_ID]\nenvOffline:\n  TEST_TEAM_ID: \"12345\"\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := buildAcceptance(res(), "example.com/provider", file, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `external_id = "0123456789abcdef@@{env.TEST_TEAM_ID}"`; !strings.Contains(data.Full.Config, want) {
+		t.Errorf("full config:\n%s\nwant %s", data.Full.Config, want)
+	}
+	text, err := renderAcceptance(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"TEST_TEAM_ID": "12345",`, `value, ok := offlineEnv[name]`} {
+		if !strings.Contains(string(text), want) {
+			t.Errorf("the test has no %s", want)
+		}
+	}
+}

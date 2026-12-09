@@ -425,10 +425,7 @@ func (s *accSynth) emittedAttrs(attrs []*tfAttr, key string, mode accMode, top b
 			continue
 		}
 		if a.OneOfGroup != "" && !a.Required {
-			if refused(a) || armTaken[a.OneOfGroup] {
-				continue
-			}
-			if pick, ok := picks[a.OneOfGroup]; ok && pick != a {
+			if refused(a) || armTaken[a.OneOfGroup] || !s.armAllowed(a, picks) {
 				continue
 			}
 			armTaken[a.OneOfGroup] = true

@@ -639,3 +639,50 @@ func TestSweepFullConfigSetsTheFirstValueOfEachEnum(t *testing.T) {
 		t.Errorf("the full config makes up a text for an enum:\n%s", body)
 	}
 }
+
+// firstChoices keeps the arm of the configs: the full config takes gauge, not line, the first arm.
+// The sweep still sets the other arms and the values below them.
+func TestFirstChoiceKeepsTheArmOfTheConfigs(t *testing.T) {
+	s := testSynth(t, "firstChoices:\n  Chart: gauge\n")
+	res := sweepResource()
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(full, "gauge = {") || strings.Contains(full, "line = {") {
+		t.Errorf("the full config does not take gauge alone:\n%s", full)
+	}
+	steps, err := s.sweepSteps(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, step := range steps {
+		all = append(all, step.Config)
+	}
+	text := strings.Join(all, "\n")
+	for _, want := range []string{"line = {", "pie = {", `unit = "seconds"`, `slice = "big"`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no step sets %s:\n%s", want, text)
+		}
+	}
+}
+
+// A firstChoices entry that names nothing, or an arm that no config can take, fails generation.
+func TestSweepRefusesABadFirstChoice(t *testing.T) {
+	tests := map[string]struct{ file, want string }{
+		"component":      {"firstChoices:\n  Nope: gauge\n", `firstChoices.Nope: the schema has no oneOf group in the component "Nope"`},
+		"choice":         {"firstChoices:\n  Chart: gone\n", `firstChoices.Chart: the component has no oneOf arm "gone"`},
+		"in skipChoices": {"firstChoices:\n  Chart: pie\nskipChoices:\n  Chart:\n    choices: [pie]\n    reason: r\n", `firstChoices.Chart: the arm "pie" is in skipChoices too`},
+		"skipped":        {"firstChoices:\n  Chart: pie\nskip: [pie]\n", `firstChoices.Chart: no config can take the arm "pie"`},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			s := testSynth(t, test.file)
+			if _, err := s.sweepSteps(sweepResource()); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("err = %v, want %q", err, test.want)
+			}
+		})
+	}
+}

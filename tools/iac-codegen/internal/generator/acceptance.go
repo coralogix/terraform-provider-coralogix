@@ -121,6 +121,7 @@ type acceptanceData struct {
 	IDAttr                 string
 	IDCustom               bool // the id attribute is not "id": the import step names it
 	Env                    []string
+	EnvOffline             map[string]string // the offline value of a variable of Env, in place of "offline"
 	SkipTests              map[string]string
 	Prerequisites          string
 	Full, Updated, Minimal *accStep
@@ -307,6 +308,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		IDAttr:           res.CRUD.IDAttr,
 		IDCustom:         res.CRUD.IDAttr != "id",
 		Env:              file.Env,
+		EnvOffline:       file.EnvOffline,
 		SkipTests:        file.SkipTests,
 		Prerequisites:    strings.TrimSpace(file.Prerequisites),
 		UpgradeFrom:      file.UpgradeFrom,
@@ -358,7 +360,29 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	if err := out.checkSkipTests(); err != nil {
 		return nil, err
 	}
+	if err := out.checkPlaceholders(file); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// checkPlaceholders rejects a placeholder in a config that the test cannot replace. A values line is
+// checked when the file is read, but an example of the contract or of a knob is not: a knob example
+// can read a variable (`"<secret>@@{env.TEST_TEAM_ID}"`), and the file must then list it in env.
+func (d *acceptanceData) checkPlaceholders(file *acceptance.File) error {
+	steps := map[string]*accStep{"full": d.Full, "updated": d.Updated, "minimal": d.Minimal, "defaults": d.Defaults}
+	for _, v := range d.Variants {
+		steps[fmt.Sprintf("values-and-choices step %d", v.N)] = v
+	}
+	for _, name := range slices.Sorted(maps.Keys(steps)) {
+		if steps[name] == nil {
+			continue
+		}
+		if err := file.CheckPlaceholders("acceptance test: the "+name+" config", steps[name].Config); err != nil {
+			return fmt.Errorf("%w. An example of the contract or of a knob that reads a variable needs the variable in env of %s", err, acceptance.FileName)
+		}
+	}
+	return nil
 }
 
 // checkDataSourceSkip requires that each dataSourceSkip path names a check of the full config.
@@ -1144,18 +1168,25 @@ func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode ac
 }
 
 // takeArm says whether the arm of a oneOf group is the one that the config sets. A group takes one
-// arm: the first, or the one that a step of the sweep picks. An arm that the resource refuses is
-// never taken.
+// arm: the one that a step of the sweep picks, else the one that firstChoices names, else the first.
+// An arm that the resource refuses is never taken.
 func (s *accSynth) takeArm(a *tfAttr, key string, armTaken map[string]bool, picks map[string]*tfAttr) bool {
-	if refused(a) || armTaken[a.OneOfGroup] {
-		return false
-	}
-	if pick, ok := picks[a.OneOfGroup]; ok && pick != a {
+	if refused(a) || armTaken[a.OneOfGroup] || !s.armAllowed(a, picks) {
 		return false
 	}
 	armTaken[a.OneOfGroup] = true
 	s.noteArm(a, key)
 	return true
+}
+
+// armAllowed reports whether the config may take the arm: it is the arm that a step of the sweep
+// picks for its group, or, without a pick, no firstChoices entry names another arm of the group.
+func (s *accSynth) armAllowed(a *tfAttr, picks map[string]*tfAttr) bool {
+	if pick, ok := picks[a.OneOfGroup]; ok {
+		return pick == a
+	}
+	choice, ok := s.file.FirstChoices[a.Component]
+	return !ok || a.Property == choice
 }
 
 // refused reports whether a validator of the attribute rejects every value of it. An override
