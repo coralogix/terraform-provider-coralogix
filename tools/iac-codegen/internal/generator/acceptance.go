@@ -1448,6 +1448,9 @@ func (s *accSynth) scalarAttr(a *tfAttr, tfPath, key string, mode accMode) (stri
 		return "", nil, err
 	}
 	if a.Kind == "String" {
+		if tf, ok := s.unskippedValue(a, check); ok {
+			v, check = strconv.Quote(tf), tf
+		}
 		s.noteValue(a, key, check)
 		v, check = s.numbered(a, v, check)
 	}
@@ -1789,6 +1792,9 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 		if tf, ok := s.sweepValue(a, key); ok {
 			item, state = strconv.Quote(tf), tf
 		} else {
+			if tf, ok := s.unskippedValue(a, state); ok {
+				item, state = strconv.Quote(tf), tf
+			}
 			s.noteValue(a, key, state)
 		}
 	}

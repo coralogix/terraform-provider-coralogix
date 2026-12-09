@@ -1,0 +1,22 @@
+# The behavior-overrides file of the synthetic singleton whose disabled field two operations set.
+resource: SwitchConfig
+mode: existing
+typeName: switch_thing
+
+validators:
+  inferred: false
+
+singletonID: {fixed: switch-thing-settings}
+
+api:
+  # One POST creates and replaces the singleton, and the API cannot remove it.
+  operations:
+    create: SwitchService_SetConfig
+    get: SwitchService_GetConfig
+    update: SwitchService_SetConfig
+    delete: none
+  switch:
+    field: disabled
+    true: SwitchService_Disable
+    false: SwitchService_Enable
+

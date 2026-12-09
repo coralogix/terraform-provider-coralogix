@@ -198,6 +198,10 @@ func (b *manifestBuilder) resourceLevel(readHooks []string) {
 	if len(readHooks) != 0 {
 		b.problem("handwritten hooks change what a read returns (%s)", strings.Join(readHooks, ", "))
 	}
+	if f := b.file; f != nil && f.API.Switch != nil {
+		// The manifest has no write but the write request: it cannot say that other calls set a field.
+		b.problem("api.switch sets %s with operations of its own", f.API.Switch.Field)
+	}
 	if f := b.file; f != nil {
 		switch {
 		case f.AfterFlatten:

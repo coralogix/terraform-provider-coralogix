@@ -1,0 +1,67 @@
+# A resource that users already have, whose API is a singleton like the metrics archive: a GET
+# reads it, and a POST on the same path sets it and returns an empty object. The POST does not
+# hold disabled: two operations of their own disable and enable it.
+openapi: 3.1.0
+info: {title: switch, version: 1.0.0}
+paths:
+  /switch/v1/config:
+    get:
+      tags: [Switch Service]
+      operationId: SwitchService_GetConfig
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/GetConfigResponse'}
+    post:
+      tags: [Switch Service]
+      operationId: SwitchService_SetConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Set Config Request
+              type: object
+              required: [bucket]
+              properties:
+                bucket: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object}
+  /switch/v1/disable:
+    post:
+      tags: [Switch Service]
+      operationId: SwitchService_Disable
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object}
+  /switch/v1/enable:
+    post:
+      tags: [Switch Service]
+      operationId: SwitchService_Enable
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {type: object}
+components:
+  schemas:
+    GetConfigResponse:
+      type: object
+      properties:
+        config: {$ref: '#/components/schemas/SwitchConfig'}
+    SwitchConfig:
+      type: object
+      required: [bucket]
+      properties:
+        bucket: {type: string, minLength: 1}
+        disabled: {type: boolean, description: Whether the archive is disabled.}

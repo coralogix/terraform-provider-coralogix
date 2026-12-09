@@ -87,6 +87,24 @@ func (s *accSynth) skippedValue(a *tfAttr, o enumOption) bool {
 	return a.EnumSchema != "" && slices.Contains(s.file.SkipValues[a.EnumSchema].Values, o.API) || untestableValue(a, o.TF)
 }
 
+// unskippedValue replaces an enum value that the file skips with the first value that it does not
+// skip: a config that sets an enum without a new value to sweep takes the made-up value, the first
+// value of the enum, and the tenant refuses a skipped value in any config. It reports false when the
+// value is not skipped, or when every value is.
+func (s *accSynth) unskippedValue(a *tfAttr, tf string) (string, bool) {
+	all := choices(a)
+	i := slices.IndexFunc(all, func(o enumOption) bool { return o.TF == tf })
+	if i < 0 || !s.skippedValue(a, all[i]) {
+		return "", false
+	}
+	for _, o := range all {
+		if !s.skippedValue(a, o) {
+			return o.TF, true
+		}
+	}
+	return "", false
+}
+
 func (s *accSynth) skippedArm(a *tfAttr) bool {
 	return slices.Contains(s.file.SkipChoices[a.Component].Choices, a.Property)
 }
