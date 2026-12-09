@@ -3,7 +3,7 @@
 package {{.Package}}
 
 import (
-{{- if or .HasServerDefaults .RequestReplaceKinds .HasTypedArms .HasArmValidators .HasSiblingDefaults .SetItemState .HasUnsupportedValidators .FoldSideKinds}}
+{{- if or .HasServerDefaults .RequestReplaceKinds .HasTypedArms .HasArmValidators .HasSiblingDefaults .SetItemState .HasUnsupportedValidators .FoldSideKinds .ArmReplace}}
 	"context"
 {{- end}}
 {{- if or .HasTypedArms .HasArmValidators}}
@@ -107,6 +107,32 @@ func (m requestReplaceModifier) PlanModify{{.}}(ctx context.Context, req planmod
 	resp.RequiresReplace = m.changed(ctx, req.State.Raw.IsNull(), req.Plan.Raw.IsNull(), req.PlanValue, req.StateValue, &resp.Diagnostics)
 }
 {{end}}
+{{- end}}
+
+{{- if .ArmReplace}}
+
+// armReplaceModifier replaces the resource when the plan selects another arm of its top-level
+// oneOf: the API keeps the arm of a resource for its lifetime, and its Update refuses another one.
+// It compares only whether the arm is set, so a change inside the selected arm is an update. Create,
+// destroy, and an arm that the plan does not know yet replace nothing.
+type armReplaceModifier struct{}
+
+func (armReplaceModifier) Description(context.Context) string {
+	return "Replaces the resource when another arm is selected."
+}
+
+func (m armReplaceModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (armReplaceModifier) PlanModifyObject(_ context.Context, req planmodifier.ObjectRequest, resp *planmodifier.ObjectResponse) {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || req.PlanValue.IsUnknown() {
+		return
+	}
+	if req.StateValue.IsNull() != req.PlanValue.IsNull() {
+		resp.RequiresReplace = true
+	}
+}
 {{- end}}
 
 {{- if .HasServerDefaults}}

@@ -55,6 +55,9 @@ type tfResource struct {
 	// attributes that hold values that the server sets. They use
 	// requestReplaceModifier instead of RequiresReplace.
 	RequestReplaceKinds []string
+	// ArmReplace: a change of the selected arm of a top-level oneOf replaces the resource
+	// (replaceOnArmChange). Each arm takes armReplaceModifier.
+	ArmReplace bool
 	// ReplaceDefaults: an immutable value holds a nested attribute with a server default, so
 	// requestValue also reads a value equal to the default as null (see requestReplaceModifier).
 	ReplaceDefaults bool
@@ -317,6 +320,15 @@ func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*
 	if file != nil {
 		if err := applyOverrides(out, file); err != nil {
 			return nil, err
+		}
+		if err := markSwitch(out.Attributes, r, file); err != nil {
+			return nil, err
+		}
+		if file.ReplaceOnArmChange {
+			if err := markArmReplace(out.Attributes); err != nil {
+				return nil, err
+			}
+			out.ArmReplace = true
 		}
 		if err := checkImmutableValues(out.Attributes, ""); err != nil {
 			return nil, err
@@ -3722,4 +3734,25 @@ func sortedGroupNames(groups map[string]overrides.Group) []string {
 	}
 	slices.Sort(names)
 	return names
+}
+
+// markArmReplace gives each arm of a oneOf at the top level of the resource armReplaceModifier, so
+// that a plan that selects another arm replaces the resource (replaceOnArmChange). The modifier
+// compares only whether the arm is set, so a change inside the selected arm stays an update.
+func markArmReplace(attrs []*tfAttr) error {
+	arms := 0
+	for _, a := range attrs {
+		if a.OneOfGroup == "" {
+			continue
+		}
+		if a.Kind != "SingleNested" {
+			return fmt.Errorf("replaceOnArmChange: the arm %s is a %s; each arm must be an object", a.Name, a.Kind)
+		}
+		a.Modifiers = append(a.Modifiers, "armReplaceModifier{}")
+		arms++
+	}
+	if arms == 0 {
+		return fmt.Errorf("replaceOnArmChange: the resource has no oneOf at the top level")
+	}
+	return nil
 }
