@@ -25,6 +25,11 @@ api:
     get: MetricsConfiguratorPublicService_GetTenantConfig
     update: MetricsConfiguratorPublicService_ConfigureTenant
     delete: none
+  # ConfigureTenant does not hold disabled: the API sets it with calls of its own.
+  switch:
+    field: disabled
+    true: MetricsConfiguratorPublicService_DisableArchive
+    false: MetricsConfiguratorPublicService_EnableArchive
 
 # The released data source reads the one metrics archive. It takes no input.
 dataSource: {}
@@ -32,10 +37,8 @@ dataSource: {}
 types:
   TenantConfigV2:
     fields:
-      # Set by the enable and disable calls, which the handwritten resource makes after the write.
+      # api.switch sets it with the enable and disable calls after the write.
       disabled:
-        computed: true
-        useStateForUnknown: true
         markdownDescription: "Whether metrics archiving is disabled. Set it to `true` to stop archiving and `false` to start it again. Leave it out to keep the state that the archive has, for example one set in the Coralogix UI: removing the attribute from the configuration does not change it. Destroying the resource does not disable archiving."
       s3:
         requireOne: true

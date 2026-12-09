@@ -25,6 +25,7 @@ func Schema() schema.Schema {
 				MarkdownDescription: "The fixed id of this singleton: there is one per company.",
 			},
 			"disabled": schema.BoolAttribute{
+				Optional: true,
 				Computed: true,
 				PlanModifiers: []planmodifier.Bool{
 					boolplanmodifier.UseStateForUnknown(),

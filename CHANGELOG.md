@@ -23,6 +23,7 @@
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
+- CHORE: The resource generator sets a bool field of an existing singleton that no write request holds with two operations of its own (`api.switch`), after the write of Create and Update. No existing resource changes, except `coralogix_archive_metrics`, whose handwritten `disabled` it replaces.
 - CHORE: The resource generator accepts a `keyedBy` object whose key is an enum written as `allOf` of one `$ref`, as the OpenAPI generator writes an enum with a description or an example. No existing resource changes.
 - CHORE: The resource generator reads a nested or top-level value that the API leaves out as its declared server default, in resources, data sources, and set items. A refresh replaces a null in state with the default. The generated acceptance test checks the declared server default of a nested value that its minimal config leaves out. CI accepts a golden that only gains lines when `test-edits-allowed.txt` names each added line.
 - CHORE: Pin Management SDK `v1.9.4-0.20261209115613-e9968ca9e8a8`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
@@ -130,7 +131,7 @@
 - DOC: Add the migration guide from `coralogix_slo` to `coralogix_slo_v2`, `docs/guides/slo-migration-guide.md`. It lists what migrates, what has no equivalent, and how to run both SLOs side by side.
 
 #### resource/coralogix_archive_metrics
-- FEAT: Add `disabled` to stop and restart metrics archiving through the enable and disable API calls. Leaving it out keeps the current state of the archive. Destroying the resource still does not disable archiving.
+- FEAT: Add `disabled` to stop and restart metrics archiving through the enable and disable API calls, generated from the API contract. Leaving it out keeps the current state of the archive. Destroying the resource still does not disable archiving.
 
 #### resource/coralogix_archive_logs
 - FEAT: Add `role_arn` and `external_id`. A role set outside Terraform is kept and sent back on update, and removing the attributes does not remove it.

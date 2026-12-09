@@ -88,6 +88,7 @@ func render(run, text string) string {
 const prerequisites = ``
 
 const fullConfig = `resource "coralogix_archive_metrics" "test" {
+  disabled = false
   retention_policy = {
     five_minutes_resolution = 1
     one_hour_resolution = 1
@@ -100,6 +101,7 @@ const fullConfig = `resource "coralogix_archive_metrics" "test" {
 }`
 
 const updatedConfig = `resource "coralogix_archive_metrics" "test" {
+  disabled = true
   retention_policy = {
     five_minutes_resolution = 2
     one_hour_resolution = 2
@@ -112,6 +114,19 @@ const updatedConfig = `resource "coralogix_archive_metrics" "test" {
 }`
 
 const minimalConfig = `resource "coralogix_archive_metrics" "test" {
+  s3 = {
+    bucket = "@{env.ARCHIVE_METRICS_BUCKET}"
+    region = "eu-north-1"
+  }
+}`
+
+// upgradeFullConfig is the full config without the attributes that provider 3.23.0 does not have.
+const upgradeFullConfig = `resource "coralogix_archive_metrics" "test" {
+  retention_policy = {
+    five_minutes_resolution = 1
+    one_hour_resolution = 1
+    raw_resolution = 1
+  }
   s3 = {
     bucket = "@{env.ARCHIVE_METRICS_BUCKET}"
     region = "eu-north-1"
@@ -141,6 +156,7 @@ const dataSourceConfig = `data "coralogix_archive_metrics" "test" {
 func dataSourceChecks() resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "disabled", resourceAddress, "disabled"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "retention_policy.five_minutes_resolution", resourceAddress, "retention_policy.five_minutes_resolution"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "retention_policy.one_hour_resolution", resourceAddress, "retention_policy.one_hour_resolution"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "retention_policy.raw_resolution", resourceAddress, "retention_policy.raw_resolution"),
@@ -151,6 +167,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "disabled", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.five_minutes_resolution", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.one_hour_resolution", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.raw_resolution", "1"),
@@ -161,6 +178,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "disabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.five_minutes_resolution", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.one_hour_resolution", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.raw_resolution", "2"),
@@ -171,6 +189,25 @@ func updatedChecks(run string) resource.TestCheckFunc {
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "s3.bucket", render(run, "@{env.ARCHIVE_METRICS_BUCKET}")),
+		resource.TestCheckResourceAttr(resourceAddress, "s3.region", "eu-north-1"),
+	)
+}
+
+// removedChecks are the checks after the full config, when the minimal config removes attributes:
+// an attribute that keeps its state value still has the value of the full config.
+func removedChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		minimalChecks(run),
+		resource.TestCheckResourceAttr(resourceAddress, "disabled", "false"),
+	)
+}
+
+func upgradeFullChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.five_minutes_resolution", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.one_hour_resolution", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "retention_policy.raw_resolution", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "s3.bucket", render(run, "@{env.ARCHIVE_METRICS_BUCKET}")),
 		resource.TestCheckResourceAttr(resourceAddress, "s3.region", "eu-north-1"),
 	)
@@ -237,7 +274,7 @@ func TestAccCoralogixResourceArchiveMetricsGenerated(t *testing.T) {
 				importStep,
 				importPlanStep,
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
-				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
+				{Config: config(run, minimalConfig), Check: removedChecks(run)},
 				importStep,
 			}),
 		})
@@ -357,7 +394,7 @@ func TestAccCoralogixResourceArchiveMetricsGeneratedUpgrade(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck: func() { preCheck(t) },
-			Steps: upgradeSteps(run, fullConfig, fullChecks(run),
+			Steps: upgradeSteps(run, upgradeFullConfig, upgradeFullChecks(run),
 				updatedConfig, updatedChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
