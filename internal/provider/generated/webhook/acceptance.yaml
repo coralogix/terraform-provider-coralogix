@@ -5,6 +5,8 @@ values:
   custom.method: '"post"'
   custom.headers: '{ X-Example = "test" }'
   custom.payload: 'jsonencode({ message = "@{run}" })'
+  # The API takes a Slack webhook on a slack.com host.
+  slack.url: '"https://@{run}.slack.com/"'
 
 updatedValues:
   custom.url: '"https://example.com/webhook-updated"'
@@ -24,7 +26,6 @@ skip:
   - opsgenie
   - pager_duty
   - sendlog
-  - slack
 
 minimal:
   - name
