@@ -131,13 +131,17 @@ type crudData struct {
 	// query parameter. It is empty for a full replace, for MaskInBody, and for an Update by POST,
 	// which has no mask.
 	UpdateMask string
-	// CreateValidateOnly and UpdateValidateOnly are the SDK request-builder methods of the AIP-163
-	// validate_only query parameter of the Create and the Update call: with it set to true, the API
-	// runs every check of the real call and stores nothing. Empty when the call has no such
-	// parameter. ModifyPlan sends the planned write with it (validate.go). A resource that always
-	// exists creates with its Update call, so it uses UpdateValidateOnly for both.
-	CreateValidateOnly string
-	UpdateValidateOnly string
+	// CreateValidateOnly and UpdateValidateOnly name the AIP-163 validate-only flag of the Create
+	// and the Update call: with it set to true, the API runs every check of the real call and stores
+	// nothing. Empty when the call has no flag. In the query, the name is the SDK request-builder
+	// method. In the body (a gRPC binding of body: "*"), it is the field of the body type, and
+	// CreateValidateOnlyInBody or UpdateValidateOnlyInBody is true. ModifyPlan sends the planned
+	// write with it (validate.go). A resource that always exists creates with its Update call, so
+	// it uses UpdateValidateOnly for both.
+	CreateValidateOnly       string
+	UpdateValidateOnly       string
+	CreateValidateOnlyInBody bool
+	UpdateValidateOnlyInBody bool
 	// ValidatePlan: the package has validate.go, and ModifyPlan checks the planned write with the
 	// API.
 	ValidatePlan bool
@@ -207,9 +211,12 @@ type crudOp struct {
 	FromList bool
 	Method   string
 	Body     string // request builder method that sets the body; "" when there is no body
-	// RequestID is the SDK field of the idempotency key in the Create body, and StatusCode the cxsdk
-	// function that reads the HTTP status of an error. Both are "" when the Create body has no key.
+	// RequestID names the idempotency key of the Create call, and StatusCode is the cxsdk function
+	// that reads the HTTP status of an error. Both are "" when the Create call has no key. In the
+	// body, RequestID is the field of the body type. In the query, it is the SDK request-builder
+	// method, and RequestIDInQuery is true.
 	RequestID, StatusCode string
+	RequestIDInQuery      bool
 	// DeleteBodyType is the SDK type of the Delete request body, when the remove sends one
 	// (api.delete.ids). "" when Delete has no body.
 	DeleteBodyType string
@@ -364,20 +371,39 @@ func buildCRUDWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 	return out, nil
 }
 
-// createRequestID sets the SDK names that the Create call needs to send its idempotency key.
+// createRequestID sets the SDK names that the Create call needs to send its idempotency key: the
+// field of the body type, or the setter of the request builder for a key in the query.
 func createRequestID(ix *refIndex, r *model.Resource, out *crudData) error {
 	if r.CreateRequestID == "" {
 		return nil
 	}
-	field, err := ix.fieldRef("create.body." + r.CreateRequestID)
-	if err != nil {
-		return err
+	var name string
+	switch r.CreateRequestIDIn {
+	case model.RequestInBody:
+		field, err := ix.fieldRef("create.body." + r.CreateRequestID)
+		if err != nil {
+			return err
+		}
+		name = field.Name
+	case model.RequestInQuery:
+		builder, err := ix.typeRef("create")
+		if err != nil {
+			return err
+		}
+		setter, err := ix.methodRef("create."+r.CreateRequestID, builder.Name)
+		if err != nil {
+			return err
+		}
+		name = setter.Name
+	default:
+		return fmt.Errorf("the idempotency key %q of the Create call has no known location %q", r.CreateRequestID, r.CreateRequestIDIn)
 	}
 	status, err := ix.funcRef("cxsdk.errors", "Code")
 	if err != nil {
 		return err
 	}
-	out.Create.RequestID, out.Create.StatusCode = field.Name, status.Name
+	out.Create.RequestID, out.Create.StatusCode = name, status.Name
+	out.Create.RequestIDInQuery = r.CreateRequestIDIn == model.RequestInQuery
 	return nil
 }
 
@@ -495,33 +521,56 @@ func updateExtras(ix *refIndex, r *model.Resource, out *crudData) error {
 	return nil
 }
 
-// validateOnlyExtras resolves the validate_only setters of the Create and the Update call. A
-// resource that always exists has no Create call: its Create sends the Update call, so its plan
-// check needs only the Update setter.
+// validateOnlyExtras resolves the validate-only flag of the Create and the Update call: the setter
+// of the request builder for a query parameter, or the field of the body type for a body property.
+// A resource that always exists has no Create call: its Create sends the Update call, so its plan
+// check needs only the Update flag.
 func validateOnlyExtras(ix *refIndex, r *model.Resource, out *crudData) error {
 	for _, call := range []struct {
-		name string
-		has  bool
-		out  *string
+		name   string
+		has    bool
+		in     model.RequestLocation
+		out    *string
+		inBody *bool
 	}{
-		{"create", r.CreateValidateOnly && !r.AlwaysExists, &out.CreateValidateOnly},
-		{"update", r.UpdateValidateOnly, &out.UpdateValidateOnly},
+		{"create", r.CreateValidateOnly && !r.AlwaysExists, r.CreateValidateOnlyIn, &out.CreateValidateOnly, &out.CreateValidateOnlyInBody},
+		{"update", r.UpdateValidateOnly, r.UpdateValidateOnlyIn, &out.UpdateValidateOnly, &out.UpdateValidateOnlyInBody},
 	} {
 		if !call.has {
 			continue
 		}
-		builder, err := ix.typeRef(call.name)
+		name, err := validateOnlyName(ix, call.name, call.in)
 		if err != nil {
 			return err
 		}
-		setter, err := ix.methodRef(call.name+".validateOnly", builder.Name)
-		if err != nil {
-			return err
-		}
-		*call.out = setter.Name
+		*call.out, *call.inBody = name, call.in == model.RequestInBody
 	}
 	out.ValidatePlan = out.CreateValidateOnly != "" || out.UpdateValidateOnly != ""
 	return nil
+}
+
+// validateOnlyName returns the SDK name of the validate-only flag of a write call: the field of
+// the body type, or the setter of the request builder.
+func validateOnlyName(ix *refIndex, call string, in model.RequestLocation) (string, error) {
+	switch in {
+	case model.RequestInBody:
+		field, err := ix.fieldRef(call + ".body.validateOnly")
+		if err != nil {
+			return "", err
+		}
+		return field.Name, nil
+	case model.RequestInQuery:
+		builder, err := ix.typeRef(call)
+		if err != nil {
+			return "", err
+		}
+		setter, err := ix.methodRef(call+".validateOnly", builder.Name)
+		if err != nil {
+			return "", err
+		}
+		return setter.Name, nil
+	}
+	return "", fmt.Errorf("the validate-only flag of the %s call has no known location %q", call, in)
 }
 
 // crudSpec is one operation of the resource, and what buildCRUD requires of it.
