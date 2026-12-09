@@ -670,7 +670,21 @@ const minimalConfig = `resource "coralogix_alert" "test" {
 // defaultsConfig is the minimal config plus each optional object that holds a nested server default.
 const defaultsConfig = `resource "coralogix_alert" "test" {
   type_definition = {
-    logs_immediate = {}
+    analytics_result_count = {
+      dataprime_query = {
+        query = "source logs | groupby $l.applicationName aggregate count() as errors"
+      }
+      operator = "EQUALS"
+      rules = [
+        {
+          condition = {
+            expression = "errors > 100"
+          }
+          override = {}
+        },
+      ]
+      timeframe_minutes = 60
+    }
   }
   case_settings = {
     overrides = {
@@ -898,6 +912,11 @@ func minimalChecks(run string) resource.TestCheckFunc {
 
 func defaultsChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.operator", "EQUALS"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.rules.0.condition.count_threshold", "0"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.analytics_result_count.timeframe_minutes", "60"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
