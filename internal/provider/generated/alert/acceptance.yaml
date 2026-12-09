@@ -16,6 +16,7 @@ values:
 skip:
   # The upgrade test makes the first arm with provider 3.24.0, which cannot apply this one: it does
   # not expect the group_by and use_rows_as_permutations values that the API derives from the query.
+  # skipTests would drop the upgrade tests instead; the handwritten acceptance tests cover this arm.
   - type_definition.analytics_threshold
   # An alert that refers to other alerts.
   - type_definition.flow
