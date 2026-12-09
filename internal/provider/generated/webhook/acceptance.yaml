@@ -38,3 +38,8 @@ upgradeMinimal:
   - custom.method
 
 upgradeFrom: "3.23.0"
+
+skipValues:
+  AttachmentType:
+    values: [EMPTY]
+    reason: the API answers 400 "Unknown attachment type EMPTY", although the released validator accepts empty

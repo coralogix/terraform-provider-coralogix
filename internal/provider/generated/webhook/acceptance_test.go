@@ -447,10 +447,6 @@ const variant1Config = `resource "coralogix_webhook" "test" {
     attachments = [
       {
         active = true
-        type = "empty"
-      },
-      {
-        active = true
         type = "metric_snapshot"
       },
       {
@@ -480,13 +476,11 @@ const variant1Config = `resource "coralogix_webhook" "test" {
 func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
-		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.#", "3"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.0.active", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.0.type", "empty"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.0.type", "metric_snapshot"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.1.active", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.1.type", "metric_snapshot"),
-		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.2.active", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.2.type", "logs"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.1.type", "logs"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.error_and_critical_logs.is_active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.flow_anomalies.is_active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.spike_anomalies.is_active", "true"),
