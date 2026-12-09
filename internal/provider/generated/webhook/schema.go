@@ -4,6 +4,7 @@
 package webhook
 
 import (
+	"context"
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -29,6 +30,9 @@ func Schema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"event_bridge": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"detail": schema.StringAttribute{
 						Required:            true,
@@ -55,6 +59,9 @@ func Schema() schema.Schema {
 			},
 			"demisto": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
 						Optional:            true,
@@ -94,6 +101,9 @@ func Schema() schema.Schema {
 			},
 			"email_group": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"emails": schema.ListAttribute{
 						Optional:            true,
@@ -106,6 +116,9 @@ func Schema() schema.Schema {
 			},
 			"custom": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"headers": schema.MapAttribute{
 						Optional:            true,
@@ -167,6 +180,9 @@ func Schema() schema.Schema {
 			},
 			"ibm_event_notifications": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"endpoint_type": schema.StringAttribute{
 						Optional: true,
@@ -205,6 +221,9 @@ func Schema() schema.Schema {
 			},
 			"jira": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"api_token": schema.StringAttribute{
 						Optional:            true,
@@ -244,6 +263,9 @@ func Schema() schema.Schema {
 			"microsoft_teams": schema.SingleNestedAttribute{
 				Optional:           true,
 				DeprecationMessage: "Please use microsoft_teams_workflow",
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional:            true,
@@ -270,6 +292,9 @@ func Schema() schema.Schema {
 			},
 			"microsoft_teams_workflow": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional:            true,
@@ -288,6 +313,9 @@ func Schema() schema.Schema {
 			},
 			"opsgenie": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional: true,
@@ -316,6 +344,9 @@ func Schema() schema.Schema {
 			},
 			"pager_duty": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"service_key": schema.StringAttribute{
 						Optional:            true,
@@ -342,6 +373,9 @@ func Schema() schema.Schema {
 			},
 			"sendlog": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
 						Optional:            true,
@@ -363,6 +397,9 @@ func Schema() schema.Schema {
 			},
 			"slack": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"attachments": schema.ListNestedAttribute{
 						Optional: true,
@@ -529,5 +566,28 @@ func ConfigValidators() []resource.ConfigValidator {
 			path.MatchRoot("ibm_event_notifications"),
 			path.MatchRoot("microsoft_teams_workflow"),
 		),
+	}
+}
+
+// armReplaceModifier replaces the resource when the plan selects another arm of its top-level
+// oneOf: the API keeps the arm of a resource for its lifetime, and its Update refuses another one.
+// It compares only whether the arm is set, so a change inside the selected arm is an update. Create,
+// destroy, and an arm that the plan does not know yet replace nothing.
+type armReplaceModifier struct{}
+
+func (armReplaceModifier) Description(context.Context) string {
+	return "Replaces the resource when another arm is selected."
+}
+
+func (m armReplaceModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (armReplaceModifier) PlanModifyObject(_ context.Context, req planmodifier.ObjectRequest, resp *planmodifier.ObjectResponse) {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || req.PlanValue.IsUnknown() {
+		return
+	}
+	if req.StateValue.IsNull() != req.PlanValue.IsNull() {
+		resp.RequiresReplace = true
 	}
 }

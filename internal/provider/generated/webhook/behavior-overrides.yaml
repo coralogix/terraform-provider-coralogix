@@ -3,6 +3,8 @@ mode: existing
 typeName: webhook
 markdownDescription: Coralogix webhook. For more info please review - https://coralogix.com/docs/coralogix-Webhook-extension/.
 afterFlatten: true
+# The Update refuses another type ("Webhook type mismatch"), so a change of the type arm replaces the webhook.
+replaceOnArmChange: true
 validators:
   inferred: false
 api:

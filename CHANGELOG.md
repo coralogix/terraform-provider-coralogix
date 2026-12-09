@@ -24,6 +24,7 @@
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
 - CHORE: The resource generator sets a bool field of an existing singleton that no write request holds with two operations of its own (`api.switch`), after the write of Create and Update. No existing resource changes, except `coralogix_archive_metrics`, whose handwritten `disabled` it replaces.
+- CHORE: The resource generator replaces a resource when the plan selects another arm of its top-level oneOf (`replaceOnArmChange`), for an API whose Update refuses another arm. A change inside the selected arm stays an update. No existing resource changes, except `coralogix_webhook`.
 - CHORE: A generated acceptance test no longer sends an enum value that `skipValues` lists where it takes the default value of the enum. It takes the first value that the file does not skip.
 - CHORE: The resource generator accepts a `keyedBy` object whose key is an enum written as `allOf` of one `$ref`, as the OpenAPI generator writes an enum with a description or an example. No existing resource changes.
 - CHORE: The resource generator reads a nested or top-level value that the API leaves out as its declared server default, in resources, data sources, and set items. A refresh replaces a null in state with the default. The generated acceptance test checks the declared server default of a nested value that its minimal config leaves out. CI accepts a golden that only gains lines when `test-edits-allowed.txt` names each added line.
@@ -114,6 +115,7 @@
 - FEAT: Add `slack.digests`, one attribute per Slack notification type with `is_active`, generated from the API contract. It also holds a notification that is switched off, as the Coralogix UI can store it. A webhook made in the UI imports into `digests` and plans no change.
 - FIX: An update of a webhook that does not set `slack.notify_on` no longer drops the Slack notifications that the webhook has in Coralogix, switched-off ones included. Such a webhook reads `slack.notify_on` as null, so notifications switched on in the UI no longer plan a change.
 - DEPRECATION: `slack.notify_on` is deprecated in favor of `slack.digests`, and cannot be set together with it. A webhook that sets it keeps the released behavior and reads `slack.digests` as null. An import reads `slack.digests` and leaves `slack.notify_on` null.
+- FIX: Changing the type of a webhook, for example from `custom` to `slack`, replaces it. Before, the apply failed with "Webhook type mismatch", because the API cannot change the type of a webhook.
 
 #### data-source/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. The data source no longer fails on an IBM Event Notifications webhook.
