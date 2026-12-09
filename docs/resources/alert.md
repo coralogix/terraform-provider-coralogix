@@ -973,7 +973,7 @@ Required:
 
 Optional:
 
-- `count_threshold` (Number) The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.
+- `count_threshold` (Number) The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.
 - `expression` (String) A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted, every result row counts.
 
 
