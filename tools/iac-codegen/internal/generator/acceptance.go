@@ -911,12 +911,12 @@ func (s *accSynth) holdsServerDefault(a *tfAttr, key string, mode accMode) bool 
 	if mode != accMinimal || s.released != nil || a.OneOfGroup != "" || a.TypedArm || !a.Optional {
 		return false
 	}
-	return s.hasNestedServerDefault(a, key)
+	return s.holdsDefaultBelow(a, key)
 }
 
-// hasNestedServerDefault reports whether a scalar below the object or list declares a server default.
-// It walks through required objects too: the config sets them with their parent.
-func (s *accSynth) hasNestedServerDefault(a *tfAttr, key string) bool {
+// holdsDefaultBelow reports whether a scalar below the object or list declares a server default
+// (serverDefaultOf). It walks through required objects too: the config sets them with their parent.
+func (s *accSynth) holdsDefaultBelow(a *tfAttr, key string) bool {
 	child := key
 	switch a.Kind {
 	case "SingleNested":
@@ -930,7 +930,7 @@ func (s *accSynth) hasNestedServerDefault(a *tfAttr, key string) bool {
 		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm {
 			continue
 		}
-		if c.Optional && c.Computed && slices.ContainsFunc(c.Modifiers, serverDefaultCall.MatchString) || (c.Required || c.Optional) && s.hasNestedServerDefault(c, childKey) {
+		if _, ok := serverDefaultOf(c); ok || (c.Required || c.Optional) && s.holdsDefaultBelow(c, childKey) {
 			return true
 		}
 	}
@@ -1033,21 +1033,34 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 func nestedDefaultChecks(attrs []*tfAttr, tfPath string, emitted map[string]bool, arm *typedArmSet) []accCheck {
 	var out []accCheck
 	for _, a := range attrs {
-		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
-		if !scalar || !a.Optional || !a.Computed || emitted[a.Name] || a.OneOfGroup != "" || a.TypedArm && (arm == nil || !arm.allows(a.Name)) {
+		if emitted[a.Name] || a.TypedArm && (arm == nil || !arm.allows(a.Name)) {
 			continue
 		}
-		for _, m := range a.Modifiers {
-			if value := serverDefaultCall.FindStringSubmatch(m); value != nil {
-				state, err := strconv.Unquote(value[1])
-				if err != nil {
-					state = value[1]
-				}
-				out = append(out, accCheck{Path: joinPath(tfPath, a.Name), Value: state})
-			}
+		if state, ok := serverDefaultOf(a); ok {
+			out = append(out, accCheck{Path: joinPath(tfPath, a.Name), Value: state})
 		}
 	}
 	return out
+}
+
+// serverDefaultOf returns the declared server default of a nested Optional+Computed scalar that is no
+// oneOf arm: the value that a read writes when the config leaves the scalar out. nestedDefaultChecks
+// checks it, and holdsDefaultBelow puts the object that holds it into the minimal config.
+func serverDefaultOf(a *tfAttr) (string, bool) {
+	scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
+	if !scalar || !a.Optional || !a.Computed || a.OneOfGroup != "" {
+		return "", false
+	}
+	for _, m := range a.Modifiers {
+		if value := serverDefaultCall.FindStringSubmatch(m); value != nil {
+			state, err := strconv.Unquote(value[1])
+			if err != nil {
+				state = value[1]
+			}
+			return state, true
+		}
+	}
+	return "", false
 }
 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
