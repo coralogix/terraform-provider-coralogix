@@ -113,6 +113,12 @@ type File struct {
 	// SkipChoices lists the arms of a oneOf that the values-and-choices subtest never sets. The key
 	// is the component of the object that holds the arms, and each choice is the API name of an arm.
 	SkipChoices map[string]SkipChoices `yaml:"skipChoices"`
+	// MainChoices maps the component of an object that holds a oneOf group to the API name of the
+	// arm that the full, updated, minimal, and upgrade configs set, in place of the first arm in
+	// alphabetical order. The values-and-choices subtest still sets every other arm, so an arm that
+	// the contract adds later is tested with no line in the file. Use it instead of a skip line that
+	// only moves the first arm.
+	MainChoices map[string]string `yaml:"mainChoices"`
 }
 
 // SkipValues is the skipValues entry of one enum.
@@ -366,6 +372,15 @@ func (f *File) checkSkipLists() error {
 		e := f.SkipChoices[name]
 		if err := checkSkip("skipChoices."+name, "choices", e.Choices, e.Reason); err != nil {
 			return err
+		}
+	}
+	for _, name := range sortedKeys(f.MainChoices) {
+		choice := f.MainChoices[name]
+		if strings.TrimSpace(choice) == "" {
+			return fmt.Errorf("mainChoices.%s is empty", name)
+		}
+		if slices.Contains(f.SkipChoices[name].Choices, choice) {
+			return fmt.Errorf("mainChoices.%s: %q is also in skipChoices.%s: the main configs must set an arm that the test can make", name, choice, name)
 		}
 	}
 	return nil

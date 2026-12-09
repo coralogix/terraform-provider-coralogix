@@ -230,14 +230,14 @@ func (s *accSynth) armToSweep(a *tfAttr, key string) bool {
 	return a.OneOfGroup != "" && !a.Required && s.include(a, key, accFull, false) && !s.skippedArm(a) && !refused(a) && s.canMake(a, key, accFull)
 }
 
-// armPicks chooses the arm of each oneOf group of the attributes for a step of the sweep. A group
-// takes the arm with the most gain. Without a gain, or without a sweep, it is left out of the map:
-// the first arm that the config includes is taken, as in the full config.
+// armPicks chooses the arm of each oneOf group of the attributes. A group whose component has a
+// mainChoices line takes that arm. In a step of the sweep, a group takes the arm with the most gain
+// instead. A group with no pick takes the first arm that the config includes.
 func (s *accSynth) armPicks(attrs []*tfAttr, key string, mode accMode, top bool) map[string]*tfAttr {
+	picks := s.mainArms(attrs, key, mode, top)
 	if !s.sweeping {
-		return nil
+		return picks
 	}
-	picks := map[string]*tfAttr{}
 	best := map[string]int{}
 	taken := s.requiredArms(attrs, key, mode, top)
 	for _, a := range attrs {
@@ -251,6 +251,22 @@ func (s *accSynth) armPicks(attrs []*tfAttr, key string, mode accMode, top bool)
 		}
 		if g > best[a.OneOfGroup] {
 			best[a.OneOfGroup], picks[a.OneOfGroup] = g, a
+		}
+	}
+	return picks
+}
+
+// mainArms returns the arm that the mainChoices line of its component names, for each oneOf group
+// of the attributes that includes it.
+func (s *accSynth) mainArms(attrs []*tfAttr, key string, mode accMode, top bool) map[string]*tfAttr {
+	picks := map[string]*tfAttr{}
+	for _, a := range attrs {
+		choice, ok := s.file.MainChoices[a.Component]
+		if !ok || a.OneOfGroup == "" || a.Required || refused(a) || choice != a.Property {
+			continue
+		}
+		if s.include(a, joinPath(key, a.Name), mode, top) {
+			picks[a.OneOfGroup] = a
 		}
 	}
 	return picks
@@ -352,10 +368,24 @@ func (s *accSynth) sweepSteps(res *tfResource) ([]*accStep, error) {
 	return nil, fmt.Errorf("acceptance test: the values-and-choices sweep did not end after %d steps", maxSweepSteps)
 }
 
-// checkSkipLists reports a skipValues or skipChoices entry that names nothing in the schema.
+// checkSkipLists reports a skipValues, skipChoices, or mainChoices entry that names nothing in the
+// schema.
 func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
-	enums := map[string]map[string]bool{}
-	arms := map[string]map[string]bool{}
+	enums, arms := schemaChoices(attrs)
+	if err := s.checkSkipValues(enums); err != nil {
+		return err
+	}
+	if err := s.checkSkipChoices(arms); err != nil {
+		return err
+	}
+	return s.checkMainChoices(arms)
+}
+
+// schemaChoices returns the accepted API values of each enum and the API names of the oneOf arms of
+// each component.
+func schemaChoices(attrs []*tfAttr) (enums, arms map[string]map[string]bool) {
+	enums = map[string]map[string]bool{}
+	arms = map[string]map[string]bool{}
 	var walk func(attrs []*tfAttr)
 	walk = func(attrs []*tfAttr) {
 		for _, a := range attrs {
@@ -377,6 +407,10 @@ func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
 		}
 	}
 	walk(attrs)
+	return enums, arms
+}
+
+func (s *accSynth) checkSkipValues(enums map[string]map[string]bool) error {
 	for _, name := range sortedStringKeys(s.file.SkipValues) {
 		values, ok := enums[name]
 		if !ok {
@@ -388,6 +422,10 @@ func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
 			}
 		}
 	}
+	return nil
+}
+
+func (s *accSynth) checkSkipChoices(arms map[string]map[string]bool) error {
 	for _, name := range sortedStringKeys(s.file.SkipChoices) {
 		props, ok := arms[name]
 		if !ok {
@@ -397,6 +435,19 @@ func (s *accSynth) checkSkipLists(attrs []*tfAttr) error {
 			if !props[c] {
 				return fmt.Errorf("%s: skipChoices.%s: the component has no oneOf arm %s", acceptance.FileName, name, strconv.Quote(c))
 			}
+		}
+	}
+	return nil
+}
+
+func (s *accSynth) checkMainChoices(arms map[string]map[string]bool) error {
+	for _, name := range sortedStringKeys(s.file.MainChoices) {
+		props, ok := arms[name]
+		if !ok {
+			return fmt.Errorf("%s: mainChoices.%s: the schema has no oneOf group in the component %q. The components with one: %s", acceptance.FileName, name, name, strings.Join(sortedStringKeys(arms), ", "))
+		}
+		if c := s.file.MainChoices[name]; !props[c] {
+			return fmt.Errorf("%s: mainChoices.%s: the component has no oneOf arm %s. Its arms: %s", acceptance.FileName, name, strconv.Quote(c), strings.Join(sortedStringKeys(props), ", "))
 		}
 	}
 	return nil

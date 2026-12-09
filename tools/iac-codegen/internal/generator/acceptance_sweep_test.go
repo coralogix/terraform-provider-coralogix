@@ -99,6 +99,64 @@ skipChoices:
 	}
 }
 
+// A mainChoices line moves the arm of the main configs without a skip line: the full config sets the
+// named arm, and the sweep still sets every other arm and the values below them. An arm that the
+// contract adds later is then tested with no change to the file.
+func TestMainChoiceSetsTheNamedArmAndTheSweepTheRest(t *testing.T) {
+	file := "mainChoices:\n  Chart: pie\n"
+	s := testSynth(t, file)
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(sweepResource().Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(full, "pie = {") || strings.Contains(full, "line = {") {
+		t.Fatalf("the full config must set the pie arm, not the first arm:\n%s", full)
+	}
+	var configs []string
+	for _, step := range sweep(t, file) {
+		configs = append(configs, step.Config)
+	}
+	all := strings.Join(configs, "\n")
+	for _, want := range []string{"line = {", `unit = "bytes"`, `unit = "seconds"`, `unit = "percent"`, `slice = "big"`, "gauge = {"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("no step sets %s:\n%s", want, all)
+		}
+	}
+}
+
+// Without a mainChoices line, the full config takes the first arm, also when a later arm has no API
+// name: a missing line is not a line that names an empty arm.
+func TestMainChoiceWithoutALineKeepsTheFirstArm(t *testing.T) {
+	res := sweepResource()
+	res.Attributes[2].Property = "" // the pie arm
+	s := testSynth(t, "")
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(full, "line = {") || strings.Contains(full, "pie = {") {
+		t.Fatalf("the full config must set the first arm:\n%s", full)
+	}
+}
+
+// A mainChoices line that names nothing in the schema fails generation, so the line cannot go stale.
+func TestMainChoiceRefusesAStaleLine(t *testing.T) {
+	tests := map[string]struct{ file, want string }{
+		"component": {"mainChoices:\n  Nope: pie\n", `mainChoices.Nope: the schema has no oneOf group in the component "Nope"`},
+		"choice":    {"mainChoices:\n  Chart: gone\n", `mainChoices.Chart: the component has no oneOf arm "gone"`},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			s := testSynth(t, test.file)
+			if _, err := s.sweepSteps(sweepResource()); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("err = %v, want %q", err, test.want)
+			}
+		})
+	}
+}
+
 // A skip entry that names nothing in the schema fails generation, so the list cannot go stale.
 func TestSweepRefusesAStaleSkipEntry(t *testing.T) {
 	tests := map[string]struct{ file, want string }{

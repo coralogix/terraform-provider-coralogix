@@ -23,6 +23,7 @@
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
 - CHORE: The resource generator reads a nested or top-level value that the API leaves out as its declared server default, in resources, data sources, and set items. A refresh replaces a null in state with the default. The generated acceptance test checks the declared server default of a nested value that its minimal config leaves out. CI accepts a golden that only gains lines when `test-edits-allowed.txt` names each added line.
+- CHORE: The generated acceptance test can name the `oneOf` arm of its full, updated, minimal, and upgrade configs with a `mainChoices` line in `acceptance.yaml`. The `values-and-choices` subtest still sets every other arm, so a `skip` line is no longer needed only to move the first arm. No existing resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.

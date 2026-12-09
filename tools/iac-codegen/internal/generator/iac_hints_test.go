@@ -185,6 +185,35 @@ func TestGoldenAcceptanceIaCThing(t *testing.T) {
 	}
 }
 
+// The golden acceptance test of the fixture with a mainChoices line: the full, updated, minimal, and
+// upgrade configs set the metrics arm, and the values-and-choices subtest sets the logs arm.
+func TestGoldenAcceptanceIaCThingMainChoice(t *testing.T) {
+	data := iacAcceptance(t, &acceptance.File{Resource: "IacThing", MainChoices: map[string]string{"IacSource": "metrics"}})
+	if !strings.Contains(data.Full.Config, "metrics = {") || strings.Contains(data.Full.Config, "logs = {") {
+		t.Fatalf("the full config must set the metrics arm:\n%s", data.Full.Config)
+	}
+	got, err := renderAcceptance(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	golden := filepath.Join("testdata", "golden", "iacthing-mainchoice-acceptance", "acceptance_test.go.golden")
+	if *updateGolden {
+		if err := os.MkdirAll(filepath.Dir(golden), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(golden, got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(want) != string(got) {
+		t.Fatalf("golden output differs; run go test ./internal/generator -run TestGoldenAcceptanceIaCThingMainChoice -update")
+	}
+}
+
 // A requires knob of an arm that the config leaves out forces nothing. The config takes the first arm
 // of the group, so only the requirement of that arm holds.
 func TestIaCRequiresOnlyFromSelectedArm(t *testing.T) {
