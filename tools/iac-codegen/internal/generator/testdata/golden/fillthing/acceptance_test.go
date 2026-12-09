@@ -142,6 +142,12 @@ const updatedConfig = `resource "coralogix_fill_thing" "test" {
 
 const minimalConfig = `resource "coralogix_fill_thing" "test" {
   name = "@{run}-name"
+  settings = {}
+}`
+
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_fill_thing" "test" {
+  name = "@{run}-name"
   settings = {
     retention = {}
     advanced = {
@@ -217,6 +223,12 @@ func updatedChecks(run string) resource.TestCheckFunc {
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+	)
+}
+
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "settings.retention.days", "30"),
 		resource.TestCheckResourceAttr(resourceAddress, "settings.advanced.window.days", "30"),
 		resource.TestCheckResourceAttr(resourceAddress, "settings.rules.#", "1"),
@@ -278,6 +290,8 @@ func TestAccCoralogixResourceFillThingGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
@@ -316,8 +330,9 @@ func TestConfigsValidateFillThingGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_fill_thing",
 	}, map[string]string{
-		"full":    offline.Replace(fullConfig),
-		"updated": offline.Replace(updatedConfig),
-		"minimal": offline.Replace(minimalConfig),
+		"full":     offline.Replace(fullConfig),
+		"updated":  offline.Replace(updatedConfig),
+		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 	})
 }

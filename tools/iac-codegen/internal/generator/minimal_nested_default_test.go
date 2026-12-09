@@ -8,9 +8,10 @@ import (
 )
 
 // A required object between an optional parent and a server default does not hide the default: the
-// minimal config sets the optional parent, and the minimal step checks the default below the required
-// object. Here the requests require the window of the advanced settings, and the window holds the days.
-func TestMinimalConfigReachesADefaultBelowARequiredObject(t *testing.T) {
+// defaults step sets the optional parent and checks the default below the required object, and the
+// minimal config still leaves the parent out. Here the requests require the window of the advanced
+// settings, and the window holds the days.
+func TestDefaultsStepReachesADefaultBelowARequiredObject(t *testing.T) {
 	spec, err := os.ReadFile(filepath.Join("testdata", "fillthing.yaml"))
 	if err != nil {
 		t.Fatal(err)
@@ -28,10 +29,14 @@ func TestMinimalConfigReachesADefaultBelowARequiredObject(t *testing.T) {
 		t.Fatal(err)
 	}
 	test := readGenerated(t, out, "acceptance_test.go")
-	if !setsField(accConfigs(t, test)["minimalConfig"], "advanced") {
-		t.Errorf("the minimal config leaves out advanced:\n%s", accConfigs(t, test)["minimalConfig"])
+	configs := accConfigs(t, test)
+	if setsField(configs["minimalConfig"], "advanced") {
+		t.Errorf("the minimal config sets advanced, so no step leaves the object out:\n%s", configs["minimalConfig"])
+	}
+	if !setsField(configs["defaultsConfig"], "advanced") {
+		t.Errorf("the defaults config leaves out advanced:\n%s", configs["defaultsConfig"])
 	}
 	if !strings.Contains(test, `"settings.advanced.window.days", "30"`) {
-		t.Error("the minimal step does not check the default days of the window")
+		t.Error("the defaults step does not check the default days of the window")
 	}
 }

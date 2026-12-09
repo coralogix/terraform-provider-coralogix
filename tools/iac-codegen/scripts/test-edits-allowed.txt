@@ -155,8 +155,29 @@ tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Re
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Retries = types.Int32Value(0)
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+if out.Weight.IsNull() {
 tools/iac-codegen/internal/generator/testdata/golden/thing/convert.go	+out.Weight = types.Int32Value(0)
-# The minimal config sets an optional object that holds a nested server default, with only its required
-# fields, and checks the default.
-tools/iac-codegen/internal/generator/testdata/golden/fillthing/acceptance_test.go	settings = {}
+# The defaults step sets each optional object that holds a nested server default and checks the default.
+# The offline config list gains the defaults config, and gofmt aligns the other keys to it.
+tools/iac-codegen/internal/generator/testdata/golden/fillthing/acceptance_test.go	"full":    offline.Replace(fullConfig),
+tools/iac-codegen/internal/generator/testdata/golden/fillthing/acceptance_test.go	"updated": offline.Replace(updatedConfig),
+tools/iac-codegen/internal/generator/testdata/golden/fillthing/acceptance_test.go	"minimal": offline.Replace(minimalConfig),
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+const defaultsConfig = `resource "coralogix_thing" "test" {
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+name = "@{run}-name"
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+kind = "THING_KIND_STANDARD"
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+config = {
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+http = {
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+endpoint = "@{run}-endpoint"
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+}
 tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+spec = {}
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+}`
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+func defaultsChecks(run string) resource.TestCheckFunc {
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+return resource.ComposeAggregateTestCheckFunc(
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_STANDARD"),
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "config.http.endpoint", render(run, "@{run}-endpoint")),
 tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+)
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+// Sets each optional object that holds a nested server default, and checks the defaults.
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
+tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+"defaults": offline.Replace(defaultsConfig),

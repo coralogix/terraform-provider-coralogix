@@ -124,6 +124,10 @@ type acceptanceData struct {
 	SkipTests              map[string]string
 	Prerequisites          string
 	Full, Updated, Minimal *accStep
+	// Defaults is the minimal config plus each optional object that holds a nested server default, so
+	// its step checks the defaults while the minimal step still leaves the objects out. nil when it is
+	// the minimal config.
+	Defaults *accStep
 	// Variants are the configs after the full config in the values-and-choices subtest: each sets
 	// the enum values and the oneOf arms that no earlier config set. Empty: no subtest.
 	Variants []*accStep
@@ -215,6 +219,9 @@ type accSynth struct {
 	file *acceptance.File
 	// defaultChecks makes attrs check the nested defaults that the config leaves out (nestedDefaultChecks).
 	defaultChecks bool
+	// withDefaults makes a minimal walk set each optional object that holds a nested server default
+	// (holdsServerDefault): the walk of the defaults config.
+	withDefaults bool
 	// skipped are the fields that the behavior-overrides file skips, as <component>.<field>.
 	skipped []string
 	// pins are the values that a requires knob states, by attribute path; restricted are the objects
@@ -405,6 +412,19 @@ func (s *accSynth) makeConfigs(res *tfResource, out *acceptanceData) (map[string
 			full = s.cov
 			s.cov = nil // the other configs record nothing
 		}
+	}
+	// The defaults step sets what the minimal config leaves out only to check the defaults below it, so it
+	// records no set paths (trial).
+	s.withDefaults, s.defaultChecks = true, true
+	s.trial++
+	body, checks, err := s.attrs(res.Attributes, "", "", accMinimal, true)
+	s.trial--
+	s.withDefaults, s.defaultChecks = false, false
+	if err != nil {
+		return nil, fmt.Errorf("acceptance test: %w", err)
+	}
+	if config := resourceBlock("coralogix_"+typeName, body); config != out.Minimal.Config {
+		out.Defaults = &accStep{Config: config, Checks: checks}
 	}
 	return full, nil
 }
@@ -903,12 +923,12 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a) || s.holdsServerDefault(a, key, mode)
 }
 
-// holdsServerDefault reports whether the minimal config sets an optional object or list because a
-// scalar below it declares a server default. The object then has only its required fields, and the
-// minimal-lifecycle step checks the default that a read writes (nestedDefaultChecks). A oneOf arm, a
-// typed arm, a map, and the minimal config of an upgrade test stay as they are.
+// holdsServerDefault reports whether the config of the defaults step sets an optional object or list
+// because a scalar below it declares a server default. The object then has only its required fields,
+// and the step checks the default that a read writes (nestedDefaultChecks). A oneOf arm, a typed arm,
+// a map, and the minimal config of an upgrade test stay as they are.
 func (s *accSynth) holdsServerDefault(a *tfAttr, key string, mode accMode) bool {
-	if mode != accMinimal || s.released != nil || a.OneOfGroup != "" || a.TypedArm || !a.Optional {
+	if !s.withDefaults || mode != accMinimal || s.released != nil || a.OneOfGroup != "" || a.TypedArm || !a.Optional {
 		return false
 	}
 	return s.holdsDefaultBelow(a, key)
@@ -1045,7 +1065,7 @@ func nestedDefaultChecks(attrs []*tfAttr, tfPath string, emitted map[string]bool
 
 // serverDefaultOf returns the declared server default of a nested Optional+Computed scalar that is no
 // oneOf arm: the value that a read writes when the config leaves the scalar out. nestedDefaultChecks
-// checks it, and holdsDefaultBelow puts the object that holds it into the minimal config.
+// checks it, and holdsDefaultBelow puts the object that holds it into the defaults config.
 func serverDefaultOf(a *tfAttr) (string, bool) {
 	scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 	if !scalar || !a.Optional || !a.Computed || a.OneOfGroup != "" {

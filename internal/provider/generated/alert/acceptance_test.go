@@ -668,6 +668,14 @@ const minimalConfig = `resource "coralogix_alert" "test" {
   type_definition = {
     logs_immediate = {}
   }
+  name = "@{run}-alert"
+}`
+
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_alert" "test" {
+  type_definition = {
+    logs_immediate = {}
+  }
   case_settings = {
     overrides = {
       kpi = {
@@ -902,15 +910,21 @@ func updatedChecks(run string) resource.TestCheckFunc {
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "phantom_mode", "false"),
+		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
+	)
+}
+
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.priority", "ALERT_DEF_CASE_PRIORITY_P1"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.threshold", "300s"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.type", "ALERT_DEF_CASE_KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
 		resource.TestCheckResourceAttr(resourceAddress, "case_settings.overrides.kpi.thresholds.0.enabled", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-alert")),
-		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
-		resource.TestCheckResourceAttr(resourceAddress, "phantom_mode", "false"),
-		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
 	)
 }
 
@@ -1110,6 +1124,8 @@ func TestAccCoralogixResourceAlertGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: removedChecks(run)},
 				importStep,
@@ -1177,6 +1193,7 @@ func TestConfigsValidateAlertGenerated(t *testing.T) {
 		"full":     offline.Replace(fullConfig),
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 		"variant2": offline.Replace(variant2Config),
 		"variant3": offline.Replace(variant3Config),

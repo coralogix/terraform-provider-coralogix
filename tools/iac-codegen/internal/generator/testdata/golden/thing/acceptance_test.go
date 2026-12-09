@@ -223,6 +223,17 @@ const minimalConfig = `resource "coralogix_thing" "test" {
       endpoint = "@{run}-endpoint"
     }
   }
+}`
+
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_thing" "test" {
+  name = "@{run}-name"
+  kind = "THING_KIND_STANDARD"
+  config = {
+    http = {
+      endpoint = "@{run}-endpoint"
+    }
+  }
   spec = {}
 }`
 
@@ -400,7 +411,6 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_STANDARD"),
 		resource.TestCheckResourceAttr(resourceAddress, "config.http.endpoint", render(run, "@{run}-endpoint")),
-		resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
 		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "paused", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "retries", "0"),
@@ -409,6 +419,15 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckNoResourceAttr(resourceAddress, "priority"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "limit"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "label"),
+	)
+}
+
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_STANDARD"),
+		resource.TestCheckResourceAttr(resourceAddress, "config.http.endpoint", render(run, "@{run}-endpoint")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
 	)
 }
 
@@ -465,6 +484,8 @@ func TestAccCoralogixResourceThingGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
@@ -524,6 +545,7 @@ func TestConfigsValidateThingGenerated(t *testing.T) {
 		"full":     offline.Replace(fullConfig),
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 	})
 }
