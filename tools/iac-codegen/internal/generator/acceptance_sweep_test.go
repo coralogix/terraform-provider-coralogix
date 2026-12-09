@@ -645,6 +645,7 @@ func TestSweepFullConfigSetsTheFirstValueOfEachEnum(t *testing.T) {
 func TestFirstChoiceKeepsTheArmOfTheConfigs(t *testing.T) {
 	s := testSynth(t, "firstChoices:\n  Chart: gauge\n")
 	res := sweepResource()
+	s.noteFirstArms(res.Attributes)
 	s.cov = map[string]bool{}
 	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
 	if err != nil {
@@ -684,5 +685,35 @@ func TestSweepRefusesABadFirstChoice(t *testing.T) {
 				t.Fatalf("err = %v, want %q", err, test.want)
 			}
 		})
+	}
+}
+
+// A firstChoices entry names an arm by its component, and the component can hold another oneOf
+// group. That group keeps its first arm: the entry constrains only the group of its arm.
+func TestFirstChoiceLeavesAnotherGroupOfTheComponent(t *testing.T) {
+	const charts, axes = "line,pie", "x,y"
+	res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "thing", IDAttr: "id", Resource: "Thing"}, Attributes: []*tfAttr{
+		{Name: "name", Kind: "String", Required: true},
+		{Name: "line", Kind: "SingleNested", Optional: true, OneOfGroup: charts, Component: "Chart", Property: "line", Attributes: []*tfAttr{{Name: "width", Kind: "Int64", Optional: true}}},
+		{Name: "pie", Kind: "SingleNested", Optional: true, OneOfGroup: charts, Component: "Chart", Property: "pie", Attributes: []*tfAttr{{Name: "slices", Kind: "Int64", Optional: true}}},
+		{Name: "x", Kind: "SingleNested", Optional: true, OneOfGroup: axes, Component: "Chart", Property: "x", Attributes: []*tfAttr{{Name: "min", Kind: "Int64", Optional: true}}},
+		{Name: "y", Kind: "SingleNested", Optional: true, OneOfGroup: axes, Component: "Chart", Property: "y", Attributes: []*tfAttr{{Name: "max", Kind: "Int64", Optional: true}}},
+	}}
+	s := testSynth(t, "firstChoices:\n  Chart: pie\n")
+	s.noteFirstArms(res.Attributes)
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"pie = {", "x = {"} {
+		if !strings.Contains(full, want) {
+			t.Errorf("the full config has no %s:\n%s", want, full)
+		}
+	}
+	for _, none := range []string{"line = {", "y = {"} {
+		if strings.Contains(full, none) {
+			t.Errorf("the full config sets %s:\n%s", none, full)
+		}
 	}
 }

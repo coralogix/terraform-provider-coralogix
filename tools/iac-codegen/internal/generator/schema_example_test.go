@@ -474,3 +474,57 @@ func TestExampleReadsAVariableOfEnv(t *testing.T) {
 		}
 	}
 }
+
+// The whole path from a contract: an examples knob of a new field of a released resource (in the
+// items that Create, Replace, and Get share) reads a variable. The contract example of the field, which the API docs publish, holds a real value; the
+// knob wins. The rendered test keeps the placeholder in the config and gives the offline tests the
+// envOffline value. Without the variable in env, generation fails.
+func TestKnobExampleReadsAVariableFromTheContract(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "echoed.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	spec = editSchemas(t, spec, func(schemas map[string]any) {
+		schemas["EchoItem"].(map[string]any)["properties"].(map[string]any)["externalId"] = map[string]any{
+			"type": "string", "pattern": `^[\w+=,.:/-]{16,}@[0-9]+$`, "examples": []any{"0123456789abcdef@12345"},
+			"x-coralogix-iac": map[string]any{"examples": []any{"0123456789abcdef@@{env.TEST_TEAM_ID}"}},
+		}
+	})
+	render := func(accText string) (string, error) {
+		t.Helper()
+		c, err := loadContract(spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file, err := readOverrides(filepath.Join("testdata", "echoed-overrides.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		validated, err := validateContract(c, "EchoThing", model.OperationIDs{}, "candidate.invalid/coralogix-management-sdk", providerModulePath, file)
+		if err != nil {
+			t.Fatal(describeEligibility(err))
+		}
+		path := filepath.Join(t.TempDir(), acceptance.FileName)
+		if err := os.WriteFile(path, []byte(accText), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		acc, err := readAcceptance(Options{Resource: "EchoThing", AcceptancePath: path})
+		if err != nil {
+			t.Fatal(err)
+		}
+		files, err := renderAll(validated.resource, validated.refs, "generated", validated.overrides, acc, nil, providerModulePath, validated.deprecated, validated.examples, validated.patterns)
+		return string(files["acceptance_test.go"]), err
+	}
+	test, err := render("resource: EchoThing\nenv: [TEST_TEAM_ID]\nenvOffline:\n  TEST_TEAM_ID: \"12345\"\n")
+	if err != nil {
+		t.Fatal(describeEligibility(err))
+	}
+	for _, want := range []string{`external_id = "0123456789abcdef@@{env.TEST_TEAM_ID}"`, `"TEST_TEAM_ID": "12345",`} {
+		if !strings.Contains(test, want) {
+			t.Errorf("the test lacks %s", want)
+		}
+	}
+	if _, err := render("resource: EchoThing\n"); err == nil || !strings.Contains(err.Error(), "@{env.TEST_TEAM_ID}") {
+		t.Fatalf("err = %v, want the placeholder that env does not list", err)
+	}
+}

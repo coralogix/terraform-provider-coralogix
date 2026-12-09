@@ -218,6 +218,9 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// firstArms are the arms that firstChoices names, by component and oneOf group (firstArmKey). A
+	// component can hold more than one group: an entry constrains only the group of its arm.
+	firstArms map[string]string
 	// defaultChecks makes attrs check the nested defaults that the config leaves out (nestedDefaultChecks).
 	defaultChecks bool
 	// withDefaults makes a minimal walk set each optional object that holds a nested server default
@@ -291,6 +294,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
 	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
+	s.noteFirstArms(res.Attributes)
 	out := &acceptanceData{
 		Package:          res.Package,
 		VersionHeader:    version.Header,
@@ -367,8 +371,8 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 }
 
 // checkPlaceholders rejects a placeholder in a config that the test cannot replace. A values line is
-// checked when the file is read, but an example of the contract or of a knob is not: a knob example
-// can read a variable (`"<secret>@@{env.TEST_TEAM_ID}"`), and the file must then list it in env.
+// checked when the file is read, but an `examples` knob is not: a knob example can read a variable
+// (`"<secret>@@{env.TEST_TEAM_ID}"`), and the file must then list it in env.
 func (d *acceptanceData) checkPlaceholders(file *acceptance.File) error {
 	steps := map[string]*accStep{"full": d.Full, "updated": d.Updated, "minimal": d.Minimal, "defaults": d.Defaults}
 	for _, v := range d.Variants {
@@ -379,7 +383,7 @@ func (d *acceptanceData) checkPlaceholders(file *acceptance.File) error {
 			continue
 		}
 		if err := file.CheckPlaceholders("acceptance test: the "+name+" config", steps[name].Config); err != nil {
-			return fmt.Errorf("%w. An example of the contract or of a knob that reads a variable needs the variable in env of %s", err, acceptance.FileName)
+			return fmt.Errorf("%w. An examples knob that reads a variable needs the variable in env of %s", err, acceptance.FileName)
 		}
 	}
 	return nil
@@ -1185,9 +1189,29 @@ func (s *accSynth) armAllowed(a *tfAttr, picks map[string]*tfAttr) bool {
 	if pick, ok := picks[a.OneOfGroup]; ok {
 		return pick == a
 	}
-	choice, ok := s.file.FirstChoices[a.Component]
+	choice, ok := s.firstArms[firstArmKey(a)]
 	return !ok || a.Property == choice
 }
+
+// noteFirstArms records the group of each arm that firstChoices names, before any config is made.
+// An entry names an arm by its component, and the component can hold other groups: those keep the
+// first arm.
+func (s *accSynth) noteFirstArms(attrs []*tfAttr) {
+	s.firstArms = map[string]string{}
+	var walk func(attrs []*tfAttr)
+	walk = func(attrs []*tfAttr) {
+		for _, a := range attrs {
+			if choice, ok := s.file.FirstChoices[a.Component]; ok && a.OneOfGroup != "" && !a.Required && a.Property == choice {
+				s.firstArms[firstArmKey(a)] = choice
+			}
+			walk(a.Attributes)
+		}
+	}
+	walk(attrs)
+}
+
+// firstArmKey names the oneOf group of an arm within its component.
+func firstArmKey(a *tfAttr) string { return a.Component + "\x00" + a.OneOfGroup }
 
 // refused reports whether a validator of the attribute rejects every value of it. An override
 // states it (the unsupported key), because the API does not support the value.
