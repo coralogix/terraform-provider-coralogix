@@ -53,7 +53,9 @@ func TestSweepSetsEveryValueAndArm(t *testing.T) {
 		configs = append(configs, step.Config)
 	}
 	all := strings.Join(configs, "\n")
-	for _, want := range []string{`unit = "bytes"`, `unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {
+	// bytes is the value of the full config, so no step needs to set it (see
+	// TestSweepFullConfigSetsTheFirstValueOfEachEnum).
+	for _, want := range []string{`unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {
 		if !strings.Contains(all, want) {
 			t.Errorf("no step sets %s:\n%s", want, all)
 		}
@@ -615,5 +617,25 @@ func TestValuesLineWithWildcardServesEveryPathThatEndsWithIt(t *testing.T) {
 		if got != want || ok != (want != "") {
 			t.Errorf("fileValue(%q) = %q, %v; want %q", key, got, ok, want)
 		}
+	}
+}
+
+// The full config sets the first value of each enum, also of an enum that has an enums line and no
+// enum validator: line, bytes, one. A made-up text would be no value of the enum, and the sweep would
+// have to set bytes again.
+func TestSweepFullConfigSetsTheFirstValueOfEachEnum(t *testing.T) {
+	s := testSynth(t, "")
+	s.cov = map[string]bool{}
+	body, _, err := s.attrs(sweepResource().Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`unit = "bytes"`, `state = "one"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the full config lacks %s:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "@{run}-unit") || strings.Contains(body, "@{run}-state") {
+		t.Errorf("the full config makes up a text for an enum:\n%s", body)
 	}
 }

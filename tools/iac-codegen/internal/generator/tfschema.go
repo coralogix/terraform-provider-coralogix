@@ -164,7 +164,12 @@ type tfAttr struct {
 	// EnumSchema is the OpenAPI component of the enum of a scalar attribute, or of the elements
 	// of a list or set, or "".
 	EnumSchema string
-	Modifiers  []string // plan modifiers, Go expressions
+	// ContractEnum are the API values of the contract enum of a scalar attribute, or of the
+	// elements of a list or set, without the zero value. The acceptance test takes a value from
+	// them when no validator and no enums line names the values, as in a released resource that
+	// turns the inferred validators off: the API rejects any other text.
+	ContractEnum []string
+	Modifiers    []string // plan modifiers, Go expressions
 	// ServerFilled: a nested attribute that the server fills in when a request leaves it out, and
 	// that every Get returns (markServerFilled). It is Optional and Computed.
 	ServerFilled bool
@@ -1567,6 +1572,7 @@ func (b *tfBuilder) setType(a *tfAttr, p attrPath, t *model.Type, computed bool)
 		a.Uint64 = t.Kind == model.Integer && t.WireString && (t.Format == "uint64" || t.Format == "int64")
 		if t.Kind == model.Enum {
 			a.EnumSchema = enumKeyFor(b.file, a.Component, a.Property, t.Schema)
+			a.ContractEnum = slices.Clone(t.Values)
 		}
 		if sentTime(t, computed) {
 			a.CustomType = rfc3339Type
@@ -1646,6 +1652,7 @@ func (b *tfBuilder) collection(a *tfAttr, p attrPath, t *model.Type) error {
 		a.Kind, a.ElementType, a.ElemValidators = kind, "types."+elem+"Type", vals
 		if t.Elem.Kind == model.Enum {
 			a.EnumSchema = t.Elem.Schema
+			a.ContractEnum = slices.Clone(t.Elem.Values)
 		}
 		if isTime(t.Elem) {
 			a.ElementType, a.ElemValidators = rfc3339Type, append(vals, utcValidator)

@@ -181,3 +181,7 @@ tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+)
 tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+// Sets each optional object that holds a nested server default, and checks the defaults.
 tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+"defaults": offline.Replace(defaultsConfig),
+# The full config of an enum that has no enum validator now sets the first value of the enum, not a
+# made-up text that the API rejects. It covers bytes, so no sweep step sets it again.
+# TestSweepFullConfigSetsTheFirstValueOfEachEnum checks the full config.
+tools/iac-codegen/internal/generator/acceptance_sweep_test.go	for _, want := range []string{`unit = "bytes"`, `unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {

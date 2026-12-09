@@ -1625,7 +1625,7 @@ func numberRange(a *tfAttr) (low, high float64) {
 // the built value does not fit the length limits either, the test needs the value in the acceptance
 // file.
 func stringValue(a *tfAttr, updated bool) (string, error) {
-	if all := enumValues(a); len(all) != 0 {
+	if all := enumSpellings(a); len(all) != 0 {
 		values := slices.DeleteFunc(slices.Clone(all), func(v string) bool { return untestableValue(a, v) })
 		if len(values) == 0 {
 			return "", fmt.Errorf("every value of %s is untestable (value_requires): no config can set it. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
@@ -1736,6 +1736,24 @@ func lengthRange(a *tfAttr) (low, high int) {
 // stringvalidator.Any, next to a pattern that accepts another kind of value.
 const oneOfCall = "stringvalidator.OneOf("
 
+// enumSpellings returns the Terraform values that a config can set in an enum attribute: the values
+// of its OneOf validator, else the values of its enums line, else the API values of its contract
+// enum, which a released resource without an enums line shows as they are. An enum that no
+// validator names still holds an enum, so a made-up text would be rejected by the API.
+func enumSpellings(a *tfAttr) []string {
+	if all := enumValues(a); len(all) != 0 {
+		return all
+	}
+	if len(a.EnumChoices) != 0 {
+		out := make([]string, 0, len(a.EnumChoices))
+		for _, o := range a.EnumChoices {
+			out = append(out, o.TF)
+		}
+		return out
+	}
+	return a.ContractEnum
+}
+
 // enumValues returns the values of the OneOf validator of a string attribute, without the zero
 // value "unspecified" when others exist.
 func enumValues(a *tfAttr) []string {
@@ -1784,7 +1802,8 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
 	}
-	item, state, err := scalarValue(&tfAttr{Name: a.Name, Kind: elem, Validators: a.ElemValidators, CustomType: timeType(a.ElementType)}, mode)
+	item, state, err := scalarValue(&tfAttr{Name: a.Name, Kind: elem, Validators: a.ElemValidators, CustomType: timeType(a.ElementType),
+		EnumChoices: a.EnumChoices, ContractEnum: a.ContractEnum}, mode)
 	if err != nil {
 		return "", nil, err
 	}

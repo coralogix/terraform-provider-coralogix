@@ -1,5 +1,9 @@
 # Unreleased
 
+#### provider
+- CHORE: The resource generator pins a Management SDK `iac` model that prefers the operation that is not deprecated when two operations play one role. A PATCH Update next to a deprecated PUT generates the PATCH. No existing resource changes.
+- CHORE: The generated acceptance test sets a real value in an enum attribute that has no `OneOf` validator, for a released resource with `validators.inferred: false`. It takes the value from the validator, then the `enums` line, then the enum of the API contract. Before, it made up a text, and the API rejected it. A list or set of the enum gets the same values. No resource changes.
+
 # Release 3.32.2
 
 #### resource/coralogix_saved_pathway

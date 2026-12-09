@@ -664,7 +664,7 @@ func sizeCap(a *tfAttr) int {
 // numbered puts the number of the element at the end of a made-up string of a sweep step, when the
 // string stays inside its length limits and has no pattern to match.
 func (s *accSynth) numbered(a *tfAttr, hcl, state string) (string, string) {
-	if !s.sweeping || s.element == 0 || len(choices(a)) != 0 || patternOf(a) != nil || a.CustomType != "" {
+	if !s.sweeping || s.element == 0 || len(enumSpellings(a)) != 0 || patternOf(a) != nil || a.CustomType != "" {
 		return hcl, state
 	}
 	_, high := lengthRange(a)
