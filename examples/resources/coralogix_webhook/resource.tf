@@ -44,10 +44,12 @@ variable "jira_api_token" {
 resource "coralogix_webhook" "slack_webhook" {
   name = "slack-webhook"
   slack = {
-    notify_on = ["flow_anomalies"]
-    # Kept but switched off. Leave it out to keep what the webhook has; set [] to remove all.
-    notify_on_inactive = ["data_usage"]
-    url                = "https://join.slack.com/example"
+    digests = {
+      flow_anomalies = { is_active = true }
+      # Kept but switched off, as the Coralogix UI can store it.
+      data_usage = { is_active = false }
+    }
+    url = "https://join.slack.com/example"
     attachments = [{
       type   = "metric_snapshot"
       active = true
@@ -58,7 +60,9 @@ resource "coralogix_webhook" "slack_webhook" {
 resource "coralogix_webhook" "slack_webhook_secret_url" {
   name = "slack-webhook-secret-url"
   slack = {
-    notify_on = ["flow_anomalies"]
+    digests = {
+      flow_anomalies = { is_active = true }
+    }
     # A URL that carries a secret goes in url_wo rather than url: Terraform sends it
     # to Coralogix and never writes it to state.
     # Increment url_wo_version to send a rotated URL.
