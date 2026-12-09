@@ -758,9 +758,11 @@ var createRetryDelay = time.Second
 // second resource. Every attempt of this call sends the same key.
 func (r *Resource) createOnce(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) (*{{$sdk}}.{{.Resource}}, error) {
 	key := uuid.NewString()
+{{- if not .Create.RequestIDInQuery}}
 	body.{{.Create.RequestID}} = &key
+{{- end}}
 	for attempt := 1; ; attempt++ {
-		v, err := r.create(ctx, body)
+		v, err := r.create(ctx, body{{if .Create.RequestIDInQuery}}, key{{end}})
 		if err == nil || attempt == createAttempts || !retryableCreateError(ctx, err) {
 			return v, err
 		}
@@ -787,9 +789,12 @@ func retryableCreateError(ctx context.Context, err error) bool {
 
 {{end -}}
 {{if not .AlwaysExists -}}
-func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) (*{{$sdk}}.{{.Resource}}, error) {
+{{- if .Create.RequestIDInQuery}}
+// create sends the Create call with the idempotency key requestID in the query.
+{{end -}}
+func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}{{if .Create.RequestIDInQuery}}, requestID string{{end}}) (*{{$sdk}}.{{.Resource}}, error) {
 {{- if .Create.Copy}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -801,7 +806,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 	return &{{$sdk}}.{{.Resource}}{ {{- range $i, $f := .Create.Copy}}{{if $i}}, {{end}}{{$f}}: out.{{$f}}{{end -}} }, nil
 }
 {{- else if or .Create.Empty .Overwrite}}
-	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -821,7 +826,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 	return v, nil
 }
 {{- else if .Create.Result}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}([]{{$sdk}}.{{$.Conv.CreateBody}}{*body}).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}([]{{$sdk}}.{{$.Conv.CreateBody}}{*body}){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -886,7 +891,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 {{- end}}
 }
 {{- else}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}

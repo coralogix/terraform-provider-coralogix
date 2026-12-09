@@ -243,7 +243,10 @@ func knownEqual(planned, prior tftypes.Value) bool {
 
 // createValidateOnly sends the Create call with validate_only=true.
 func (r *Resource) createValidateOnly(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) error {
-	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}({{if .Create.Result}}[]{{$sdk}}.{{$.Conv.CreateBody}}{*body}{{else}}*body{{end}}).{{.CreateValidateOnly}}(true).Execute()
+{{- if .CreateValidateOnlyInBody}}
+	body = withValidateOnly{{$.Conv.CreateBody}}(body)
+{{- end}}
+	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}({{if .Create.Result}}[]{{$sdk}}.{{$.Conv.CreateBody}}{*body}{{else}}*body{{end}}){{if not .CreateValidateOnlyInBody}}.{{.CreateValidateOnly}}(true){{end}}.Execute()
 	if err != nil {
 		return {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -254,15 +257,42 @@ func (r *Resource) createValidateOnly(ctx context.Context, body *{{$sdk}}.{{$.Co
 
 // updateValidateOnly sends the Update call with validate_only=true.
 func (r *Resource) updateValidateOnly(ctx context.Context{{if or (not .UpdateIDInBody) .Update.Empty .Update.UpdateItems}}, id {{.IDGoType}}{{end}}, body *{{$sdk}}.{{$.Conv.UpdateBody}}{{if .UpdateMask}}, mask string{{end}}) error {
+{{- if .UpdateValidateOnlyInBody}}
+	body = withValidateOnly{{$.Conv.UpdateBody}}(body)
+{{- end}}
 {{- if .Update.Copy}}
-	_, httpResp, err := r.client.{{.Update.Method}}(ctx).{{.Update.Body}}(*body).{{.UpdateValidateOnly}}(true).Execute()
+	_, httpResp, err := r.client.{{.Update.Method}}(ctx).{{.Update.Body}}(*body){{if not .UpdateValidateOnlyInBody}}.{{.UpdateValidateOnly}}(true){{end}}.Execute()
 {{- else}}
-	_, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}({{if $.Conv.UpdateSliceBody}}[]{{$sdk}}.{{$.Conv.UpdateBody}}{*body}{{else}}*body{{end}}){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}.{{.UpdateValidateOnly}}(true).Execute()
+	_, httpResp, err := r.client.{{.Update.Method}}(ctx{{if and (not .Singleton) (not .UpdateIDInBody)}}, id{{end}}).{{.Update.Body}}({{if $.Conv.UpdateSliceBody}}[]{{$sdk}}.{{$.Conv.UpdateBody}}{*body}{{else}}*body{{end}}){{if .UpdateMask}}.{{.UpdateMask}}(mask){{end}}{{if not .UpdateValidateOnlyInBody}}.{{.UpdateValidateOnly}}(true){{end}}.Execute()
 {{- end}}
 	if err != nil {
 		return {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
 	return nil
+}
+{{- end}}
+{{- if .CreateValidateOnlyInBody}}
+
+// withValidateOnly{{$.Conv.CreateBody}} returns a copy of body with the validate-only flag set.
+// The flag is a field of the body (a gRPC binding of body: "*"). Only the plan check sends it: the
+// copy keeps it out of the body of the caller, and the Create of apply never sets it.
+func withValidateOnly{{$.Conv.CreateBody}}(body *{{$sdk}}.{{$.Conv.CreateBody}}) *{{$sdk}}.{{$.Conv.CreateBody}} {
+	check := *body
+	validateOnly := true
+	check.{{.CreateValidateOnly}} = &validateOnly
+	return &check
+}
+{{- end}}
+{{- if and .UpdateValidateOnlyInBody (or (not .CreateValidateOnlyInBody) (ne $.Conv.CreateBody $.Conv.UpdateBody))}}
+
+// withValidateOnly{{$.Conv.UpdateBody}} returns a copy of body with the validate-only flag set.
+// The flag is a field of the body (a gRPC binding of body: "*"). Only the plan check sends it: the
+// copy keeps it out of the body of the caller, and the Update of apply never sets it.
+func withValidateOnly{{$.Conv.UpdateBody}}(body *{{$sdk}}.{{$.Conv.UpdateBody}}) *{{$sdk}}.{{$.Conv.UpdateBody}} {
+	check := *body
+	validateOnly := true
+	check.{{.UpdateValidateOnly}} = &validateOnly
+	return &check
 }
 {{- end}}
 {{end}}
