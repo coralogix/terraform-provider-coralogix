@@ -93,12 +93,39 @@ func TestAccCoralogixResourceSlackWebhook(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "slack.notify_on.#", "1"),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.type", webhook.attachments[0].attachmentType),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.active", fmt.Sprintf("%t", webhook.attachments[0].active)),
+					resource.TestCheckNoResourceAttr(resourceName, "slack.digests"),
+				),
+			},
+			{
+				// An import reads digests, and leaves the deprecated notify_on null.
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"slack.notify_on", "slack.digests"},
+			},
+			{
+				Config: testAccCoralogixResourceSlackWebhookDigests(webhook, `digests = {
+		flow_anomalies = { is_active = true }
+		data_usage     = { is_active = false }
+	}`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr(resourceName, "slack.notify_on"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.flow_anomalies.is_active", "true"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.data_usage.is_active", "false"),
 				),
 			},
 			{
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+			{
+				// Left out of the configuration, the digests keep their values, the switched-off one too.
+				Config: testAccCoralogixResourceSlackWebhookDigests(webhook, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.flow_anomalies.is_active", "true"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.data_usage.is_active", "false"),
+				),
 			},
 		},
 	})
@@ -424,6 +451,22 @@ slack = {
 }
 `,
 		w.name, w.url)
+}
+
+func testAccCoralogixResourceSlackWebhookDigests(w *slackWebhookTestFields, digests string) string {
+	return fmt.Sprintf(`resource "coralogix_webhook" "test" {
+name    = "%s"
+slack = {
+	url  = "%s"
+	%s
+	attachments  = [{
+		type  = "metric_snapshot"
+		active = true
+	}]
+}
+}
+`,
+		w.name, w.url, digests)
 }
 
 func testAccCoralogixResourceCustomWebhook(w *customWebhookTestFields) string {

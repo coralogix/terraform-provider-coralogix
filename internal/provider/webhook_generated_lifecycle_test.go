@@ -65,6 +65,15 @@ func TestAccCoralogixResourceWebhookGeneratedTypes(t *testing.T) {
 					}),
 				})
 			}
+			if kind == "slack" {
+				// An import has no configuration, so it reads the Slack digests as digests, not as the
+				// deprecated notify_on that the configuration sets.
+				for i := range steps {
+					if steps[i].ImportState {
+						steps[i].ImportStateVerifyIgnore = []string{"slack.notify_on", "slack.digests"}
+					}
+				}
+			}
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { testAccPreCheck(t) },
 				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

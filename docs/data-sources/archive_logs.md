@@ -21,5 +21,8 @@ Coralogix archive-logs. Configures the S3 bucket Coralogix archives logs and tra
 - `archiving_format_id` (String) The archiving format ID.
 - `bucket` (String) The bucket name to store the archived logs in. In a GCP environment (US3) this is a Google Cloud Storage bucket.
 - `enable_tags` (Boolean)
+- `external_id` (String) The external ID that Coralogix sends when it assumes `role_arn`, for the trust policy of the role. Leave it out to keep the value that the archive has: removing the attribute from the configuration does not remove it. To change it, set another value.
+- `format` (String) The format the archive is written in. The API sets it; today it has one format, `TARGET_FORMAT_CX_DATA_V1`.
 - `id` (String) The fixed id of this singleton: there is one per company.
 - `region` (String) The bucket region. see - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RegionsAndAvailabilityZones.html#Concepts.RegionsAndAvailabilityZones.Regions. In a GCP environment (US3) the API checks it against the environment's region (`us-central1`): leave it out or set exactly that value, because any other value is rejected.
+- `role_arn` (String) The ARN of the AWS IAM role that Coralogix assumes to write to the bucket. Leave it out to keep the role that the archive has, for example one set in the Coralogix UI: removing the attribute from the configuration does not remove the role. To change it, set another value.

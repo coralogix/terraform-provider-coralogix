@@ -256,17 +256,17 @@ var widgetsCommonDataModeTypeFromAPI = map[dashboard_service.WidgetsCommonDataMo
 
 // legendColumnToAPI maps the Terraform values of the enum to its API values.
 var legendColumnToAPI = map[string]dashboard_service.LegendColumn{
-	"unspecified": dashboard_service.LegendColumn("LEGEND_COLUMN_UNSPECIFIED"),
-	"min":         dashboard_service.LegendColumn("LEGEND_COLUMN_MIN"),
-	"max":         dashboard_service.LegendColumn("LEGEND_COLUMN_MAX"),
-	"sum":         dashboard_service.LegendColumn("LEGEND_COLUMN_SUM"),
-	"avg":         dashboard_service.LegendColumn("LEGEND_COLUMN_AVG"),
-	"last":        dashboard_service.LegendColumn("LEGEND_COLUMN_LAST"),
-	"name":        dashboard_service.LegendColumn("LEGEND_COLUMN_NAME"),
+	"unspecified":  dashboard_service.LegendColumn("LEGEND_COLUMN_UNSPECIFIED"),
+	"min":          dashboard_service.LegendColumn("LEGEND_COLUMN_MIN"),
+	"max":          dashboard_service.LegendColumn("LEGEND_COLUMN_MAX"),
+	"sum":          dashboard_service.LegendColumn("LEGEND_COLUMN_SUM"),
+	"avg":          dashboard_service.LegendColumn("LEGEND_COLUMN_AVG"),
+	"last":         dashboard_service.LegendColumn("LEGEND_COLUMN_LAST"),
+	"name":         dashboard_service.LegendColumn("LEGEND_COLUMN_NAME"),
+	"simple_value": dashboard_service.LegendColumn("LEGEND_COLUMN_SIMPLE_VALUE"),
 }
 
 // legendColumnFromAPI maps the API values of the enum to its Terraform values.
-// A rejected value reads back as the API spelling. The write map does not have it.
 var legendColumnFromAPI = map[dashboard_service.LegendColumn]string{
 	dashboard_service.LegendColumn("LEGEND_COLUMN_UNSPECIFIED"):  "unspecified",
 	dashboard_service.LegendColumn("LEGEND_COLUMN_MIN"):          "min",
@@ -275,7 +275,7 @@ var legendColumnFromAPI = map[dashboard_service.LegendColumn]string{
 	dashboard_service.LegendColumn("LEGEND_COLUMN_AVG"):          "avg",
 	dashboard_service.LegendColumn("LEGEND_COLUMN_LAST"):         "last",
 	dashboard_service.LegendColumn("LEGEND_COLUMN_NAME"):         "name",
-	dashboard_service.LegendColumn("LEGEND_COLUMN_SIMPLE_VALUE"): "unspecified",
+	dashboard_service.LegendColumn("LEGEND_COLUMN_SIMPLE_VALUE"): "simple_value",
 }
 
 // legendPlacementToAPI maps the Terraform values of the enum to its API values.
@@ -2228,6 +2228,7 @@ var computedAttrs = map[string]bool{
 	"layout.sections.rows.widgets.definition.pie_chart.unit":                                                                              true,
 	"layout.sections.rows.widgets.highlighted":                                                                                            true,
 	"layout.sections.rows.widgets.id":                true,
+	"layout.sections.rows.widgets.layout_columns":    true,
 	"layout.sections.rows.widgets.custom_actions.id": true,
 	"slug_name": true,
 	"variables.definition.multi_select.selected_values":                             true,
@@ -2241,6 +2242,7 @@ var computedAttrs = map[string]bool{
 	"variables_v2.source.static.values_order_direction":                             true,
 	"variables_v2.source.textbox.default_value.default_lucene_value.data_mode_type": true,
 	"access_policy": true,
+	"is_locked":     true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -5329,6 +5331,7 @@ func expandWidget(ctx context.Context, p path.Path, m *WidgetModel, diags *diag.
 		inner = expandClientUUID(m.Id)
 		out.Id = wrapUUID(inner)
 	}
+	out.LayoutColumns = expandInt64AsInt32(p.AtName("layout_columns"), m.LayoutColumns, diags)
 	out.Reference = expandWidgetReference(ctx, p.AtName("reference"), m.Reference, diags)
 	out.Title = expandString(m.Title)
 	if items := expandElements[DashboardActionModel](ctx, p.AtName("custom_actions"), m.CustomActions, diags); len(items) != 0 {
@@ -5375,6 +5378,7 @@ func flattenWidget(ctx context.Context, p path.Path, v *dashboard_service.Widget
 		inner := unwrapUUID(v.Id)
 		out.Id = types.StringPointerValue(inner)
 	}
+	out.LayoutColumns = types.Int64PointerValue(int32AsInt64(v.LayoutColumns))
 	out.Reference = flattenWidgetReference(ctx, p.AtName("reference"), v.Reference, diags)
 	out.Title = types.StringPointerValue(v.Title)
 	out.CustomActions = types.ListNull(types.ObjectType{AttrTypes: dashboardActionAttrTypes()})
@@ -5399,6 +5403,7 @@ func widgetAttrTypes() map[string]attr.Type {
 		"description":    types.StringType,
 		"highlighted":    types.BoolType,
 		"id":             types.StringType,
+		"layout_columns": types.Int64Type,
 		"reference":      types.ObjectType{AttrTypes: widgetReferenceAttrTypes()},
 		"title":          types.StringType,
 		"custom_actions": types.ListType{ElemType: types.ObjectType{AttrTypes: dashboardActionAttrTypes()}},
@@ -16019,6 +16024,7 @@ func flattenDashboard(ctx context.Context, p path.Path, v *dashboard_service.Das
 	}
 	out.AccessPolicy = types.StringNull()
 	out.ContentJson = types.StringNull()
+	out.IsLocked = types.BoolNull()
 	return out
 }
 

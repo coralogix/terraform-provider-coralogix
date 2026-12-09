@@ -83,9 +83,14 @@
 - FEAT: Add `go_to_dashboard_action` to `custom_actions`, an action that opens another dashboard. Set it or `url`.
 - FIX: A dashboard made in the Coralogix UI whose dynamic widget holds the deprecated top-level `query` can be read and imported. The widget takes `query`, `query_definitions`, or both.
 - FIX: A widget action that opens another dashboard is no longer dropped from the read.
+- FEAT: Add `is_locked`. An update no longer unlocks a dashboard locked in the UI, and a change or delete refused because another user holds the lock fails with an error that names the lock. Removing the attribute keeps the current lock; set it to `false` to unlock.
+- FEAT: Add widget `layout_columns`, the widget width that the API uses. The deprecated `width` now points to it. Removing the attribute keeps the current width.
+- FIX: Legend column `simple_value` set in the UI reads back as `simple_value` instead of `unspecified`, and can be configured.
+- FEAT: Allow `none` as `order_direction` of data table `order_by` and multi-bar `sort_order`, and as `values_order_direction` of legacy `multi_select` variables. The API rejects `none` in the `order_by` of a data table with a logs query.
 
 #### data-source/coralogix_dashboard
 - FEAT: Add `slug_name`, `go_to_dashboard_action`, and the deprecated dynamic widget `query`.
+- FEAT: Read `is_locked` and widget `layout_columns`.
 
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
@@ -96,15 +101,22 @@
 - FIX: `case_settings.overrides.kpi.thresholds[*].enabled` reads as `false` when the API leaves it out, so a configuration without it plans no change.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
 - CHORE: `type_definition.analytics_result_count.rules[*].condition.count_threshold` reads as `0`, the threshold that the API stores, when the configuration leaves it out. Before, the state held null.
+- FEAT: `notification_group.destinations[].preset_id` and `notification_group_excess.destinations[].preset_id` are optional. A destination without a preset uses the default preset of the connector type, and removing the attribute removes the preset.
 
 #### data-source/coralogix_alert
 - FEAT: Add `notification_group_excess`.
 
 #### resource/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. An IBM Event Notifications webhook made in the Coralogix UI can be read and imported.
+- FEAT: Add `slack.digests`, one attribute per Slack notification type with `is_active`, generated from the API contract. It also holds a notification that is switched off, as the Coralogix UI can store it. A webhook made in the UI imports into `digests` and plans no change.
+- FIX: An update of a webhook that does not set `slack.notify_on` no longer drops the Slack notifications that the webhook has in Coralogix, switched-off ones included. Such a webhook reads `slack.notify_on` as null, so notifications switched on in the UI no longer plan a change.
+- DEPRECATION: `slack.notify_on` is deprecated in favor of `slack.digests`, and cannot be set together with it. A webhook that sets it keeps the released behavior and reads `slack.digests` as null. An import reads `slack.digests` and leaves `slack.notify_on` null.
+- FIX: `slack.attachments` keeps the configured order when the API returns the attachments in another order. Before, an apply with more than one attachment could fail with `Provider produced inconsistent result after apply`.
+- FIX: Changing the type of a webhook, for example from `custom` to `slack`, replaces it. Before, the apply failed with "Webhook type mismatch", because the API cannot change the type of a webhook.
 
 #### data-source/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. The data source no longer fails on an IBM Event Notifications webhook.
+- FEAT: Add `slack.digests`.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
@@ -117,6 +129,17 @@
 
 #### resource/coralogix_slo
 - DOC: Add the migration guide from `coralogix_slo` to `coralogix_slo_v2`, `docs/guides/slo-migration-guide.md`. It lists what migrates, what has no equivalent, and how to run both SLOs side by side.
+
+#### resource/coralogix_archive_metrics
+- FEAT: Add `disabled` to stop and restart metrics archiving through the enable and disable API calls, generated from the API contract. Leaving it out keeps the current state of the archive. Destroying the resource still does not disable archiving.
+
+#### resource/coralogix_archive_logs
+- FEAT: Add `role_arn` and `external_id`. A role set outside Terraform is kept and sent back on update, and removing the attributes does not remove it.
+- FEAT: Add read-only `format`.
+- FIX: An update no longer removes a role that was set outside Terraform.
+
+#### data-source/coralogix_archive_metrics, data-source/coralogix_archive_logs
+- FEAT: Read `disabled`, and `role_arn`, `external_id` and `format`.
 
 # Release 3.32.1
 

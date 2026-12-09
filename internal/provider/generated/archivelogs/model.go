@@ -11,7 +11,10 @@ type V2TargetModel struct {
 	Id                types.String `tfsdk:"id"`
 	ArchivingFormatId types.String `tfsdk:"archiving_format_id"`
 	EnableTags        types.Bool   `tfsdk:"enable_tags"`
+	Format            types.String `tfsdk:"format"`
 	IsActive          types.Bool   `tfsdk:"active"`
 	Bucket            types.String `tfsdk:"bucket"`
+	ExternalId        types.String `tfsdk:"external_id"`
 	Region            types.String `tfsdk:"region"`
+	RoleArn           types.String `tfsdk:"role_arn"`
 }

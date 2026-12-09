@@ -43,6 +43,20 @@ func TestAccCoralogixResourceResourceArchiveMetrics(t *testing.T) {
 					resource.TestCheckResourceAttr(archiveMetricsResourceName, "s3.bucket", archiveMetricsBucket),
 				),
 			},
+			// The pre-check disables the archive, so the switch runs both ways. The last step
+			// leaves it enabled.
+			{
+				Config: testAccCoralogixResourceArchiveMetricsDisabled(false),
+				Check:  resource.TestCheckResourceAttr(archiveMetricsResourceName, "disabled", "false"),
+			},
+			{
+				Config: testAccCoralogixResourceArchiveMetricsDisabled(true),
+				Check:  resource.TestCheckResourceAttr(archiveMetricsResourceName, "disabled", "true"),
+			},
+			{
+				Config: testAccCoralogixResourceArchiveMetricsDisabled(false),
+				Check:  resource.TestCheckResourceAttr(archiveMetricsResourceName, "disabled", "false"),
+			},
 			{
 				ResourceName:      archiveMetricsResourceName,
 				ImportState:       true,
@@ -60,4 +74,15 @@ func testAccCoralogixResourceArchiveMetrics() string {
   }
 }
 `, archiveMetricsBucket)
+}
+
+func testAccCoralogixResourceArchiveMetricsDisabled(disabled bool) string {
+	return fmt.Sprintf(`resource "coralogix_archive_metrics" "test" {
+  s3 = {
+    region = "eu-north-1"
+    bucket = %q
+  }
+  disabled = %t
+}
+`, archiveMetricsBucket, disabled)
 }

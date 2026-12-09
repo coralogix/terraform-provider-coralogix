@@ -4,6 +4,7 @@
 package webhook
 
 import (
+	"context"
 	"regexp"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -14,6 +15,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -27,6 +30,9 @@ func Schema() schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"event_bridge": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"detail": schema.StringAttribute{
 						Required:            true,
@@ -53,6 +59,9 @@ func Schema() schema.Schema {
 			},
 			"demisto": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
 						Optional:            true,
@@ -92,6 +101,9 @@ func Schema() schema.Schema {
 			},
 			"email_group": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"emails": schema.ListAttribute{
 						Optional:            true,
@@ -104,6 +116,9 @@ func Schema() schema.Schema {
 			},
 			"custom": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"headers": schema.MapAttribute{
 						Optional:            true,
@@ -165,6 +180,9 @@ func Schema() schema.Schema {
 			},
 			"ibm_event_notifications": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"endpoint_type": schema.StringAttribute{
 						Optional: true,
@@ -203,6 +221,9 @@ func Schema() schema.Schema {
 			},
 			"jira": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"api_token": schema.StringAttribute{
 						Optional:            true,
@@ -242,6 +263,9 @@ func Schema() schema.Schema {
 			"microsoft_teams": schema.SingleNestedAttribute{
 				Optional:           true,
 				DeprecationMessage: "Please use microsoft_teams_workflow",
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional:            true,
@@ -268,6 +292,9 @@ func Schema() schema.Schema {
 			},
 			"microsoft_teams_workflow": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional:            true,
@@ -286,6 +313,9 @@ func Schema() schema.Schema {
 			},
 			"opsgenie": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"url": schema.StringAttribute{
 						Optional: true,
@@ -314,6 +344,9 @@ func Schema() schema.Schema {
 			},
 			"pager_duty": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"service_key": schema.StringAttribute{
 						Optional:            true,
@@ -340,6 +373,9 @@ func Schema() schema.Schema {
 			},
 			"sendlog": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"payload": schema.StringAttribute{
 						Optional:            true,
@@ -361,6 +397,9 @@ func Schema() schema.Schema {
 			},
 			"slack": schema.SingleNestedAttribute{
 				Optional: true,
+				PlanModifiers: []planmodifier.Object{
+					armReplaceModifier{},
+				},
 				Attributes: map[string]schema.Attribute{
 					"attachments": schema.ListNestedAttribute{
 						Optional: true,
@@ -384,13 +423,96 @@ func Schema() schema.Schema {
 						},
 						MarkdownDescription: "Slack attachments.",
 					},
+					"digests": schema.SingleNestedAttribute{
+						Optional: true,
+						Computed: true,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseNonNullStateForUnknown(),
+						},
+						Attributes: map[string]schema.Attribute{
+							"error_and_critical_logs": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"flow_anomalies": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"spike_anomalies": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"data_usage": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+						},
+						MarkdownDescription: "Slack notifications, one attribute per notification type. `data_usage = { is_active = true }` switches a notification on, and `data_usage = { is_active = false }` keeps it switched off, as the Coralogix UI can store it. A notification type that the attribute leaves out, and the whole attribute left out, keep the values that the webhook has in Coralogix. It cannot be set together with `notify_on`.",
+					},
 					"notify_on": schema.SetAttribute{
 						Optional:    true,
 						ElementType: types.StringType,
 						Validators: []validator.Set{
+							setvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("digests")),
 							setvalidator.ValueStringsAre(stringvalidator.OneOf("data_usage", "error_and_critical_logs", "flow_anomalies", "spike_anomalies")),
 						},
-						MarkdownDescription: "Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies",
+						MarkdownDescription: "Deprecated: use `digests`, which also keeps a notification that is switched off. Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies",
 					},
 					"url": schema.StringAttribute{
 						Optional:            true,
@@ -444,5 +566,28 @@ func ConfigValidators() []resource.ConfigValidator {
 			path.MatchRoot("ibm_event_notifications"),
 			path.MatchRoot("microsoft_teams_workflow"),
 		),
+	}
+}
+
+// armReplaceModifier replaces the resource when the plan selects another arm of its top-level
+// oneOf: the API keeps the arm of a resource for its lifetime, and its Update refuses another one.
+// It compares only whether the arm is set, so a change inside the selected arm is an update. Create,
+// destroy, and an arm that the plan does not know yet replace nothing.
+type armReplaceModifier struct{}
+
+func (armReplaceModifier) Description(context.Context) string {
+	return "Replaces the resource when another arm is selected."
+}
+
+func (m armReplaceModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (armReplaceModifier) PlanModifyObject(_ context.Context, req planmodifier.ObjectRequest, resp *planmodifier.ObjectResponse) {
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || req.PlanValue.IsUnknown() {
+		return
+	}
+	if req.StateValue.IsNull() != req.PlanValue.IsNull() {
+		resp.RequiresReplace = true
 	}
 }

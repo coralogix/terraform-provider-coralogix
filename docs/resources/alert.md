@@ -2402,11 +2402,11 @@ Optional:
 Required:
 
 - `connector_id` (String) The connector ID used to send notifications
-- `preset_id` (String) Optional preset ID for the notification destination
 
 Optional:
 
 - `notify_on` (String) The condition under which the notification should be sent Valid values: ["Triggered Only" "Triggered and Resolved"].
+- `preset_id` (String) Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.
 - `resolved_routing_overrides` (Attributes) Optional routing configuration to override from the connector/preset for resolved notifications. (see [below for nested schema](#nestedatt--notification_group--destinations--resolved_routing_overrides))
 - `retriggering_period_minutes` (Number) Defines the minimal time interval, in minutes, between re-notifications for this destination while the alert stays triggered. When omitted, the destination inherits the incident retriggering cadence implicitly.
 - `triggered_routing_overrides` (Attributes) The routing configuration to override from the connector/preset for triggered notifications. (see [below for nested schema](#nestedatt--notification_group--destinations--triggered_routing_overrides))
@@ -2519,11 +2519,11 @@ Optional:
 Required:
 
 - `connector_id` (String) The connector ID used to send notifications
-- `preset_id` (String) Optional preset ID for the notification destination
 
 Optional:
 
 - `notify_on` (String) The condition under which the notification should be sent Valid values: ["Triggered Only" "Triggered and Resolved"].
+- `preset_id` (String) Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.
 - `resolved_routing_overrides` (Attributes) Optional routing configuration to override from the connector/preset for resolved notifications. (see [below for nested schema](#nestedatt--notification_group_excess--destinations--resolved_routing_overrides))
 - `retriggering_period_minutes` (Number) Defines the minimal time interval, in minutes, between re-notifications for this destination while the alert stays triggered. When omitted, the destination inherits the incident retriggering cadence implicitly.
 - `triggered_routing_overrides` (Attributes) The routing configuration to override from the connector/preset for triggered notifications. (see [below for nested schema](#nestedatt--notification_group_excess--destinations--triggered_routing_overrides))

@@ -39,7 +39,7 @@ import (
 
 // The attributes of coralogix_dashboard that content_json leaves in the state: the others are null,
 // because the JSON manages them.
-var contentJSONKept = []string{"id", "folder", "access_policy", "content_json"}
+var contentJSONKept = []string{"id", "folder", "access_policy", "content_json", "is_locked"}
 
 const dashboardRequestIDPrefix = "terraform-provider-coralogix-dashboard"
 
@@ -69,6 +69,53 @@ func (r *dashboardResource) Configure(ctx context.Context, req resource.Configur
 	if cs, ok := req.ProviderData.(*clientset.ClientSet); ok {
 		r.check.client = cs.Dashboards()
 	}
+}
+
+// Update explains a refusal of the API that a lock of another user causes.
+func (r *dashboardResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
+	r.Resource.Update(ctx, req, resp)
+	resp.Diagnostics = explainLockedDashboard(ctx, r.check.client, req.State, resp.Diagnostics, "change")
+}
+
+// Delete explains a refusal of the API that a lock of another user causes.
+func (r *dashboardResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
+	r.Resource.Delete(ctx, req, resp)
+	resp.Diagnostics = explainLockedDashboard(ctx, r.check.client, req.State, resp.Diagnostics, "delete")
+}
+
+// explainLockedDashboard replaces a 403 error of a write with an error that says that the dashboard is
+// locked, when a read of the dashboard confirms the lock. The API answers a write to a dashboard that
+// another user locked with 403 and no reason; a 403 for any other cause stays as it is.
+func explainLockedDashboard(ctx context.Context, client *dashboardservice.DashboardServiceAPIService, state tfsdk.State, diags diag.Diagnostics, action string) diag.Diagnostics {
+	index := -1
+	for i, d := range diags {
+		if d.Severity() == diag.SeverityError && strings.Contains(d.Detail(), "403 Forbidden") {
+			index = i
+			break
+		}
+	}
+	if index < 0 || client == nil {
+		return diags
+	}
+	var id types.String
+	if state.GetAttribute(ctx, path.Root("id"), &id).HasError() || id.IsNull() || id.IsUnknown() {
+		return diags
+	}
+	response, _, err := client.DashboardsServiceGetDashboard(ctx, id.ValueString()).Execute()
+	if err != nil || response == nil || !response.GetIsLocked() {
+		return diags
+	}
+	holder := "the user who locked it"
+	if name := strings.TrimSpace(response.GetLockerName()); name != "" {
+		holder = name
+	}
+	out := make(diag.Diagnostics, 0, len(diags))
+	out = append(out, diags[:index]...)
+	out.AddError("Dashboard is locked", fmt.Sprintf(
+		"Terraform cannot %s dashboard %s: it is locked by %s, and a locked dashboard can only be changed by the user who holds the lock. "+
+			"Ask %s to unlock it in the Coralogix UI, then run Terraform again.\n\nAPI error: %s",
+		action, id.ValueString(), holder, holder, diags[index].Detail()))
+	return append(out, diags[index+1:]...)
 }
 
 func dashboardHooks(check *planCheck) gendashboard.Hooks {
@@ -104,16 +151,17 @@ func beforeDashboardWrite(ctx context.Context, config tfsdk.Config, plan tfsdk.P
 	var diags diag.Diagnostics
 	var dashboard *dashboardservice.Dashboard
 	var accessPolicy **string
+	var isLocked **bool
 	switch b := body.(type) {
 	case *dashboardservice.CreateDashboardRequestDataStructure:
 		b.RequestId = newDashboardRequestID("Create")
-		dashboard, accessPolicy = &b.Dashboard, &b.AccessPolicy
+		dashboard, accessPolicy, isLocked = &b.Dashboard, &b.AccessPolicy, &b.IsLocked
 	case *dashboardservice.ReplaceDashboardRequestDataStructure:
 		b.RequestId = newDashboardRequestID("Replace")
 		if b.Dashboard == nil {
 			b.Dashboard = &dashboardservice.Dashboard{}
 		}
-		dashboard, accessPolicy = b.Dashboard, &b.AccessPolicy
+		dashboard, accessPolicy, isLocked = b.Dashboard, &b.AccessPolicy, &b.IsLocked
 	default:
 		diags.AddError("Unsupported dashboard request", fmt.Sprintf("The request body is %T.", body))
 		return diags
@@ -128,6 +176,15 @@ func beforeDashboardWrite(ctx context.Context, config tfsdk.Config, plan tfsdk.P
 	// the stored one.
 	if !policy.IsNull() && !policy.IsUnknown() && policy.ValueString() != "" {
 		*accessPolicy = policy.ValueStringPointer()
+	}
+
+	// A Replace without the lock unlocks the dashboard. The plan holds the configured lock, or the
+	// state value when the configuration leaves it out, so the update keeps a lock set in the UI.
+	// Create sends nothing when the lock is not configured: the plan is unknown.
+	var locked types.Bool
+	diags.Append(plan.GetAttribute(ctx, path.Root("is_locked"), &locked)...)
+	if !locked.IsNull() && !locked.IsUnknown() {
+		*isLocked = locked.ValueBoolPointer()
 	}
 
 	var contentJSON types.String
@@ -168,7 +225,7 @@ func newDashboardRequestID(operation string) string {
 	return fmt.Sprintf("%s-%s-%s", dashboardRequestIDPrefix, operation, uuid.NewString())
 }
 
-// afterDashboardGet sets access_policy from the Get response. The state holds the plan or the prior
+// afterDashboardGet sets access_policy and is_locked from the Get response. The state holds the plan or the prior
 // state value, or null on import and in the data source.
 func afterDashboardGet(ctx context.Context, state *tfsdk.State, response *dashboardservice.GetDashboardResponse) diag.Diagnostics {
 	var current types.String
@@ -177,6 +234,9 @@ func afterDashboardGet(ctx context.Context, state *tfsdk.State, response *dashbo
 		return diags
 	}
 	diags.Append(state.SetAttribute(ctx, path.Root("access_policy"), foldDashboardAccessPolicy(current, response.AccessPolicy))...)
+	// The lock has presence in the contract. A dashboard that was never locked may have none: that is
+	// an unlocked dashboard, so the read is always known and a plan can keep it.
+	diags.Append(state.SetAttribute(ctx, path.Root("is_locked"), types.BoolValue(response.GetIsLocked()))...)
 	return diags
 }
 
