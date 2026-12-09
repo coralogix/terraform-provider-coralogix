@@ -225,6 +225,18 @@ const minimalConfig = `resource "coralogix_thing" "test" {
   }
 }`
 
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_thing" "test" {
+  name = "@{run}-name"
+  kind = "THING_KIND_STANDARD"
+  config = {
+    http = {
+      endpoint = "@{run}-endpoint"
+    }
+  }
+  spec = {}
+}`
+
 func config(run, resourceBlock string) string {
 	return render(run, prerequisites+"\n\n"+resourceBlock)
 }
@@ -410,6 +422,15 @@ func minimalChecks(run string) resource.TestCheckFunc {
 	)
 }
 
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "kind", "THING_KIND_STANDARD"),
+		resource.TestCheckResourceAttr(resourceAddress, "config.http.endpoint", render(run, "@{run}-endpoint")),
+		resource.TestCheckResourceAttr(resourceAddress, "spec.weight", "0"),
+	)
+}
+
 func newRun() string { return "acc-" + uuid.NewString()[:8] }
 
 // importStep imports the resource and compares the imported state with the state.
@@ -463,6 +484,8 @@ func TestAccCoralogixResourceThingGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
@@ -522,6 +545,7 @@ func TestConfigsValidateThingGenerated(t *testing.T) {
 		"full":     offline.Replace(fullConfig),
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 	})
 }
