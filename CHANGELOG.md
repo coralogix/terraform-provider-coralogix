@@ -2,6 +2,8 @@
 
 #### provider
 - BREAKING: The provider makes no gRPC calls. Pin Management SDK `v1.9.4-0.20261209140625-878e00edac26`, which has no gRPC clients.
+- CHORE: The resource generator pins a Management SDK `iac` model that prefers the operation that is not deprecated when two operations play one role. A PATCH Update next to a deprecated PUT generates the PATCH. No existing resource changes.
+- CHORE: The generated acceptance test sets a real value in an enum attribute that has no `OneOf` validator, for a released resource with `validators.inferred: false`. It takes the value from the validator, then the `enums` line, then the enum of the API contract. Before, it made up a text, and the API rejected it. A list or set of the enum gets the same values. No resource changes.
 
 #### resource/coralogix_rules_group
 - BREAKING: Removed. Use `coralogix_parsing_rules`. The guide "Migrate coralogix_rules_group to coralogix_parsing_rules" shows how to move existing rule groups.
