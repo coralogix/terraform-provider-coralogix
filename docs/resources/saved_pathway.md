@@ -47,32 +47,34 @@ resource "coralogix_saved_pathway" "example" {
 
 ### Required
 
-- `app_name` (String) RUM application the pathway belongs to.
-- `name` (String) Display name of the pathway. Does not have to be unique.
-- `time_range` (Attributes) Time range of the pathway. (see [below for nested schema](#nestedatt--time_range))
-- `view` (String) View (page) the paths are traced from.
+- `app_name` (String) Name of the RUM application the pathway belongs to, as it appears in Coralogix.
+- `name` (String) Pathway display name.
+- `time_range` (Attributes) Pathway time range. (see [below for nested schema](#nestedatt--time_range))
+- `view` (String) Page the paths are traced from, specified by its path, such as `/cart`.
 
 ### Optional
 
-- `direction` (String) Whether the paths show the pages after or before view.
-- `filters` (Attributes Set) Session filters of the pathway. Empty when not set. (see [below for nested schema](#nestedatt--filters))
-- `pages_count` (Number) Number of pages after or before view in each path.
-- `top_n` (Number) Number of paths shown, most common first.
+- `direction` (String) Whether the paths show the pages after or before `view`. The default is `PATHWAY_DIRECTION_AFTER`.
+- `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
+- `pages_count` (Number) Number of pages after or before `view` in each path. The default is 5.
+- `top_n` (Number) Number of paths shown, most common first. The default is 20.
 
 ### Read-Only
 
-- `created_at` (String) When the pathway was created. Set by the server.
-- `id` (String) Pathway ID, a decimal number. Set by the server.
-- `owner` (String) User who created the pathway. Set by the server. Absent for pathways saved before owners were recorded.
-- `updated_at` (String) When the pathway was last updated, from the API or the Coralogix UI. Set by the server.
-- `version` (Number) Version of the pathway. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
+- `created_at` (String) When the pathway was created. Set by Coralogix.
+- `id` (String) Unique pathway ID, set by Coralogix.
+- `owner` (String) Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.
+- `updated_at` (String) When the pathway was last updated, including updates made in Coralogix. Set by Coralogix.
+- `version` (Number) Pathway version, set by Coralogix.
+
+When the pathway is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
 
 <a id="nestedatt--time_range"></a>
 ### Nested Schema for `time_range`
 
 Optional:
 
-- `calendar` (String) Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.
+- `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
 - `relative_minutes` (String) Number of minutes back from now.
 
@@ -81,8 +83,8 @@ Optional:
 
 Required:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.
-- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
 
 
 
@@ -91,17 +93,17 @@ Required:
 
 Optional:
 
-- `bool_filter` (Attributes) A boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
-- `numeric_filter` (Attributes) A numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
-- `string_filter` (Attributes) A string field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
+- `bool_filter` (Attributes) Boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
+- `numeric_filter` (Attributes) Numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
+- `string_filter` (Attributes) String field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
 
 <a id="nestedatt--filters--bool_filter"></a>
 ### Nested Schema for `filters.bool_filter`
 
 Required:
 
-- `field` (String) Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.
-- `value` (Boolean) Value the field must have.
+- `field` (String) Boolean field to filter on.
+- `value` (Boolean) Value of `field` by which to filter.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>
@@ -110,24 +112,24 @@ Required:
 Required:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition))
-- `field` (String) Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) Numeric field to filter on.
 
 <a id="nestedatt--filters--numeric_filter--condition"></a>
 ### Nested Schema for `filters.numeric_filter.condition`
 
 Optional:
 
-- `max` (String) Matches values less than or equal to max.
-- `min` (String) Matches values greater than or equal to min.
-- `range` (Attributes) Matches values from lower to upper, both included. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
+- `max` (String) Matches values less than or equal to `max`.
+- `min` (String) Matches values greater than or equal to `min`.
+- `range` (Attributes) Matches a range of values. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
 
 <a id="nestedatt--filters--numeric_filter--condition--range"></a>
 ### Nested Schema for `filters.numeric_filter.condition.range`
 
 Required:
 
-- `lower` (String) Lowest matching value, included. Must not be greater than upper.
-- `upper` (String) Highest matching value, included.
+- `lower` (String) Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
+- `upper` (String) Highest value in the range. Values at or below this value match.
 
 
 
@@ -138,15 +140,15 @@ Required:
 Required:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--string_filter--condition))
-- `field` (String) String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) String field to filter on.
 
 <a id="nestedatt--filters--string_filter--condition"></a>
 ### Nested Schema for `filters.string_filter.condition`
 
 Required:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 ## Import
 

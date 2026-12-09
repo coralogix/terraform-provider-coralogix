@@ -34,11 +34,11 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				MarkdownDescription: "RUM application the pathway belongs to.",
+				MarkdownDescription: "Name of the RUM application the pathway belongs to, as it appears in Coralogix.",
 			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "When the pathway was created. Set by the server.",
+				MarkdownDescription: "When the pathway was created. Set by Coralogix.",
 			},
 			"direction": schema.StringAttribute{
 				Optional: true,
@@ -49,7 +49,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					serverDefaultModifier{value: types.StringValue("PATHWAY_DIRECTION_AFTER")},
 				},
-				MarkdownDescription: "Whether the paths show the pages after or before view.",
+				MarkdownDescription: "Whether the paths show the pages after or before `view`. The default is `PATHWAY_DIRECTION_AFTER`.",
 			},
 			"filters": schema.SetNestedAttribute{
 				Optional: true,
@@ -66,14 +66,14 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("BOOL_FILTER_FIELD_HAS_SESSION_REPLAY", "BOOL_FILTER_FIELD_HAS_SCREENSHOT", "BOOL_FILTER_FIELD_IS_RAGE_CLICK", "BOOL_FILTER_FIELD_IS_DEAD_CLICK"),
 									},
-									MarkdownDescription: "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "Boolean field to filter on.",
 								},
 								"value": schema.BoolAttribute{
 									Required:            true,
-									MarkdownDescription: "Value the field must have.",
+									MarkdownDescription: "Value of `field` by which to filter.",
 								},
 							},
-							MarkdownDescription: "A boolean field with the value it must have.",
+							MarkdownDescription: "Boolean field with the value it must have.",
 						},
 						"numeric_filter": schema.SingleNestedAttribute{
 							Optional: true,
@@ -90,7 +90,7 @@ func Schema() schema.Schema {
 												stringvalidator.LengthBetween(1, 20),
 												stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 											},
-											MarkdownDescription: "Matches values less than or equal to max.",
+											MarkdownDescription: "Matches values less than or equal to `max`.",
 										},
 										"min": schema.StringAttribute{
 											Optional: true,
@@ -98,7 +98,7 @@ func Schema() schema.Schema {
 												stringvalidator.LengthBetween(1, 20),
 												stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 											},
-											MarkdownDescription: "Matches values greater than or equal to min.",
+											MarkdownDescription: "Matches values greater than or equal to `min`.",
 										},
 										"range": schema.SingleNestedAttribute{
 											Optional: true,
@@ -109,7 +109,7 @@ func Schema() schema.Schema {
 														stringvalidator.LengthBetween(1, 20),
 														stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 													},
-													MarkdownDescription: "Lowest matching value, included. Must not be greater than upper.",
+													MarkdownDescription: "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
 												},
 												"upper": schema.StringAttribute{
 													Required: true,
@@ -117,10 +117,10 @@ func Schema() schema.Schema {
 														stringvalidator.LengthBetween(1, 20),
 														stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 													},
-													MarkdownDescription: "Highest matching value, included.",
+													MarkdownDescription: "Highest value in the range. Values at or below this value match.",
 												},
 											},
-											MarkdownDescription: "Matches values from lower to upper, both included.",
+											MarkdownDescription: "Matches a range of values.",
 										},
 									},
 									MarkdownDescription: "Condition the field must match.",
@@ -130,10 +130,10 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("NUMERIC_FILTER_FIELD_ERROR_COUNT", "NUMERIC_FILTER_FIELD_ACTION_COUNT", "NUMERIC_FILTER_FIELD_LONG_TASK_COUNT", "NUMERIC_FILTER_FIELD_CRASH_COUNT", "NUMERIC_FILTER_FIELD_RESOURCE_COUNT", "NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE", "NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH", "NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT", "NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT", "NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"),
 									},
-									MarkdownDescription: "Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "Numeric field to filter on.",
 								},
 							},
-							MarkdownDescription: "A numeric field with the condition it must match.",
+							MarkdownDescription: "Numeric field with the condition it must match.",
 						},
 						"string_filter": schema.SingleNestedAttribute{
 							Optional: true,
@@ -146,7 +146,7 @@ func Schema() schema.Schema {
 											Validators: []validator.String{
 												stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 											},
-											MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+											MarkdownDescription: "Matching operator.",
 										},
 										"values": schema.SetAttribute{
 											Required:    true,
@@ -156,7 +156,7 @@ func Schema() schema.Schema {
 												setvalidator.SizeAtMost(100),
 												setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 											},
-											MarkdownDescription: "Values to match. At least one is required.",
+											MarkdownDescription: "Values to match. This can't be empty.",
 										},
 									},
 									MarkdownDescription: "Condition the field must match.",
@@ -166,35 +166,35 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("STRING_FILTER_FIELD_URL_SCHEMA", "STRING_FILTER_FIELD_URL_SUBDOMAIN", "STRING_FILTER_FIELD_URL_DOMAIN", "STRING_FILTER_FIELD_URL_HOST", "STRING_FILTER_FIELD_URL_PATH", "STRING_FILTER_FIELD_URL_TEMPLATE", "STRING_FILTER_FIELD_REFERRER_SCHEMA", "STRING_FILTER_FIELD_REFERRER_SUBDOMAIN", "STRING_FILTER_FIELD_REFERRER_DOMAIN", "STRING_FILTER_FIELD_REFERRER_HOST", "STRING_FILTER_FIELD_REFERRER_PATH", "STRING_FILTER_FIELD_REFERRER_URL", "STRING_FILTER_FIELD_SESSION_ID", "STRING_FILTER_FIELD_USER_ID", "STRING_FILTER_FIELD_USER_EMAIL", "STRING_FILTER_FIELD_USER_NAME", "STRING_FILTER_FIELD_CX_USER_ID", "STRING_FILTER_FIELD_ACCOUNT_ID", "STRING_FILTER_FIELD_ACCOUNT_NAME", "STRING_FILTER_FIELD_VIEW_ID", "STRING_FILTER_FIELD_PLATFORM", "STRING_FILTER_FIELD_ENVIRONMENT", "STRING_FILTER_FIELD_APP_VERSION", "STRING_FILTER_FIELD_CX_SDK_VERSION", "STRING_FILTER_FIELD_BROWSER_NAME", "STRING_FILTER_FIELD_BROWSER_VERSION", "STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION", "STRING_FILTER_FIELD_OS", "STRING_FILTER_FIELD_OS_MAJOR_VERSION", "STRING_FILTER_FIELD_OS_VERSION", "STRING_FILTER_FIELD_DEVICE_TYPE", "STRING_FILTER_FIELD_DEVICE_NAME", "STRING_FILTER_FIELD_DEVICE_BRAND", "STRING_FILTER_FIELD_DEVICE_MODEL", "STRING_FILTER_FIELD_DEVICE_ARCHITECTURE", "STRING_FILTER_FIELD_COUNTRY_NAME", "STRING_FILTER_FIELD_CITY_NAME", "STRING_FILTER_FIELD_CONTINENT_NAME", "STRING_FILTER_FIELD_IP", "STRING_FILTER_FIELD_USER_AGENT", "STRING_FILTER_FIELD_APP_NAME", "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"),
 									},
-									MarkdownDescription: "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "String field to filter on.",
 								},
 							},
-							MarkdownDescription: "A string field with the condition it must match.",
+							MarkdownDescription: "String field with the condition it must match.",
 						},
 					},
 					Validators: []validator.Object{
 						oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"bool_filter", "numeric_filter", "string_filter"}, Required: true}}},
 					},
 				},
-				MarkdownDescription: "Session filters of the pathway. Empty when not set.",
+				MarkdownDescription: "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
 			},
 			"id": schema.StringAttribute{
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-				MarkdownDescription: "Pathway ID, a decimal number. Set by the server.",
+				MarkdownDescription: "Unique pathway ID, set by Coralogix.",
 			},
 			"name": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 1024),
 				},
-				MarkdownDescription: "Display name of the pathway. Does not have to be unique.",
+				MarkdownDescription: "Pathway display name.",
 			},
 			"owner": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "User who created the pathway. Set by the server. Absent for pathways saved before owners were recorded.",
+				MarkdownDescription: "Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.",
 			},
 			"pages_count": schema.Int32Attribute{
 				Optional: true,
@@ -205,7 +205,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.Int32{
 					serverDefaultModifier{value: types.Int32Value(5)},
 				},
-				MarkdownDescription: "Number of pages after or before view in each path.",
+				MarkdownDescription: "Number of pages after or before `view` in each path. The default is 5.",
 			},
 			"time_range": schema.SingleNestedAttribute{
 				Required: true,
@@ -218,7 +218,7 @@ func Schema() schema.Schema {
 						Validators: []validator.String{
 							stringvalidator.OneOf("CALENDAR_WINDOW_TODAY", "CALENDAR_WINDOW_YESTERDAY"),
 						},
-						MarkdownDescription: "Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.",
+						MarkdownDescription: "Named calendar window.",
 					},
 					"fixed": schema.SingleNestedAttribute{
 						Optional: true,
@@ -229,7 +229,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.",
+								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
 							},
 							"to_timestamp_ms": schema.StringAttribute{
 								Required: true,
@@ -237,7 +237,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.",
+								MarkdownDescription: "End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.",
 							},
 						},
 						MarkdownDescription: "Absolute time range between two timestamps.",
@@ -251,7 +251,7 @@ func Schema() schema.Schema {
 						MarkdownDescription: "Number of minutes back from now.",
 					},
 				},
-				MarkdownDescription: "Time range of the pathway.",
+				MarkdownDescription: "Pathway time range.",
 			},
 			"top_n": schema.Int32Attribute{
 				Optional: true,
@@ -262,22 +262,22 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.Int32{
 					serverDefaultModifier{value: types.Int32Value(20)},
 				},
-				MarkdownDescription: "Number of paths shown, most common first.",
+				MarkdownDescription: "Number of paths shown, most common first. The default is 20.",
 			},
 			"updated_at": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "When the pathway was last updated, from the API or the Coralogix UI. Set by the server.",
+				MarkdownDescription: "When the pathway was last updated, including updates made in Coralogix. Set by Coralogix.",
 			},
 			"version": schema.Int32Attribute{
 				Computed:            true,
-				MarkdownDescription: "Version of the pathway. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.",
+				MarkdownDescription: "Pathway version, set by Coralogix.\n\nWhen the pathway is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.",
 			},
 			"view": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 1024),
 				},
-				MarkdownDescription: "View (page) the paths are traced from.",
+				MarkdownDescription: "Page the paths are traced from, specified by its path, such as `/cart`.",
 			},
 		},
 	}
