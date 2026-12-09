@@ -35,7 +35,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				MarkdownDescription: "RUM application the funnel belongs to.",
+				MarkdownDescription: "Name of the RUM application the funnel belongs to, as it appears in Coralogix.",
 			},
 			"breakdown": schema.SingleNestedAttribute{
 				Optional: true,
@@ -45,21 +45,21 @@ func Schema() schema.Schema {
 						Validators: []validator.String{
 							stringvalidator.OneOf("BREAKDOWN_FIELD_ACCOUNT_ID", "BREAKDOWN_FIELD_ACCOUNT_NAME", "BREAKDOWN_FIELD_PLATFORM", "BREAKDOWN_FIELD_ENVIRONMENT", "BREAKDOWN_FIELD_APP_VERSION", "BREAKDOWN_FIELD_CX_SDK_VERSION", "BREAKDOWN_FIELD_BROWSER_NAME", "BREAKDOWN_FIELD_OS", "BREAKDOWN_FIELD_OS_VERSION", "BREAKDOWN_FIELD_DEVICE_TYPE", "BREAKDOWN_FIELD_COUNTRY_NAME", "BREAKDOWN_FIELD_CITY_NAME", "BREAKDOWN_FIELD_CONTINENT_NAME"),
 						},
-						MarkdownDescription: "Session dimension to split by. BREAKDOWN_FIELD_UNSPECIFIED is rejected.",
+						MarkdownDescription: "Session dimension to split by.",
 					},
 					"limit": schema.Int64Attribute{
 						Required: true,
 						Validators: []validator.Int64{
 							int64validator.Between(1, 1000),
 						},
-						MarkdownDescription: "Maximum number of groups to return, top groups by first step count.",
+						MarkdownDescription: "Maximum number of groups to return, ordered by first step count.",
 					},
 				},
-				MarkdownDescription: "Breakdown of the funnel by a session dimension. Absent when not set.",
+				MarkdownDescription: "Funnel breakdown by session dimension. When omitted, the funnel has no breakdown.",
 			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "When the funnel was created. Set by the server.",
+				MarkdownDescription: "When the funnel was created. Set by Coralogix.",
 			},
 			"definition": schema.SingleNestedAttribute{
 				Required: true,
@@ -70,14 +70,14 @@ func Schema() schema.Schema {
 							stringvalidator.LengthBetween(2, 13),
 							stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,11}s$`), ""),
 						},
-						MarkdownDescription: "Maximum time from the first step to the last step, in whole seconds, such as \"3600s\". A fraction of a second returns 400. Absent means no window.",
+						MarkdownDescription: "Maximum time from the first step to the last step, in whole seconds, such as `3600s`.\n\nWhen omitted, a session is considered converted regardless of how long it takes.",
 					},
 					"mode": schema.StringAttribute{
 						Required: true,
 						Validators: []validator.String{
 							stringvalidator.OneOf("FUNNEL_MODE_USERS", "FUNNEL_MODE_SESSIONS", "FUNNEL_MODE_ACCOUNTS"),
 						},
-						MarkdownDescription: "What the funnel counts: users, sessions, or accounts. FUNNEL_MODE_UNSPECIFIED returns 400.",
+						MarkdownDescription: "What the funnel counts: users, sessions, or accounts.",
 					},
 					"steps": schema.ListNestedAttribute{
 						Required: true,
@@ -106,7 +106,7 @@ func Schema() schema.Schema {
 																Validators: []validator.String{
 																	stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 																},
-																MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+																MarkdownDescription: "Matching operator.",
 															},
 															"values": schema.SetAttribute{
 																Required:    true,
@@ -116,10 +116,10 @@ func Schema() schema.Schema {
 																	setvalidator.SizeAtMost(100),
 																	setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 																},
-																MarkdownDescription: "Values to match. At least one is required.",
+																MarkdownDescription: "Values to match. This can't be empty.",
 															},
 														},
-														MarkdownDescription: "Condition on the target element. Requires event: element without event returns 400.",
+														MarkdownDescription: "Condition on the element the user interacted with.\n\nRequires `event`.",
 													},
 													"event": schema.SingleNestedAttribute{
 														Optional: true,
@@ -129,7 +129,7 @@ func Schema() schema.Schema {
 																Validators: []validator.String{
 																	stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 																},
-																MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+																MarkdownDescription: "Matching operator.",
 															},
 															"values": schema.SetAttribute{
 																Required:    true,
@@ -139,10 +139,10 @@ func Schema() schema.Schema {
 																	setvalidator.SizeAtMost(100),
 																	setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 																},
-																MarkdownDescription: "Values to match. At least one is required.",
+																MarkdownDescription: "Values to match. This can't be empty.",
 															},
 														},
-														MarkdownDescription: "Condition on the event name. Absent matches any event.",
+														MarkdownDescription: "Condition on the event name. When omitted, matches any event.",
 													},
 													"filters": schema.SetNestedAttribute{
 														Optional: true,
@@ -159,14 +159,14 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("BOOL_FILTER_FIELD_HAS_SESSION_REPLAY", "BOOL_FILTER_FIELD_HAS_SCREENSHOT", "BOOL_FILTER_FIELD_IS_RAGE_CLICK", "BOOL_FILTER_FIELD_IS_DEAD_CLICK"),
 																			},
-																			MarkdownDescription: "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "Boolean field to filter on.",
 																		},
 																		"value": schema.BoolAttribute{
 																			Required:            true,
-																			MarkdownDescription: "Value the field must have.",
+																			MarkdownDescription: "Value of `field` by which to filter.",
 																		},
 																	},
-																	MarkdownDescription: "A boolean field with the value the action must have.",
+																	MarkdownDescription: "Boolean field with the value the action must have.",
 																},
 																"numeric_filter": schema.SingleNestedAttribute{
 																	Optional: true,
@@ -183,7 +183,7 @@ func Schema() schema.Schema {
 																						stringvalidator.LengthBetween(1, 20),
 																						stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																					},
-																					MarkdownDescription: "Matches values less than or equal to max.",
+																					MarkdownDescription: "Matches values less than or equal to `max`.",
 																				},
 																				"min": schema.StringAttribute{
 																					Optional: true,
@@ -191,7 +191,7 @@ func Schema() schema.Schema {
 																						stringvalidator.LengthBetween(1, 20),
 																						stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																					},
-																					MarkdownDescription: "Matches values greater than or equal to min.",
+																					MarkdownDescription: "Matches values greater than or equal to `min`.",
 																				},
 																				"range": schema.SingleNestedAttribute{
 																					Optional: true,
@@ -202,7 +202,7 @@ func Schema() schema.Schema {
 																								stringvalidator.LengthBetween(1, 20),
 																								stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																							},
-																							MarkdownDescription: "Lowest matching value, included. Must not be greater than upper.",
+																							MarkdownDescription: "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
 																						},
 																						"upper": schema.StringAttribute{
 																							Required: true,
@@ -210,10 +210,10 @@ func Schema() schema.Schema {
 																								stringvalidator.LengthBetween(1, 20),
 																								stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																							},
-																							MarkdownDescription: "Highest matching value, included.",
+																							MarkdownDescription: "Highest value in the range. Values at or below this value match.",
 																						},
 																					},
-																					MarkdownDescription: "Matches values from lower to upper, both included.",
+																					MarkdownDescription: "Matches a range of values.",
 																				},
 																			},
 																			MarkdownDescription: "Condition the numeric field must match.",
@@ -223,10 +223,10 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("ACTION_NUMERIC_FILTER_FIELD_ERROR_COUNT", "ACTION_NUMERIC_FILTER_FIELD_LONG_TASK_COUNT", "ACTION_NUMERIC_FILTER_FIELD_CRASH_COUNT", "ACTION_NUMERIC_FILTER_FIELD_RESOURCE_COUNT", "ACTION_NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT", "ACTION_NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"),
 																			},
-																			MarkdownDescription: "Numeric field to filter on. ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "Numeric field to filter on.",
 																		},
 																	},
-																	MarkdownDescription: "A numeric field with the condition the action must match.",
+																	MarkdownDescription: "Numeric field with the condition the action must match.",
 																},
 																"string_filter": schema.SingleNestedAttribute{
 																	Optional: true,
@@ -239,7 +239,7 @@ func Schema() schema.Schema {
 																					Validators: []validator.String{
 																						stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 																					},
-																					MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+																					MarkdownDescription: "Matching operator.",
 																				},
 																				"values": schema.SetAttribute{
 																					Required:    true,
@@ -249,7 +249,7 @@ func Schema() schema.Schema {
 																						setvalidator.SizeAtMost(100),
 																						setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 																					},
-																					MarkdownDescription: "Values to match. At least one is required.",
+																					MarkdownDescription: "Values to match. This can't be empty.",
 																				},
 																			},
 																			MarkdownDescription: "Condition the field must match.",
@@ -259,20 +259,20 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("STRING_FILTER_FIELD_URL_SCHEMA", "STRING_FILTER_FIELD_URL_SUBDOMAIN", "STRING_FILTER_FIELD_URL_DOMAIN", "STRING_FILTER_FIELD_URL_HOST", "STRING_FILTER_FIELD_URL_PATH", "STRING_FILTER_FIELD_URL_TEMPLATE", "STRING_FILTER_FIELD_REFERRER_SCHEMA", "STRING_FILTER_FIELD_REFERRER_SUBDOMAIN", "STRING_FILTER_FIELD_REFERRER_DOMAIN", "STRING_FILTER_FIELD_REFERRER_HOST", "STRING_FILTER_FIELD_REFERRER_PATH", "STRING_FILTER_FIELD_REFERRER_URL", "STRING_FILTER_FIELD_SESSION_ID", "STRING_FILTER_FIELD_USER_ID", "STRING_FILTER_FIELD_USER_EMAIL", "STRING_FILTER_FIELD_USER_NAME", "STRING_FILTER_FIELD_CX_USER_ID", "STRING_FILTER_FIELD_ACCOUNT_ID", "STRING_FILTER_FIELD_ACCOUNT_NAME", "STRING_FILTER_FIELD_VIEW_ID", "STRING_FILTER_FIELD_PLATFORM", "STRING_FILTER_FIELD_ENVIRONMENT", "STRING_FILTER_FIELD_APP_VERSION", "STRING_FILTER_FIELD_CX_SDK_VERSION", "STRING_FILTER_FIELD_BROWSER_NAME", "STRING_FILTER_FIELD_BROWSER_VERSION", "STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION", "STRING_FILTER_FIELD_OS", "STRING_FILTER_FIELD_OS_MAJOR_VERSION", "STRING_FILTER_FIELD_OS_VERSION", "STRING_FILTER_FIELD_DEVICE_TYPE", "STRING_FILTER_FIELD_DEVICE_NAME", "STRING_FILTER_FIELD_DEVICE_BRAND", "STRING_FILTER_FIELD_DEVICE_MODEL", "STRING_FILTER_FIELD_DEVICE_ARCHITECTURE", "STRING_FILTER_FIELD_COUNTRY_NAME", "STRING_FILTER_FIELD_CITY_NAME", "STRING_FILTER_FIELD_CONTINENT_NAME", "STRING_FILTER_FIELD_IP", "STRING_FILTER_FIELD_USER_AGENT", "STRING_FILTER_FIELD_APP_NAME", "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"),
 																			},
-																			MarkdownDescription: "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "String field to filter on.",
 																		},
 																	},
-																	MarkdownDescription: "A string field with the condition the action must match.",
+																	MarkdownDescription: "String field with the condition the action must match.",
 																},
 															},
 															Validators: []validator.Object{
 																oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"bool_filter", "numeric_filter", "string_filter"}, Required: true}}},
 															},
 														},
-														MarkdownDescription: "Filters that narrow this action condition only. Empty when not set.",
+														MarkdownDescription: "Filters that narrow this action condition only, with an AND relationship between them. When empty, no additional filtering applies.",
 													},
 												},
-												MarkdownDescription: "Matches a user action on an element.",
+												MarkdownDescription: "User action on an element.",
 											},
 											"view": schema.SingleNestedAttribute{
 												Optional: true,
@@ -292,14 +292,14 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("BOOL_FILTER_FIELD_HAS_SESSION_REPLAY", "BOOL_FILTER_FIELD_HAS_SCREENSHOT", "BOOL_FILTER_FIELD_IS_RAGE_CLICK", "BOOL_FILTER_FIELD_IS_DEAD_CLICK"),
 																			},
-																			MarkdownDescription: "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "Boolean field to filter on.",
 																		},
 																		"value": schema.BoolAttribute{
 																			Required:            true,
-																			MarkdownDescription: "Value the field must have.",
+																			MarkdownDescription: "Value of `field` by which to filter.",
 																		},
 																	},
-																	MarkdownDescription: "A boolean field with the value it must have.",
+																	MarkdownDescription: "Boolean field with the value it must have.",
 																},
 																"numeric_filter": schema.SingleNestedAttribute{
 																	Optional: true,
@@ -316,7 +316,7 @@ func Schema() schema.Schema {
 																						stringvalidator.LengthBetween(1, 20),
 																						stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																					},
-																					MarkdownDescription: "Matches values less than or equal to max.",
+																					MarkdownDescription: "Matches values less than or equal to `max`.",
 																				},
 																				"min": schema.StringAttribute{
 																					Optional: true,
@@ -324,7 +324,7 @@ func Schema() schema.Schema {
 																						stringvalidator.LengthBetween(1, 20),
 																						stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																					},
-																					MarkdownDescription: "Matches values greater than or equal to min.",
+																					MarkdownDescription: "Matches values greater than or equal to `min`.",
 																				},
 																				"range": schema.SingleNestedAttribute{
 																					Optional: true,
@@ -335,7 +335,7 @@ func Schema() schema.Schema {
 																								stringvalidator.LengthBetween(1, 20),
 																								stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																							},
-																							MarkdownDescription: "Lowest matching value, included. Must not be greater than upper.",
+																							MarkdownDescription: "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
 																						},
 																						"upper": schema.StringAttribute{
 																							Required: true,
@@ -343,10 +343,10 @@ func Schema() schema.Schema {
 																								stringvalidator.LengthBetween(1, 20),
 																								stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 																							},
-																							MarkdownDescription: "Highest matching value, included.",
+																							MarkdownDescription: "Highest value in the range. Values at or below this value match.",
 																						},
 																					},
-																					MarkdownDescription: "Matches values from lower to upper, both included.",
+																					MarkdownDescription: "Matches a range of values.",
 																				},
 																			},
 																			MarkdownDescription: "Condition the field must match.",
@@ -356,10 +356,10 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("NUMERIC_FILTER_FIELD_ERROR_COUNT", "NUMERIC_FILTER_FIELD_ACTION_COUNT", "NUMERIC_FILTER_FIELD_LONG_TASK_COUNT", "NUMERIC_FILTER_FIELD_CRASH_COUNT", "NUMERIC_FILTER_FIELD_RESOURCE_COUNT", "NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE", "NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH", "NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT", "NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT", "NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"),
 																			},
-																			MarkdownDescription: "Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "Numeric field to filter on.",
 																		},
 																	},
-																	MarkdownDescription: "A numeric field with the condition it must match.",
+																	MarkdownDescription: "Numeric field with the condition it must match.",
 																},
 																"string_filter": schema.SingleNestedAttribute{
 																	Optional: true,
@@ -372,7 +372,7 @@ func Schema() schema.Schema {
 																					Validators: []validator.String{
 																						stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 																					},
-																					MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+																					MarkdownDescription: "Matching operator.",
 																				},
 																				"values": schema.SetAttribute{
 																					Required:    true,
@@ -382,7 +382,7 @@ func Schema() schema.Schema {
 																						setvalidator.SizeAtMost(100),
 																						setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 																					},
-																					MarkdownDescription: "Values to match. At least one is required.",
+																					MarkdownDescription: "Values to match. This can't be empty.",
 																				},
 																			},
 																			MarkdownDescription: "Condition the field must match.",
@@ -392,17 +392,17 @@ func Schema() schema.Schema {
 																			Validators: []validator.String{
 																				stringvalidator.OneOf("STRING_FILTER_FIELD_URL_SCHEMA", "STRING_FILTER_FIELD_URL_SUBDOMAIN", "STRING_FILTER_FIELD_URL_DOMAIN", "STRING_FILTER_FIELD_URL_HOST", "STRING_FILTER_FIELD_URL_PATH", "STRING_FILTER_FIELD_URL_TEMPLATE", "STRING_FILTER_FIELD_REFERRER_SCHEMA", "STRING_FILTER_FIELD_REFERRER_SUBDOMAIN", "STRING_FILTER_FIELD_REFERRER_DOMAIN", "STRING_FILTER_FIELD_REFERRER_HOST", "STRING_FILTER_FIELD_REFERRER_PATH", "STRING_FILTER_FIELD_REFERRER_URL", "STRING_FILTER_FIELD_SESSION_ID", "STRING_FILTER_FIELD_USER_ID", "STRING_FILTER_FIELD_USER_EMAIL", "STRING_FILTER_FIELD_USER_NAME", "STRING_FILTER_FIELD_CX_USER_ID", "STRING_FILTER_FIELD_ACCOUNT_ID", "STRING_FILTER_FIELD_ACCOUNT_NAME", "STRING_FILTER_FIELD_VIEW_ID", "STRING_FILTER_FIELD_PLATFORM", "STRING_FILTER_FIELD_ENVIRONMENT", "STRING_FILTER_FIELD_APP_VERSION", "STRING_FILTER_FIELD_CX_SDK_VERSION", "STRING_FILTER_FIELD_BROWSER_NAME", "STRING_FILTER_FIELD_BROWSER_VERSION", "STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION", "STRING_FILTER_FIELD_OS", "STRING_FILTER_FIELD_OS_MAJOR_VERSION", "STRING_FILTER_FIELD_OS_VERSION", "STRING_FILTER_FIELD_DEVICE_TYPE", "STRING_FILTER_FIELD_DEVICE_NAME", "STRING_FILTER_FIELD_DEVICE_BRAND", "STRING_FILTER_FIELD_DEVICE_MODEL", "STRING_FILTER_FIELD_DEVICE_ARCHITECTURE", "STRING_FILTER_FIELD_COUNTRY_NAME", "STRING_FILTER_FIELD_CITY_NAME", "STRING_FILTER_FIELD_CONTINENT_NAME", "STRING_FILTER_FIELD_IP", "STRING_FILTER_FIELD_USER_AGENT", "STRING_FILTER_FIELD_APP_NAME", "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"),
 																			},
-																			MarkdownDescription: "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+																			MarkdownDescription: "String field to filter on.",
 																		},
 																	},
-																	MarkdownDescription: "A string field with the condition it must match.",
+																	MarkdownDescription: "String field with the condition it must match.",
 																},
 															},
 															Validators: []validator.Object{
 																oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"bool_filter", "numeric_filter", "string_filter"}, Required: true}}},
 															},
 														},
-														MarkdownDescription: "Filters that narrow this page view condition only. Empty when not set.",
+														MarkdownDescription: "Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies.",
 													},
 													"name": schema.SingleNestedAttribute{
 														Optional: true,
@@ -412,7 +412,7 @@ func Schema() schema.Schema {
 																Validators: []validator.String{
 																	stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 																},
-																MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+																MarkdownDescription: "Matching operator.",
 															},
 															"values": schema.SetAttribute{
 																Required:    true,
@@ -422,20 +422,20 @@ func Schema() schema.Schema {
 																	setvalidator.SizeAtMost(100),
 																	setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 																},
-																MarkdownDescription: "Values to match. At least one is required.",
+																MarkdownDescription: "Values to match. This can't be empty.",
 															},
 														},
-														MarkdownDescription: "Condition on the page name. Absent matches any page view.",
+														MarkdownDescription: "Condition on the page name. When omitted, matches any page view.",
 													},
 												},
-												MarkdownDescription: "Matches a visit to a page.",
+												MarkdownDescription: "Page visit.",
 											},
 										},
 										Validators: []validator.Object{
 											oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"action", "view"}, Required: true}}},
 										},
 									},
-									MarkdownDescription: "Conditions of the step, combined with OR. Their order has no meaning. At least one is required.",
+									MarkdownDescription: "Step conditions, with an OR relationship between them. This can't be empty.",
 								},
 								"label": schema.StringAttribute{
 									Optional: true,
@@ -446,7 +446,7 @@ func Schema() schema.Schema {
 									PlanModifiers: []planmodifier.String{
 										serverDefaultModifier{value: types.StringValue("")},
 									},
-									MarkdownDescription: "Display label of the step. Empty when not set.",
+									MarkdownDescription: "Step display label. When empty, the step has no label.",
 								},
 								"step_id": schema.StringAttribute{
 									Required: true,
@@ -454,14 +454,14 @@ func Schema() schema.Schema {
 										stringvalidator.LengthBetween(1, 1024),
 										stringvalidator.RegexMatches(regexp.MustCompile(`^[\s\S]*\S[\s\S]*$`), ""),
 									},
-									MarkdownDescription: "ID of the step, unique within the funnel. A duplicate returns 400. Steps saved in the Coralogix UI read as s1, s2, and so on, by position.",
+									MarkdownDescription: "Unique step ID as specified in the request.\n\nSteps saved in Coralogix read as `s1`, `s2`, and so on, by position.",
 								},
 							},
 						},
-						MarkdownDescription: "Steps of the funnel, in funnel order. Steps must happen in this order, and other views and actions may happen in between. The same view or action may appear in two steps. At least one is required.",
+						MarkdownDescription: "Funnel steps, in funnel order. This can't be empty.\n\nSteps must happen in this order, and other page views and actions may happen in between. The same page view or action may appear in two steps.",
 					},
 				},
-				MarkdownDescription: "Mode, conversion window, and steps of the funnel.",
+				MarkdownDescription: "Funnel mode, conversion window, and steps.",
 			},
 			"filters": schema.SetNestedAttribute{
 				Optional: true,
@@ -478,14 +478,14 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("BOOL_FILTER_FIELD_HAS_SESSION_REPLAY", "BOOL_FILTER_FIELD_HAS_SCREENSHOT", "BOOL_FILTER_FIELD_IS_RAGE_CLICK", "BOOL_FILTER_FIELD_IS_DEAD_CLICK"),
 									},
-									MarkdownDescription: "Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "Boolean field to filter on.",
 								},
 								"value": schema.BoolAttribute{
 									Required:            true,
-									MarkdownDescription: "Value the field must have.",
+									MarkdownDescription: "Value of `field` by which to filter.",
 								},
 							},
-							MarkdownDescription: "A boolean field with the value it must have.",
+							MarkdownDescription: "Boolean field with the value it must have.",
 						},
 						"numeric_filter": schema.SingleNestedAttribute{
 							Optional: true,
@@ -502,7 +502,7 @@ func Schema() schema.Schema {
 												stringvalidator.LengthBetween(1, 20),
 												stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 											},
-											MarkdownDescription: "Matches values less than or equal to max.",
+											MarkdownDescription: "Matches values less than or equal to `max`.",
 										},
 										"min": schema.StringAttribute{
 											Optional: true,
@@ -510,7 +510,7 @@ func Schema() schema.Schema {
 												stringvalidator.LengthBetween(1, 20),
 												stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 											},
-											MarkdownDescription: "Matches values greater than or equal to min.",
+											MarkdownDescription: "Matches values greater than or equal to `min`.",
 										},
 										"range": schema.SingleNestedAttribute{
 											Optional: true,
@@ -521,7 +521,7 @@ func Schema() schema.Schema {
 														stringvalidator.LengthBetween(1, 20),
 														stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 													},
-													MarkdownDescription: "Lowest matching value, included. Must not be greater than upper.",
+													MarkdownDescription: "Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.",
 												},
 												"upper": schema.StringAttribute{
 													Required: true,
@@ -529,10 +529,10 @@ func Schema() schema.Schema {
 														stringvalidator.LengthBetween(1, 20),
 														stringvalidator.RegexMatches(regexp.MustCompile(`^-?[0-9]+$`), ""),
 													},
-													MarkdownDescription: "Highest matching value, included.",
+													MarkdownDescription: "Highest value in the range. Values at or below this value match.",
 												},
 											},
-											MarkdownDescription: "Matches values from lower to upper, both included.",
+											MarkdownDescription: "Matches a range of values.",
 										},
 									},
 									MarkdownDescription: "Condition the field must match.",
@@ -542,10 +542,10 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("NUMERIC_FILTER_FIELD_ERROR_COUNT", "NUMERIC_FILTER_FIELD_ACTION_COUNT", "NUMERIC_FILTER_FIELD_LONG_TASK_COUNT", "NUMERIC_FILTER_FIELD_CRASH_COUNT", "NUMERIC_FILTER_FIELD_RESOURCE_COUNT", "NUMERIC_FILTER_FIELD_SCROLL_DEPTH_PERCENTAGE", "NUMERIC_FILTER_FIELD_VIEWPORT_WIDTH", "NUMERIC_FILTER_FIELD_VIEWPORT_HEIGHT", "NUMERIC_FILTER_FIELD_RAGE_CLICK_COUNT", "NUMERIC_FILTER_FIELD_DEAD_CLICK_COUNT"),
 									},
-									MarkdownDescription: "Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "Numeric field to filter on.",
 								},
 							},
-							MarkdownDescription: "A numeric field with the condition it must match.",
+							MarkdownDescription: "Numeric field with the condition it must match.",
 						},
 						"string_filter": schema.SingleNestedAttribute{
 							Optional: true,
@@ -558,7 +558,7 @@ func Schema() schema.Schema {
 											Validators: []validator.String{
 												stringvalidator.OneOf("STRING_CONDITION_OPERATOR_EQUAL", "STRING_CONDITION_OPERATOR_NOT_EQUAL", "STRING_CONDITION_OPERATOR_CONTAINS", "STRING_CONDITION_OPERATOR_NOT_CONTAINS", "STRING_CONDITION_OPERATOR_START_WITH", "STRING_CONDITION_OPERATOR_NOT_START_WITH", "STRING_CONDITION_OPERATOR_END_WITH", "STRING_CONDITION_OPERATOR_NOT_END_WITH"),
 											},
-											MarkdownDescription: "Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.",
+											MarkdownDescription: "Matching operator.",
 										},
 										"values": schema.SetAttribute{
 											Required:    true,
@@ -568,7 +568,7 @@ func Schema() schema.Schema {
 												setvalidator.SizeAtMost(100),
 												setvalidator.ValueStringsAre(stringvalidator.LengthBetween(1, 1024)),
 											},
-											MarkdownDescription: "Values to match. At least one is required.",
+											MarkdownDescription: "Values to match. This can't be empty.",
 										},
 									},
 									MarkdownDescription: "Condition the field must match.",
@@ -578,35 +578,35 @@ func Schema() schema.Schema {
 									Validators: []validator.String{
 										stringvalidator.OneOf("STRING_FILTER_FIELD_URL_SCHEMA", "STRING_FILTER_FIELD_URL_SUBDOMAIN", "STRING_FILTER_FIELD_URL_DOMAIN", "STRING_FILTER_FIELD_URL_HOST", "STRING_FILTER_FIELD_URL_PATH", "STRING_FILTER_FIELD_URL_TEMPLATE", "STRING_FILTER_FIELD_REFERRER_SCHEMA", "STRING_FILTER_FIELD_REFERRER_SUBDOMAIN", "STRING_FILTER_FIELD_REFERRER_DOMAIN", "STRING_FILTER_FIELD_REFERRER_HOST", "STRING_FILTER_FIELD_REFERRER_PATH", "STRING_FILTER_FIELD_REFERRER_URL", "STRING_FILTER_FIELD_SESSION_ID", "STRING_FILTER_FIELD_USER_ID", "STRING_FILTER_FIELD_USER_EMAIL", "STRING_FILTER_FIELD_USER_NAME", "STRING_FILTER_FIELD_CX_USER_ID", "STRING_FILTER_FIELD_ACCOUNT_ID", "STRING_FILTER_FIELD_ACCOUNT_NAME", "STRING_FILTER_FIELD_VIEW_ID", "STRING_FILTER_FIELD_PLATFORM", "STRING_FILTER_FIELD_ENVIRONMENT", "STRING_FILTER_FIELD_APP_VERSION", "STRING_FILTER_FIELD_CX_SDK_VERSION", "STRING_FILTER_FIELD_BROWSER_NAME", "STRING_FILTER_FIELD_BROWSER_VERSION", "STRING_FILTER_FIELD_BROWSER_MAJOR_VERSION", "STRING_FILTER_FIELD_OS", "STRING_FILTER_FIELD_OS_MAJOR_VERSION", "STRING_FILTER_FIELD_OS_VERSION", "STRING_FILTER_FIELD_DEVICE_TYPE", "STRING_FILTER_FIELD_DEVICE_NAME", "STRING_FILTER_FIELD_DEVICE_BRAND", "STRING_FILTER_FIELD_DEVICE_MODEL", "STRING_FILTER_FIELD_DEVICE_ARCHITECTURE", "STRING_FILTER_FIELD_COUNTRY_NAME", "STRING_FILTER_FIELD_CITY_NAME", "STRING_FILTER_FIELD_CONTINENT_NAME", "STRING_FILTER_FIELD_IP", "STRING_FILTER_FIELD_USER_AGENT", "STRING_FILTER_FIELD_APP_NAME", "STRING_FILTER_FIELD_CLICKS_ELEMENT_FINGERPRINT"),
 									},
-									MarkdownDescription: "String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.",
+									MarkdownDescription: "String field to filter on.",
 								},
 							},
-							MarkdownDescription: "A string field with the condition it must match.",
+							MarkdownDescription: "String field with the condition it must match.",
 						},
 					},
 					Validators: []validator.Object{
 						oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"bool_filter", "numeric_filter", "string_filter"}, Required: true}}},
 					},
 				},
-				MarkdownDescription: "Session filters applied to every step. Empty when not set.",
+				MarkdownDescription: "Session filters, with an AND relationship between them. When empty, no session filtering applies.",
 			},
 			"id": schema.StringAttribute{
 				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
-				MarkdownDescription: "Funnel ID, a decimal number. Set by the server.",
+				MarkdownDescription: "Unique funnel ID, set by Coralogix.",
 			},
 			"name": schema.StringAttribute{
 				Required: true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 1024),
 				},
-				MarkdownDescription: "Display name of the funnel. Does not have to be unique.",
+				MarkdownDescription: "Funnel display name.",
 			},
 			"owner": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "User who created the funnel. Set by the server. Absent for funnels saved before owners were recorded.",
+				MarkdownDescription: "Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.",
 			},
 			"time_range": schema.SingleNestedAttribute{
 				Required: true,
@@ -619,7 +619,7 @@ func Schema() schema.Schema {
 						Validators: []validator.String{
 							stringvalidator.OneOf("CALENDAR_WINDOW_TODAY", "CALENDAR_WINDOW_YESTERDAY"),
 						},
-						MarkdownDescription: "Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.",
+						MarkdownDescription: "Named calendar window.",
 					},
 					"fixed": schema.SingleNestedAttribute{
 						Optional: true,
@@ -630,7 +630,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.",
+								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
 							},
 							"to_timestamp_ms": schema.StringAttribute{
 								Required: true,
@@ -638,7 +638,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.",
+								MarkdownDescription: "End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.",
 							},
 						},
 						MarkdownDescription: "Absolute time range between two timestamps.",
@@ -652,15 +652,15 @@ func Schema() schema.Schema {
 						MarkdownDescription: "Number of minutes back from now.",
 					},
 				},
-				MarkdownDescription: "Time range of the funnel.",
+				MarkdownDescription: "Funnel time range.",
 			},
 			"updated_at": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "When the funnel was last updated, from the API or the Coralogix UI. Set by the server.",
+				MarkdownDescription: "When the funnel was last updated, including updates made in Coralogix. Set by Coralogix.",
 			},
 			"version": schema.Int32Attribute{
 				Computed:            true,
-				MarkdownDescription: "Version of the funnel. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.",
+				MarkdownDescription: "Funnel version, set by Coralogix.\n\nWhen the funnel is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.",
 			},
 		},
 	}

@@ -31,39 +31,41 @@ data "coralogix_saved_heatmap" "example" {
 
 ### Required
 
-- `id` (String) Heatmap ID, a decimal number. Set by the server.
+- `id` (String) Unique heatmap ID, set by Coralogix.
 
 ### Read-Only
 
-- `action_name_filter` (String) Which clicks the heatmap includes.
-- `app_name` (String) RUM application the heatmap belongs to.
-- `created_at` (String) When the heatmap was created. Set by the server.
-- `filters` (Attributes Set) Session filters of the heatmap. Empty when not set. (see [below for nested schema](#nestedatt--filters))
-- `mode` (String) Kind of heatmap visualization shown for the page view.
-- `name` (String) Display name of the heatmap. Does not have to be unique.
-- `owner` (String) User who created the heatmap. Set by the server. Absent for heatmaps saved before owners were recorded.
-- `snapshot_id` (String) ID of the page snapshot the heatmap is drawn on. Absent when the heatmap has no snapshot.
-- `time_range` (Attributes) Time range of the heatmap. (see [below for nested schema](#nestedatt--time_range))
-- `updated_at` (String) When the heatmap was last updated, from the API or the Coralogix UI. Set by the server.
-- `version` (Number) Version of the heatmap. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
-- `view_name` (String) Name of the page view the heatmap covers.
+- `action_name_filter` (String) Which clicks the heatmap includes. The default is `ACTION_NAME_FILTER_ALL_CLICKS`.
+- `app_name` (String) Name of the RUM application the heatmap belongs to, as it appears in Coralogix.
+- `created_at` (String) When the heatmap was created. Set by Coralogix.
+- `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
+- `mode` (String) Kind of heatmap visualization for the page.
+- `name` (String) Heatmap display name.
+- `owner` (String) Email of the user who created the heatmap. Set by Coralogix. When omitted, the heatmap was saved before owners were recorded.
+- `snapshot_id` (String) ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
+- `time_range` (Attributes) Heatmap time range. (see [below for nested schema](#nestedatt--time_range))
+- `updated_at` (String) When the heatmap was last updated, including updates made in Coralogix. Set by Coralogix.
+- `version` (Number) Heatmap version, set by Coralogix.
+
+When the heatmap is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
+- `view_name` (String) Page the heatmap illustrates, specified by its path, such as `/cart`.
 
 <a id="nestedatt--filters"></a>
 ### Nested Schema for `filters`
 
 Read-Only:
 
-- `bool_filter` (Attributes) A boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
-- `numeric_filter` (Attributes) A numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
-- `string_filter` (Attributes) A string field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
+- `bool_filter` (Attributes) Boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
+- `numeric_filter` (Attributes) Numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
+- `string_filter` (Attributes) String field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
 
 <a id="nestedatt--filters--bool_filter"></a>
 ### Nested Schema for `filters.bool_filter`
 
 Read-Only:
 
-- `field` (String) Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.
-- `value` (Boolean) Value the field must have.
+- `field` (String) Boolean field to filter on.
+- `value` (Boolean) Value of `field` by which to filter.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>
@@ -72,24 +74,24 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition))
-- `field` (String) Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) Numeric field to filter on.
 
 <a id="nestedatt--filters--numeric_filter--condition"></a>
 ### Nested Schema for `filters.numeric_filter.condition`
 
 Read-Only:
 
-- `max` (String) Matches values less than or equal to max.
-- `min` (String) Matches values greater than or equal to min.
-- `range` (Attributes) Matches values from lower to upper, both included. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
+- `max` (String) Matches values less than or equal to `max`.
+- `min` (String) Matches values greater than or equal to `min`.
+- `range` (Attributes) Matches a range of values. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
 
 <a id="nestedatt--filters--numeric_filter--condition--range"></a>
 ### Nested Schema for `filters.numeric_filter.condition.range`
 
 Read-Only:
 
-- `lower` (String) Lowest matching value, included. Must not be greater than upper.
-- `upper` (String) Highest matching value, included.
+- `lower` (String) Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
+- `upper` (String) Highest value in the range. Values at or below this value match.
 
 
 
@@ -100,15 +102,15 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--string_filter--condition))
-- `field` (String) String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) String field to filter on.
 
 <a id="nestedatt--filters--string_filter--condition"></a>
 ### Nested Schema for `filters.string_filter.condition`
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 
@@ -118,7 +120,7 @@ Read-Only:
 
 Read-Only:
 
-- `calendar` (String) Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.
+- `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
 - `relative_minutes` (String) Number of minutes back from now.
 
@@ -127,5 +129,5 @@ Read-Only:
 
 Read-Only:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.
-- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.

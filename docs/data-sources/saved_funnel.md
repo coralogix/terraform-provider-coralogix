@@ -31,28 +31,30 @@ data "coralogix_saved_funnel" "example" {
 
 ### Required
 
-- `id` (String) Funnel ID, a decimal number. Set by the server.
+- `id` (String) Unique funnel ID, set by Coralogix.
 
 ### Read-Only
 
-- `app_name` (String) RUM application the funnel belongs to.
-- `breakdown` (Attributes) Breakdown of the funnel by a session dimension. Absent when not set. (see [below for nested schema](#nestedatt--breakdown))
-- `created_at` (String) When the funnel was created. Set by the server.
-- `definition` (Attributes) Mode, conversion window, and steps of the funnel. (see [below for nested schema](#nestedatt--definition))
-- `filters` (Attributes Set) Session filters applied to every step. Empty when not set. (see [below for nested schema](#nestedatt--filters))
-- `name` (String) Display name of the funnel. Does not have to be unique.
-- `owner` (String) User who created the funnel. Set by the server. Absent for funnels saved before owners were recorded.
-- `time_range` (Attributes) Time range of the funnel. (see [below for nested schema](#nestedatt--time_range))
-- `updated_at` (String) When the funnel was last updated, from the API or the Coralogix UI. Set by the server.
-- `version` (Number) Version of the funnel. Set by the server: 1 on create, increased by 1 on every update, including updates made in the Coralogix UI.
+- `app_name` (String) Name of the RUM application the funnel belongs to, as it appears in Coralogix.
+- `breakdown` (Attributes) Funnel breakdown by session dimension. When omitted, the funnel has no breakdown. (see [below for nested schema](#nestedatt--breakdown))
+- `created_at` (String) When the funnel was created. Set by Coralogix.
+- `definition` (Attributes) Funnel mode, conversion window, and steps. (see [below for nested schema](#nestedatt--definition))
+- `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
+- `name` (String) Funnel display name.
+- `owner` (String) Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.
+- `time_range` (Attributes) Funnel time range. (see [below for nested schema](#nestedatt--time_range))
+- `updated_at` (String) When the funnel was last updated, including updates made in Coralogix. Set by Coralogix.
+- `version` (Number) Funnel version, set by Coralogix.
+
+When the funnel is created, its `version` is set to 1. Every update, including updates made in Coralogix, increments the version by 1.
 
 <a id="nestedatt--breakdown"></a>
 ### Nested Schema for `breakdown`
 
 Read-Only:
 
-- `field` (String) Session dimension to split by. BREAKDOWN_FIELD_UNSPECIFIED is rejected.
-- `limit` (Number) Maximum number of groups to return, top groups by first step count.
+- `field` (String) Session dimension to split by.
+- `limit` (Number) Maximum number of groups to return, ordered by first step count.
 
 
 <a id="nestedatt--definition"></a>
@@ -60,43 +62,51 @@ Read-Only:
 
 Read-Only:
 
-- `conversion_window` (String) Maximum time from the first step to the last step, in whole seconds, such as "3600s". A fraction of a second returns 400. Absent means no window.
-- `mode` (String) What the funnel counts: users, sessions, or accounts. FUNNEL_MODE_UNSPECIFIED returns 400.
-- `steps` (Attributes List) Steps of the funnel, in funnel order. Steps must happen in this order, and other views and actions may happen in between. The same view or action may appear in two steps. At least one is required. (see [below for nested schema](#nestedatt--definition--steps))
+- `conversion_window` (String) Maximum time from the first step to the last step, in whole seconds, such as `3600s`.
+
+When omitted, a session is considered converted regardless of how long it takes.
+- `mode` (String) What the funnel counts: users, sessions, or accounts.
+- `steps` (Attributes List) Funnel steps, in funnel order. This can't be empty.
+
+Steps must happen in this order, and other page views and actions may happen in between. The same page view or action may appear in two steps. (see [below for nested schema](#nestedatt--definition--steps))
 
 <a id="nestedatt--definition--steps"></a>
 ### Nested Schema for `definition.steps`
 
 Read-Only:
 
-- `conditions` (Attributes Set) Conditions of the step, combined with OR. Their order has no meaning. At least one is required. (see [below for nested schema](#nestedatt--definition--steps--conditions))
-- `label` (String) Display label of the step. Empty when not set.
-- `step_id` (String) ID of the step, unique within the funnel. A duplicate returns 400. Steps saved in the Coralogix UI read as s1, s2, and so on, by position.
+- `conditions` (Attributes Set) Step conditions, with an OR relationship between them. This can't be empty. (see [below for nested schema](#nestedatt--definition--steps--conditions))
+- `label` (String) Step display label. When empty, the step has no label.
+- `step_id` (String) Unique step ID as specified in the request.
+
+Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
 
 <a id="nestedatt--definition--steps--conditions"></a>
 ### Nested Schema for `definition.steps.conditions`
 
 Read-Only:
 
-- `action` (Attributes) Matches a user action on an element. (see [below for nested schema](#nestedatt--definition--steps--conditions--action))
-- `view` (Attributes) Matches a visit to a page. (see [below for nested schema](#nestedatt--definition--steps--conditions--view))
+- `action` (Attributes) User action on an element. (see [below for nested schema](#nestedatt--definition--steps--conditions--action))
+- `view` (Attributes) Page visit. (see [below for nested schema](#nestedatt--definition--steps--conditions--view))
 
 <a id="nestedatt--definition--steps--conditions--action"></a>
 ### Nested Schema for `definition.steps.conditions.action`
 
 Read-Only:
 
-- `element` (Attributes) Condition on the target element. Requires event: element without event returns 400. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--element))
-- `event` (Attributes) Condition on the event name. Absent matches any event. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--event))
-- `filters` (Attributes Set) Filters that narrow this action condition only. Empty when not set. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters))
+- `element` (Attributes) Condition on the element the user interacted with.
+
+Requires `event`. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--element))
+- `event` (Attributes) Condition on the event name. When omitted, matches any event. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--event))
+- `filters` (Attributes Set) Filters that narrow this action condition only, with an AND relationship between them. When empty, no additional filtering applies. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters))
 
 <a id="nestedatt--definition--steps--conditions--action--element"></a>
 ### Nested Schema for `definition.steps.conditions.action.element`
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 <a id="nestedatt--definition--steps--conditions--action--event"></a>
@@ -104,8 +114,8 @@ Read-Only:
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 <a id="nestedatt--definition--steps--conditions--action--filters"></a>
@@ -113,17 +123,17 @@ Read-Only:
 
 Read-Only:
 
-- `bool_filter` (Attributes) A boolean field with the value the action must have. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--bool_filter))
-- `numeric_filter` (Attributes) A numeric field with the condition the action must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--numeric_filter))
-- `string_filter` (Attributes) A string field with the condition the action must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--string_filter))
+- `bool_filter` (Attributes) Boolean field with the value the action must have. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--bool_filter))
+- `numeric_filter` (Attributes) Numeric field with the condition the action must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--numeric_filter))
+- `string_filter` (Attributes) String field with the condition the action must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--string_filter))
 
 <a id="nestedatt--definition--steps--conditions--action--filters--bool_filter"></a>
 ### Nested Schema for `definition.steps.conditions.action.filters.bool_filter`
 
 Read-Only:
 
-- `field` (String) Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.
-- `value` (Boolean) Value the field must have.
+- `field` (String) Boolean field to filter on.
+- `value` (Boolean) Value of `field` by which to filter.
 
 
 <a id="nestedatt--definition--steps--conditions--action--filters--numeric_filter"></a>
@@ -132,24 +142,24 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the numeric field must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--numeric_filter--condition))
-- `field` (String) Numeric field to filter on. ACTION_NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) Numeric field to filter on.
 
 <a id="nestedatt--definition--steps--conditions--action--filters--numeric_filter--condition"></a>
 ### Nested Schema for `definition.steps.conditions.action.filters.numeric_filter.condition`
 
 Read-Only:
 
-- `max` (String) Matches values less than or equal to max.
-- `min` (String) Matches values greater than or equal to min.
-- `range` (Attributes) Matches values from lower to upper, both included. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--numeric_filter--condition--range))
+- `max` (String) Matches values less than or equal to `max`.
+- `min` (String) Matches values greater than or equal to `min`.
+- `range` (Attributes) Matches a range of values. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--numeric_filter--condition--range))
 
 <a id="nestedatt--definition--steps--conditions--action--filters--numeric_filter--condition--range"></a>
 ### Nested Schema for `definition.steps.conditions.action.filters.numeric_filter.condition.range`
 
 Read-Only:
 
-- `lower` (String) Lowest matching value, included. Must not be greater than upper.
-- `upper` (String) Highest matching value, included.
+- `lower` (String) Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
+- `upper` (String) Highest value in the range. Values at or below this value match.
 
 
 
@@ -160,15 +170,15 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--action--filters--string_filter--condition))
-- `field` (String) String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) String field to filter on.
 
 <a id="nestedatt--definition--steps--conditions--action--filters--string_filter--condition"></a>
 ### Nested Schema for `definition.steps.conditions.action.filters.string_filter.condition`
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 
@@ -179,25 +189,25 @@ Read-Only:
 
 Read-Only:
 
-- `filters` (Attributes Set) Filters that narrow this page view condition only. Empty when not set. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters))
-- `name` (Attributes) Condition on the page name. Absent matches any page view. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--name))
+- `filters` (Attributes Set) Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters))
+- `name` (Attributes) Condition on the page name. When omitted, matches any page view. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--name))
 
 <a id="nestedatt--definition--steps--conditions--view--filters"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters`
 
 Read-Only:
 
-- `bool_filter` (Attributes) A boolean field with the value it must have. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--bool_filter))
-- `numeric_filter` (Attributes) A numeric field with the condition it must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--numeric_filter))
-- `string_filter` (Attributes) A string field with the condition it must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--string_filter))
+- `bool_filter` (Attributes) Boolean field with the value it must have. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--bool_filter))
+- `numeric_filter` (Attributes) Numeric field with the condition it must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--numeric_filter))
+- `string_filter` (Attributes) String field with the condition it must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--string_filter))
 
 <a id="nestedatt--definition--steps--conditions--view--filters--bool_filter"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters.bool_filter`
 
 Read-Only:
 
-- `field` (String) Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.
-- `value` (Boolean) Value the field must have.
+- `field` (String) Boolean field to filter on.
+- `value` (Boolean) Value of `field` by which to filter.
 
 
 <a id="nestedatt--definition--steps--conditions--view--filters--numeric_filter"></a>
@@ -206,24 +216,24 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--numeric_filter--condition))
-- `field` (String) Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) Numeric field to filter on.
 
 <a id="nestedatt--definition--steps--conditions--view--filters--numeric_filter--condition"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters.numeric_filter.condition`
 
 Read-Only:
 
-- `max` (String) Matches values less than or equal to max.
-- `min` (String) Matches values greater than or equal to min.
-- `range` (Attributes) Matches values from lower to upper, both included. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--numeric_filter--condition--range))
+- `max` (String) Matches values less than or equal to `max`.
+- `min` (String) Matches values greater than or equal to `min`.
+- `range` (Attributes) Matches a range of values. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--numeric_filter--condition--range))
 
 <a id="nestedatt--definition--steps--conditions--view--filters--numeric_filter--condition--range"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters.numeric_filter.condition.range`
 
 Read-Only:
 
-- `lower` (String) Lowest matching value, included. Must not be greater than upper.
-- `upper` (String) Highest matching value, included.
+- `lower` (String) Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
+- `upper` (String) Highest value in the range. Values at or below this value match.
 
 
 
@@ -234,15 +244,15 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters--string_filter--condition))
-- `field` (String) String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) String field to filter on.
 
 <a id="nestedatt--definition--steps--conditions--view--filters--string_filter--condition"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters.string_filter.condition`
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 
@@ -252,8 +262,8 @@ Read-Only:
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 
@@ -265,17 +275,17 @@ Read-Only:
 
 Read-Only:
 
-- `bool_filter` (Attributes) A boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
-- `numeric_filter` (Attributes) A numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
-- `string_filter` (Attributes) A string field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
+- `bool_filter` (Attributes) Boolean field with the value it must have. (see [below for nested schema](#nestedatt--filters--bool_filter))
+- `numeric_filter` (Attributes) Numeric field with the condition it must match. (see [below for nested schema](#nestedatt--filters--numeric_filter))
+- `string_filter` (Attributes) String field with the condition it must match. (see [below for nested schema](#nestedatt--filters--string_filter))
 
 <a id="nestedatt--filters--bool_filter"></a>
 ### Nested Schema for `filters.bool_filter`
 
 Read-Only:
 
-- `field` (String) Boolean field to filter on. BOOL_FILTER_FIELD_UNSPECIFIED is rejected.
-- `value` (Boolean) Value the field must have.
+- `field` (String) Boolean field to filter on.
+- `value` (Boolean) Value of `field` by which to filter.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>
@@ -284,24 +294,24 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition))
-- `field` (String) Numeric field to filter on. NUMERIC_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) Numeric field to filter on.
 
 <a id="nestedatt--filters--numeric_filter--condition"></a>
 ### Nested Schema for `filters.numeric_filter.condition`
 
 Read-Only:
 
-- `max` (String) Matches values less than or equal to max.
-- `min` (String) Matches values greater than or equal to min.
-- `range` (Attributes) Matches values from lower to upper, both included. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
+- `max` (String) Matches values less than or equal to `max`.
+- `min` (String) Matches values greater than or equal to `min`.
+- `range` (Attributes) Matches a range of values. (see [below for nested schema](#nestedatt--filters--numeric_filter--condition--range))
 
 <a id="nestedatt--filters--numeric_filter--condition--range"></a>
 ### Nested Schema for `filters.numeric_filter.condition.range`
 
 Read-Only:
 
-- `lower` (String) Lowest matching value, included. Must not be greater than upper.
-- `upper` (String) Highest matching value, included.
+- `lower` (String) Lowest value in the range. Values at or above this value match. Must not be greater than `upper`.
+- `upper` (String) Highest value in the range. Values at or below this value match.
 
 
 
@@ -312,15 +322,15 @@ Read-Only:
 Read-Only:
 
 - `condition` (Attributes) Condition the field must match. (see [below for nested schema](#nestedatt--filters--string_filter--condition))
-- `field` (String) String field to filter on. STRING_FILTER_FIELD_UNSPECIFIED is rejected.
+- `field` (String) String field to filter on.
 
 <a id="nestedatt--filters--string_filter--condition"></a>
 ### Nested Schema for `filters.string_filter.condition`
 
 Read-Only:
 
-- `operator` (String) Matching operator. STRING_CONDITION_OPERATOR_UNSPECIFIED is rejected.
-- `values` (Set of String) Values to match. At least one is required.
+- `operator` (String) Matching operator.
+- `values` (Set of String) Values to match. This can't be empty.
 
 
 
@@ -330,7 +340,7 @@ Read-Only:
 
 Read-Only:
 
-- `calendar` (String) Named calendar window, resolved in the viewer's timezone. CALENDAR_WINDOW_UNSPECIFIED is rejected.
+- `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
 - `relative_minutes` (String) Number of minutes back from now.
 
@@ -339,5 +349,5 @@ Read-Only:
 
 Read-Only:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Inclusive: events at exactly this time are in the range.
-- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Exclusive: events at exactly this time are not in the range, so consecutive ranges can share a boundary.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.

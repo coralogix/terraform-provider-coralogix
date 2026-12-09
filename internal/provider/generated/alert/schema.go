@@ -169,8 +169,12 @@ func Schema() schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"count_threshold": schema.Int64Attribute{
 													Optional: true,
+													Computed: true,
 													Validators: []validator.Int64{
 														int64validator.AtLeast(1),
+													},
+													PlanModifiers: []planmodifier.Int64{
+														serverDefaultModifier{value: types.Int64Value(0)},
 													},
 													MarkdownDescription: "The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.",
 												},
@@ -2971,6 +2975,18 @@ func serverDefaultPlan(config, state, declared attr.Value) (unknown, preserve bo
 		return false, true
 	}
 	return true, false
+}
+
+func (m serverDefaultModifier) PlanModifyInt64(_ context.Context, req planmodifier.Int64Request, resp *planmodifier.Int64Response) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.Int64Unknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
 }
 
 func (m serverDefaultModifier) PlanModifyBool(_ context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
