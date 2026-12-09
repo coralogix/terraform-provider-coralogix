@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/coralogix/coralogix-management-sdk/go/openapi/gen/outgoing_webhooks_service"
@@ -235,8 +236,16 @@ var computedAttrs = map[string]bool{
 	"sendlog.url":                           true,
 	"slack.attachments":                     true,
 	"slack.attachments.active":              true,
-	"slack.notify_on_inactive":              true,
-	"external_id":                           true,
+	"slack.digests":                         true,
+	"slack.digests.error_and_critical_logs": true,
+	"slack.digests.error_and_critical_logs.is_active": true,
+	"slack.digests.flow_anomalies":                    true,
+	"slack.digests.flow_anomalies.is_active":          true,
+	"slack.digests.spike_anomalies":                   true,
+	"slack.digests.spike_anomalies.is_active":         true,
+	"slack.digests.data_usage":                        true,
+	"slack.digests.data_usage.is_active":              true,
+	"external_id":                                     true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -711,6 +720,15 @@ func expandSlackConfig(ctx context.Context, p path.Path, m *SlackConfigModel, di
 			out.Attachments = append(out.Attachments, *expandAttachment(ctx, p.AtName("attachments").AtListIndex(i), &items[i], diags))
 		}
 	}
+	{
+		var inner *digestKeyed
+		if v := m.Digests; !v.IsNull() && !v.IsUnknown() {
+			var nested DigestKeyedModel
+			diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
+			inner = expandDigestKeyed(ctx, p.AtName("digests"), &nested, diags)
+		}
+		out.Digests = wrapDigestKeyed(inner)
+	}
 	return out
 }
 
@@ -727,8 +745,16 @@ func flattenSlackConfig(ctx context.Context, p path.Path, v *outgoing_webhooks_s
 		}
 		out.Attachments = flattenList(ctx, types.ObjectType{AttrTypes: attachmentAttrTypes()}, items, diags)
 	}
+	{
+		inner := unwrapDigestKeyed(v.Digests)
+		out.Digests = types.ObjectNull(digestKeyedAttrTypes())
+		if nested := flattenDigestKeyed(ctx, p.AtName("digests"), inner, diags); nested != nil {
+			value, valueDiags := types.ObjectValueFrom(ctx, digestKeyedAttrTypes(), *nested)
+			diags.Append(valueDiags...)
+			out.Digests = value
+		}
+	}
 	out.NotifyOn = types.SetNull(types.StringType)
-	out.NotifyOnInactive = types.SetNull(types.StringType)
 	out.Url = types.StringNull()
 	out.UrlWo = types.StringNull()
 	out.UrlWoVersion = types.Int64Null()
@@ -759,6 +785,171 @@ func attachmentAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
 		"active": types.BoolType,
 		"type":   types.StringType,
+	}
+}
+
+func expandDigestKeyed(ctx context.Context, p path.Path, m *DigestKeyedModel, diags *diag.Diagnostics) *digestKeyed {
+	if m == nil {
+		return nil
+	}
+	out := &digestKeyed{}
+	if v := m.ErrorAndCriticalLogs; !v.IsNull() && !v.IsUnknown() {
+		var nested DigestErrorAndCriticalLogsModel
+		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
+		out.ErrorAndCriticalLogs = expandDigestErrorAndCriticalLogs(ctx, p.AtName("error_and_critical_logs"), &nested, diags)
+	}
+	if v := m.FlowAnomalies; !v.IsNull() && !v.IsUnknown() {
+		var nested DigestFlowAnomaliesModel
+		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
+		out.FlowAnomalies = expandDigestFlowAnomalies(ctx, p.AtName("flow_anomalies"), &nested, diags)
+	}
+	if v := m.SpikeAnomalies; !v.IsNull() && !v.IsUnknown() {
+		var nested DigestSpikeAnomaliesModel
+		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
+		out.SpikeAnomalies = expandDigestSpikeAnomalies(ctx, p.AtName("spike_anomalies"), &nested, diags)
+	}
+	if v := m.DataUsage; !v.IsNull() && !v.IsUnknown() {
+		var nested DigestDataUsageModel
+		diags.Append(v.As(ctx, &nested, basetypes.ObjectAsOptions{})...)
+		out.DataUsage = expandDigestDataUsage(ctx, p.AtName("data_usage"), &nested, diags)
+	}
+	return out
+}
+
+func flattenDigestKeyed(ctx context.Context, p path.Path, v *digestKeyed, diags *diag.Diagnostics) *DigestKeyedModel {
+	if v == nil {
+		return nil
+	}
+	out := &DigestKeyedModel{}
+	out.ErrorAndCriticalLogs = types.ObjectNull(digestErrorAndCriticalLogsAttrTypes())
+	if nested := flattenDigestErrorAndCriticalLogs(ctx, p.AtName("error_and_critical_logs"), v.ErrorAndCriticalLogs, diags); nested != nil {
+		value, valueDiags := types.ObjectValueFrom(ctx, digestErrorAndCriticalLogsAttrTypes(), *nested)
+		diags.Append(valueDiags...)
+		out.ErrorAndCriticalLogs = value
+	}
+	out.FlowAnomalies = types.ObjectNull(digestFlowAnomaliesAttrTypes())
+	if nested := flattenDigestFlowAnomalies(ctx, p.AtName("flow_anomalies"), v.FlowAnomalies, diags); nested != nil {
+		value, valueDiags := types.ObjectValueFrom(ctx, digestFlowAnomaliesAttrTypes(), *nested)
+		diags.Append(valueDiags...)
+		out.FlowAnomalies = value
+	}
+	out.SpikeAnomalies = types.ObjectNull(digestSpikeAnomaliesAttrTypes())
+	if nested := flattenDigestSpikeAnomalies(ctx, p.AtName("spike_anomalies"), v.SpikeAnomalies, diags); nested != nil {
+		value, valueDiags := types.ObjectValueFrom(ctx, digestSpikeAnomaliesAttrTypes(), *nested)
+		diags.Append(valueDiags...)
+		out.SpikeAnomalies = value
+	}
+	out.DataUsage = types.ObjectNull(digestDataUsageAttrTypes())
+	if nested := flattenDigestDataUsage(ctx, p.AtName("data_usage"), v.DataUsage, diags); nested != nil {
+		value, valueDiags := types.ObjectValueFrom(ctx, digestDataUsageAttrTypes(), *nested)
+		diags.Append(valueDiags...)
+		out.DataUsage = value
+	}
+	return out
+}
+
+func digestKeyedAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"error_and_critical_logs": types.ObjectType{AttrTypes: digestErrorAndCriticalLogsAttrTypes()},
+		"flow_anomalies":          types.ObjectType{AttrTypes: digestFlowAnomaliesAttrTypes()},
+		"spike_anomalies":         types.ObjectType{AttrTypes: digestSpikeAnomaliesAttrTypes()},
+		"data_usage":              types.ObjectType{AttrTypes: digestDataUsageAttrTypes()},
+	}
+}
+
+func expandDigestErrorAndCriticalLogs(ctx context.Context, p path.Path, m *DigestErrorAndCriticalLogsModel, diags *diag.Diagnostics) *outgoing_webhooks_service.Digest {
+	if m == nil {
+		return nil
+	}
+	out := &outgoing_webhooks_service.Digest{}
+	out.IsActive = expandBool(m.IsActive)
+	return out
+}
+
+func flattenDigestErrorAndCriticalLogs(ctx context.Context, p path.Path, v *outgoing_webhooks_service.Digest, diags *diag.Diagnostics) *DigestErrorAndCriticalLogsModel {
+	if v == nil {
+		return nil
+	}
+	out := &DigestErrorAndCriticalLogsModel{}
+	out.IsActive = types.BoolPointerValue(v.IsActive)
+	return out
+}
+
+func digestErrorAndCriticalLogsAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"is_active": types.BoolType,
+	}
+}
+
+func expandDigestFlowAnomalies(ctx context.Context, p path.Path, m *DigestFlowAnomaliesModel, diags *diag.Diagnostics) *outgoing_webhooks_service.Digest {
+	if m == nil {
+		return nil
+	}
+	out := &outgoing_webhooks_service.Digest{}
+	out.IsActive = expandBool(m.IsActive)
+	return out
+}
+
+func flattenDigestFlowAnomalies(ctx context.Context, p path.Path, v *outgoing_webhooks_service.Digest, diags *diag.Diagnostics) *DigestFlowAnomaliesModel {
+	if v == nil {
+		return nil
+	}
+	out := &DigestFlowAnomaliesModel{}
+	out.IsActive = types.BoolPointerValue(v.IsActive)
+	return out
+}
+
+func digestFlowAnomaliesAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"is_active": types.BoolType,
+	}
+}
+
+func expandDigestSpikeAnomalies(ctx context.Context, p path.Path, m *DigestSpikeAnomaliesModel, diags *diag.Diagnostics) *outgoing_webhooks_service.Digest {
+	if m == nil {
+		return nil
+	}
+	out := &outgoing_webhooks_service.Digest{}
+	out.IsActive = expandBool(m.IsActive)
+	return out
+}
+
+func flattenDigestSpikeAnomalies(ctx context.Context, p path.Path, v *outgoing_webhooks_service.Digest, diags *diag.Diagnostics) *DigestSpikeAnomaliesModel {
+	if v == nil {
+		return nil
+	}
+	out := &DigestSpikeAnomaliesModel{}
+	out.IsActive = types.BoolPointerValue(v.IsActive)
+	return out
+}
+
+func digestSpikeAnomaliesAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"is_active": types.BoolType,
+	}
+}
+
+func expandDigestDataUsage(ctx context.Context, p path.Path, m *DigestDataUsageModel, diags *diag.Diagnostics) *outgoing_webhooks_service.Digest {
+	if m == nil {
+		return nil
+	}
+	out := &outgoing_webhooks_service.Digest{}
+	out.IsActive = expandBool(m.IsActive)
+	return out
+}
+
+func flattenDigestDataUsage(ctx context.Context, p path.Path, v *outgoing_webhooks_service.Digest, diags *diag.Diagnostics) *DigestDataUsageModel {
+	if v == nil {
+		return nil
+	}
+	out := &DigestDataUsageModel{}
+	out.IsActive = types.BoolPointerValue(v.IsActive)
+	return out
+}
+
+func digestDataUsageAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"is_active": types.BoolType,
 	}
 }
 
@@ -833,6 +1024,70 @@ func valueOf[T any](p *T) T {
 		return zero
 	}
 	return *p
+}
+
+// digestKeyed holds the API item of each value of Type that the configuration or the API has.
+type digestKeyed struct {
+	ErrorAndCriticalLogs *outgoing_webhooks_service.Digest
+	FlowAnomalies        *outgoing_webhooks_service.Digest
+	SpikeAnomalies       *outgoing_webhooks_service.Digest
+	DataUsage            *outgoing_webhooks_service.Digest
+}
+
+// wrapDigestKeyed returns the API items, each with its Type.
+func wrapDigestKeyed(v *digestKeyed) []outgoing_webhooks_service.Digest {
+	if v == nil {
+		return nil
+	}
+	out := []outgoing_webhooks_service.Digest{}
+	if v.ErrorAndCriticalLogs != nil {
+		item := *v.ErrorAndCriticalLogs
+		key := outgoing_webhooks_service.DigestType("ERROR_AND_CRITICAL_LOGS")
+		item.Type = key
+		out = append(out, item)
+	}
+	if v.FlowAnomalies != nil {
+		item := *v.FlowAnomalies
+		key := outgoing_webhooks_service.DigestType("FLOW_ANOMALIES")
+		item.Type = key
+		out = append(out, item)
+	}
+	if v.SpikeAnomalies != nil {
+		item := *v.SpikeAnomalies
+		key := outgoing_webhooks_service.DigestType("SPIKE_ANOMALIES")
+		item.Type = key
+		out = append(out, item)
+	}
+	if v.DataUsage != nil {
+		item := *v.DataUsage
+		key := outgoing_webhooks_service.DigestType("DATA_USAGE")
+		item.Type = key
+		out = append(out, item)
+	}
+	return out
+}
+
+// unwrapDigestKeyed returns the API items by their Type. An item of another value is not in the
+// resource.
+func unwrapDigestKeyed(w []outgoing_webhooks_service.Digest) *digestKeyed {
+	if w == nil {
+		return nil
+	}
+	out := &digestKeyed{}
+	for i := range w {
+		item := w[i]
+		switch string(item.Type) {
+		case "ERROR_AND_CRITICAL_LOGS":
+			out.ErrorAndCriticalLogs = &item
+		case "FLOW_ANOMALIES":
+			out.FlowAnomalies = &item
+		case "SPIKE_ANOMALIES":
+			out.SpikeAnomalies = &item
+		case "DATA_USAGE":
+			out.DataUsage = &item
+		}
+	}
+	return out
 }
 
 // elements is a types.Set or a types.List.

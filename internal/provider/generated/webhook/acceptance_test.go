@@ -80,6 +80,15 @@ var apiFields = map[string]string{
 	"slack.attachments":                                       "SlackConfig.attachments",
 	"slack.attachments.active":                                "Attachment.isActive",
 	"slack.attachments.type":                                  "Attachment.type",
+	"slack.digests":                                           "SlackConfig.digests",
+	"slack.digests.data_usage":                                "Digest.keyed.data_usage",
+	"slack.digests.data_usage.is_active":                      "Digest.isActive",
+	"slack.digests.error_and_critical_logs":                   "Digest.keyed.error_and_critical_logs",
+	"slack.digests.error_and_critical_logs.is_active": "Digest.isActive",
+	"slack.digests.flow_anomalies":                    "Digest.keyed.flow_anomalies",
+	"slack.digests.flow_anomalies.is_active":          "Digest.isActive",
+	"slack.digests.spike_anomalies":                   "Digest.keyed.spike_anomalies",
+	"slack.digests.spike_anomalies.is_active":         "Digest.isActive",
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.

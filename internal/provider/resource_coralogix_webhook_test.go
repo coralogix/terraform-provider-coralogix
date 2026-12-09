@@ -91,17 +91,27 @@ func TestAccCoralogixResourceSlackWebhook(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "name", webhook.name),
 					resource.TestCheckResourceAttr(resourceName, "slack.url", webhook.url),
 					resource.TestCheckResourceAttr(resourceName, "slack.notify_on.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "0"),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.type", webhook.attachments[0].attachmentType),
 					resource.TestCheckResourceAttr(resourceName, "slack.attachments.0.active", fmt.Sprintf("%t", webhook.attachments[0].active)),
+					resource.TestCheckNoResourceAttr(resourceName, "slack.digests"),
 				),
 			},
 			{
-				Config: testAccCoralogixResourceSlackWebhookInactive(webhook, `["data_usage"]`),
+				// An import reads digests, and leaves the deprecated notify_on null.
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"slack.notify_on", "slack.digests"},
+			},
+			{
+				Config: testAccCoralogixResourceSlackWebhookDigests(webhook, `digests = {
+		flow_anomalies = { is_active = true }
+		data_usage     = { is_active = false }
+	}`),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceName, "slack.notify_on.#", "1"),
-					resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "1"),
-					resource.TestCheckTypeSetElemAttr(resourceName, "slack.notify_on_inactive.*", "data_usage"),
+					resource.TestCheckNoResourceAttr(resourceName, "slack.notify_on"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.flow_anomalies.is_active", "true"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.data_usage.is_active", "false"),
 				),
 			},
 			{
@@ -110,18 +120,12 @@ func TestAccCoralogixResourceSlackWebhook(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				// Left out of the configuration, the switched-off notification stays.
-				Config: testAccCoralogixResourceSlackWebhook(webhook),
-				Check:  resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "1"),
-			},
-			{
-				Config: testAccCoralogixResourceSlackWebhookInactive(webhook, `[]`),
-				Check:  resource.TestCheckResourceAttr(resourceName, "slack.notify_on_inactive.#", "0"),
-			},
-			{
-				ResourceName:      resourceName,
-				ImportState:       true,
-				ImportStateVerify: true,
+				// Left out of the configuration, the digests keep their values, the switched-off one too.
+				Config: testAccCoralogixResourceSlackWebhookDigests(webhook, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.flow_anomalies.is_active", "true"),
+					resource.TestCheckResourceAttr(resourceName, "slack.digests.data_usage.is_active", "false"),
+				),
 			},
 		},
 	})
@@ -449,13 +453,12 @@ slack = {
 		w.name, w.url)
 }
 
-func testAccCoralogixResourceSlackWebhookInactive(w *slackWebhookTestFields, inactive string) string {
+func testAccCoralogixResourceSlackWebhookDigests(w *slackWebhookTestFields, digests string) string {
 	return fmt.Sprintf(`resource "coralogix_webhook" "test" {
 name    = "%s"
 slack = {
 	url  = "%s"
-	notify_on = ["flow_anomalies"]
-	notify_on_inactive = %s
+	%s
 	attachments  = [{
 		type  = "metric_snapshot"
 		active = true
@@ -463,7 +466,7 @@ slack = {
 }
 }
 `,
-		w.name, w.url, inactive)
+		w.name, w.url, digests)
 }
 
 func testAccCoralogixResourceCustomWebhook(w *customWebhookTestFields) string {

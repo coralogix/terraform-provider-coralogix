@@ -351,8 +351,8 @@ Read-Only:
 Optional:
 
 - `attachments` (Attributes List) Slack attachments. (see [below for nested schema](#nestedatt--slack--attachments))
-- `notify_on` (Set of String) Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
-- `notify_on_inactive` (Set of String) Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies. A notification cannot be in both `notify_on` and `notify_on_inactive`. When this attribute is not set, Terraform keeps the switched-off notifications that the webhook has in Coralogix, except one that `notify_on` switches on. Set it to `[]` to remove them all.
+- `digests` (Attributes) Slack notifications, one attribute per notification type. `data_usage = { is_active = true }` switches a notification on, and `data_usage = { is_active = false }` keeps it switched off, as the Coralogix UI can store it. A notification type that the attribute leaves out, and the whole attribute left out, keep the values that the webhook has in Coralogix. It cannot be set together with `notify_on`. (see [below for nested schema](#nestedatt--slack--digests))
+- `notify_on` (Set of String) Deprecated: use `digests`, which also keeps a notification that is switched off. Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
 - `url` (String) Slack URL. A URL that carries a secret belongs in `url_wo` instead, so its value is never written to state.
 - `url_wo` (String) Slack URL that carries a secret. It must not be set together with `url`. Terraform sends it to Coralogix and never writes it to state. Terraform never stores a write-only value, so it cannot detect that the secret changed: increment `url_wo_version` to send a rotated one. Requires Terraform 1.11 or later. Importing brings the value into state, because an import has neither configuration nor prior state to say the value is managed this way; one apply afterwards removes it again, so treat an imported URL as exposed and rotate it. Reading the same webhook through `data.coralogix_webhook` does return this value, because a data source reads from the API and has no configuration telling it which value is managed write-only.
 - `url_wo_version` (Number) Version of `url_wo`. Increment it to send a rotated URL.
@@ -367,3 +367,45 @@ Required:
 Optional:
 
 - `active` (Boolean) Determines if the attachment is active. Default is true.
+
+
+<a id="nestedatt--slack--digests"></a>
+### Nested Schema for `slack.digests`
+
+Optional:
+
+- `data_usage` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--data_usage))
+- `error_and_critical_logs` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--error_and_critical_logs))
+- `flow_anomalies` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--flow_anomalies))
+- `spike_anomalies` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--spike_anomalies))
+
+<a id="nestedatt--slack--digests--data_usage"></a>
+### Nested Schema for `slack.digests.data_usage`
+
+Optional:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--error_and_critical_logs"></a>
+### Nested Schema for `slack.digests.error_and_critical_logs`
+
+Optional:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--flow_anomalies"></a>
+### Nested Schema for `slack.digests.flow_anomalies`
+
+Optional:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--spike_anomalies"></a>
+### Nested Schema for `slack.digests.spike_anomalies`
+
+Optional:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.

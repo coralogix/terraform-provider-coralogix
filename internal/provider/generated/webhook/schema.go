@@ -14,6 +14,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -384,22 +386,96 @@ func Schema() schema.Schema {
 						},
 						MarkdownDescription: "Slack attachments.",
 					},
+					"digests": schema.SingleNestedAttribute{
+						Optional: true,
+						Computed: true,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseNonNullStateForUnknown(),
+						},
+						Attributes: map[string]schema.Attribute{
+							"error_and_critical_logs": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"flow_anomalies": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"spike_anomalies": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+							"data_usage": schema.SingleNestedAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.Object{
+									objectplanmodifier.UseNonNullStateForUnknown(),
+								},
+								Attributes: map[string]schema.Attribute{
+									"is_active": schema.BoolAttribute{
+										Optional: true,
+										Computed: true,
+										PlanModifiers: []planmodifier.Bool{
+											boolplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.",
+									},
+								},
+								MarkdownDescription: "",
+							},
+						},
+						MarkdownDescription: "Slack notifications, one attribute per notification type. `data_usage = { is_active = true }` switches a notification on, and `data_usage = { is_active = false }` keeps it switched off, as the Coralogix UI can store it. A notification type that the attribute leaves out, and the whole attribute left out, keep the values that the webhook has in Coralogix. It cannot be set together with `notify_on`.",
+					},
 					"notify_on": schema.SetAttribute{
 						Optional:    true,
 						ElementType: types.StringType,
 						Validators: []validator.Set{
+							setvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("digests")),
 							setvalidator.ValueStringsAre(stringvalidator.OneOf("data_usage", "error_and_critical_logs", "flow_anomalies", "spike_anomalies")),
 						},
-						MarkdownDescription: "Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies",
-					},
-					"notify_on_inactive": schema.SetAttribute{
-						Optional:    true,
-						Computed:    true,
-						ElementType: types.StringType,
-						Validators: []validator.Set{
-							setvalidator.ValueStringsAre(stringvalidator.OneOf("data_usage", "error_and_critical_logs", "flow_anomalies", "spike_anomalies")),
-						},
-						MarkdownDescription: "Slack notifications that the webhook keeps but has switched off, as the Coralogix UI can store them. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies. A notification cannot be in both `notify_on` and `notify_on_inactive`. When this attribute is not set, Terraform keeps the switched-off notifications that the webhook has in Coralogix, except one that `notify_on` switches on. Set it to `[]` to remove them all.",
+						MarkdownDescription: "Deprecated: use `digests`, which also keeps a notification that is switched off. Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies",
 					},
 					"url": schema.StringAttribute{
 						Optional:            true,

@@ -107,11 +107,34 @@ type AttachmentModel struct {
 	Type     types.String `tfsdk:"type"`
 }
 
+type DigestErrorAndCriticalLogsModel struct {
+	IsActive types.Bool `tfsdk:"is_active"`
+}
+
+type DigestFlowAnomaliesModel struct {
+	IsActive types.Bool `tfsdk:"is_active"`
+}
+
+type DigestSpikeAnomaliesModel struct {
+	IsActive types.Bool `tfsdk:"is_active"`
+}
+
+type DigestDataUsageModel struct {
+	IsActive types.Bool `tfsdk:"is_active"`
+}
+
+type DigestKeyedModel struct {
+	ErrorAndCriticalLogs types.Object `tfsdk:"error_and_critical_logs"`
+	FlowAnomalies        types.Object `tfsdk:"flow_anomalies"`
+	SpikeAnomalies       types.Object `tfsdk:"spike_anomalies"`
+	DataUsage            types.Object `tfsdk:"data_usage"`
+}
+
 type SlackConfigModel struct {
-	Attachments      types.List   `tfsdk:"attachments"`
-	NotifyOn         types.Set    `tfsdk:"notify_on"`
-	NotifyOnInactive types.Set    `tfsdk:"notify_on_inactive"`
-	Url              types.String `tfsdk:"url"`
-	UrlWo            types.String `tfsdk:"url_wo"`
-	UrlWoVersion     types.Int64  `tfsdk:"url_wo_version"`
+	Attachments  types.List   `tfsdk:"attachments"`
+	Digests      types.Object `tfsdk:"digests"`
+	NotifyOn     types.Set    `tfsdk:"notify_on"`
+	Url          types.String `tfsdk:"url"`
+	UrlWo        types.String `tfsdk:"url_wo"`
+	UrlWoVersion types.Int64  `tfsdk:"url_wo_version"`
 }
