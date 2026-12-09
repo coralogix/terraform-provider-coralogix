@@ -1,5 +1,29 @@
 # Unreleased
 
+#### resource/coralogix_rules_group
+- BREAKING: Removed. Use `coralogix_parsing_rules`. The guide "Migrate coralogix_rules_group to coralogix_parsing_rules" shows how to move existing rule groups.
+
+#### data-source/coralogix_rules_group
+- BREAKING: Removed. Use the `coralogix_parsing_rules` data source.
+
+#### resource/coralogix_enrichment
+- BREAKING: Removed. Use `coralogix_data_enrichments`. The guide "Migrate enrichments to coralogix_data_enrichments" shows how to move existing enrichments.
+
+#### data-source/coralogix_enrichment
+- BREAKING: Removed. Use the `coralogix_data_enrichments` data source.
+
+#### resource/coralogix_data_set
+- BREAKING: Removed. Use `coralogix_data_enrichments`. The guide "Migrate enrichments to coralogix_data_enrichments" shows how to move existing data sets.
+
+#### data-source/coralogix_data_set
+- BREAKING: Removed. Use the `coralogix_data_enrichments` data source.
+
+#### resource/coralogix_slo
+- BREAKING: Removed. Use `coralogix_slo_v2`. The guide "Migrate coralogix_slo to coralogix_slo_v2" shows how to create the replacement SLOs.
+
+#### data-source/coralogix_slo
+- BREAKING: Removed. Use the `coralogix_slo_v2` data source.
+
 #### resource/coralogix_saved_pathway
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
 
@@ -14,6 +38,7 @@
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
 
 #### provider
+- BREAKING: The provider makes no gRPC calls. Pin Management SDK `v1.9.4-0.20261209140625-878e00edac26`, which has no gRPC clients.
 - CHORE: The generated acceptance test has a defaults step after the minimal step: it sets each optional object or list that holds a value with a declared server default, and checks the default. The minimal step still leaves the object out. The tests of `coralogix_alert` (`case_settings.overrides.kpi.thresholds`) and `coralogix_view` (`search_query`) gain the step. No resource changes.
 - CHORE: The resource generator reads where an existing resource takes the id in its Update. Without `updateIDInBody`, an Update path with no id parameter takes the id in the body. An extra attribute can have both `inUpdate` and `maskPaths`, and the kind of the Update picks one. A mask path can name a field that an attribute shows. In an update mask with dotted paths, an object with a Terraform-only attribute is compared as a whole. An Update body without the `requestWrapper` property, next to a Create body that has it, is the resource itself. One behavior-overrides file then generates a resource before and after its API moves from a PUT with the id in the body to a PATCH. No existing resource changes.
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. A field of a released resource that has no line in its behavior-overrides file follows the same rule, and the change probe tries it. No existing resource changes.

@@ -27,7 +27,6 @@ import (
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/actions"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/ai"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/alerts"
-	"github.com/coralogix/terraform-provider-coralogix/internal/provider/apm"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/dashboards"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/data_exploration"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/dataengine"
@@ -141,16 +140,10 @@ func OldProvider() *oldSchema.Provider {
 		},
 
 		DataSourcesMap: map[string]*oldSchema.Resource{
-			"coralogix_rules_group":      parsing_rules.DataSourceCoralogixRulesGroup(),
-			"coralogix_enrichment":       enrichment_rules.DataSourceCoralogixEnrichment(),
-			"coralogix_data_set":         enrichment_rules.DataSourceCoralogixDataSet(),
 			"coralogix_hosted_dashboard": data_exploration.DataSourceCoralogixHostedDashboard(),
 		},
 
 		ResourcesMap: map[string]*oldSchema.Resource{
-			"coralogix_rules_group":      parsing_rules.ResourceCoralogixRulesGroup(),
-			"coralogix_enrichment":       enrichment_rules.ResourceCoralogixEnrichment(),
-			"coralogix_data_set":         enrichment_rules.ResourceCoralogixDataSet(),
 			"coralogix_hosted_dashboard": data_exploration.ResourceCoralogixHostedDashboard(),
 			"coralogix_grafana_folder":   data_exploration.ResourceGrafanaFolder(),
 		},
@@ -426,7 +419,6 @@ func (p *coralogixProvider) DataSources(context.Context) []func() datasource.Dat
 		metrics.NewArchiveMetricsDataSource,
 		logs.NewArchiveLogsDataSource,
 		alerts.NewAlertsSchedulerDataSource,
-		apm.NewSLODataSource,
 		slo_mgmt.NewSLOV2DataSource,
 		dashboards.NewDashboardsFoldersDataSource,
 		views.NewViewFolderDataSource,
@@ -466,7 +458,6 @@ func (p *coralogixProvider) Resources(context.Context) []func() resource.Resourc
 		metrics.NewArchiveMetricsResource,
 		func() resource.Resource { return archivelogs.NewResource(archivelogs.Hooks{}) },
 		alerts.NewAlertsSchedulerResource,
-		apm.NewSLOResource,
 		slo_mgmt.NewSLOV2Resource,
 		dashboards.NewDashboardsFolderResource,
 		func() resource.Resource { return viewfolder.NewResource(viewfolder.Hooks{}) },

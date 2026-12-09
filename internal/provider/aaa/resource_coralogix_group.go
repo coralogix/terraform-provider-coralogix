@@ -135,7 +135,7 @@ func (r *GroupResource) Create(ctx context.Context, req resource.CreateRequest, 
 		log.Printf("[ERROR] Received error: %s", err.Error())
 		resp.Diagnostics.AddError(
 			"Error creating Group",
-			utils.FormatRpcErrors(err, r.client.TargetUrl, string(groupStr)),
+			utils.FormatOpenAPIErrors(err, r.client.TargetUrl, nil),
 		)
 		return
 	}
@@ -145,7 +145,7 @@ func (r *GroupResource) Create(ctx context.Context, req resource.CreateRequest, 
 	getResp, err := r.getGroupWithScopeRetry(ctx, createResp.ID, plan.ScopeID.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Error reading group",
-			utils.FormatRpcErrors(err, r.client.TargetUrl, createResp.ID),
+			utils.FormatOpenAPIErrors(err, r.client.TargetUrl, nil),
 		)
 		return
 	}
@@ -261,7 +261,7 @@ func (r *GroupResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		} else {
 			resp.Diagnostics.AddError(
 				"Error reading Group",
-				utils.FormatRpcErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), ""),
+				utils.FormatOpenAPIErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), nil),
 			)
 		}
 		return
@@ -310,7 +310,7 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 			log.Printf("[ERROR] Received error: %s", err.Error())
 			resp.Diagnostics.AddError(
 				"Error reading Group",
-				utils.FormatRpcErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, groupID), ""),
+				utils.FormatOpenAPIErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, groupID), nil),
 			)
 			return
 		}
@@ -324,7 +324,7 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		log.Printf("[ERROR] Received error: %s", err.Error())
 		resp.Diagnostics.AddError(
 			"Error updating Group",
-			utils.FormatRpcErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, groupUpdateReq.ID), string(groupStr)),
+			utils.FormatOpenAPIErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, groupUpdateReq.ID), nil),
 		)
 		return
 	}
@@ -345,7 +345,7 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		} else {
 			resp.Diagnostics.AddError(
 				"Error reading Group",
-				utils.FormatRpcErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), string(groupStr)),
+				utils.FormatOpenAPIErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), nil),
 			)
 		}
 		return
@@ -380,7 +380,7 @@ func (r *GroupResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 		}
 		resp.Diagnostics.AddError(
 			fmt.Sprintf("Error Deleting Group %s", id),
-			utils.FormatRpcErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), ""),
+			utils.FormatOpenAPIErrors(err, fmt.Sprintf("%s/%s", r.client.TargetUrl, id), nil),
 		)
 		return
 	}

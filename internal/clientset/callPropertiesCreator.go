@@ -15,22 +15,13 @@
 package clientset
 
 import (
-	"context"
-
 	"github.com/google/uuid"
-	"google.golang.org/grpc"
 )
 
 type CallPropertiesCreator struct {
 	targetUrl     string
 	apiKey        string
 	correlationID string
-}
-
-type CallProperties struct {
-	Ctx         context.Context
-	Connection  *grpc.ClientConn
-	CallOptions []grpc.CallOption
 }
 
 func NewCallPropertiesCreator(targetUrl, apiKey string) *CallPropertiesCreator {

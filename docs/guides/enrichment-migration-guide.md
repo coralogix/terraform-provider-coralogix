@@ -4,7 +4,7 @@ page_title: "Migrate enrichments to coralogix_data_enrichments"
 
 # Migrate enrichments to `coralogix_data_enrichments`
 
-The `coralogix_enrichment` resource and data source are deprecated. The `coralogix_data_set` resource and data source are also deprecated. Use `coralogix_data_enrichments` instead.
+Provider version 4.0.0 removes the `coralogix_enrichment` and `coralogix_data_set` resources and data sources. Use `coralogix_data_enrichments` instead. Perform this migration with a 3.x provider version, before you upgrade to version 4.0.0.
 
 The schemas are different. You must rewrite the HCL. Do not let Terraform create a second enrichment or delete the existing enrichment.
 
@@ -331,4 +331,4 @@ The command must return no old resource or data-source address. Search the HCL f
 grep -R -E 'coralogix_(enrichment|data_set)' --include='*.tf' .
 ```
 
-Run one final plan. It must show no changes. You can then upgrade to the major provider version that removes the old types.
+Run one final plan. It must show no changes. You can then upgrade to provider version 4.0.0.
