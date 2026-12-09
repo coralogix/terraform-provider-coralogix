@@ -1,5 +1,15 @@
 # Unreleased
 
+#### resource/coralogix_group
+- BREAKING: Use the Team Groups API instead of SCIM. This API renames the two read-only roles. Change `role = "Read Only"` to `role = "Legacy Read Only"`, and change `role = "Legacy Read Only"` to `role = "Read-Only User"`. Other role names do not change.
+- FEAT: Set `scope_id = ""` to remove the group's scope. Deleting `scope_id` keeps the current scope.
+
+#### data-source/coralogix_group
+- BREAKING: Use the Team Groups API instead of SCIM.
+
+#### resource/coralogix_group_attachment
+- CHORE: Use the Team Groups API instead of SCIM. Terraform attributes are unchanged.
+
 #### resource/coralogix_saved_pathway
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
 
