@@ -407,10 +407,24 @@ func TestAccCoralogixResource{{.Name}}Generated(t *testing.T) {
 
 // TestFailurePaths{{.Name}}Generated checks, without a tenant, what the resource does when the API
 // fails: a local server answers every request with an error (failpaths.Run). It needs no API key.
+{{- if .Env}}
+// A variable that the config reads gets its offline value when it is not set: the server answers
+// every request with an error, so the value only has to pass the schema, as in TestConfigsValidate.
+{{- end}}
 func TestFailurePaths{{.Name}}Generated(t *testing.T) {
 	for _, name := range requiredEnv {
 		if os.Getenv(name) == "" {
+{{- if .EnvOffline}}
+			value, ok := offlineEnv[name]
+			if !ok {
+				value = "offline"
+			}
+			t.Setenv(name, value)
+{{- else if .Env}}
+			t.Setenv(name, "offline")
+{{- else}}
 			t.Skipf("%s is not set: the test config reads it", name)
+{{- end}}
 		}
 	}
 	failpaths.Run(t, failpaths.Spec{
