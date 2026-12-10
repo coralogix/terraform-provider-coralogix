@@ -5,6 +5,7 @@
 - CHORE: The generated acceptance test sets a real value in an enum attribute that has no `OneOf` validator, for a released resource with `validators.inferred: false`. It takes the value from the validator, then the `enums` line, then the enum of the API contract. Before, it made up a text, and the API rejected it. A list or set of the enum gets the same values. No resource changes.
 - CHORE: The generated acceptance test can keep the main arm of a oneOf (`firstChoices` in `acceptance.yaml`), so the sweep still creates the other arms. An example of the API contract or of an `examples` knob can read an environment variable of the test (`@{env.NAME}`), and `envOffline` gives the offline tests a value that the validators accept. No resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261209161105-477c658660b6`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_webhook
 - CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.
@@ -43,7 +44,6 @@
 - CHORE: The resource generator replaces a resource when the plan selects another arm of its top-level oneOf (`replaceOnArmChange`), for an API whose Update refuses another arm. A change inside the selected arm stays an update. No existing resource changes.
 - CHORE: A generated acceptance test no longer sends an enum value that `skipValues` lists where it takes the default value of the enum. It takes the first value that the file does not skip. No generated test changes.
 - CHORE: The resource generator accepts a `keyedBy` object whose key is an enum written as `allOf` of one `$ref`, as the OpenAPI generator writes an enum with a description or an example. No existing resource changes.
-- CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
