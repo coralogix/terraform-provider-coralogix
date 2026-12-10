@@ -1,4 +1,14 @@
 resource: OutgoingWebhook
+# An `examples` knob of this resource can read TEST_TEAM_ID, the company ID of the CI key, for a
+# value that holds the company ID of the caller. The offline tests use a number in its place.
+env: [TEST_TEAM_ID]
+envOffline:
+  TEST_TEAM_ID: "12345"
+
+# The main configs keep the custom webhook. The sweep creates a webhook of each other type that the
+# file does not skip, awsEventBridge too, which sorts first.
+firstChoices:
+  OutgoingWebhook: genericWebhook
 
 values:
   custom.url: '"https://example.com/webhook"'
@@ -7,6 +17,10 @@ values:
   custom.payload: 'jsonencode({ message = "@{run}" })'
   # The API takes a Slack webhook on a slack.com host.
   slack.url: '"https://@{run}.slack.com/"'
+  # The bus and the role are fake. The API accepts them on create. The ARN must have the event
+  # bus ARN format, or the API answers 400.
+  event_bridge.event_bus_arn: '"arn:aws:events:us-east-1:123456789012:event-bus/default"'
+  event_bridge.role_name: '"coralogix-acc-test-role"'
 
 updatedValues:
   custom.url: '"https://example.com/webhook-updated"'
@@ -14,7 +28,6 @@ updatedValues:
 
 skip:
   - custom.uuid
-  - event_bridge
   # The test tenant answers 400 "Unsupported outbound webhook type: ibm-event-notifications".
   # A fake API test covers this arm.
   - ibm_event_notifications
