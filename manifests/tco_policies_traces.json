@@ -9,9 +9,9 @@
     {"path":"policies[].applicationRule.name","target":"policies[].applications.names","collection":"set","absent":"zero","joinedBy":","},
     {"path":"policies[].applicationRule.ruleTypeId","target":"policies[].applications.rule_type","default":"is","enum":{"RULE_TYPE_ID_INCLUDES":"includes","RULE_TYPE_ID_IS":"is","RULE_TYPE_ID_IS_NOT":"is_not","RULE_TYPE_ID_START_WITH":"starts_with","RULE_TYPE_ID_UNSPECIFIED":"unspecified"}},
     {"path":"policies[].archiveRetention.id","target":"policies[].archive_retention_id"},
-    {"path":"policies[].companyId","omit":"skipped"},
-    {"path":"policies[].createdAt","omit":"skipped"},
-    {"path":"policies[].deleted","omit":"skipped"},
+    {"path":"policies[].companyId","omit":"computed"},
+    {"path":"policies[].createdAt","omit":"computed"},
+    {"path":"policies[].deleted","omit":"computed"},
     {"path":"policies[].description","target":"policies[].description","default":""},
     {"path":"policies[].enabled","target":"policies[].enabled","default":true},
     {"path":"policies[].id","omit":"computed"},
@@ -23,7 +23,7 @@
     {"path":"policies[].priorityOverride.quotaBased.usageTiers","target":"policies[].quota_based_priority_override.usage_tiers","collection":"list","absent":"zero"},
     {"path":"policies[].priorityOverride.quotaBased.usageTiers[].dailyQuotaPercentage","target":"policies[].quota_based_priority_override.usage_tiers[].daily_quota_percentage","absent":"zero","number":"float64"},
     {"path":"policies[].priorityOverride.quotaBased.usageTiers[].priority","target":"policies[].quota_based_priority_override.usage_tiers[].priority","enum":{"PRIORITY_TYPE_HIGH":"high","PRIORITY_TYPE_LOW":"low","PRIORITY_TYPE_MEDIUM":"medium","PRIORITY_TYPE_UNSPECIFIED":null},"enumRefused":{"PRIORITY_TYPE_BLOCK":"The provider reads this value, but a configuration does not accept it."}},
-    {"path":"policies[].priorityOverrideStatus","omit":"skipped"},
+    {"path":"policies[].priorityOverrideStatus","omit":"computed"},
     {"path":"policies[].rumRules","omit":"skipped"},
     {"path":"policies[].spanRules","inline":true},
     {"path":"policies[].spanRules.actionRule","target":"policies[].actions"},
@@ -40,7 +40,7 @@
     {"path":"policies[].subsystemRule","target":"policies[].subsystems"},
     {"path":"policies[].subsystemRule.name","target":"policies[].subsystems.names","collection":"set","absent":"zero","joinedBy":","},
     {"path":"policies[].subsystemRule.ruleTypeId","target":"policies[].subsystems.rule_type","default":"is","enum":{"RULE_TYPE_ID_INCLUDES":"includes","RULE_TYPE_ID_IS":"is","RULE_TYPE_ID_IS_NOT":"is_not","RULE_TYPE_ID_START_WITH":"starts_with","RULE_TYPE_ID_UNSPECIFIED":"unspecified"}},
-    {"path":"policies[].targets","omit":"skipped"},
-    {"path":"policies[].updatedAt","omit":"skipped"}
+    {"path":"policies[].targets","omit":"computed"},
+    {"path":"policies[].updatedAt","omit":"computed"}
   ]
 }

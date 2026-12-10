@@ -138,7 +138,7 @@ func fieldKeys(file *overrides.File) map[string][]string {
 var (
 	manifestReadKeys = []string{"skip", "readOnly", "required", "optional", "schemaOptional", "computed", "name", "default",
 		"readEmptyAs", "readNullAs", "collection", "enumAs", "sensitive", "equality", "storedAs", "terraformType",
-		"dropItemWhen", "requestValue", "requestValueBy"}
+		"dropItemWhen", "serverOwned", "requestValue", "requestValueBy"}
 	manifestNeutralKeys = []string{"description", "markdownDescription", "descriptionSuffix", "deprecation", "validators",
 		"useStateForUnknown", "useNonNullStateForUnknown", "requiresReplace", "uniqueBy", "keepPriorOrder",
 		"sendNullAsEmpty", "sendUnknownAsZero", "requestAs", "updateAs", "updateDefault", "clientID",
@@ -587,7 +587,8 @@ const (
 )
 
 // skipped adds an entry for each field of the component that a skip line removed from the model.
-// The API still sends it. A dropItemWhen line makes it the filter of the item.
+// The API still sends it. A dropItemWhen line makes it the filter of the item, and a serverOwned
+// line says that the server owns the value, so the entry is computed.
 func (b *manifestBuilder) skipped(component, prefix string, have []string) {
 	for _, key := range b.r.Policy.Skip {
 		i := strings.LastIndexByte(key, '.')
@@ -605,7 +606,11 @@ func (b *manifestBuilder) skipped(component, prefix string, have []string) {
 			line = b.file.Types[component].Fields[field]
 		}
 		if line.DropItemWhen == nil {
-			b.add(manifest.Field{Path: path, Omit: manifest.OmitSkipped})
+			omit := manifest.OmitSkipped
+			if line.ServerOwned {
+				omit = manifest.OmitComputed
+			}
+			b.add(manifest.Field{Path: path, Omit: omit})
 			continue
 		}
 		value, err := json.Marshal(line.DropItemWhen)
