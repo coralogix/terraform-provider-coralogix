@@ -68,6 +68,16 @@ type validatedResource struct {
 	// that also passes every OpenAPI and renderer check. The override is then stale unless the SDK
 	// symbol checks of generate reject it. It is nil otherwise.
 	withoutDelete *validatedResource
+	// plain is the contract as a renderer reads it, before an inline or upsert line reshapes it.
+	plain *plainContract
+}
+
+// plainContract is the contract of a resource that a renderer builds its model from: the document
+// with no inline or upsert reshaping, the component, and the operation ids of the caller.
+type plainContract struct {
+	doc       *v3.Document
+	component string
+	ids       model.OperationIDs
 }
 
 // EligibilityError reports all reasons that a resource is not eligible.
@@ -210,7 +220,7 @@ func checkContract(c *contract, options CheckOptions) error {
 	}
 	// A resource that has a manifest must keep it valid when the contract changes. The check does
 	// not scan the handwritten hooks: it only finds a manifest that the generator builds wrongly.
-	if _, err := manifestFor(validated.resource, validated.refs, validated.overrides, nil); err != nil {
+	if _, err := manifestForContract(validated.resource, validated.refs, validated.overrides, nil, validated.plain); err != nil {
 		return eligibilityIssue("MANIFEST_INVALID", "manifest", err, "Fix the manifest builder: the manifest that it writes for this contract does not match the model.")
 	}
 	acc, err := readAcceptance(Options{Resource: options.Resource, AcceptancePath: options.AcceptancePath})
@@ -428,6 +438,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	file, policy = withUpdateIDFromContract(doc, component, operationIDs, file, policy)
 	// source is the file as written. file has a copy of a component for each place that inlines a field.
 	source := file
+	plain := &plainContract{doc: doc, component: component, ids: operationIDs}
 	if file != nil {
 		if report = overrideIssues(doc, component, file, operationIDs, policy); len(report) != 0 {
 			return nil, &EligibilityError{Report: report}
@@ -538,6 +549,7 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 		return nil, &EligibilityError{Report: report.Normalize()}
 	}
 	return &validatedResource{resource: resource, refs: refs, overrides: file, deprecated: contractDeprecations(spec), examples: examples, patterns: readPatterns(spec),
+		plain:         plain,
 		withoutDelete: validateWithoutDelete(data, resourceName, operationIDs, sdkModule, providerModule, source)}, nil
 }
 

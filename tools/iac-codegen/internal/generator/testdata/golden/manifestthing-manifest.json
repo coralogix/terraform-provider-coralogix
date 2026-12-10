@@ -1,0 +1,20 @@
+{
+  "formatVersion": 2,
+  "component": "ThingList",
+  "target": {"type":"resource","name":"coralogix_manifest_thing"},
+  "api": {"operations":{"create":"ManifestThingsService_OverwriteKindAThings","get":"ManifestThingsService_ListThings","update":"ManifestThingsService_OverwriteKindAThings","delete":"ManifestThingsService_OverwriteKindAThings"},"overwrite":{"getQuery":{"kind":"THING_KIND_A"}},"requestWrappers":{"Thing":"thing"},"requestNames":{"Thing.enabled":"disabled"},"requestNegated":["Thing.enabled"],"unwrap":["Box"]},
+  "fields": [
+    {"path":"things","target":"things","collection":"list","absent":"zero"},
+    {"path":"things[].aRules","inline":true},
+    {"path":"things[].aRules.labelRules","target":"things[].labels","keyedBy":"labelName"},
+    {"path":"things[].aRules.labelRules[].labelName","omit":"key"},
+    {"path":"things[].aRules.labelRules[].labelValue","target":"things[].labels{}.names","collection":"set","joinedBy":","},
+    {"path":"things[].aRules.values","target":"things[].names","collection":"set","joinedBy":","},
+    {"path":"things[].bRules","omit":"skipped"},
+    {"path":"things[].box.id","target":"things[].box_id"},
+    {"path":"things[].enabled","target":"things[].enabled","default":true},
+    {"path":"things[].id","omit":"computed"},
+    {"path":"things[].name","target":"things[].name","absent":"zero"},
+    {"path":"things[].order","omit":"computed"}
+  ]
+}
