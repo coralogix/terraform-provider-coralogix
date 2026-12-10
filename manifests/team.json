@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "component": "GetTeamResponse",
+  "target": {"type":"resource","name":"coralogix_team"},
+  "fields": [
+    {"path":"dailyQuota","target":"daily_quota","absent":"zero","number":"float32"},
+    {"path":"retention","omit":"computed"},
+    {"path":"teamAdminsEmail","omit":"skipped"},
+    {"path":"teamId.id","omit":"identity"},
+    {"path":"teamName","target":"name","absent":"zero"}
+  ]
+}

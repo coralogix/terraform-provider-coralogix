@@ -9,6 +9,7 @@
 - CHORE: The generated acceptance test can keep the main arm of a oneOf (`firstChoices` in `acceptance.yaml`), so the sweep still creates the other arms. An example of the API contract or of an `examples` knob can read an environment variable of the test (`@{env.NAME}`), and `envOffline` gives the offline tests a value that the validators accept. No resource changes.
 - CHORE: The generated failure-path test (`TestFailurePaths<Name>Generated`) no longer skips when a variable of `env` in `acceptance.yaml` is not set. It uses the offline value of the variable (`envOffline`, else `offline`), so CI runs it without a tenant. No resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261209161105-477c658660b6`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_webhook
 - CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.

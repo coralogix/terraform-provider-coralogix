@@ -122,3 +122,22 @@ var _ = other.Hooks{BeforeFlatten: nil}
 		t.Fatalf("a provider without handwritten code: got %v, %v", got, err)
 	}
 }
+
+// A wrapper object that an unwrap line collapses is part of the path of the manifest: the id of
+// the resource is the int64 inside the object thingId, and the manifest names it "thingId.id".
+func TestGenerateWritesTheManifestOfAnUnwrappedField(t *testing.T) {
+	spec := readFile(t, filepath.Join("testdata", "wrappedidthing.yaml"))
+	input, loadDir := copiedSyntheticInput(t)
+	input.OpenAPI = []byte(spec)
+	out := filepath.Join(input.ModuleRoot, "internal", "provider", "generated", "wrappedidthing")
+	writeFile(t, filepath.Join(out, "behavior-overrides.yaml"), readFile(t, filepath.Join("testdata", "wrappedidthing-overrides.yaml")))
+	options := Options{Resource: "GetThingResponse", OutputDir: out}
+	if err := generateFromInput(options, input, loadDir); err != nil {
+		t.Fatal(err)
+	}
+	got := readFile(t, filepath.Join(input.ModuleRoot, "manifests", "wrapped_thing.json"))
+	golden := readFile(t, filepath.Join("testdata", "golden", "wrappedidthing-manifest.json"))
+	if got != golden {
+		t.Fatalf("the manifest differs from the golden:\n%s", got)
+	}
+}

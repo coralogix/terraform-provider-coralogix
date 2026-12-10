@@ -223,8 +223,6 @@ func (b *manifestBuilder) resourceLevel(readHooks []string) {
 		b.problem("keyedBy shows a list as a map")
 	case len(c.ItemProjections) != 0:
 		b.problem("itemName shows objects as strings")
-	case len(c.WrapHelpers) != 0:
-		b.problem("an unwrap line shows wrapped values")
 	case len(c.RootUnsupported) != 0:
 		b.problem("unsupportedArms refuses arms of the resource")
 	case len(c.Arms) != 0:
@@ -302,9 +300,8 @@ func (b *manifestBuilder) field(p placeOf, name string, t *model.Type, depth int
 		b.problem("%s nests more than %d levels", path, maxManifestDepth)
 		return
 	}
-	if t.WrapperPath() != "" {
-		b.problem("%s: an unwrap line puts a wrapper object around the value", path)
-		return
+	if wrapper := t.WrapperPath(); wrapper != "" {
+		path += "." + wrapper // the wrapper object is part of the path
 	}
 	if t.Keyed != nil || t.Projected != nil {
 		b.problem("%s: the target shows the list as a map or as strings", path)
@@ -396,9 +393,10 @@ func (b *manifestBuilder) below(p placeOf, entry manifest.Field, t *model.Type, 
 		return
 	}
 	prefix, target := entry.Path+step, entry.Target+step
-	if item.WrapperPath() != "" {
-		b.problem("%s: an unwrap line puts a wrapper object around each item", entry.Path)
-		return
+	if wrapper := item.WrapperPath(); wrapper != "" && step != "" {
+		// The path of an object field has its wrapper already. The wrapper around each item of a
+		// collection comes after the step.
+		prefix += "." + wrapper
 	}
 	if len(item.Fields) == 0 {
 		return // an object with no fields: an arm that is set with {}
