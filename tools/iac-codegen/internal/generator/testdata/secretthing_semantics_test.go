@@ -2,6 +2,7 @@ package secretthing
 
 import (
 	"context"
+	"fmt"
 	"math/big"
 	"strings"
 	"testing"
@@ -261,5 +262,25 @@ func TestWriteOnlyTemplateValidation(t *testing.T) {
 		if resp.Diagnostics.HasError() {
 			t.Fatalf("%s: %v", name, resp.Diagnostics)
 		}
+	}
+}
+
+// The configuration check skips the pairs while a map is unknown. When the apply resolves a value
+// without a version, Create stops before the API call: the read would not drop the item, so the
+// secret would stay in the state.
+func TestWriteOnlyPairsCheckedBeforeCreate(t *testing.T) {
+	ctx := context.Background()
+	r, schemaResp, ts := newResource(t)
+	s := schemaResp.Schema
+	overrides := ts.overridesValue("body=hello")
+	config := ts.thing(tftypes.NewValue(tftypes.String, nil), overrides, map[string]string{"0.headers": "Bearer secret"}, map[string]int64{})
+	plan := ts.thing(tftypes.NewValue(tftypes.String, tftypes.UnknownValue), overrides, nil, map[string]int64{})
+	resp := &frameworkresource.CreateResponse{State: tfsdk.State{Schema: s, Raw: plan}}
+	r.Create(ctx, frameworkresource.CreateRequest{Config: tfsdk.Config{Schema: s, Raw: config}, Plan: tfsdk.Plan{Schema: s, Raw: plan}}, resp)
+	if !resp.Diagnostics.HasError() || !strings.Contains(fmt.Sprint(resp.Diagnostics), "Missing write-only version") {
+		t.Fatalf("diagnostics = %v, want a missing version error", resp.Diagnostics)
+	}
+	if len(secret_things_service.Created) != 0 {
+		t.Fatalf("create sent %d requests, want none", len(secret_things_service.Created))
 	}
 }
