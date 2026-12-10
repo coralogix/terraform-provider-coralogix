@@ -75,6 +75,7 @@ func (r *Resource) ConfigValidators(context.Context) []resource.ConfigValidator 
 }
 
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
+	resp.Diagnostics.Append(validateWriteOnly(ctx, req.Config)...)
 	if r.hooks.ValidateConfig != nil {
 		resp.Diagnostics.Append(r.hooks.ValidateConfig(ctx, req.Config)...)
 	}
@@ -117,6 +118,10 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	var plan PresetModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(mergeWriteOnly(ctx, req.Config, &plan)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -287,6 +292,19 @@ func (r *Resource) setState(ctx context.Context, v *presets_service.Preset, prio
 	}
 	m, flattenDiags := flatten(ctx, v, priorModel(ctx, prior))
 	diags.Append(flattenDiags...)
+	if diags.HasError() {
+		return diags
+	}
+	if prior != nil {
+		// The API holds no value of this attribute. Start with the value from the plan or prior
+		// state, then let AfterFlatten replace it when the API supplies another value.
+		var kept types.Map
+		if !prior.GetAttribute(ctx, path.Root("config_overrides_templates_wo_versions"), &kept).HasError() && !kept.IsNull() && !kept.IsUnknown() {
+			m.ConfigOverridesTemplatesWoVersions = kept
+		}
+	}
+	// The API returns the write-only values too. The versions say which items hold one.
+	diags.Append(dropWriteOnly(ctx, m)...)
 	if diags.HasError() {
 		return diags
 	}
