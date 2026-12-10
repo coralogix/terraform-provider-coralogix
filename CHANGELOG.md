@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_slo_v2
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261210110544-8e95dfd3dc5e`.
+
 #### provider
 - CHORE: The resource generator pins a Management SDK `iac` model that prefers the operation that is not deprecated when two operations play one role. A PATCH Update next to a deprecated PUT generates the PATCH. No existing resource changes.
 - CHORE: The generated acceptance test sets a real value in an enum attribute that has no `OneOf` validator, for a released resource with `validators.inferred: false`. It takes the value from the validator, then the `enums` line, then the enum of the API contract. Before, it made up a text, and the API rejected it. A list or set of the enum gets the same values. No resource changes.
