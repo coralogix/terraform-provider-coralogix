@@ -490,6 +490,54 @@ func TestAccCoralogixResourceAiEvaluationGenerated(t *testing.T) {
 			}),
 		})
 	})
+	t.Run("values-and-choices-21", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RemoveLeftoverAiEvaluations(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant21Config), Check: variant21Checks(run)},
+			}),
+		})
+	})
+	t.Run("values-and-choices-22", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RemoveLeftoverAiEvaluations(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant22Config), Check: variant22Checks(run)},
+			}),
+		})
+	})
+	t.Run("values-and-choices-23", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RemoveLeftoverAiEvaluations(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant23Config), Check: variant23Checks(run)},
+			}),
+		})
+	})
+	t.Run("values-and-choices-24", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RemoveLeftoverAiEvaluations(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant24Config), Check: variant24Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsAiEvaluationGenerated checks, without a tenant, what the resource does when the API
@@ -545,6 +593,10 @@ func TestConfigsValidateAiEvaluationGenerated(t *testing.T) {
 		"variant18": offline.Replace(variant18Config),
 		"variant19": offline.Replace(variant19Config),
 		"variant20": offline.Replace(variant20Config),
+		"variant21": offline.Replace(variant21Config),
+		"variant22": offline.Replace(variant22Config),
+		"variant23": offline.Replace(variant23Config),
+		"variant24": offline.Replace(variant24Config),
 	})
 }
 
@@ -1011,6 +1063,106 @@ const variant20Config = `resource "coralogix_ai_evaluation" "test" {
 
 // variant20Checks assert what the step sets: each attribute that the config states has its value.
 func variant20Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
+		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
+		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),
+		resource.TestCheckResourceAttr(resourceAddress, "threshold", "0"),
+	)
+}
+
+const variant21Config = `resource "coralogix_ai_evaluation" "test" {
+  application = "@{env.AI_EVALUATION_APPLICATION}"
+  config = {
+    pii = {
+      categories = ["IN_AADHAAR"]
+    }
+  }
+  is_enabled = true
+  subsystem = "@{env.AI_EVALUATION_SUBSYSTEM}"
+  target = "prompt"
+  threshold = 0
+}`
+
+// variant21Checks assert what the step sets: each attribute that the config states has its value.
+func variant21Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
+		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
+		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),
+		resource.TestCheckResourceAttr(resourceAddress, "threshold", "0"),
+	)
+}
+
+const variant22Config = `resource "coralogix_ai_evaluation" "test" {
+  application = "@{env.AI_EVALUATION_APPLICATION}"
+  config = {
+    pii = {
+      categories = ["IN_PAN"]
+    }
+  }
+  is_enabled = true
+  subsystem = "@{env.AI_EVALUATION_SUBSYSTEM}"
+  target = "prompt"
+  threshold = 0
+}`
+
+// variant22Checks assert what the step sets: each attribute that the config states has its value.
+func variant22Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
+		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
+		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),
+		resource.TestCheckResourceAttr(resourceAddress, "threshold", "0"),
+	)
+}
+
+const variant23Config = `resource "coralogix_ai_evaluation" "test" {
+  application = "@{env.AI_EVALUATION_APPLICATION}"
+  config = {
+    pii = {
+      categories = ["IN_VOTER"]
+    }
+  }
+  is_enabled = true
+  subsystem = "@{env.AI_EVALUATION_SUBSYSTEM}"
+  target = "prompt"
+  threshold = 0
+}`
+
+// variant23Checks assert what the step sets: each attribute that the config states has its value.
+func variant23Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
+		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
+		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),
+		resource.TestCheckResourceAttr(resourceAddress, "threshold", "0"),
+	)
+}
+
+const variant24Config = `resource "coralogix_ai_evaluation" "test" {
+  application = "@{env.AI_EVALUATION_APPLICATION}"
+  config = {
+    pii = {
+      categories = ["IN_PASSPORT"]
+    }
+  }
+  is_enabled = true
+  subsystem = "@{env.AI_EVALUATION_SUBSYSTEM}"
+  target = "prompt"
+  threshold = 0
+}`
+
+// variant24Checks assert what the step sets: each attribute that the config states has its value.
+func variant24Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
 		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),

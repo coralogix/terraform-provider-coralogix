@@ -148,6 +148,19 @@ const minimalConfig = `resource "coralogix_view" "test" {
   }
 }`
 
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_view" "test" {
+  name = "@{run}-name"
+  search_query = {
+    query = "@{run}-query"
+  }
+  time_selection = {
+    quick_selection = {
+      seconds = 3600
+    }
+  }
+}`
+
 func config(run, resourceBlock string) string {
 	return render(run, prerequisites+"\n\n"+resourceBlock)
 }
@@ -185,6 +198,15 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "is_compact_mode", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "view_type", "VIEW_TYPE_LOGS"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "folder_id"),
+	)
+}
+
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "search_query.query", render(run, "@{run}-query")),
+		resource.TestCheckResourceAttr(resourceAddress, "search_query.syntax_type", "SYNTAX_TYPE_LUCENE"),
+		resource.TestCheckResourceAttr(resourceAddress, "time_selection.quick_selection.seconds", "3600"),
 	)
 }
 
@@ -240,6 +262,8 @@ func TestAccCoralogixResourceViewGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
@@ -299,6 +323,7 @@ func TestConfigsValidateViewGenerated(t *testing.T) {
 		"full":     offline.Replace(fullConfig),
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 	})
 }

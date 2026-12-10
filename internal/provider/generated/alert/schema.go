@@ -169,10 +169,14 @@ func Schema() schema.Schema {
 											Attributes: map[string]schema.Attribute{
 												"count_threshold": schema.Int64Attribute{
 													Optional: true,
+													Computed: true,
 													Validators: []validator.Int64{
-														int64validator.AtLeast(1),
+														int64validator.AtLeast(0),
 													},
-													MarkdownDescription: "The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0.",
+													PlanModifiers: []planmodifier.Int64{
+														serverDefaultModifier{value: types.Int64Value(0)},
+													},
+													MarkdownDescription: "The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.",
 												},
 												"expression": schema.StringAttribute{
 													Optional: true,
@@ -2516,8 +2520,8 @@ func Schema() schema.Schema {
 									MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
 								},
 								"preset_id": schema.StringAttribute{
-									Required:            true,
-									MarkdownDescription: "Optional preset ID for the notification destination",
+									Optional:            true,
+									MarkdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.",
 								},
 								"resolved_routing_overrides": schema.SingleNestedAttribute{
 									Optional: true,
@@ -2725,8 +2729,8 @@ func Schema() schema.Schema {
 										MarkdownDescription: "The condition under which the notification should be sent Valid values: [\"Triggered Only\" \"Triggered and Resolved\"].",
 									},
 									"preset_id": schema.StringAttribute{
-										Required:            true,
-										MarkdownDescription: "Optional preset ID for the notification destination",
+										Optional:            true,
+										MarkdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset.",
 									},
 									"resolved_routing_overrides": schema.SingleNestedAttribute{
 										Optional: true,
@@ -2971,6 +2975,18 @@ func serverDefaultPlan(config, state, declared attr.Value) (unknown, preserve bo
 		return false, true
 	}
 	return true, false
+}
+
+func (m serverDefaultModifier) PlanModifyInt64(_ context.Context, req planmodifier.Int64Request, resp *planmodifier.Int64Response) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.Int64Unknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
 }
 
 func (m serverDefaultModifier) PlanModifyBool(_ context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {

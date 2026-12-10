@@ -5,7 +5,7 @@ package {{.Package}}
 import (
 	"context"
 	"fmt"
-{{- if or .CRUD.GetHooks .CRUD.Create.RequestID}}
+{{- if or .CRUD.GetHooks .CRUD.Create.RequestID .CRUD.Switch}}
 	"net/http"
 {{- end}}
 {{- if or .CRUD.IDBits .Float32Paths}}
@@ -395,6 +395,11 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		// Terraform marks the resource as tainted.
 		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), SingletonID)...)
 	}
+{{- if .Switch}}
+	if !diags.HasError() {
+		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
+	}
+{{- end}}
 }
 {{- else}}
 {{- if .GetHooks}}
@@ -456,6 +461,14 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		// The resource exists and the state is complete. An error here leaves
 		// the state, so Terraform marks the resource as tainted.
 		resp.Diagnostics.Append(r.applyUpdateOnly(ctx, req.Config, req.Plan, &resp.State)...)
+	}
+{{- end}}
+{{- if .Switch}}
+	if !resp.Diagnostics.HasError() {
+		// Last, after the follow-up Update, which can change the field as a side effect. The
+		// resource exists and the state is complete. An error here leaves the state, so
+		// Terraform marks the resource as tainted.
+		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
 	}
 {{- end}}
 {{- if .Singleton}}
@@ -706,7 +719,50 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 		return
 	}
 	resp.Diagnostics.Append(r.setState(ctx, v, req.Plan, &resp.State)...)
+{{- if .Switch}}
+	if !resp.Diagnostics.HasError() {
+		resp.Diagnostics.Append(r.applySwitch(ctx, req.Plan, &resp.State)...)
+	}
+{{- end}}
 }
+{{- if .Switch}}
+
+// applySwitch sets {{.Switch.Attr}} with the operation of the planned value, when the read after the
+// write returned the other value, and writes a new read to the state. The write requests do not
+// hold the field. A plan that does not know the value (a configuration that leaves it out on
+// Create) keeps what the API has. The planned value is the configured one, or the state value
+// when the configuration leaves it out, so a write that changes the field as a side effect is
+// undone too.
+func (r *Resource) applySwitch(ctx context.Context, plan tfsdk.Plan, state *tfsdk.State) diag.Diagnostics {
+	var diags diag.Diagnostics
+	var want, got types.Bool
+	diags.Append(plan.GetAttribute(ctx, path.Root({{printf "%q" .Switch.Attr}}), &want)...)
+	diags.Append(state.GetAttribute(ctx, path.Root({{printf "%q" .Switch.Attr}}), &got)...)
+	if diags.HasError() || want.IsNull() || want.IsUnknown() || want.Equal(got) {
+		return diags
+	}
+	var httpResp *http.Response
+	var err error
+	if want.ValueBool() {
+		_, httpResp, err = r.client.{{.Switch.TrueMethod}}(ctx).Execute()
+	} else {
+		_, httpResp, err = r.client.{{.Switch.FalseMethod}}(ctx).Execute()
+	}
+	if err != nil {
+		diags.AddError("Unable to set {{.Switch.Attr}} of "+TypeName,
+			fmt.Sprintf("The other attributes are set, but setting {{.Switch.Attr}} to %t failed: %s", want.ValueBool(), cxsdk.NewAPIError(httpResp, err)))
+		return diags
+	}
+	v, err := r.get(ctx, SingletonID)
+	if err != nil {
+		diags.AddError("Unable to read "+TypeName,
+			fmt.Sprintf("{{.Switch.Attr}} is set to %t, but reading %s failed: %s", want.ValueBool(), TypeName, err))
+		return diags
+	}
+	diags.Append(r.setState(ctx, v, plan, state)...)
+	return diags
+}
+{{- end}}
 
 {{if .NoDelete -}}
 // Delete removes the resource from the state only. The API cannot remove it, so
@@ -758,9 +814,11 @@ var createRetryDelay = time.Second
 // second resource. Every attempt of this call sends the same key.
 func (r *Resource) createOnce(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) (*{{$sdk}}.{{.Resource}}, error) {
 	key := uuid.NewString()
+{{- if not .Create.RequestIDInQuery}}
 	body.{{.Create.RequestID}} = &key
+{{- end}}
 	for attempt := 1; ; attempt++ {
-		v, err := r.create(ctx, body)
+		v, err := r.create(ctx, body{{if .Create.RequestIDInQuery}}, key{{end}})
 		if err == nil || attempt == createAttempts || !retryableCreateError(ctx, err) {
 			return v, err
 		}
@@ -787,9 +845,12 @@ func retryableCreateError(ctx context.Context, err error) bool {
 
 {{end -}}
 {{if not .AlwaysExists -}}
-func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}) (*{{$sdk}}.{{.Resource}}, error) {
+{{- if .Create.RequestIDInQuery}}
+// create sends the Create call with the idempotency key requestID in the query.
+{{end -}}
+func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBody}}{{if .Create.RequestIDInQuery}}, requestID string{{end}}) (*{{$sdk}}.{{.Resource}}, error) {
 {{- if .Create.Copy}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -801,7 +862,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 	return &{{$sdk}}.{{.Resource}}{ {{- range $i, $f := .Create.Copy}}{{if $i}}, {{end}}{{$f}}: out.{{$f}}{{end -}} }, nil
 }
 {{- else if or .Create.Empty .Overwrite}}
-	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	_, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -821,7 +882,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 	return v, nil
 }
 {{- else if .Create.Result}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}([]{{$sdk}}.{{$.Conv.CreateBody}}{*body}).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}([]{{$sdk}}.{{$.Conv.CreateBody}}{*body}){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}
@@ -886,7 +947,7 @@ func (r *Resource) create(ctx context.Context, body *{{$sdk}}.{{$.Conv.CreateBod
 {{- end}}
 }
 {{- else}}
-	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body).Execute()
+	out, httpResp, err := r.client.{{.Create.Method}}(ctx).{{.Create.Body}}(*body){{if .Create.RequestIDInQuery}}.{{.Create.RequestID}}(requestID){{end}}.Execute()
 	if err != nil {
 		return nil, {{$cx}}.{{.NewAPIError}}(httpResp, err)
 	}

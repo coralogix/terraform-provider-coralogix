@@ -121,9 +121,14 @@ type acceptanceData struct {
 	IDAttr                 string
 	IDCustom               bool // the id attribute is not "id": the import step names it
 	Env                    []string
+	EnvOffline             map[string]string // the offline value of a variable of Env, in place of "offline"
 	SkipTests              map[string]string
 	Prerequisites          string
 	Full, Updated, Minimal *accStep
+	// Defaults is the minimal config plus each optional object that holds a nested server default, so
+	// its step checks the defaults while the minimal step still leaves the objects out. nil when it is
+	// the minimal config.
+	Defaults *accStep
 	// Variants are the configs after the full config in the values-and-choices subtest: each sets
 	// the enum values and the oneOf arms that no earlier config set. Empty: no subtest.
 	Variants []*accStep
@@ -213,6 +218,14 @@ const (
 // file, or the synthesizer makes a plain one from the kind of the attribute.
 type accSynth struct {
 	file *acceptance.File
+	// firstArms are the arms that firstChoices names, by component and oneOf group (firstArmKey). A
+	// component can hold more than one group: an entry constrains only the group of its arm.
+	firstArms map[string]string
+	// defaultChecks makes attrs check the nested defaults that the config leaves out (nestedDefaultChecks).
+	defaultChecks bool
+	// withDefaults makes a minimal walk set each optional object that holds a nested server default
+	// (holdsServerDefault): the walk of the defaults config.
+	withDefaults bool
 	// skipped are the fields that the behavior-overrides file skips, as <component>.<field>.
 	skipped []string
 	// pins are the values that a requires knob states, by attribute path; restricted are the objects
@@ -281,6 +294,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
 	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
+	s.noteFirstArms(res.Attributes)
 	out := &acceptanceData{
 		Package:          res.Package,
 		VersionHeader:    version.Header,
@@ -298,6 +312,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		IDAttr:           res.CRUD.IDAttr,
 		IDCustom:         res.CRUD.IDAttr != "id",
 		Env:              file.Env,
+		EnvOffline:       file.EnvOffline,
 		SkipTests:        file.SkipTests,
 		Prerequisites:    strings.TrimSpace(file.Prerequisites),
 		UpgradeFrom:      file.UpgradeFrom,
@@ -349,7 +364,29 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	if err := out.checkSkipTests(); err != nil {
 		return nil, err
 	}
+	if err := out.checkPlaceholders(file); err != nil {
+		return nil, err
+	}
 	return out, nil
+}
+
+// checkPlaceholders rejects a placeholder in a config that the test cannot replace. A values line is
+// checked when the file is read, but an `examples` knob is not: a knob example can read a variable
+// (`"<secret>@@{env.TEST_TEAM_ID}"`), and the file must then list it in env.
+func (d *acceptanceData) checkPlaceholders(file *acceptance.File) error {
+	steps := map[string]*accStep{"full": d.Full, "updated": d.Updated, "minimal": d.Minimal, "defaults": d.Defaults}
+	for _, v := range d.Variants {
+		steps[fmt.Sprintf("values-and-choices step %d", v.N)] = v
+	}
+	for _, name := range slices.Sorted(maps.Keys(steps)) {
+		if steps[name] == nil {
+			continue
+		}
+		if err := file.CheckPlaceholders("acceptance test: the "+name+" config", steps[name].Config); err != nil {
+			return fmt.Errorf("%w. An examples knob that reads a variable needs the variable in env of %s", err, acceptance.FileName)
+		}
+	}
+	return nil
 }
 
 // checkDataSourceSkip requires that each dataSourceSkip path names a check of the full config.
@@ -375,7 +412,11 @@ func (s *accSynth) makeConfigs(res *tfResource, out *acceptanceData) (map[string
 			s.cov = map[string]bool{} // the full config sets the first value and the first arm
 		}
 		s.usedFixedArm = false
+		// Only the minimal step checks nested defaults. An upgrade step does not: the released
+		// provider may not have written them.
+		s.defaultChecks = step.mode == accMinimal
 		body, checks, err := s.attrs(res.Attributes, "", "", step.mode, true)
+		s.defaultChecks = false
 		if err != nil {
 			return nil, fmt.Errorf("acceptance test: %w", err)
 		}
@@ -399,6 +440,19 @@ func (s *accSynth) makeConfigs(res *tfResource, out *acceptanceData) (map[string
 			full = s.cov
 			s.cov = nil // the other configs record nothing
 		}
+	}
+	// The defaults step sets what the minimal config leaves out only to check the defaults below it, so it
+	// records no set paths (trial).
+	s.withDefaults, s.defaultChecks = true, true
+	s.trial++
+	body, checks, err := s.attrs(res.Attributes, "", "", accMinimal, true)
+	s.trial--
+	s.withDefaults, s.defaultChecks = false, false
+	if err != nil {
+		return nil, fmt.Errorf("acceptance test: %w", err)
+	}
+	if config := resourceBlock("coralogix_"+typeName, body); config != out.Minimal.Config {
+		out.Defaults = &accStep{Config: config, Checks: checks}
 	}
 	return full, nil
 }
@@ -894,7 +948,41 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 	case a.Required, a.OneOfRequired:
 		return true // a OneOfRequired group needs one arm; the walk takes the first that is included
 	}
-	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a)
+	return mode != accMinimal || slices.Contains(s.minimal, key) || s.minimalBelow(key) || requiredByAPI(a) || s.holdsServerDefault(a, key, mode)
+}
+
+// holdsServerDefault reports whether the config of the defaults step sets an optional object or list
+// because a scalar below it declares a server default. The object then has only its required fields,
+// and the step checks the default that a read writes (nestedDefaultChecks). A oneOf arm, a typed arm,
+// a map, and the minimal config of an upgrade test stay as they are.
+func (s *accSynth) holdsServerDefault(a *tfAttr, key string, mode accMode) bool {
+	if !s.withDefaults || mode != accMinimal || s.released != nil || a.OneOfGroup != "" || a.TypedArm || !a.Optional {
+		return false
+	}
+	return s.holdsDefaultBelow(a, key)
+}
+
+// holdsDefaultBelow reports whether a scalar below the object or list declares a server default
+// (serverDefaultOf). It walks through required objects too: the config sets them with their parent.
+func (s *accSynth) holdsDefaultBelow(a *tfAttr, key string) bool {
+	child := key
+	switch a.Kind {
+	case "SingleNested":
+	case "ListNested", "SetNested":
+		child += "[]"
+	default:
+		return false
+	}
+	for _, c := range a.Attributes {
+		childKey := joinPath(child, c.Name)
+		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm {
+			continue
+		}
+		if _, ok := serverDefaultOf(c); ok || (c.Required || c.Optional) && s.holdsDefaultBelow(c, childKey) {
+			return true
+		}
+	}
+	return false
 }
 
 // requiredByAPI says that the contract knob required_by_api is set: the API refuses a create without the field, so the
@@ -947,6 +1035,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		forced = s.forcedByRequires(attrs, key, mode, top, losers, picks)
 	}
 	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
+	emitted := map[string]bool{}
 	for _, a := range valueFirst(typedFirst(attrs)) {
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
@@ -971,6 +1060,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 		lines = append(lines, a.Name+" = "+value)
 		checks = append(checks, c...)
+		emitted[a.Name] = true
 		if s.trial == 0 && s.setPaths != nil {
 			s.setPaths[attrKey] = true
 		}
@@ -978,7 +1068,47 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 			arm = newTypedArmSet(a.Typed, value, arm, a.TypedArm)
 		}
 	}
+	if s.defaultChecks && !top {
+		checks = append(checks, nestedDefaultChecks(attrs, tfPath, emitted, arm)...)
+	}
 	return strings.Join(lines, "\n"), checks, nil
+}
+
+// nestedDefaultChecks checks the state value of each nested Optional+Computed scalar with a declared
+// server default that the config of the object at tfPath leaves out: a read writes the default that
+// the server stores. removedFromMinimal checks the top-level ones.
+// A field that the selected arm of a typedArms object does not have stays null.
+func nestedDefaultChecks(attrs []*tfAttr, tfPath string, emitted map[string]bool, arm *typedArmSet) []accCheck {
+	var out []accCheck
+	for _, a := range attrs {
+		if emitted[a.Name] || a.TypedArm && (arm == nil || !arm.allows(a.Name)) {
+			continue
+		}
+		if state, ok := serverDefaultOf(a); ok {
+			out = append(out, accCheck{Path: joinPath(tfPath, a.Name), Value: state})
+		}
+	}
+	return out
+}
+
+// serverDefaultOf returns the declared server default of a nested Optional+Computed scalar that is no
+// oneOf arm: the value that a read writes when the config leaves the scalar out. nestedDefaultChecks
+// checks it, and holdsDefaultBelow puts the object that holds it into the defaults config.
+func serverDefaultOf(a *tfAttr) (string, bool) {
+	scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
+	if !scalar || !a.Optional || !a.Computed || a.OneOfGroup != "" {
+		return "", false
+	}
+	for _, m := range a.Modifiers {
+		if value := serverDefaultCall.FindStringSubmatch(m); value != nil {
+			state, err := strconv.Unquote(value[1])
+			if err != nil {
+				state = value[1]
+			}
+			return state, true
+		}
+	}
+	return "", false
 }
 
 // valueOrRequired makes the value of the attribute. An attribute that a requires knob forces, with an
@@ -1042,19 +1172,46 @@ func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode ac
 }
 
 // takeArm says whether the arm of a oneOf group is the one that the config sets. A group takes one
-// arm: the first, or the one that a step of the sweep picks. An arm that the resource refuses is
-// never taken.
+// arm: the one that a step of the sweep picks, else the one that firstChoices names, else the first.
+// An arm that the resource refuses is never taken.
 func (s *accSynth) takeArm(a *tfAttr, key string, armTaken map[string]bool, picks map[string]*tfAttr) bool {
-	if refused(a) || armTaken[a.OneOfGroup] {
-		return false
-	}
-	if pick, ok := picks[a.OneOfGroup]; ok && pick != a {
+	if refused(a) || armTaken[a.OneOfGroup] || !s.armAllowed(a, picks) {
 		return false
 	}
 	armTaken[a.OneOfGroup] = true
 	s.noteArm(a, key)
 	return true
 }
+
+// armAllowed reports whether the config may take the arm: it is the arm that a step of the sweep
+// picks for its group, or, without a pick, no firstChoices entry names another arm of the group.
+func (s *accSynth) armAllowed(a *tfAttr, picks map[string]*tfAttr) bool {
+	if pick, ok := picks[a.OneOfGroup]; ok {
+		return pick == a
+	}
+	choice, ok := s.firstArms[firstArmKey(a)]
+	return !ok || a.Property == choice
+}
+
+// noteFirstArms records the group of each arm that firstChoices names, before any config is made.
+// An entry names an arm by its component, and the component can hold other groups: those keep the
+// first arm.
+func (s *accSynth) noteFirstArms(attrs []*tfAttr) {
+	s.firstArms = map[string]string{}
+	var walk func(attrs []*tfAttr)
+	walk = func(attrs []*tfAttr) {
+		for _, a := range attrs {
+			if choice, ok := s.file.FirstChoices[a.Component]; ok && a.OneOfGroup != "" && !a.Required && a.Property == choice {
+				s.firstArms[firstArmKey(a)] = choice
+			}
+			walk(a.Attributes)
+		}
+	}
+	walk(attrs)
+}
+
+// firstArmKey names the oneOf group of an arm within its component.
+func firstArmKey(a *tfAttr) string { return a.Component + "\x00" + a.OneOfGroup }
 
 // refused reports whether a validator of the attribute rejects every value of it. An override
 // states it (the unsupported key), because the API does not support the value.
@@ -1346,6 +1503,9 @@ func (s *accSynth) scalarAttr(a *tfAttr, tfPath, key string, mode accMode) (stri
 		return "", nil, err
 	}
 	if a.Kind == "String" {
+		if tf, ok := s.unskippedValue(a, check); ok {
+			v, check = strconv.Quote(tf), tf
+		}
 		s.noteValue(a, key, check)
 		v, check = s.numbered(a, v, check)
 	}
@@ -1520,7 +1680,7 @@ func numberRange(a *tfAttr) (low, high float64) {
 // the built value does not fit the length limits either, the test needs the value in the acceptance
 // file.
 func stringValue(a *tfAttr, updated bool) (string, error) {
-	if all := enumValues(a); len(all) != 0 {
+	if all := enumSpellings(a); len(all) != 0 {
 		values := slices.DeleteFunc(slices.Clone(all), func(v string) bool { return untestableValue(a, v) })
 		if len(values) == 0 {
 			return "", fmt.Errorf("every value of %s is untestable (value_requires): no config can set it. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
@@ -1631,6 +1791,24 @@ func lengthRange(a *tfAttr) (low, high int) {
 // stringvalidator.Any, next to a pattern that accepts another kind of value.
 const oneOfCall = "stringvalidator.OneOf("
 
+// enumSpellings returns the Terraform values that a config can set in an enum attribute: the values
+// of its OneOf validator, else the values of its enums line, else the API values of its contract
+// enum, which a released resource without an enums line shows as they are. An enum that no
+// validator names still holds an enum, so a made-up text would be rejected by the API.
+func enumSpellings(a *tfAttr) []string {
+	if all := enumValues(a); len(all) != 0 {
+		return all
+	}
+	if len(a.EnumChoices) != 0 {
+		out := make([]string, 0, len(a.EnumChoices))
+		for _, o := range a.EnumChoices {
+			out = append(out, o.TF)
+		}
+		return out
+	}
+	return a.ContractEnum
+}
+
 // enumValues returns the values of the OneOf validator of a string attribute, without the zero
 // value "unspecified" when others exist.
 func enumValues(a *tfAttr) []string {
@@ -1679,7 +1857,8 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
 	}
-	item, state, err := scalarValue(&tfAttr{Name: a.Name, Kind: elem, Validators: a.ElemValidators, CustomType: timeType(a.ElementType)}, mode)
+	item, state, err := scalarValue(&tfAttr{Name: a.Name, Kind: elem, Validators: a.ElemValidators, CustomType: timeType(a.ElementType),
+		EnumChoices: a.EnumChoices, ContractEnum: a.ContractEnum}, mode)
 	if err != nil {
 		return "", nil, err
 	}
@@ -1687,6 +1866,9 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 		if tf, ok := s.sweepValue(a, key); ok {
 			item, state = strconv.Quote(tf), tf
 		} else {
+			if tf, ok := s.unskippedValue(a, state); ok {
+				item, state = strconv.Quote(tf), tf
+			}
 			s.noteValue(a, key, state)
 		}
 	}

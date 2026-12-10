@@ -482,7 +482,9 @@ func (b *tfBuilder) scalarArmChecks(a *tfAttr) ([]string, error) {
 	} else if inferred := b.file.Validators.Inferred; inferred == nil || *inferred {
 		checks = append(checks, a.Validators...)
 	}
-	a.Validators, a.EnumSchema = nil, ""
+	// The attribute is shared with the other scalar arms, so the values of this arm's enum are not
+	// the values of the attribute.
+	a.Validators, a.EnumSchema, a.ContractEnum = nil, "", nil
 	return checks, nil
 }
 
@@ -531,6 +533,22 @@ type typedInnerRead struct {
 type typedInit struct {
 	Object *convObject
 	Fields []typedPair
+}
+
+// DefaultFields are the Fields whose flatten reads a missing value as a server default, named by
+// their merged field. An empty arm is not the selected one, so its fields stay null.
+func (i typedInit) DefaultFields() []*convField {
+	var out []*convField
+	for _, pair := range i.Fields {
+		for _, f := range i.Object.Fields {
+			if f.Model == pair.Arm && f.ReadNullAsDefault != "" {
+				read := *f
+				read.Model = pair.Merged
+				out = append(out, &read)
+			}
+		}
+	}
+	return out
 }
 
 // typedArm is one arm of a typedArms oneOf.

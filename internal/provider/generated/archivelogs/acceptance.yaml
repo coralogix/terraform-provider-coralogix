@@ -9,6 +9,8 @@ values:
   bucket: '"@{env.ARCHIVE_LOGS_BUCKET}"'
 
 skip:
-  - region   # the API accepts only the region of the Coralogix environment
+  - region       # the API accepts only the region of the Coralogix environment
+  - role_arn     # the API checks the bucket with the role; the test team has no role to assume
+  - external_id  # goes with role_arn
 
 upgradeFrom: "3.21.0"

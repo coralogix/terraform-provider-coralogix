@@ -182,3 +182,15 @@ if (cd "$work/golden-added" && "$work/gate/check-tests-unchanged.sh" "$base") >"
   printf 'a golden that only gains lines must fail\n' >&2; exit 1
 fi
 grep -q -F 'golden/thing.go' "$work/out"
+
+# A golden that only gains lines passes when test-edits-allowed.txt names each added line as +<line>.
+printf 'tools/iac-codegen/internal/generator/testdata/golden/thing.go\t+named output\n' >"$work/gate/test-edits-allowed.txt"
+golden_case "$work/golden-added-named" 'keep\n' 'keep\n\tnamed output\n'
+if ! (cd "$work/golden-added-named" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>&1; then
+  printf 'a golden that only gains named lines must pass\n' >&2; cat "$work/out" >&2; exit 1
+fi
+golden_case "$work/golden-added-partly-named" 'keep\n' 'keep\nnamed output\nother output\n'
+if (cd "$work/golden-added-partly-named" && "$work/gate/check-tests-unchanged.sh" "$base") >"$work/out" 2>&1; then
+  printf 'a golden that gains an unnamed line must fail\n' >&2; exit 1
+fi
+grep -q -F 'golden/thing.go' "$work/out"

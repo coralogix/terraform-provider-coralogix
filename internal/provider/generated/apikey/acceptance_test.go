@@ -48,6 +48,12 @@ var apiFields = map[string]string{
 // requiredEnv are the variables that the test config reads, besides the API key.
 var requiredEnv = []string{"TEST_TEAM_ID"}
 
+// offlineEnv are the values that the offline tests use for variables of requiredEnv, in place of
+// "offline", because a validator of the attribute that reads one refuses "offline".
+var offlineEnv = map[string]string{
+	"TEST_TEAM_ID": "12345",
+}
+
 // providerFactories serve the provider as the binary does: the SDKv2 and the framework providers
 // behind one mux, so a prerequisite can be any resource of the provider.
 var providerFactories = map[string]func() (tfprotov6.ProviderServer, error){
@@ -271,7 +277,11 @@ func TestFailurePathsApiKeyGenerated(t *testing.T) {
 func TestConfigsValidateApiKeyGenerated(t *testing.T) {
 	pairs := []string{"@{run}", "acc-offline"}
 	for _, name := range requiredEnv {
-		pairs = append(pairs, "@{env."+name+"}", "offline")
+		value, ok := offlineEnv[name]
+		if !ok {
+			value = "offline"
+		}
+		pairs = append(pairs, "@{env."+name+"}", value)
 	}
 	offline := strings.NewReplacer(pairs...)
 	failpaths.ValidateConfigs(t, failpaths.Spec{

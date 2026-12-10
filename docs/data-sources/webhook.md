@@ -173,7 +173,8 @@ Read-Only:
 Read-Only:
 
 - `attachments` (Attributes List) Slack attachments. (see [below for nested schema](#nestedatt--slack--attachments))
-- `notify_on` (Set of String) Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
+- `digests` (Attributes) Slack notifications, one attribute per notification type. `data_usage = { is_active = true }` switches a notification on, and `data_usage = { is_active = false }` keeps it switched off, as the Coralogix UI can store it. A notification type that the attribute leaves out, and the whole attribute left out, keep the values that the webhook has in Coralogix. It cannot be set together with `notify_on`. (see [below for nested schema](#nestedatt--slack--digests))
+- `notify_on` (Set of String) Deprecated: use `digests`, which also keeps a notification that is switched off. Slack notifications. can be one of: data_usage, error_and_critical_logs, flow_anomalies, spike_anomalies
 - `url` (String) Slack URL. A URL that carries a secret is returned here too.
 - `url_wo` (String) Always null in a data source. The URL is in `url`, also one that the resource sets with `url_wo`.
 - `url_wo_version` (Number) Always null in a data source.
@@ -185,3 +186,45 @@ Read-Only:
 
 - `active` (Boolean) Determines if the attachment is active. Default is true.
 - `type` (String) Slack attachment type. can be one of: empty, logs, metric_snapshot
+
+
+<a id="nestedatt--slack--digests"></a>
+### Nested Schema for `slack.digests`
+
+Read-Only:
+
+- `data_usage` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--data_usage))
+- `error_and_critical_logs` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--error_and_critical_logs))
+- `flow_anomalies` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--flow_anomalies))
+- `spike_anomalies` (Attributes) (see [below for nested schema](#nestedatt--slack--digests--spike_anomalies))
+
+<a id="nestedatt--slack--digests--data_usage"></a>
+### Nested Schema for `slack.digests.data_usage`
+
+Read-Only:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--error_and_critical_logs"></a>
+### Nested Schema for `slack.digests.error_and_critical_logs`
+
+Read-Only:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--flow_anomalies"></a>
+### Nested Schema for `slack.digests.flow_anomalies`
+
+Read-Only:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.
+
+
+<a id="nestedatt--slack--digests--spike_anomalies"></a>
+### Nested Schema for `slack.digests.spike_anomalies`
+
+Read-Only:
+
+- `is_active` (Boolean) Set it to `true` to switch the notification on and to `false` to switch it off. Left out, it keeps the value that the webhook has in Coralogix.

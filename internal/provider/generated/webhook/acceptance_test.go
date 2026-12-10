@@ -80,10 +80,25 @@ var apiFields = map[string]string{
 	"slack.attachments":                                       "SlackConfig.attachments",
 	"slack.attachments.active":                                "Attachment.isActive",
 	"slack.attachments.type":                                  "Attachment.type",
+	"slack.digests":                                           "SlackConfig.digests",
+	"slack.digests.data_usage":                                "Digest.keyed.data_usage",
+	"slack.digests.data_usage.is_active":                      "Digest.isActive",
+	"slack.digests.error_and_critical_logs":                   "Digest.keyed.error_and_critical_logs",
+	"slack.digests.error_and_critical_logs.is_active": "Digest.isActive",
+	"slack.digests.flow_anomalies":                    "Digest.keyed.flow_anomalies",
+	"slack.digests.flow_anomalies.is_active":          "Digest.isActive",
+	"slack.digests.spike_anomalies":                   "Digest.keyed.spike_anomalies",
+	"slack.digests.spike_anomalies.is_active":         "Digest.isActive",
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.
-var requiredEnv = []string{}
+var requiredEnv = []string{"TEST_TEAM_ID"}
+
+// offlineEnv are the values that the offline tests use for variables of requiredEnv, in place of
+// "offline", because a validator of the attribute that reads one refuses "offline".
+var offlineEnv = map[string]string{
+	"TEST_TEAM_ID": "12345",
+}
 
 // providerFactories serve the provider as the binary does: the SDKv2 and the framework providers
 // behind one mux, so a prerequisite can be any resource of the provider.
@@ -282,6 +297,24 @@ func TestAccCoralogixResourceWebhookGenerated(t *testing.T) {
 			}),
 		})
 	})
+
+	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
+	// config, then one config for each step of the generator: a step sets the values and the arms
+	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
+	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
+	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
+	t.Run("values-and-choices", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsWebhookGenerated checks, without a tenant, what the resource does when the API
@@ -307,16 +340,21 @@ func TestFailurePathsWebhookGenerated(t *testing.T) {
 func TestConfigsValidateWebhookGenerated(t *testing.T) {
 	pairs := []string{"@{run}", "acc-offline"}
 	for _, name := range requiredEnv {
-		pairs = append(pairs, "@{env."+name+"}", "offline")
+		value, ok := offlineEnv[name]
+		if !ok {
+			value = "offline"
+		}
+		pairs = append(pairs, "@{env."+name+"}", value)
 	}
 	offline := strings.NewReplacer(pairs...)
 	failpaths.ValidateConfigs(t, failpaths.Spec{
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_webhook",
 	}, map[string]string{
-		"full":    offline.Replace(fullConfig),
-		"updated": offline.Replace(updatedConfig),
-		"minimal": offline.Replace(minimalConfig),
+		"full":     offline.Replace(fullConfig),
+		"updated":  offline.Replace(updatedConfig),
+		"minimal":  offline.Replace(minimalConfig),
+		"variant1": offline.Replace(variant1Config),
 	})
 }
 
@@ -408,4 +446,72 @@ func TestAccCoralogixResourceWebhookGeneratedUpgrade(t *testing.T) {
 			Steps:    upgradeSteps(run, upgradeMinimalConfig, upgradeMinimalChecks(run), fullConfig, fullChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
+}
+
+// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
+// that no config before it sets.
+
+const variant1Config = `resource "coralogix_webhook" "test" {
+  name = "@{run}-name"
+  slack = {
+    attachments = [
+      {
+        active = true
+        type = "metric_snapshot"
+      },
+      {
+        active = true
+        type = "logs"
+      },
+    ]
+    digests = {
+      error_and_critical_logs = {
+        is_active = true
+      }
+      flow_anomalies = {
+        is_active = true
+      }
+      spike_anomalies = {
+        is_active = true
+      }
+      data_usage = {
+        is_active = true
+      }
+    }
+    url = "https://@{run}.slack.com/"
+  }
+}
+
+resource "coralogix_webhook" "test_2" {
+  event_bridge = {
+    detail = "@{run}-detail-2"
+    detail_type = "@{run}-detail_type-2"
+    event_bus_arn = "arn:aws:events:us-east-1:123456789012:event-bus/default"
+    role_name = "coralogix-acc-test-role"
+    source = "@{run}-source-2"
+  }
+  name = "@{run}-name"
+}`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.0.type", "metric_snapshot"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.1.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.attachments.1.type", "logs"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.error_and_critical_logs.is_active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.flow_anomalies.is_active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.spike_anomalies.is_active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.data_usage.is_active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "slack.url", render(run, "https://@{run}.slack.com/")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.detail", render(run, "@{run}-detail-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.detail_type", render(run, "@{run}-detail_type-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.event_bus_arn", "arn:aws:events:us-east-1:123456789012:event-bus/default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.role_name", "coralogix-acc-test-role"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.source", render(run, "@{run}-source-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name")),
+	)
 }

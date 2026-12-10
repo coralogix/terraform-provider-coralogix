@@ -1813,7 +1813,7 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.count_threshold", "10"),
 					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.expression"),
 					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.override.priority", "P5"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
 					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.expression"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
@@ -1824,6 +1824,19 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 				ResourceName:      alertResourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+			},
+			// The API stores a count threshold of 0 as omitted; the configured 0 stays in state.
+			{
+				Config: strings.Replace(testAccCoralogixResourceAlertAnalyticsResultCountRules(), "condition = {}", "condition = { count_threshold = 0 }", 1),
+				Check:  resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			// Removing the 0 again changes nothing: 0 is the server default.
+			{
+				Config:   testAccCoralogixResourceAlertAnalyticsResultCountRules(),
+				PlanOnly: true,
 			},
 			// Rules need an operator: without one, a later update would reset it to MORE_THAN.
 			{
@@ -5208,6 +5221,19 @@ func TestAccCoralogixResourceAlert_destinations_deletion(t *testing.T) {
 				),
 			},
 			{
+				// A destination without a preset uses the default preset of the connector type.
+				// Removing preset_id removes the preset, and the API reads none back.
+				Config: testAccCoralogixResourceAlertDestinationsWithoutPreset(name),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(alertResourceName, "notification_group.destinations.#", "1"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "notification_group.destinations.0.preset_id"),
+				),
+			},
+			{
+				ResourceName: alertResourceName,
+				ImportState:  true,
+			},
+			{
 				Config: testAccCoralogixResourceAlertDestinationsSetWithRetriggering(name, 600),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(alertResourceName, "notification_group.destinations.#", "1"),
@@ -5325,6 +5351,13 @@ func testAccCoralogixResourceAlertDestinationsSet(name string) string {
     }
   }
 `
+}
+
+// testAccCoralogixResourceAlertDestinationsWithoutPreset is testAccCoralogixResourceAlertDestinationsSet
+// with a destination that has no preset_id.
+func testAccCoralogixResourceAlertDestinationsWithoutPreset(name string) string {
+	return strings.Replace(testAccCoralogixResourceAlertDestinationsSet(name),
+		"          preset_id    = coralogix_preset.slack_example.id\n", "", 1)
 }
 
 func testAccCoralogixResourceAlertDestinationsSetWithRetriggering(name string, retriggeringPeriodMinutes int) string {

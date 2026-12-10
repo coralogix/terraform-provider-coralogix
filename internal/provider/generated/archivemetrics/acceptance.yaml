@@ -8,6 +8,11 @@ env: [ARCHIVE_METRICS_BUCKET]
 values:
   s3.bucket: '"@{env.ARCHIVE_METRICS_BUCKET}"'
   s3.region: '"eu-north-1"'
+  # The full config ends the test, so it leaves archiving on for the other tests of the team.
+  disabled: 'false'
+
+updatedValues:
+  disabled: 'true'
 
 upgradeFrom: "3.23.0"
 

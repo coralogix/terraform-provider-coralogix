@@ -1,6 +1,34 @@
 # Unreleased
 
 #### provider
+- CHORE: The resource generator pins a Management SDK `iac` model that prefers the operation that is not deprecated when two operations play one role. A PATCH Update next to a deprecated PUT generates the PATCH. No existing resource changes.
+- CHORE: The generated acceptance test sets a real value in an enum attribute that has no `OneOf` validator, for a released resource with `validators.inferred: false`. It takes the value from the validator, then the `enums` line, then the enum of the API contract. Before, it made up a text, and the API rejected it. A list or set of the enum gets the same values. No resource changes.
+- CHORE: The generated acceptance test can keep the main arm of a oneOf (`firstChoices` in `acceptance.yaml`), so the sweep still creates the other arms. An example of the API contract or of an `examples` knob can read an environment variable of the test (`@{env.NAME}`), and `envOffline` gives the offline tests a value that the validators accept. No resource changes.
+- CHORE: Pin Management SDK `v1.9.4-0.20261209161105-477c658660b6`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+
+#### resource/coralogix_webhook
+- CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.
+
+#### resource/coralogix_api_key
+- CHORE: `acceptance.yaml` gives `TEST_TEAM_ID` the offline value `12345`, because the provider sends `team_id` as a number. The offline tests of the generated test use it in place of `offline`. No resource changes.
+
+# Release 3.32.2
+
+#### resource/coralogix_saved_pathway
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+
+#### resource/coralogix_saved_heatmap
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+
+#### resource/coralogix_ai_evaluation
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+
+#### resource/coralogix_saved_funnel
+- FIX: `definition.steps[*].label` reads as `""` when the API leaves it out, so a configuration without it plans no change.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+
+#### provider
+- CHORE: The generated acceptance test has a defaults step after the minimal step: it sets each optional object or list that holds a value with a declared server default, and checks the default. The minimal step still leaves the object out. The tests of `coralogix_alert` (`case_settings.overrides.kpi.thresholds`) and `coralogix_view` (`search_query`) gain the step. No resource changes.
 - CHORE: The resource generator reads where an existing resource takes the id in its Update. Without `updateIDInBody`, an Update path with no id parameter takes the id in the body. An extra attribute can have both `inUpdate` and `maskPaths`, and the kind of the Update picks one. A mask path can name a field that an attribute shows. In an update mask with dotted paths, an object with a Terraform-only attribute is compared as a whole. An Update body without the `requestWrapper` property, next to a Create body that has it, is the resource itself. One behavior-overrides file then generates a resource before and after its API moves from a PUT with the id in the body to a PATCH. No existing resource changes.
 - CHORE: The resource generator makes a nested object, list, or set of a new generated resource optional and computed when the API always returns it and the requests may leave it out. The generator refuses the same shape inside a list, set, or map item or a oneOf at check time. Such a resource plans no change when the configuration changes nothing. A field of a released resource that has no line in its behavior-overrides file follows the same rule, and the change probe tries it. No existing resource changes.
 - CHORE: The resource generator keeps the server ids of list and set items on update, for a new generated resource whose Update item component takes the id back: an item that does not change sends its stored id, so the server does not reissue it. The id may be a string, an int32, or an int64, and the generator refuses it for a collection inside a list, set, or map item. No existing resource changes.
@@ -9,10 +37,19 @@
 - CHORE: Pin Management SDK `v1.9.4-0.20261207124838-b76221f0ef6b`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261207165652-2c54752448de`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: A generated resource that reads itself from the List of its collection asks for 100 items on every page when the List has an integer `page_size` parameter, follows up to 1000 pages instead of 100, and stops at an empty page. Only `coralogix_user` reads this way.
+- CHORE: The resource generator reads a nested or top-level value that the API leaves out as its declared server default, in resources, data sources, and set items. A refresh replaces a null in state with the default. The generated acceptance test checks the declared server default of a nested value that its minimal config leaves out. CI accepts a golden that only gains lines when `test-edits-allowed.txt` names each added line.
+- CHORE: Pin Management SDK `v1.9.4-0.20261209115613-e9968ca9e8a8`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+- CHORE: The resource generator sets a bool field of an existing singleton that no write request holds with two operations of its own (`api.switch`), after the write of Create and Update. No existing resource changes.
+- CHORE: The resource generator replaces a resource when the plan selects another arm of its top-level oneOf (`replaceOnArmChange`), for an API whose Update refuses another arm. A change inside the selected arm stays an update. No existing resource changes.
+- CHORE: A generated acceptance test no longer sends an enum value that `skipValues` lists where it takes the default value of the enum. It takes the first value that the file does not skip. No generated test changes.
+- CHORE: The resource generator accepts a `keyedBy` object whose key is an enum written as `allOf` of one `$ref`, as the OpenAPI generator writes an enum with a description or an example. No existing resource changes.
 - CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 
 #### resource/coralogix_action
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+
+#### resource/coralogix_alert
+- FIX: `type_definition.analytics_result_count.rules[*].condition.count_threshold` accepts 0, the value the API uses when it is left out. A configured 0 plans no change after apply, and removing it changes nothing.
 
 #### resource/coralogix_api_key
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
@@ -32,6 +69,7 @@
 
 #### resource/coralogix_slo_v2
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FIX: `sli_definition.window_based.missing_data_strategy` reads as `uncounted` when the API leaves it out, so a configuration without it plans no change.
 
 #### resource/coralogix_tco_policies_logs
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
@@ -47,6 +85,7 @@
 
 #### resource/coralogix_view
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261204101105-983b80750449`.
+- FIX: `is_compact_mode` and `search_query.syntax_type` read as their server defaults, `false` and `SYNTAX_TYPE_LUCENE`, when the API leaves them out, so a configuration without them plans no change.
 
 #### data-source/coralogix_parsing_rules
 - FEAT: Add `rule_subgroups.rules.extract_timestamp.timezone` from the API contract of Management SDK `v1.9.4-0.20261203153123-8e0c1065d7ce`.
@@ -62,9 +101,14 @@
 - FEAT: Add `go_to_dashboard_action` to `custom_actions`, an action that opens another dashboard. Set it or `url`.
 - FIX: A dashboard made in the Coralogix UI whose dynamic widget holds the deprecated top-level `query` can be read and imported. The widget takes `query`, `query_definitions`, or both.
 - FIX: A widget action that opens another dashboard is no longer dropped from the read.
+- FEAT: Add `is_locked`. An update no longer unlocks a dashboard locked in the UI, and a change or delete refused because another user holds the lock fails with an error that names the lock. Removing the attribute keeps the current lock; set it to `false` to unlock.
+- FEAT: Add widget `layout_columns`, the widget width that the API uses. The deprecated `width` now points to it. Removing the attribute keeps the current width.
+- FIX: Legend column `simple_value` set in the UI reads back as `simple_value` instead of `unspecified`, and can be configured.
+- FEAT: Allow `none` as `order_direction` of data table `order_by` and multi-bar `sort_order`, and as `values_order_direction` of legacy `multi_select` variables. The API rejects `none` in the `order_by` of a data table with a logs query.
 
 #### data-source/coralogix_dashboard
 - FEAT: Add `slug_name`, `go_to_dashboard_action`, and the deprecated dynamic widget `query`.
+- FEAT: Read `is_locked` and widget `layout_columns`.
 
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202135428-484a88dd0f91`.
@@ -72,15 +116,25 @@
 - FEAT: Add `notification_group_excess`, the additional notification groups that the Coralogix UI can set. Each item takes the attributes of `notification_group`.
 - FIX: `metric_threshold` and `metric_anomaly` alerts no longer fail with `Provider produced inconsistent result after apply` on `group_by` when the API infers the keys from the PromQL. An unconfigured `group_by` is planned unknown whenever the alert changes, so an alert saved before the API read its query shape (state holds null) takes the inferred keys on its first update. Removing `group_by` from the configuration still keeps the API-inferred keys.
 - CHORE: `group_by` is planned the same for every alert type that the API can fill it in for, with no list of those types. When the configuration leaves it out, it is unknown whenever the alert changes and the state value when nothing changes. Only the alert types that the API never fills `group_by` in for (`logs_*`, `analytics_result_count`, `tracing_immediate`) keep the configured value, so removing `group_by` still clears it there. A plan of a `slo_threshold`, `tracing_threshold`, `flow`, or `logs_new_value` alert shows `group_by` as known after apply whenever the alert changes, not only when its query or rules change.
+- FIX: `case_settings.overrides.kpi.thresholds[*].enabled` reads as `false` when the API leaves it out, so a configuration without it plans no change.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261208154837-53d7e10f2e28`.
+- CHORE: `type_definition.analytics_result_count.rules[*].condition.count_threshold` reads as `0`, the threshold that the API stores, when the configuration leaves it out. Before, the state held null.
+- FEAT: `notification_group.destinations[].preset_id` and `notification_group_excess.destinations[].preset_id` are optional. A destination without a preset uses the default preset of the connector type, and removing the attribute removes the preset.
 
 #### data-source/coralogix_alert
 - FEAT: Add `notification_group_excess`.
 
 #### resource/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. An IBM Event Notifications webhook made in the Coralogix UI can be read and imported.
+- FEAT: Add `slack.digests`, one attribute per Slack notification type with `is_active`, generated from the API contract. It also holds a notification that is switched off, as the Coralogix UI can store it. A webhook made in the UI imports into `digests` and plans no change.
+- FIX: An update of a webhook that does not set `slack.notify_on` no longer drops the Slack notifications that the webhook has in Coralogix, switched-off ones included. Such a webhook reads `slack.notify_on` as null, so notifications switched on in the UI no longer plan a change.
+- DEPRECATION: `slack.notify_on` is deprecated in favor of `slack.digests`, and cannot be set together with it. A webhook that sets it keeps the released behavior and reads `slack.digests` as null. An import reads `slack.digests` and leaves `slack.notify_on` null.
+- FIX: `slack.attachments` keeps the configured order when the API returns the attachments in another order. Before, an apply with more than one attachment could fail with `Provider produced inconsistent result after apply`.
+- FIX: Changing the type of a webhook, for example from `custom` to `slack`, replaces it. Before, the apply failed with "Webhook type mismatch", because the API cannot change the type of a webhook.
 
 #### data-source/coralogix_webhook
 - FEAT: Add `ibm_event_notifications`. The data source no longer fails on an IBM Event Notifications webhook.
+- FEAT: Add `slack.digests`.
 
 #### resource/coralogix_preset
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
@@ -90,6 +144,20 @@
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261202095008-f7b72a36fb95`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203053605-cc8b9a6582f7`.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261203170022-a5671480787e`.
+
+#### resource/coralogix_slo
+- DOC: Add the migration guide from `coralogix_slo` to `coralogix_slo_v2`, `docs/guides/slo-migration-guide.md`. It lists what migrates, what has no equivalent, and how to run both SLOs side by side.
+
+#### resource/coralogix_archive_metrics
+- FEAT: Add `disabled` to stop and restart metrics archiving through the enable and disable API calls, generated from the API contract. Leaving it out keeps the current state of the archive. Destroying the resource still does not disable archiving.
+
+#### resource/coralogix_archive_logs
+- FEAT: Add `role_arn` and `external_id`. A role set outside Terraform is kept and sent back on update, and removing the attributes does not remove it.
+- FEAT: Add read-only `format`.
+- FIX: An update no longer removes a role that was set outside Terraform.
+
+#### data-source/coralogix_archive_metrics, data-source/coralogix_archive_logs
+- FEAT: Read `disabled`, and `role_arn`, `external_id` and `format`.
 
 # Release 3.32.1
 

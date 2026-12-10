@@ -370,6 +370,10 @@ func flattenMember(ctx context.Context, p path.Path, v *member_hook_service.Memb
 	out.MemberId = types.StringPointerValue(v.MemberId)
 	out.Login = types.StringPointerValue(v.Login)
 	out.DisplayName = types.StringPointerValue(v.DisplayName)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.DisplayName.IsNull() {
+		out.DisplayName = types.StringValue("")
+	}
 	out.GroupIds = flattenScalarsList(ctx, types.Int64Type, v.GroupIds, diags)
 	out.Status = flattenEnum(v.Status, "MEMBER_STATUS_UNSPECIFIED")
 	out.LoginModes = flattenEnumsList(ctx, p.AtName("login_modes"), v.LoginModes, "LOGIN_MODE_UNSPECIFIED", diags)

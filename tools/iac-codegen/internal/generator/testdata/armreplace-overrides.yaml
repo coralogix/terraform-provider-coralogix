@@ -1,0 +1,29 @@
+# The storage singleton with replaceOnArmChange: a change of the storage arm replaces it. It has a storage arm
+# that the released resource does not support.
+resource: StorageConfig
+mode: existing
+typeName: storage_thing
+
+validators:
+  inferred: false
+
+singletonID: {fixed: storage-thing-settings}
+
+# The API keeps the storage arm: a change of the arm replaces the configuration.
+replaceOnArmChange: true
+
+api:
+  # One POST creates and replaces the singleton, and the API cannot remove it.
+  operations:
+    create: StorageService_SetConfig
+    get: StorageService_GetConfig
+    update: StorageService_SetConfig
+    delete: none
+
+dataSource: {}
+
+types:
+  StorageConfig:
+    unsupportedArms: [gcs]
+    unsupportedSummary: Unsupported storage
+    unsupportedDetail: The configuration uses GCS, which this resource does not support.

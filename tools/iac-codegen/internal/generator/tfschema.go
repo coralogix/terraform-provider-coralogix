@@ -55,6 +55,9 @@ type tfResource struct {
 	// attributes that hold values that the server sets. They use
 	// requestReplaceModifier instead of RequiresReplace.
 	RequestReplaceKinds []string
+	// ArmReplace: a change of the selected arm of a top-level oneOf replaces the resource
+	// (replaceOnArmChange). Each arm takes armReplaceModifier.
+	ArmReplace bool
 	// ReplaceDefaults: an immutable value holds a nested attribute with a server default, so
 	// requestValue also reads a value equal to the default as null (see requestReplaceModifier).
 	ReplaceDefaults bool
@@ -161,7 +164,12 @@ type tfAttr struct {
 	// EnumSchema is the OpenAPI component of the enum of a scalar attribute, or of the elements
 	// of a list or set, or "".
 	EnumSchema string
-	Modifiers  []string // plan modifiers, Go expressions
+	// ContractEnum are the API values of the contract enum of a scalar attribute, or of the
+	// elements of a list or set, without the zero value. The acceptance test takes a value from
+	// them when no validator and no enums line names the values, as in a released resource that
+	// turns the inferred validators off: the API rejects any other text.
+	ContractEnum []string
+	Modifiers    []string // plan modifiers, Go expressions
 	// ServerFilled: a nested attribute that the server fills in when a request leaves it out, and
 	// that every Get returns (markServerFilled). It is Optional and Computed.
 	ServerFilled bool
@@ -317,6 +325,15 @@ func buildTFResourceWith(r *model.Resource, pkg string, file *overrides.File) (*
 	if file != nil {
 		if err := applyOverrides(out, file); err != nil {
 			return nil, err
+		}
+		if err := markSwitch(out.Attributes, r, file); err != nil {
+			return nil, err
+		}
+		if file.ReplaceOnArmChange {
+			if err := markArmReplace(out.Attributes); err != nil {
+				return nil, err
+			}
+			out.ArmReplace = true
 		}
 		if err := checkImmutableValues(out.Attributes, ""); err != nil {
 			return nil, err
@@ -1555,6 +1572,7 @@ func (b *tfBuilder) setType(a *tfAttr, p attrPath, t *model.Type, computed bool)
 		a.Uint64 = t.Kind == model.Integer && t.WireString && (t.Format == "uint64" || t.Format == "int64")
 		if t.Kind == model.Enum {
 			a.EnumSchema = enumKeyFor(b.file, a.Component, a.Property, t.Schema)
+			a.ContractEnum = slices.Clone(t.Values)
 		}
 		if sentTime(t, computed) {
 			a.CustomType = rfc3339Type
@@ -1634,6 +1652,7 @@ func (b *tfBuilder) collection(a *tfAttr, p attrPath, t *model.Type) error {
 		a.Kind, a.ElementType, a.ElemValidators = kind, "types."+elem+"Type", vals
 		if t.Elem.Kind == model.Enum {
 			a.EnumSchema = t.Elem.Schema
+			a.ContractEnum = slices.Clone(t.Elem.Values)
 		}
 		if isTime(t.Elem) {
 			a.ElementType, a.ElemValidators = rfc3339Type, append(vals, utcValidator)
@@ -2176,22 +2195,13 @@ func sortedFoldsInto(c *overrides.Carry, arm string) []overrides.Fold {
 // released behavior that the line states. A line that only adds a text or a validator keeps the
 // server default, as on a top-level field.
 func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string, f *model.Field) error {
-	if b.file != nil {
-		if line, ok := b.file.Types[component].Fields[f.Name]; ok && line.KeepsReleasedOmission() {
-			return nil
-		}
-	}
-	if f.Behavior != model.Normal || f.Create == nil || f.Create.Required || f.Create.Default == nil {
-		return nil
-	}
-	d := *f.Create.Default
-	if !f.Attrs.Required && (f.Attrs.Default == nil || *f.Attrs.Default != d) {
+	if !hasNestedServerDefault(b.file, component, f) {
 		return nil
 	}
 	if err := checkSetItemDefault(b.policy, p, f); err != nil {
 		return err
 	}
-	value, err := serverDefaultValueFor(f.Type, d, b.file, component, f.Name)
+	value, err := serverDefaultValueFor(f.Type, *f.Create.Default, b.file, component, f.Name)
 	if err != nil {
 		return fmt.Errorf("server default: %w", err)
 	}
@@ -2206,6 +2216,20 @@ func (b *tfBuilder) nestedServerDefault(a *tfAttr, p attrPath, component string,
 	}
 	b.addDefaultModifier(a, p, f, value)
 	return nil
+}
+
+// hasNestedServerDefault reports whether f, a field of component, has a server default: Create
+// stores its declared default when the request leaves it out, and the response declares the same.
+func hasNestedServerDefault(file *overrides.File, component string, f *model.Field) bool {
+	if file != nil {
+		if line, ok := file.Types[component].Fields[f.Name]; ok && line.KeepsReleasedOmission() {
+			return false
+		}
+	}
+	if f.Behavior != model.Normal || f.Create == nil || f.Create.Required || f.Create.Default == nil {
+		return false
+	}
+	return f.Attrs.Required || f.Attrs.Default != nil && *f.Attrs.Default == *f.Create.Default
 }
 
 // addDefaultModifier gives the nested attribute a at p the server-default plan modifier, and records it as
@@ -2315,6 +2339,21 @@ func (r *tfResource) DefaultObjects() []string {
 		}
 		if i := strings.LastIndex(d.Path, "."); i > 0 && !slices.Contains(out, d.Path[:i]) {
 			out = append(out, d.Path[:i])
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// DefaultAncestors are the paths of DefaultObjects and of every object that holds one, sorted. A read
+// fills a default inside them, so the rule that keeps an empty prior value looks at their attributes.
+func (r *tfResource) DefaultAncestors() []string {
+	var out []string
+	for _, p := range r.DefaultObjects() {
+		for i := len(p); i > 0; i = strings.LastIndex(p[:i], ".") {
+			if !slices.Contains(out, p[:i]) {
+				out = append(out, p[:i])
+			}
 		}
 	}
 	slices.Sort(out)
@@ -3702,4 +3741,25 @@ func sortedGroupNames(groups map[string]overrides.Group) []string {
 	}
 	slices.Sort(names)
 	return names
+}
+
+// markArmReplace gives each arm of a oneOf at the top level of the resource armReplaceModifier, so
+// that a plan that selects another arm replaces the resource (replaceOnArmChange). The modifier
+// compares only whether the arm is set, so a change inside the selected arm stays an update.
+func markArmReplace(attrs []*tfAttr) error {
+	arms := 0
+	for _, a := range attrs {
+		if a.OneOfGroup == "" {
+			continue
+		}
+		if a.Kind != "SingleNested" {
+			return fmt.Errorf("replaceOnArmChange: the arm %s is a %s; each arm must be an object", a.Name, a.Kind)
+		}
+		a.Modifiers = append(a.Modifiers, "armReplaceModifier{}")
+		arms++
+	}
+	if arms == 0 {
+		return fmt.Errorf("replaceOnArmChange: the resource has no oneOf at the top level")
+	}
+	return nil
 }

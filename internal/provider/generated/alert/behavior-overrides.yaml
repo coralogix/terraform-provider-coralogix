@@ -150,7 +150,9 @@ types:
   NotificationDestination:
     fields:
       connectorId: {required: true}
-      presetId: {required: true}
+      # The API stores no preset for a destination that has none (as for case destinations), and
+      # Notification Center then uses the default preset of the connector type.
+      presetId: {markdownDescription: "Notification Center preset ID used to render the notification. When omitted, the destination has no preset and the connector type's default preset is used. Removing the attribute removes the preset."}
       notifyOn: {computed: true, default: Triggered Only, validators: [{enum: true}]}
       resolvedRouteOverrides: {name: resolved_routing_overrides, unwrap: true}
       triggeredRoutingOverrides: {unwrap: true}
@@ -235,7 +237,7 @@ types:
       condition: {required: true, markdownDescription: "Which result rows the rule counts and the count it is compared against. `condition = {}` counts every row against a count threshold of 0."}
   AnalyticsResultCountRuleCondition:
     fields:
-      countThreshold: {validators: [{atLeast: 1}], markdownDescription: "The number of result rows meeting the rule that the operator compares against, at least 1. When omitted, 0: leave it out for a threshold of 0."}
+      countThreshold: {validators: [{atLeast: 0}]}
       expression: {validators: [{regexMatches: {pattern: '^[^\s\v\p{Z}\x{85}\x{FEFF}](?:[\s\S]*[^\s\v\p{Z}\x{85}\x{FEFF}])?$', message: 'must not be empty or start or end with whitespace; leave it out to count every row'}}], markdownDescription: "A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted, every result row counts."}
   AnalyticsThresholdType:
     fields:

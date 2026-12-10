@@ -923,10 +923,22 @@ func keyedObjectProblem(item *base.Schema, line overrides.Line, isString func(st
 	k := line.KeyedBy
 	proxy := item.Properties.GetOrZero(k.Key)
 	var values []string
+	enum := ""
 	if proxy != nil {
+		// The OpenAPI generator writes an enum with a description or an example as allOf of one
+		// $ref, so the key's enum is the component of that $ref.
+		ref := proxy
+		if s, err := proxy.BuildSchema(); err == nil && !proxy.IsReference() && len(s.Type) == 0 && len(s.Enum) == 0 && len(s.AllOf) == 1 {
+			ref = s.AllOf[0]
+		}
+		if ref.IsReference() {
+			enum = strings.TrimPrefix(ref.GetReference(), "#/components/schemas/")
+		}
 		if s, err := proxy.BuildSchema(); err == nil {
-			for _, n := range s.Enum {
-				values = append(values, n.Value)
+			if s, err = throughAllOf(s); err == nil {
+				for _, n := range s.Enum {
+					values = append(values, n.Value)
+				}
 			}
 		}
 	}
@@ -935,10 +947,6 @@ func keyedObjectProblem(item *base.Schema, line overrides.Line, isString func(st
 	}
 	// The object has an attribute per value that the enums line of the key accepts, so an arm of
 	// another value, or a key without an enums line, would change nothing.
-	enum := ""
-	if proxy.IsReference() {
-		enum = strings.TrimPrefix(proxy.GetReference(), "#/components/schemas/")
-	}
 	accepted, ok := line.Accepted[enum]
 	if !ok || len(accepted) == 0 {
 		return wholeLine(fmt.Errorf("keyedBy: the key %q needs an enums line with values for its enum %q", k.Key, enum))

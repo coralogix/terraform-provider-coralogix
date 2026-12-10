@@ -42,6 +42,10 @@ type File struct {
 	Resource string `yaml:"resource"`
 	// Env are the environment variables that the test needs besides the API key.
 	Env []string `yaml:"env"`
+	// EnvOffline maps a variable of env to the value that the offline tests use for it, in place of
+	// "offline". Set it when an attribute that reads the variable has a validator that "offline"
+	// fails: a team ID inside a pattern that ends in digits takes a number.
+	EnvOffline map[string]string `yaml:"envOffline"`
 	// Prerequisites is HCL that goes before the resource in every config.
 	Prerequisites string `yaml:"prerequisites"`
 	// Values maps the path of a field to an HCL expression. A path names the attributes from the
@@ -113,6 +117,13 @@ type File struct {
 	// SkipChoices lists the arms of a oneOf that the values-and-choices subtest never sets. The key
 	// is the component of the object that holds the arms, and each choice is the API name of an arm.
 	SkipChoices map[string]SkipChoices `yaml:"skipChoices"`
+	// FirstChoices names the arm of a oneOf group that every config takes, except a step of the
+	// values-and-choices subtest that picks another arm. The key is the component of the object that
+	// holds the arms, as in skipChoices, and the value is the API name of the arm. Without an entry,
+	// a config takes the first arm that the file does not skip. Use it to keep the main arm of a
+	// resource while the sweep still reaches an arm that comes before it: the webhook keeps
+	// genericWebhook (custom) and the sweep creates an awsEventBridge webhook too.
+	FirstChoices map[string]string `yaml:"firstChoices"`
 }
 
 // SkipValues is the skipValues entry of one enum.
@@ -200,6 +211,14 @@ func (f *File) checkEnv() error {
 			return fmt.Errorf("env %q is listed twice", name)
 		}
 		seen[name] = true
+	}
+	for _, name := range sortedKeys(f.EnvOffline) {
+		if !seen[name] {
+			return fmt.Errorf("envOffline.%s: the variable is not in env", name)
+		}
+		if f.EnvOffline[name] == "" || placeholder.MatchString(f.EnvOffline[name]) {
+			return fmt.Errorf("envOffline.%s: give a plain value, without a placeholder", name)
+		}
 	}
 	return f.checkPlaceholders("prerequisites", f.Prerequisites)
 }
@@ -368,6 +387,11 @@ func (f *File) checkSkipLists() error {
 			return err
 		}
 	}
+	for _, name := range sortedKeys(f.FirstChoices) {
+		if strings.TrimSpace(f.FirstChoices[name]) == "" {
+			return fmt.Errorf("firstChoices.%s is empty: name the API name of an arm", name)
+		}
+	}
 	return nil
 }
 
@@ -393,6 +417,12 @@ func sortedKeys[V any](m map[string]V) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+// CheckPlaceholders accepts only @{run} and @{env.NAME} with NAME in env. The generator calls it on
+// the configs that it makes, because an example of the contract or of a knob can hold a placeholder.
+func (f *File) CheckPlaceholders(where, text string) error {
+	return f.checkPlaceholders(where, text)
 }
 
 // checkPlaceholders accepts only @{run} and @{env.NAME} with NAME in env.

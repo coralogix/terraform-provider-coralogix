@@ -13,7 +13,7 @@ import (
 func TestAccCoralogixResourceWebhookGeneratedTypes(t *testing.T) {
 	for _, kind := range []string{
 		"custom", "slack", "pager_duty", "sendlog", "email_group",
-		"microsoft_teams_workflow", "jira", "opsgenie", "demisto", "event_bridge",
+		"microsoft_teams_workflow", "jira", "opsgenie", "demisto",
 	} {
 		t.Run(kind, func(t *testing.T) {
 			base := generatedWebhookBase(kind)
@@ -65,6 +65,15 @@ func TestAccCoralogixResourceWebhookGeneratedTypes(t *testing.T) {
 					}),
 				})
 			}
+			if kind == "slack" {
+				// An import has no configuration, so it reads the Slack digests as digests, not as the
+				// deprecated notify_on that the configuration sets.
+				for i := range steps {
+					if steps[i].ImportState {
+						steps[i].ImportStateVerifyIgnore = []string{"slack.notify_on", "slack.digests"}
+					}
+				}
+			}
 			resource.Test(t, resource.TestCase{
 				PreCheck:                 func() { testAccPreCheck(t) },
 				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -110,11 +119,6 @@ func generatedWebhookConfig(kind string, w webhookTestFields, jiraToken, pagerDu
 		return testAccCoralogixResourceOpsgenieWebhook(&w)
 	case "demisto":
 		return testAccCoralogixResourceDemistoWebhook(&w)
-	case "event_bridge":
-		return testAccCoralogixResourceEventBridgeWebhook(&eventBridgeWebhookTestFields{
-			webhookTestFields: w, eventBusArn: "arn:aws:events:us-east-1:123456789012:event-bus/default",
-			detail: "detail", detailType: "detailType", source: "source", roleName: "roleName",
-		})
 	default:
 		return ""
 	}

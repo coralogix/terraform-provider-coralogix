@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
@@ -22,6 +23,14 @@ func Schema() schema.Schema {
 				Computed:            true,
 				Default:             stringdefault.StaticString(SingletonID),
 				MarkdownDescription: "The fixed id of this singleton: there is one per company.",
+			},
+			"disabled": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					boolplanmodifier.UseStateForUnknown(),
+				},
+				MarkdownDescription: "Whether metrics archiving is disabled. Set it to `true` to stop archiving and `false` to start it again. Leave it out to keep the state that the archive has, for example one set in the Coralogix UI: removing the attribute from the configuration does not change it. Destroying the resource does not disable archiving.",
 			},
 			"gcs": schema.SingleNestedAttribute{
 				Optional: true,

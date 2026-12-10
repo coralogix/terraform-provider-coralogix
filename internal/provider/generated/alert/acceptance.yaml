@@ -1,23 +1,25 @@
 # What the generated acceptance test needs for coralogix_alert, besides the schema.
 #
-# The test makes one alert of the logs_immediate type: the generator sets the first arm of a oneOf
-# group in the alphabetical order of the attributes, so the arms that sort before it are skipped
-# below. The analytics types are a preview that a tenant must enable, flow needs other alerts, and
-# the other types, the notification center destinations, and the schedule need objects of the tenant
+# The test makes one alert of the analytics_result_count type: the generator sets the first arm of a
+# oneOf group in the alphabetical order of the attributes. The test tenant has the analytics preview
+# enabled. Its minimal config leaves out count_threshold, so the test checks the declared default 0.
+# Flow needs other alerts, and the other types, the notification center destinations, and the schedule need objects of the tenant
 # (connectors, presets, data sets, SLOs) or an alert of another type: the handwritten acceptance
 # tests cover them.
 resource: AlertDef
 
 values:
   name: '"@{run}-alert"'
-  notification_group.webhooks_settings[].recipients: '["@{run}@example.com"]'
+  # The API drops the fraction of this threshold.
+  type_definition.logs_anomaly.rules[].condition.minimum_threshold: "2"
 
 skip:
-  # Arms that sort before logs_immediate: a preview, and an alert that refers to other alerts.
-  - type_definition.analytics_result_count
+  # The upgrade test makes the first arm with provider 3.24.0, which cannot apply this one: it does
+  # not expect the group_by and use_rows_as_permutations values that the API derives from the query.
+  # skipTests would drop the upgrade tests instead; the handwritten acceptance tests cover this arm.
   - type_definition.analytics_threshold
+  # An alert that refers to other alerts.
   - type_definition.flow
-  - type_definition.logs_anomaly
   # The labels of an alert are limited per tenant, and a tenant at the limit refuses the alert.
   - labels
   # A phantom alert may not have a notification group.
@@ -38,8 +40,10 @@ skip:
   - case_settings.destinations
   - data_sources
   - notification_group.destinations
+  # A DataPrime alert notifies through cases only, and the API refuses webhooks on it.
+  # The handwritten acceptance tests cover webhooks.
+  - notification_group.webhooks_settings
   - notification_group.router
-  - notification_group.webhooks_settings[].integration_id
   # The API refuses an excess group that duplicates notification_group, and only group-by keys set
   # them apart, which an immediate alert does not have. A fake API test covers the attribute.
   - notification_group_excess
@@ -47,6 +51,7 @@ skip:
 # The API takes one rule for some types, and gives each rule of the others its own priority. The
 # values-and-choices subtest puts one rule in a resource, and covers the other values in copies.
 maxElements:
+  type_definition.logs_anomaly.rules: 1
   type_definition.logs_new_value.rules: 1
   type_definition.logs_ratio_threshold.rules: 1
   type_definition.logs_threshold.rules: 1

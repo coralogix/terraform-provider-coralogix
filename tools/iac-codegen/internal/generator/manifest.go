@@ -130,12 +130,12 @@ var tfAttrRead = []string{"Name", "Kind", "ValueKind", "Required", "Optional", "
 var tfAttrNeutral = []string{"Description", "PlainDescription", "VerbatimDescription", "DescriptionSuffix",
 	"DeprecationMessage", "Validators", "GroupValidators", "ElemValidators", "ItemValidators", "EnumValueSets",
 	"SiblingRules", "UpSteps", "ArmConflicts", "Modifiers", "ItemModifiers", "ServerDefault", "ServerFilled", "Example", "IaC",
-	"ServerSetInRequest", "CustomType"}
+	"ServerSetInRequest", "CustomType", "ContractEnum"}
 
 // convFieldRead and convFieldNeutral classify the fields of convField as tfAttrRead does.
 var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SDKType", "Object", "ElemType", "Enum",
 	"EnumZero", "EnumMap", "ReadEmptyAsNull", "ReadNullAsEmpty", "Equality", "Value", "DropWhen", "Missing",
-	"ReadNullAsValue", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
+	"ReadNullAsValue", "ReadNullAsDefault", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
 	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}
@@ -197,6 +197,10 @@ func (b *manifestBuilder) build(readHooks []string) *manifest.Manifest {
 func (b *manifestBuilder) resourceLevel(readHooks []string) {
 	if len(readHooks) != 0 {
 		b.problem("handwritten hooks change what a read returns (%s)", strings.Join(readHooks, ", "))
+	}
+	if f := b.file; f != nil && f.API.Switch != nil {
+		// The manifest has no write but the write request: it cannot say that other calls set a field.
+		b.problem("api.switch sets %s with operations of its own", f.API.Switch.Field)
 	}
 	if f := b.file; f != nil {
 		switch {

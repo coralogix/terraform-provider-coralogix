@@ -631,7 +631,21 @@ var serverAttrs = map[string]bool{
 // defaultAttrs are the nested attributes with a server default, by path. A
 // request does not send an unknown value of one, so the server stores the default.
 var defaultAttrs = map[string]attr.Value{
-	"case_settings.overrides.kpi.thresholds.enabled": types.BoolValue(false),
+	"type_definition.analytics_result_count.rules.condition.count_threshold": types.Int64Value(0),
+	"case_settings.overrides.kpi.thresholds.enabled":                         types.BoolValue(false),
+}
+
+// defaultObjects are the objects that hold an attribute with a server default, by path.
+var defaultObjects = map[string]bool{
+	"type_definition.analytics_result_count.rules.condition": true,
+}
+
+// defaultAncestors are the defaultObjects and the objects that hold one, by path.
+var defaultAncestors = map[string]bool{
+	"type_definition":                                        true,
+	"type_definition.analytics_result_count":                 true,
+	"type_definition.analytics_result_count.rules":           true,
+	"type_definition.analytics_result_count.rules.condition": true,
 }
 
 // requestValue returns v with a null value for each attribute that the server
@@ -769,6 +783,7 @@ var computedAttrs = map[string]bool{
 	"type_definition.analytics_result_count.no_data_policy":                                                           true,
 	"type_definition.analytics_result_count.no_data_policy.state":                                                     true,
 	"type_definition.analytics_result_count.operator":                                                                 true,
+	"type_definition.analytics_result_count.rules.condition.count_threshold":                                          true,
 	"type_definition.analytics_result_count.rules.override.priority":                                                  true,
 	"type_definition.analytics_threshold.no_data_policy":                                                              true,
 	"type_definition.analytics_threshold.no_data_policy.state":                                                        true,
@@ -1049,7 +1064,6 @@ var requiredAttrs = map[string]bool{
 	"incidents_settings.notify_on":                   true,
 	"name":                                           true,
 	"notification_group.destinations.connector_id":   true,
-	"notification_group.destinations.preset_id":      true,
 	"notification_group.destinations.resolved_routing_overrides.connector_overrides.field_name":         true,
 	"notification_group.destinations.resolved_routing_overrides.connector_overrides.template":           true,
 	"notification_group.destinations.resolved_routing_overrides.preset_overrides.field_name":            true,
@@ -1062,7 +1076,6 @@ var requiredAttrs = map[string]bool{
 	"notification_group.destinations.triggered_routing_overrides.payload_type":                          true,
 	"notification_group.webhooks_settings.retriggering_period.minutes":                                  true,
 	"notification_group_excess.destinations.connector_id":                                               true,
-	"notification_group_excess.destinations.preset_id":                                                  true,
 	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.field_name":  true,
 	"notification_group_excess.destinations.resolved_routing_overrides.connector_overrides.template":    true,
 	"notification_group_excess.destinations.resolved_routing_overrides.preset_overrides.field_name":     true,
@@ -1115,7 +1128,11 @@ func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Dia
 		return v
 	}
 	if emptyValue(at, v) && emptyValue(at, p) {
-		return p
+		// A read fills the server default of an attribute of the object, or of an object inside it.
+		// When both objects exist, that attribute keeps the value, and every other one its prior form.
+		if _, ok := v.(types.Object); !ok || v.IsNull() || p.IsNull() || !defaultAncestors[at] {
+			return p
+		}
 	}
 	if v.IsNull() || p.IsNull() {
 		return v
@@ -1279,7 +1296,10 @@ func emptyNormal(at string, v attr.Value) attr.Value {
 }
 
 // emptyValue reports whether v is null, an empty list, set, or map, or an
-// object outside a oneOf arm whose attributes are all empty.
+// object outside a oneOf arm whose attributes are all empty. The service fills
+// an omitted object that holds an attribute with a server default, so an
+// attribute that is "" or that equals its declared server default is empty
+// inside that object.
 func emptyValue(at string, v attr.Value) bool {
 	if v.IsNull() {
 		return true
@@ -1299,13 +1319,23 @@ func emptyValue(at string, v attr.Value) bool {
 			return false
 		}
 		for name, child := range v.Attributes() {
-			if !emptyValue(at+"."+name, child) {
+			if !emptyValue(at+"."+name, child) && !(defaultObjects[at] && defaultValue(at+"."+name, child)) {
 				return false
 			}
 		}
 		return true
 	}
 	return false
+}
+
+// defaultValue reports whether child, an attribute of an object at path at, is
+// "" or its declared server default.
+func defaultValue(at string, child attr.Value) bool {
+	if d := defaultAttrs[at]; d != nil && child.Equal(d) {
+		return true
+	}
+	s, ok := child.(types.String)
+	return ok && !s.IsNull() && !s.IsUnknown() && s.ValueString() == ""
 }
 
 func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *AlertDefModel, diags *diag.Diagnostics) *alert_definitions_service.CreateAlertDefinitionRequest {
@@ -1590,6 +1620,10 @@ func flattenAnalyticsResultCountRuleCondition(ctx context.Context, p path.Path, 
 	}
 	out := &AnalyticsResultCountRuleConditionModel{}
 	out.CountThreshold = types.Int64PointerValue(v.CountThreshold)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.CountThreshold.IsNull() {
+		out.CountThreshold = types.Int64Value(0)
+	}
 	out.Expression = types.StringPointerValue(v.Expression)
 	return out
 }
@@ -1974,6 +2008,10 @@ func flattenAlertDefCaseKpiThreshold(ctx context.Context, p path.Path, v *alert_
 	}
 	out := &AlertDefCaseKpiThresholdModel{}
 	out.Enabled = types.BoolPointerValue(v.Enabled)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Enabled.IsNull() {
+		out.Enabled = types.BoolValue(false)
+	}
 	out.Priority = flattenEnum(&v.Priority, "ALERT_DEF_CASE_PRIORITY_UNSPECIFIED")
 	out.Threshold = types.StringPointerValue(&v.Threshold)
 	out.Type = flattenEnum(&v.Type, "ALERT_DEF_CASE_KPI_TYPE_UNSPECIFIED")

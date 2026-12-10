@@ -180,6 +180,12 @@ var defaultObjects = map[string]bool{
 	"sli_definition.window_based": true,
 }
 
+// defaultAncestors are the defaultObjects and the objects that hold one, by path.
+var defaultAncestors = map[string]bool{
+	"sli_definition":              true,
+	"sli_definition.window_based": true,
+}
+
 // requestValue returns v with a null value for each attribute that the server
 // sets. When the resource changes, Terraform plans these attributes as
 // unknown. A request does not send them, so a change check and an
@@ -418,7 +424,11 @@ func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Dia
 		return v
 	}
 	if emptyValue(at, v) && emptyValue(at, p) {
-		return p
+		// A read fills the server default of an attribute of the object, or of an object inside it.
+		// When both objects exist, that attribute keeps the value, and every other one its prior form.
+		if _, ok := v.(types.Object); !ok || v.IsNull() || p.IsNull() || !defaultAncestors[at] {
+			return p
+		}
 	}
 	if v.IsNull() || p.IsNull() {
 		return v
@@ -1107,6 +1117,10 @@ func flattenWindowBasedSli(ctx context.Context, p path.Path, v *slos_service.Win
 	out.Apm = flattenApmWindowBasedSource(ctx, p.AtName("apm"), v.Apm, diags)
 	out.Custom = flattenCustomWindowBasedSource(ctx, p.AtName("custom"), v.Custom, diags)
 	out.MissingDataStrategy = flattenEnumMapped(p.AtName("missing_data_strategy"), v.MissingDataStrategy, missingDataStrategyFromAPI, diags)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.MissingDataStrategy.IsNull() {
+		out.MissingDataStrategy = types.StringValue("uncounted")
+	}
 	out.Window = flattenEnumMapped(p.AtName("window"), &v.Window, windowSloWindowFromAPI, diags)
 	return out
 }

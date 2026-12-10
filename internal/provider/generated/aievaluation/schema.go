@@ -114,7 +114,7 @@ func Schema() schema.Schema {
 								Validators: []validator.Set{
 									setvalidator.SizeAtLeast(1),
 									setvalidator.SizeAtMost(1024),
-									setvalidator.ValueStringsAre(stringvalidator.OneOf("CREDIT_CARD", "EMAIL_ADDRESS", "IBAN_CODE", "PHONE_NUMBER", "US_SSN")),
+									setvalidator.ValueStringsAre(stringvalidator.OneOf("CREDIT_CARD", "EMAIL_ADDRESS", "IBAN_CODE", "IN_AADHAAR", "IN_PAN", "IN_PASSPORT", "IN_VOTER", "PHONE_NUMBER", "US_SSN")),
 								},
 								MarkdownDescription: "PII categories to detect. Can include [\"CREDIT_CARD\" \"EMAIL_ADDRESS\" \"IBAN_CODE\" \"PHONE_NUMBER\" \"US_SSN\"].",
 							},

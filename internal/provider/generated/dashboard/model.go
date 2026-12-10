@@ -24,6 +24,7 @@ type DashboardModel struct {
 	VariablesV2    types.List               `tfsdk:"variables_v2"`
 	AccessPolicy   types.String             `tfsdk:"access_policy"`
 	ContentJson    types.String             `tfsdk:"content_json"`
+	IsLocked       types.Bool               `tfsdk:"is_locked"`
 }
 
 type TimeFrameModel struct {
@@ -1658,6 +1659,7 @@ type WidgetModel struct {
 	Description   types.String           `tfsdk:"description"`
 	Highlighted   types.Bool             `tfsdk:"highlighted"`
 	Id            types.String           `tfsdk:"id"`
+	LayoutColumns types.Int64            `tfsdk:"layout_columns"`
 	Reference     *WidgetReferenceModel  `tfsdk:"reference"`
 	Title         types.String           `tfsdk:"title"`
 	CustomActions types.List             `tfsdk:"custom_actions"`

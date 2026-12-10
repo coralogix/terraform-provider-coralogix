@@ -58,7 +58,7 @@
     {"path":"definition.steps[].conditions[].view.name","target":"definition.steps[].conditions[].view.name"},
     {"path":"definition.steps[].conditions[].view.name.operator","target":"definition.steps[].conditions[].view.name.operator","enum":{"STRING_CONDITION_OPERATOR_CONTAINS":"STRING_CONDITION_OPERATOR_CONTAINS","STRING_CONDITION_OPERATOR_END_WITH":"STRING_CONDITION_OPERATOR_END_WITH","STRING_CONDITION_OPERATOR_EQUAL":"STRING_CONDITION_OPERATOR_EQUAL","STRING_CONDITION_OPERATOR_NOT_CONTAINS":"STRING_CONDITION_OPERATOR_NOT_CONTAINS","STRING_CONDITION_OPERATOR_NOT_END_WITH":"STRING_CONDITION_OPERATOR_NOT_END_WITH","STRING_CONDITION_OPERATOR_NOT_EQUAL":"STRING_CONDITION_OPERATOR_NOT_EQUAL","STRING_CONDITION_OPERATOR_NOT_START_WITH":"STRING_CONDITION_OPERATOR_NOT_START_WITH","STRING_CONDITION_OPERATOR_START_WITH":"STRING_CONDITION_OPERATOR_START_WITH","STRING_CONDITION_OPERATOR_UNSPECIFIED":null}},
     {"path":"definition.steps[].conditions[].view.name.values","target":"definition.steps[].conditions[].view.name.values","collection":"set","absent":"zero"},
-    {"path":"definition.steps[].label","target":"definition.steps[].label"},
+    {"path":"definition.steps[].label","target":"definition.steps[].label","default":""},
     {"path":"definition.steps[].stepId","target":"definition.steps[].step_id","absent":"zero"},
     {"path":"filters","target":"filters","collection":"set"},
     {"path":"filters[].boolFilter","target":"filters[].bool_filter"},

@@ -783,7 +783,15 @@ func flattenThing(ctx context.Context, p path.Path, v *things_service.Thing, dia
 	out.ExpireTime = flattenRFC3339(v.ExpireTime)
 	out.Windows = flattenTimesList(ctx, v.Windows, diags)
 	out.Paused = types.BoolPointerValue(v.Paused)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Paused.IsNull() {
+		out.Paused = types.BoolValue(false)
+	}
 	out.Retries = types.Int32PointerValue(v.Retries)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Retries.IsNull() {
+		out.Retries = types.Int32Value(0)
+	}
 	out.Priority = flattenEnum(v.Priority, "THING_PRIORITY_UNSPECIFIED")
 	out.Limit = types.Int32PointerValue(v.Limit)
 	// A configuration cannot hold the zero value, so a read of it is an omitted value.
@@ -856,6 +864,10 @@ func flattenThingSpec(ctx context.Context, p path.Path, v *things_service.ThingS
 	out.Region = types.StringPointerValue(v.Region)
 	out.Revision = types.StringPointerValue(&v.Revision)
 	out.Weight = types.Int32PointerValue(v.Weight)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Weight.IsNull() {
+		out.Weight = types.Int32Value(0)
+	}
 	out.Source = types.ObjectNull(thingSourceAttrTypes())
 	if nested := flattenThingSource(ctx, p.AtName("source"), v.Source, diags); nested != nil {
 		value, valueDiags := types.ObjectValueFrom(ctx, thingSourceAttrTypes(), *nested)

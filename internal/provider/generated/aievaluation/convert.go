@@ -28,6 +28,10 @@ var piiCategoryToAPI = map[string]ai_evaluations_service.PiiCategory{
 	"CREDIT_CARD":   ai_evaluations_service.PiiCategory("CREDIT_CARD"),
 	"IBAN_CODE":     ai_evaluations_service.PiiCategory("IBAN_CODE"),
 	"US_SSN":        ai_evaluations_service.PiiCategory("US_SSN"),
+	"IN_AADHAAR":    ai_evaluations_service.PiiCategory("IN_AADHAAR"),
+	"IN_PAN":        ai_evaluations_service.PiiCategory("IN_PAN"),
+	"IN_VOTER":      ai_evaluations_service.PiiCategory("IN_VOTER"),
+	"IN_PASSPORT":   ai_evaluations_service.PiiCategory("IN_PASSPORT"),
 }
 
 // piiCategoryFromAPI maps the API values of the enum to its Terraform values.
@@ -37,6 +41,10 @@ var piiCategoryFromAPI = map[ai_evaluations_service.PiiCategory]string{
 	ai_evaluations_service.PiiCategory("CREDIT_CARD"):   "CREDIT_CARD",
 	ai_evaluations_service.PiiCategory("IBAN_CODE"):     "IBAN_CODE",
 	ai_evaluations_service.PiiCategory("US_SSN"):        "US_SSN",
+	ai_evaluations_service.PiiCategory("IN_AADHAAR"):    "IN_AADHAAR",
+	ai_evaluations_service.PiiCategory("IN_PAN"):        "IN_PAN",
+	ai_evaluations_service.PiiCategory("IN_VOTER"):      "IN_VOTER",
+	ai_evaluations_service.PiiCategory("IN_PASSPORT"):   "IN_PASSPORT",
 }
 
 // evaluationTargetToAPI maps the Terraform values of the enum to its API values.

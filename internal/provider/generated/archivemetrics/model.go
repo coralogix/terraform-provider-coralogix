@@ -9,6 +9,7 @@ import (
 
 type TenantConfigV2Model struct {
 	Id              types.String                 `tfsdk:"id"`
+	Disabled        types.Bool                   `tfsdk:"disabled"`
 	Gcs             *GcsConfigModel              `tfsdk:"gcs"`
 	Ibm             *IbmConfigV2Model            `tfsdk:"ibm"`
 	Prefix          types.String                 `tfsdk:"prefix"`

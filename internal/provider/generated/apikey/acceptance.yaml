@@ -9,6 +9,10 @@
 # imported text as JSON.
 resource: KeyInfo
 env: [TEST_TEAM_ID]
+# The provider sends team_id as a number, so a test that calls no tenant needs a number in place
+# of the default "offline".
+envOffline:
+  TEST_TEAM_ID: "12345"
 
 values:
   owner.team_id: '"@{env.TEST_TEAM_ID}"'

@@ -53,7 +53,9 @@ func TestSweepSetsEveryValueAndArm(t *testing.T) {
 		configs = append(configs, step.Config)
 	}
 	all := strings.Join(configs, "\n")
-	for _, want := range []string{`unit = "bytes"`, `unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {
+	// bytes is the value of the full config, so no step needs to set it (see
+	// TestSweepFullConfigSetsTheFirstValueOfEachEnum).
+	for _, want := range []string{`unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {
 		if !strings.Contains(all, want) {
 			t.Errorf("no step sets %s:\n%s", want, all)
 		}
@@ -614,6 +616,104 @@ func TestValuesLineWithWildcardServesEveryPathThatEndsWithIt(t *testing.T) {
 		got, _, ok := s.fileValue(key)
 		if got != want || ok != (want != "") {
 			t.Errorf("fileValue(%q) = %q, %v; want %q", key, got, ok, want)
+		}
+	}
+}
+
+// The full config sets the first value of each enum, also of an enum that has an enums line and no
+// enum validator: line, bytes, one. A made-up text would be no value of the enum, and the sweep would
+// have to set bytes again.
+func TestSweepFullConfigSetsTheFirstValueOfEachEnum(t *testing.T) {
+	s := testSynth(t, "")
+	s.cov = map[string]bool{}
+	body, _, err := s.attrs(sweepResource().Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`unit = "bytes"`, `state = "one"`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the full config lacks %s:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "@{run}-unit") || strings.Contains(body, "@{run}-state") {
+		t.Errorf("the full config makes up a text for an enum:\n%s", body)
+	}
+}
+
+// firstChoices keeps the arm of the configs: the full config takes gauge, not line, the first arm.
+// The sweep still sets the other arms and the values below them.
+func TestFirstChoiceKeepsTheArmOfTheConfigs(t *testing.T) {
+	s := testSynth(t, "firstChoices:\n  Chart: gauge\n")
+	res := sweepResource()
+	s.noteFirstArms(res.Attributes)
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(full, "gauge = {") || strings.Contains(full, "line = {") {
+		t.Errorf("the full config does not take gauge alone:\n%s", full)
+	}
+	steps, err := s.sweepSteps(res)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var all []string
+	for _, step := range steps {
+		all = append(all, step.Config)
+	}
+	text := strings.Join(all, "\n")
+	for _, want := range []string{"line = {", "pie = {", `unit = "seconds"`, `slice = "big"`} {
+		if !strings.Contains(text, want) {
+			t.Errorf("no step sets %s:\n%s", want, text)
+		}
+	}
+}
+
+// A firstChoices entry that names nothing, or an arm that no config can take, fails generation.
+func TestSweepRefusesABadFirstChoice(t *testing.T) {
+	tests := map[string]struct{ file, want string }{
+		"component":      {"firstChoices:\n  Nope: gauge\n", `firstChoices.Nope: the schema has no oneOf group in the component "Nope"`},
+		"choice":         {"firstChoices:\n  Chart: gone\n", `firstChoices.Chart: the component has no oneOf arm "gone"`},
+		"in skipChoices": {"firstChoices:\n  Chart: pie\nskipChoices:\n  Chart:\n    choices: [pie]\n    reason: r\n", `firstChoices.Chart: the arm "pie" is in skipChoices too`},
+		"skipped":        {"firstChoices:\n  Chart: pie\nskip: [pie]\n", `firstChoices.Chart: no config can take the arm "pie"`},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			s := testSynth(t, test.file)
+			if _, err := s.sweepSteps(sweepResource()); err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Fatalf("err = %v, want %q", err, test.want)
+			}
+		})
+	}
+}
+
+// A firstChoices entry names an arm by its component, and the component can hold another oneOf
+// group. That group keeps its first arm: the entry constrains only the group of its arm.
+func TestFirstChoiceLeavesAnotherGroupOfTheComponent(t *testing.T) {
+	const charts, axes = "line,pie", "x,y"
+	res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "thing", IDAttr: "id", Resource: "Thing"}, Attributes: []*tfAttr{
+		{Name: "name", Kind: "String", Required: true},
+		{Name: "line", Kind: "SingleNested", Optional: true, OneOfGroup: charts, Component: "Chart", Property: "line", Attributes: []*tfAttr{{Name: "width", Kind: "Int64", Optional: true}}},
+		{Name: "pie", Kind: "SingleNested", Optional: true, OneOfGroup: charts, Component: "Chart", Property: "pie", Attributes: []*tfAttr{{Name: "slices", Kind: "Int64", Optional: true}}},
+		{Name: "x", Kind: "SingleNested", Optional: true, OneOfGroup: axes, Component: "Chart", Property: "x", Attributes: []*tfAttr{{Name: "min", Kind: "Int64", Optional: true}}},
+		{Name: "y", Kind: "SingleNested", Optional: true, OneOfGroup: axes, Component: "Chart", Property: "y", Attributes: []*tfAttr{{Name: "max", Kind: "Int64", Optional: true}}},
+	}}
+	s := testSynth(t, "firstChoices:\n  Chart: pie\n")
+	s.noteFirstArms(res.Attributes)
+	s.cov = map[string]bool{}
+	full, _, err := s.attrs(res.Attributes, "", "", accFull, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"pie = {", "x = {"} {
+		if !strings.Contains(full, want) {
+			t.Errorf("the full config has no %s:\n%s", want, full)
+		}
+	}
+	for _, none := range []string{"line = {", "y = {"} {
+		if strings.Contains(full, none) {
+			t.Errorf("the full config sets %s:\n%s", none, full)
 		}
 	}
 }
