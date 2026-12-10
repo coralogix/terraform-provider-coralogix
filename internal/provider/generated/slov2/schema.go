@@ -65,7 +65,7 @@ func Schema() schema.Schema {
 											Validators: []validator.String{
 												stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 											},
-											MarkdownDescription: "How literals on `key` are compared. Every item in `apmSli.filters` must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+											MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
 										},
 										"values": schema.ListAttribute{
 											Required:    true,
@@ -235,7 +235,7 @@ func Schema() schema.Schema {
 								},
 								"match_operator": schema.StringAttribute{
 									Computed:            true,
-									MarkdownDescription: "How literals on `key` are compared. Every item in `apmSli.filters` must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+									MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
 								},
 								"values": schema.ListAttribute{
 									Computed:            true,
@@ -461,7 +461,7 @@ func Schema() schema.Schema {
 												MarkdownDescription: "Latency threshold in milliseconds, greater than 0, with at most 3 decimal places (whole microseconds). A span is good when its duration is <= this value. Required.",
 											},
 										},
-										MarkdownDescription: "A span is good when its duration is <= `thresholdMs`. With the `APM_SOURCE_E2M` metric source, any `thresholdMs` is accepted. With `APM_SOURCE_SPAN_METRICS`, `thresholdMs` must be one of the bucket bounds of the selected service's span duration histogram; rejected otherwise.",
+										MarkdownDescription: "A span is good when its duration is <= `thresholdMs`. On accounts whose APM source is E2M, any `thresholdMs` is accepted. On accounts whose APM source is span metrics, `thresholdMs` must be one of the bucket bounds of the selected service's span duration histogram; rejected otherwise.",
 									},
 									"selector": schema.SingleNestedAttribute{
 										Required: true,
@@ -481,7 +481,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 															},
-															MarkdownDescription: "How literals on `key` are compared. Every item in `apmSli.filters` must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
 														},
 														"values": schema.ListAttribute{
 															Required:    true,
@@ -493,12 +493,12 @@ func Schema() schema.Schema {
 														},
 													},
 												},
-												MarkdownDescription: "Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. With the `APM_SOURCE_E2M` metric source, keys must be labels of the account's service catalog span duration metric; others are rejected.",
+												MarkdownDescription: "Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. On accounts whose APM source is E2M, keys must be labels of the account's service catalog span duration metric; others are rejected. On accounts whose APM source is span metrics, keys are not checked, and a key that is not a label of the span metrics matches no spans. Span kinds are filtered on `span_kind` (values such as `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER`) on accounts whose APM source is span metrics, and on `spanKind` (values such as `server`, `consumer`) on accounts whose APM source is E2M.",
 											},
 											"grouping_keys": schema.ListAttribute{
 												Optional:            true,
 												ElementType:         types.StringType,
-												MarkdownDescription: "Labels to group SLO results by. At most 6. With the `APM_SOURCE_E2M` metric source, each must be a label of the account's service catalog span duration metric; others are rejected.",
+												MarkdownDescription: "Labels to group SLO results by. At most 6. On accounts whose APM source is E2M, each must be a label of the account's service catalog span duration metric; others are rejected.",
 											},
 											"services": schema.ListAttribute{
 												Required:            true,
@@ -612,7 +612,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 															},
-															MarkdownDescription: "How literals on `key` are compared. Every item in `apmSli.filters` must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
 														},
 														"values": schema.ListAttribute{
 															Required:    true,
@@ -624,12 +624,12 @@ func Schema() schema.Schema {
 														},
 													},
 												},
-												MarkdownDescription: "Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. With the `APM_SOURCE_E2M` metric source, keys must be labels of the account's service catalog span duration metric; others are rejected.",
+												MarkdownDescription: "Filters on the labels of the APM metrics, narrowing the spans they cover. At most 20, each with at most 50 values, and keys and values of at most 256 characters. On accounts whose APM source is E2M, keys must be labels of the account's service catalog span duration metric; others are rejected. On accounts whose APM source is span metrics, keys are not checked, and a key that is not a label of the span metrics matches no spans. Span kinds are filtered on `span_kind` (values such as `SPAN_KIND_SERVER`, `SPAN_KIND_CONSUMER`) on accounts whose APM source is span metrics, and on `spanKind` (values such as `server`, `consumer`) on accounts whose APM source is E2M.",
 											},
 											"grouping_keys": schema.ListAttribute{
 												Optional:            true,
 												ElementType:         types.StringType,
-												MarkdownDescription: "Labels to group SLO results by. At most 6. With the `APM_SOURCE_E2M` metric source, each must be a label of the account's service catalog span duration metric; others are rejected.",
+												MarkdownDescription: "Labels to group SLO results by. At most 6. On accounts whose APM source is E2M, each must be a label of the account's service catalog span duration metric; others are rejected.",
 											},
 											"services": schema.ListAttribute{
 												Required:            true,
