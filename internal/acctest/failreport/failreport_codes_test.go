@@ -32,6 +32,43 @@ func TestClassifyNamesTheOwnerOfMoreErrorForms(t *testing.T) {
 				`unrecognized enum value 31 for field 'unit'"}`,
 			code: failreport.NotDeployed, path: "", owner: "Infra",
 		},
+		{
+			// A CI run printed this. Terraform wraps the error text, so the words of the form can
+			// stand on two lines.
+			name: "unrecognized enum value on two lines",
+			err: "Error: Unable to create dashboard\n" +
+				"400 Bad Request — {\"code\":400,\"message\":\"Bad Request:\n" +
+				"        layout.sections[0].rows[0].widgets[0].definition.bar_chart.unit: unrecognized\n" +
+				"        enum value 42 for field 'unit'\n" +
+				"        (com.coralogixapis.dashboards.v1.ast.widgets.common.Unit)\"}",
+			code: failreport.NotDeployed, path: "", owner: "Infra",
+		},
+		{
+			name: "unknown field on two lines",
+			err: "400 Bad Request — {\"code\":400,\"message\":\"Bad Request: proto: (line 1:20): unknown\n" +
+				"        field \\\"newField\\\"\"}",
+			code: failreport.NotDeployed, path: "", owner: "Infra",
+		},
+		{
+			// A CI run printed this. The JSON decoder of the server does not know an enum name that
+			// the contract has: the generated test sends only enum names of the contract.
+			name: "enum name that the server does not know",
+			err: "400 Bad Request — {\"code\":400,\"message\":\"Bad Request: proto: (line 1:1324):\n" +
+				"        invalid value for enum field unit: \\\"UNIT_NEW_VALUE\\\"\"}",
+			code: failreport.NotDeployed, path: "", owner: "Infra",
+		},
+		{
+			// A value that the test made up is not a name of the contract: the API refused it.
+			name: "made-up value for an enum field",
+			err:  `rpc error: 400 invalid value for enum field priority: "acc-1"`,
+			code: failreport.ValueRejected, path: "", owner: "API",
+		},
+		{
+			// A lowercase name is not the form of a proto enum name: keep it with the API.
+			name: "lowercase value for an enum field",
+			err:  `400 {"message":"proto: invalid value for enum field color: \"blue\""}`,
+			code: failreport.ValueRejected, path: "", owner: "API",
+		},
 	}
 	for _, c := range cases {
 		got := failreport.Classify(errors.New(c.err), nil)
