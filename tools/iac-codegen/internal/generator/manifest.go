@@ -65,10 +65,9 @@ func manifestForContract(r *model.Resource, refs []sdkcheck.Ref, file *overrides
 }
 
 // validateManifest checks the manifest against the model that reads it. A manifest of format version
-// 1 is checked against the model of the generator. A manifest of version 2 is checked against the
-// model that a renderer builds from the contract and the api block of the manifest: that is the
-// model that reads the paths of an inline entry. The model of the generator is checked too when no
-// inline line moved a field.
+// 1 is checked against the model of the generator. A manifest of version 2 is checked only against
+// the model that a renderer builds from the contract and the api block of the manifest: that is the
+// model that reads the paths of an inline entry. The model of the generator is not checked for it.
 func validateManifest(m *manifest.Manifest, r *model.Resource, plain *plainContract) issue.Report {
 	if manifest.RequiredVersion(m) < 2 || plain == nil {
 		return manifest.Validate(m, r)

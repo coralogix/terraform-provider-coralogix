@@ -1,0 +1,106 @@
+# A released collection resource, shaped like the TCO policies, that uses every fact of a manifest
+# of format version 2. GET lists the things of every kind, and one PUT replaces all things of kind
+# A. A written item holds the common fields in a "thing" wrapper next to its rules, and sends
+# "disabled" where Get returns "enabled" (the request is negated, the resource is not). The rules of
+# kind A show their fields on the thing (inline). A rule holds its values as one comma-separated
+# string (joinedBy). The labels of the rules are a list that the resource shows as a map keyed by the
+# label name (keyedBy). The box is a one-property object that the resource shows as its plain value
+# (unwrap).
+openapi: 3.1.0
+info: {title: manifest things, version: 1.0.0}
+paths:
+  /v1/things:
+    get:
+      operationId: ManifestThingsService_ListThings
+      tags: [Manifest Things Service]
+      parameters:
+        - {name: kind, in: query, required: false, schema: {$ref: '#/components/schemas/ThingKind'}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ThingList'}}}}
+  /v1/kind-a-things:
+    put:
+      operationId: ManifestThingsService_OverwriteKindAThings
+      tags: [Manifest Things Service]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Overwrite Kind A Things Request
+              type: object
+              required: [things]
+              properties:
+                things:
+                  type: array
+                  minItems: 0
+                  maxItems: 50
+                  items: {$ref: '#/components/schemas/KindAThingWrite'}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/OverwriteResponse'}}}}
+components:
+  schemas:
+    ThingKind:
+      type: string
+      enum: [THING_KIND_UNSPECIFIED, THING_KIND_A, THING_KIND_B]
+    ThingList:
+      type: object
+      properties:
+        things:
+          type: array
+          minItems: 0
+          maxItems: 1000
+          items: {$ref: '#/components/schemas/Thing'}
+    Thing:
+      type: object
+      required: [name]
+      oneOf:
+        - {type: object, required: [aRules]}
+        - {type: object, required: [bRules]}
+      properties:
+        id: {type: string, readOnly: true}
+        order: {type: integer, format: int32, readOnly: true}
+        name: {type: string, minLength: 1}
+        enabled: {type: boolean, x-coralogix-presence: true}
+        box: {$ref: '#/components/schemas/Box'}
+        aRules: {$ref: '#/components/schemas/Rules'}
+        bRules: {$ref: '#/components/schemas/Rules'}
+    KindAThingWrite:
+      type: object
+      required: [thing, aRules]
+      properties:
+        thing: {$ref: '#/components/schemas/ThingCore'}
+        aRules: {$ref: '#/components/schemas/Rules'}
+    ThingCore:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string, minLength: 1}
+        disabled: {type: boolean, x-coralogix-presence: true}
+        box: {$ref: '#/components/schemas/Box'}
+    Box:
+      type: object
+      properties:
+        id: {type: string}
+    Rules:
+      type: object
+      properties:
+        values: {type: string, description: The values to match, joined by commas.}
+        labelRules:
+          type: array
+          minItems: 0
+          maxItems: 50
+          items: {$ref: '#/components/schemas/LabelRule'}
+    LabelRule:
+      type: object
+      required: [labelName]
+      properties:
+        labelName: {type: string, minLength: 1}
+        labelValue: {type: string, description: The values of the label, joined by commas.}
+    OverwriteResponse:
+      type: object
+      properties:
+        created:
+          type: array
+          minItems: 0
+          maxItems: 50
+          items: {$ref: '#/components/schemas/Thing'}

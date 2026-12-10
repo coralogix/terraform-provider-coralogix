@@ -1,0 +1,44 @@
+# A released collection resource that uses every fact of a manifest of format version 2.
+resource: ThingList
+mode: existing
+typeName: manifest_thing
+
+validators:
+  inferred: false
+
+singletonID: {fixed: manifest-things}
+
+api:
+  overwrite:
+    getQuery: {kind: THING_KIND_A}
+  operations:
+    create: ManifestThingsService_OverwriteKindAThings
+    get: ManifestThingsService_ListThings
+    update: ManifestThingsService_OverwriteKindAThings
+    delete: ManifestThingsService_OverwriteKindAThings
+
+unwrap: [Box]
+
+types:
+  ThingList:
+    fields:
+      things: {required: true}
+  Thing:
+    requestWrapper: thing
+    fields:
+      enabled: {requestAs: disabled, negate: true, computed: true, default: true}
+      box: {name: box_id}
+      # The rules of kind A show their fields on the thing. Kind A never has the rules of kind B.
+      aRules: {inline: true}
+      bRules: {skip: true}
+      values:
+        split: ","
+        name: names
+      labelRules:
+        name: labels
+        keyedBy: {key: labelName}
+  LabelRule:
+    fields:
+      labelValue:
+        split: ","
+        name: names
