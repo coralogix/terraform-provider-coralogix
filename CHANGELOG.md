@@ -9,6 +9,9 @@
 #### resource/coralogix_webhook
 - CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.
 
+#### resource/coralogix_api_key
+- CHORE: `acceptance.yaml` gives `TEST_TEAM_ID` the offline value `12345`, because the provider sends `team_id` as a number. The offline tests of the generated test use it in place of `offline`. No resource changes.
+
 # Release 3.32.2
 
 #### resource/coralogix_saved_pathway
