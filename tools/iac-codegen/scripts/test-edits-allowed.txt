@@ -185,3 +185,14 @@ tools/iac-codegen/internal/generator/testdata/golden/thing/acceptance_test.go	+"
 # made-up text that the API rejects. It covers bytes, so no sweep step sets it again.
 # TestSweepFullConfigSetsTheFirstValueOfEachEnum checks the full config.
 tools/iac-codegen/internal/generator/acceptance_sweep_test.go	for _, want := range []string{`unit = "bytes"`, `unit = "seconds"`, `unit = "percent"`, `slice = "small"`, `slice = "big"`, `gauge = {`, `state = "two"`} {
+# The failure-path test gives a variable of env its offline value (envOffline, else "offline")
+# when it is not set, in place of skipping: the server answers every request with an error.
+# TestFailurePathsSetsTheOfflineValueOfAnUnsetVariable checks the envOffline form.
+tools/iac-codegen/internal/generator/testdata/golden/legacything/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/aievaluation/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/apikey/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/archivelogs/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/archivemetrics/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/integration/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/slov2/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+internal/provider/generated/webhook/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
