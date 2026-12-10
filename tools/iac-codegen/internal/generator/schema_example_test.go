@@ -528,3 +528,39 @@ func TestKnobExampleReadsAVariableFromTheContract(t *testing.T) {
 		t.Fatalf("err = %v, want the placeholder that env does not list", err)
 	}
 }
+
+// The failure-path test needs no tenant, so it does not skip when a variable of env is not set: it
+// gives the variable its envOffline value, else "offline". A resource without env keeps the old code.
+func TestFailurePathsSetsTheOfflineValueOfAnUnsetVariable(t *testing.T) {
+	failurePaths := func(accText string) string {
+		t.Helper()
+		file, err := acceptance.Parse([]byte(accText))
+		if err != nil {
+			t.Fatal(err)
+		}
+		res := exampleResource(&tfAttr{Name: "name", Kind: "String", Required: true, Example: strExample("@{env.TEST_TEAM_ID}")})
+		data, err := buildAcceptance(res, "example.com/provider", file, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text, err := renderAcceptance(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, body, ok := strings.Cut(string(text), "func TestFailurePaths")
+		if !ok {
+			t.Fatal("the test has no failure-path test")
+		}
+		body, _, _ = strings.Cut(body, "\nfunc ")
+		return body
+	}
+	for _, c := range []struct{ acc, want string }{
+		{"resource: Thing\nenv: [TEST_TEAM_ID]\nenvOffline:\n  TEST_TEAM_ID: \"12345\"\n", "value, ok := offlineEnv[name]\n\t\t\tif !ok {\n\t\t\t\tvalue = \"offline\"\n\t\t\t}\n\t\t\tt.Setenv(name, value)"},
+		{"resource: Thing\nenv: [TEST_TEAM_ID]\n", `t.Setenv(name, "offline")`},
+	} {
+		body := failurePaths(c.acc)
+		if !strings.Contains(body, c.want) || strings.Contains(body, "t.Skipf") {
+			t.Errorf("%q: the failure-path test is\n%s\nwant %s and no skip", c.acc, body, c.want)
+		}
+	}
+}

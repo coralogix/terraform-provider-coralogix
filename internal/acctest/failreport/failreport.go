@@ -42,7 +42,7 @@ const (
 	DerivedDefault  Code = "DERIVED_DEFAULT"   // a value changed that the config of the step does not set
 	ServerNormalize Code = "SERVER_NORMALIZES" // was "A", but now "B"
 	ValueRejected   Code = "VALUE_REJECTED"    // 400, invalid value
-	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field or unrecognized enum value
+	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field, unrecognized enum value, or unknown enum name
 	PlanNotEmpty    Code = "PLAN_NOT_EMPTY"    // the plan after apply is not empty
 	ImportDiff      Code = "IMPORT_DIFF"       // ImportStateVerify found a difference
 	DataSourceDiff  Code = "DATASOURCE_DIFF"   // the resource and the data source differ
@@ -91,8 +91,13 @@ var (
 	// dropped are the forms in which a read lost a value that the plan holds.
 	dropped = []*regexp.Regexp{vanished, blockCount, setElement}
 	// The server does not know a field or an enum value that the contract has: its version is older.
-	unknownField = regexp.MustCompile(`(?s)\b400\b.*(?:unknown field|unrecognized enum value)`)
-	rejected     = regexp.MustCompile(`(?is)\b400\b|invalid value for enum|invalid argument|InvalidArgument`)
+	// Terraform wraps its error text, so any space may be a line break. The generated test sends only
+	// enum names of the contract, so a proto enum name (UPPER_SNAKE) that the JSON decoder of the
+	// server refuses is an enum value that the server does not have yet. A value that the test made
+	// up ("acc-1") is not such a name: it stays VALUE_REJECTED.
+	unknownField = regexp.MustCompile(`(?s)\b400\b.*(?:unknown\s+field|unrecognized\s+enum\s+value|` +
+		`invalid\s+value\s+for\s+enum\s+field\s+\w+:\s+\\*"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\\*")`)
+	rejected = regexp.MustCompile(`(?is)\b400\b|invalid value for enum|invalid argument|InvalidArgument`)
 )
 
 func isNull(v string) bool {
