@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // Schema is the Terraform schema of the resource.
@@ -130,17 +129,6 @@ func Schema() schema.Schema {
 			"parent_id": schema.StringAttribute{
 				Required:            true,
 				MarkdownDescription: "",
-			},
-			"config_overrides_templates_wo": schema.MapAttribute{
-				Optional:            true,
-				WriteOnly:           true,
-				ElementType:         types.StringType,
-				MarkdownDescription: "Templates that hold a credential, keyed by `<index>.<field_name>`, where `<index>` is the position of the override in `config_overrides`, for example `0.headers`. Terraform sends each template as a field of `config_overrides[<index>].message_config.fields` and never writes it to state. A key here must not also appear in those `fields`. Each entry needs a matching entry in `config_overrides_templates_wo_versions`. When you reorder `config_overrides`, change the keys too. Requires Terraform 1.11 or later.\n\nImporting is the one exception. An import has neither configuration nor prior state, so nothing identifies which template is a secret, and the API returns every template: the secret is written to state by the import itself. The following apply removes it again. Treat a secret that has been through an import as exposed, and rotate it. Reading the same preset through `data.coralogix_preset` also returns every template.",
-			},
-			"config_overrides_templates_wo_versions": schema.MapAttribute{
-				Optional:            true,
-				ElementType:         types.Int64Type,
-				MarkdownDescription: "Version of each `config_overrides_templates_wo` entry, keyed by the same `<index>.<field_name>`. Increment a value to send a rotated secret: Terraform holds no copy of a write-only value, so it cannot notice that one changed. These versions are kept in state and are not secret.",
 			},
 		},
 		MarkdownDescription: "Coralogix Notification Center Preset. For more info please review - https://coralogix.com/docs/user-guides/notification-center/presets/introduction/.",

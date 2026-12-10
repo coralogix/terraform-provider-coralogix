@@ -33,7 +33,6 @@ var updateFields = []struct {
 	{attr: "id", serverDefault: false},
 	{attr: "name", serverDefault: false},
 	{attr: "parent_id", serverDefault: false},
-	{attr: "config_overrides_templates_wo_versions", serverDefault: false},
 }
 
 // updateChanged reports whether an Update field has a different value in the
@@ -72,10 +71,6 @@ func updateRequest(ctx context.Context, config, plan, state tfData) (*presets_se
 	}
 	var m PresetModel
 	diags.Append(plan.Get(ctx, &m)...)
-	if diags.HasError() {
-		return nil, diags
-	}
-	diags.Append(mergeWriteOnly(ctx, config, &m)...)
 	if diags.HasError() {
 		return nil, diags
 	}

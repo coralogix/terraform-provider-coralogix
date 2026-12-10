@@ -43,44 +43,6 @@ resource "coralogix_preset" "generic_https_example" {
   ]
 }
 
-# A template that holds a credential goes in config_overrides_templates_wo, keyed by
-# "<index>.<field_name>". Terraform sends it and never writes it to state. Requires Terraform 1.11.
-# The secret comes in through a variable that is both sensitive and ephemeral. Set it with the
-# environment variable TF_VAR_preset_headers.
-variable "preset_headers" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
-resource "coralogix_preset" "generic_https_secret_headers_example" {
-  name           = "generic_https secret headers example"
-  entity_type    = "alerts"
-  connector_type = "generic_https"
-  parent_id      = "preset_system_generic_https_alerts_empty"
-  config_overrides = [
-    {
-      condition_type = {
-        match_entity_type = {}
-      }
-      message_config = {
-        fields = [
-          {
-            field_name = "body"
-            template   = "{ \"status\": \"{{alert.status}}\" }"
-          }
-        ]
-      }
-    }
-  ]
-  config_overrides_templates_wo = {
-    "0.headers" = var.preset_headers
-  }
-  config_overrides_templates_wo_versions = {
-    "0.headers" = 1 # increment to send a new value
-  }
-}
-
 resource "coralogix_preset" "slack_example" {
   id             = "slack_example"
   name           = "slack example"

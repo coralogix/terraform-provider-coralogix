@@ -58,44 +58,6 @@ resource "coralogix_preset" "generic_https_example" {
   ]
 }
 
-# A template that holds a credential goes in config_overrides_templates_wo, keyed by
-# "<index>.<field_name>". Terraform sends it and never writes it to state. Requires Terraform 1.11.
-# The secret comes in through a variable that is both sensitive and ephemeral. Set it with the
-# environment variable TF_VAR_preset_headers.
-variable "preset_headers" {
-  type      = string
-  sensitive = true
-  ephemeral = true
-}
-
-resource "coralogix_preset" "generic_https_secret_headers_example" {
-  name           = "generic_https secret headers example"
-  entity_type    = "alerts"
-  connector_type = "generic_https"
-  parent_id      = "preset_system_generic_https_alerts_empty"
-  config_overrides = [
-    {
-      condition_type = {
-        match_entity_type = {}
-      }
-      message_config = {
-        fields = [
-          {
-            field_name = "body"
-            template   = "{ \"status\": \"{{alert.status}}\" }"
-          }
-        ]
-      }
-    }
-  ]
-  config_overrides_templates_wo = {
-    "0.headers" = var.preset_headers
-  }
-  config_overrides_templates_wo_versions = {
-    "0.headers" = 1 # increment to send a new value
-  }
-}
-
 resource "coralogix_preset" "slack_example" {
   id             = "slack_example"
   name           = "slack example"
@@ -215,10 +177,6 @@ resource "coralogix_preset" "email_example" {
 
 - `attachment_config` (String) Controls whether notification payloads include attachments. Valid values are: AUTO, ENABLED, DISABLED. Defaults to AUTO. Removing the attribute resets it to AUTO.
 - `config_overrides` (Attributes List) (see [below for nested schema](#nestedatt--config_overrides))
-- `config_overrides_templates_wo` (Map of String) Templates that hold a credential, keyed by `<index>.<field_name>`, where `<index>` is the position of the override in `config_overrides`, for example `0.headers`. Terraform sends each template as a field of `config_overrides[<index>].message_config.fields` and never writes it to state. A key here must not also appear in those `fields`. Each entry needs a matching entry in `config_overrides_templates_wo_versions`. When you reorder `config_overrides`, change the keys too. Requires Terraform 1.11 or later.
-
-Importing is the one exception. An import has neither configuration nor prior state, so nothing identifies which template is a secret, and the API returns every template: the secret is written to state by the import itself. The following apply removes it again. Treat a secret that has been through an import as exposed, and rotate it. Reading the same preset through `data.coralogix_preset` also returns every template.
-- `config_overrides_templates_wo_versions` (Map of Number) Version of each `config_overrides_templates_wo` entry, keyed by the same `<index>.<field_name>`. Increment a value to send a rotated secret: Terraform holds no copy of a write-only value, so it cannot notice that one changed. These versions are kept in state and are not secret.
 - `description` (String)
 - `id` (String) The ID of the Preset. Can be set to a custom value, or left empty to auto-generate. Requires recreation in case of change.
 

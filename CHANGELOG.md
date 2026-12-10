@@ -13,9 +13,6 @@
 - CHORE: The resource generator writes the manifest of a resource whose API wraps a value in an object that the `unwrap` list collapses: the wrapper is part of the API path of the entry (`teamId.id`). `coralogix_team` has a manifest now. No Terraform resource changes.
 - CHORE: The resource generator writes manifests of format version 2 for the overwrite collections `coralogix_tco_policies_traces` and `coralogix_tco_policies_rum`: an inline entry for the objects that a policy shows beside its own fields, `joinedBy` for the rule names that the API holds as one string, `keyedBy` for the span tags that Terraform shows as a map, and the `api` block that a renderer needs to build the model. It pins the SDK `iac` module `v0.0.0-20261210110544-8e95dfd3dc5e`. `coralogix_tco_policies_logs` has no manifest yet: its read drops the target that the API adds to a policy that has its own priority. No Terraform resource changes.
 
-#### resource/coralogix_preset
-- FEAT: Add `config_overrides_templates_wo` and `config_overrides_templates_wo_versions` to send a template that holds a credential without storing it in state. The key is `<index>.<field_name>`, for example `0.headers`. Requires Terraform 1.11 or later. Existing configurations plan no change.
-
 #### resource/coralogix_webhook
 - CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.
 

@@ -6,14 +6,6 @@ resource: Preset
 values:
   entity_type: '"alerts"'
   config_overrides[].message_config.fields[].template: '"{}"'
-  # headers is a field of a generic_https preset. Its template goes to the API and never to state.
-  config_overrides_templates_wo: '{ "0.headers" = "{\"Authorization\":\"example-value\"}" }'
-  config_overrides_templates_wo_versions: '{ "0.headers" = 1 }'
-
-# The update rotates the write-only template: a new version sends it again.
-updatedValues:
-  config_overrides_templates_wo: '{ "0.headers" = "{\"Authorization\":\"example-value-2\"}" }'
-  config_overrides_templates_wo_versions: '{ "0.headers" = 2 }'
 
 # payload_type names an output schema. The parent id generic_https_empty is not one, and the
 # API rejects it. The handwritten preset omits payload_type. match_entity_type is the other

@@ -652,8 +652,6 @@ func flattenPreset(ctx context.Context, p path.Path, v *presets_service.Preset, 
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(&v.Name)
 	out.ParentId = types.StringPointerValue(v.ParentId)
-	out.ConfigOverridesTemplatesWo = types.MapNull(types.StringType)
-	out.ConfigOverridesTemplatesWoVersions = types.MapNull(types.Int64Type)
 	return out
 }
 

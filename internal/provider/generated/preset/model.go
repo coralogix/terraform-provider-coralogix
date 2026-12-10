@@ -8,16 +8,14 @@ import (
 )
 
 type PresetModel struct {
-	AttachmentConfig                   types.String `tfsdk:"attachment_config"`
-	ConfigOverrides                    types.List   `tfsdk:"config_overrides"`
-	ConnectorType                      types.String `tfsdk:"connector_type"`
-	Description                        types.String `tfsdk:"description"`
-	EntityType                         types.String `tfsdk:"entity_type"`
-	Id                                 types.String `tfsdk:"id"`
-	Name                               types.String `tfsdk:"name"`
-	ParentId                           types.String `tfsdk:"parent_id"`
-	ConfigOverridesTemplatesWo         types.Map    `tfsdk:"config_overrides_templates_wo"`
-	ConfigOverridesTemplatesWoVersions types.Map    `tfsdk:"config_overrides_templates_wo_versions"`
+	AttachmentConfig types.String `tfsdk:"attachment_config"`
+	ConfigOverrides  types.List   `tfsdk:"config_overrides"`
+	ConnectorType    types.String `tfsdk:"connector_type"`
+	Description      types.String `tfsdk:"description"`
+	EntityType       types.String `tfsdk:"entity_type"`
+	Id               types.String `tfsdk:"id"`
+	Name             types.String `tfsdk:"name"`
+	ParentId         types.String `tfsdk:"parent_id"`
 }
 
 type MatchEntityTypeConditionModel struct {
