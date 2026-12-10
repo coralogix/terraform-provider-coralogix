@@ -28,7 +28,7 @@ dashboards='^(internal/provider/(dashboards/|generated/dashboard(sfolder)?/|test
 shared='^internal/provider/(provider_test|mux_test|provider_domain_test|protocol_harness_test|view_protocol_test)\.go$'
 
 # One directory per other domain. A new directory is not listed, so it runs every job.
-domains='aaa|actions|ai|alerts|apm|data_exploration|dataengine|dataplans|enrichment_rules|events2metrics|fleet|integrations|logs|metrics|notifications|parsing_rules|recording_rules|slo_mgmt|views|webhook'
+domains='aaa|actions|ai|alerts|data_exploration|dataengine|dataplans|enrichment_rules|events2metrics|fleet|integrations|logs|metrics|notifications|parsing_rules|recording_rules|slo_mgmt|views|webhook'
 rest="^(internal/provider/(($domains)/|generated/[a-z0-9]+/|testdata/|[a-z0-9_]+_test\.go\$)|examples/(resources|data-sources)/)"
 
 code=false dash=false other=false

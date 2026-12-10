@@ -19,7 +19,6 @@ import (
 	"os"
 	"strings"
 
-	cxsdk "github.com/coralogix/coralogix-management-sdk/go"
 	cxsdkOpenapi "github.com/coralogix/coralogix-management-sdk/go/openapi/cxsdk"
 	actionss "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/actions_service"
 	aiapplications "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/ai_applications_service"
@@ -63,10 +62,6 @@ import (
 )
 
 type ClientSet struct {
-	enrichments    *cxsdk.EnrichmentsClient
-	dataSet        *cxsdk.DataSetClient
-	legacySlos     *cxsdk.LegacySLOsClient
-	ruleGroups     *cxsdk.RuleGroupsClient
 	events2Metrics *e2ms.Events2MetricsServiceAPIService
 
 	dahboardsFolders         *dbfs.DashboardFoldersServiceAPIService
@@ -113,10 +108,6 @@ func (c *ClientSet) ParsingRuleGroups() *prgs.RuleGroupsServiceAPIService {
 	return c.parsingRuleGroups
 }
 
-func (c *ClientSet) RuleGroups() *cxsdk.RuleGroupsClient {
-	return c.ruleGroups
-}
-
 func (c *ClientSet) Alerts() *alerts.AlertDefinitionsServiceAPIService {
 	return c.alerts
 }
@@ -135,14 +126,6 @@ func (c *ClientSet) AIApplications() *aiapplications.AIApplicationsServiceAPISer
 
 func (c *ClientSet) AIEvaluations() *aievaluations.AIEvaluationsServiceAPIService {
 	return c.aiEvaluations
-}
-
-func (c *ClientSet) Enrichments() *cxsdk.EnrichmentsClient {
-	return c.enrichments
-}
-
-func (c *ClientSet) DataSet() *cxsdk.DataSetClient {
-	return c.dataSet
 }
 
 func (c *ClientSet) ConfigurationGroups() *cfggroups.FleetManagerConfigurationGroupsAPIService {
@@ -270,10 +253,6 @@ func (c *ClientSet) GetNotifications() (*connectors.ConnectorsServiceAPIService,
 
 }
 
-func (c *ClientSet) LegacySLOs() *cxsdk.LegacySLOsClient {
-	return c.legacySlos
-}
-
 func (c *ClientSet) Teams() *teamsservice.TeamsServiceAPIService {
 	return c.teams
 }
@@ -295,7 +274,6 @@ func newConfigurationGroupsClient(region, apiKey string) *cfggroups.FleetManager
 }
 
 func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
-	grpcCreator := newTerraformSDKCallPropertiesCreator(apiKey, TF_PROVIDER_VERSION, grpcTarget)
 	apikeyCPC := NewCallPropertiesCreator(grpcTarget, apiKey)
 
 	confBuilder := cxsdkOpenapi.NewConfigBuilder().
@@ -319,12 +297,6 @@ func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
 	cs := cxsdkOpenapi.NewClientSet(conf)
 
 	return &ClientSet{
-		// deprecated
-		dataSet:     cxsdk.NewDataSetClient(grpcCreator),
-		enrichments: cxsdk.NewEnrichmentClient(grpcCreator),
-		legacySlos:  cxsdk.NewLegacySLOsClient(grpcCreator),
-		ruleGroups:  cxsdk.NewRuleGroupsClient(grpcCreator),
-
 		events2Metrics: cs.Events2Metrics(),
 
 		dahboardsFolders:         cs.DashboardFolders(),

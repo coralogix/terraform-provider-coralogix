@@ -4,11 +4,11 @@ page_title: "Migrate coralogix_rules_group to coralogix_parsing_rules"
 
 # Migrate `coralogix_rules_group` to `coralogix_parsing_rules`
 
-The `coralogix_rules_group` resource and data source are deprecated. A future major provider version will remove them. Use the `coralogix_parsing_rules` resource and data source instead.
+Provider version 4.0.0 removes the `coralogix_rules_group` resource and data source. Use the `coralogix_parsing_rules` resource and data source instead.
 
 Both resources manage the same Coralogix parsing rule group. They use different Terraform schemas. You must rewrite the resource HCL and move each existing rule group to the new Terraform state address. You must also replace each deprecated data source and update expressions that use its changed output shape.
 
-Perform this migration before you upgrade to the major provider version that removes `coralogix_rules_group`.
+Perform this migration with a 3.x provider version, before you upgrade to version 4.0.0.
 
 ## Before you start
 
@@ -323,4 +323,4 @@ Confirm that the state has no old resource or data-source addresses:
 terraform state list | grep 'coralogix_rules_group'
 ```
 
-The command must return no output. Search the Terraform configuration for `coralogix_rules_group` and remove any remaining references. You can then upgrade to the major provider version that removes it.
+The command must return no output. Search the Terraform configuration for `coralogix_rules_group` and remove any remaining references. You can then upgrade to provider version 4.0.0.

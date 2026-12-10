@@ -47,14 +47,14 @@ The Makefile's `OS_ARCH=darwin_arm64` may need editing for non-Apple-Silicon dev
 ## Architecture
 
 **Mux server (terraform-plugin-mux).** `main.go` combines two provider implementations behind one binary:
-- `provider.OldProvider()` — legacy `terraform-plugin-sdk/v2` provider, upgraded via `tf5to6server`. Hosts the older resources still on SDKv2 (`coralogix_rules_group`, `coralogix_enrichment`, `coralogix_data_set`, `coralogix_hosted_dashboard`, `coralogix_grafana_folder`).
+- `provider.OldProvider()` — legacy `terraform-plugin-sdk/v2` provider, upgraded via `tf5to6server`. Hosts the older resources still on SDKv2 (`coralogix_hosted_dashboard`, `coralogix_grafana_folder`).
 - `provider.NewCoralogixProvider()` — `terraform-plugin-framework` provider. Hosts everything else and is where new resources should be added.
 
 Both implementations live in `internal/provider/provider.go`. To add a new resource/data source on the framework path, register it in the `Resources()` / `DataSources()` slices there.
 
 **Resource packages.** Each Coralogix domain lives in its own subpackage under `internal/provider/<domain>/`, with `resource_*.go`, `data_source_*.go`, and `*_test.go` files. The cross-cutting `*_test.go` files at `internal/provider/` root are the acceptance-test entry points that import resource-specific fixtures from `examples/`.
 
-**Client layer.** `internal/clientset/` is the single factory for backend clients. `clientset.NewClientSet(env, apiKey, grpcURL)` returns a struct holding ~30 typed clients (alerts, dashboards, SLOs, TCO, AAA, notifications, …). Most are gRPC clients from `coralogix-management-sdk`; a few use REST (`rest/client.go`, `grafana-client.go`, `groups-client.go`). `callPropertiesCreator.go` builds the auth/metadata for outgoing gRPC calls. The clientset is what `Configure` hands to every resource as `ResourceData`/`DataSourceData`.
+**Client layer.** `internal/clientset/` is the single factory for backend clients. `clientset.NewClientSet(env, apiKey, grpcURL)` returns a struct holding ~30 typed clients (alerts, dashboards, SLOs, TCO, AAA, notifications, …). Most are OpenAPI REST clients from `coralogix-management-sdk`; a few use the provider's own REST client (`rest/client.go`, `grafana-client.go`, `groups-client.go`). The provider makes no gRPC calls. The Grafana client still derives its HTTP host from the env→gRPC host map. The clientset is what `Configure` hands to every resource as `ResourceData`/`DataSourceData`.
 
 **Shared helpers.** `internal/utils/` has constants and generic helpers (map/slice utilities, schema helpers) used across all resource packages.
 
@@ -250,18 +250,17 @@ Provider domain index:
 - `actions/` — notification-center actions.
 - `ai/` — AI evaluations and custom evaluations.
 - `alerts/` — alerts and alerts scheduler.
-- `apm/` — legacy SLO resource/data source (`coralogix_slo`).
 - `dashboards/` — dashboards and dashboard folders.
 - `data_exploration/` — hosted dashboards and Grafana folders.
 - `dataengine/` — archive retentions.
 - `dataplans/` — quota allocation rule sets and TCO policy resources.
-- `enrichment_rules/` — enrichments, data enrichments, and data sets.
+- `enrichment_rules/` — data enrichments.
 - `events2metrics/` — events-to-metric resources.
 - `integrations/` — integrations and webhooks.
 - `logs/` — log archive resources.
 - `metrics/` — metric archive resources.
 - `notifications/` — connectors, presets, and global router.
-- `parsing_rules/` — parsing rules and rules groups.
+- `parsing_rules/` — parsing rules.
 - `recording_rules/` — recording rules group sets.
 - `slo_mgmt/` — SLO v2 resource/data source (`coralogix_slo_v2`).
 

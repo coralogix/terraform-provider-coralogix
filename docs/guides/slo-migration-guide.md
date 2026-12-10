@@ -4,7 +4,7 @@ page_title: "Migrate coralogix_slo to coralogix_slo_v2"
 
 # Migrate `coralogix_slo` to `coralogix_slo_v2`
 
-The `coralogix_slo` resource and data source are deprecated. They manage an APM Service SLO. Use `coralogix_slo_v2` instead. It manages the same kind of SLO in the SLO service.
+Provider version 4.0.0 removes the `coralogix_slo` resource and data source. They manage an APM Service SLO. Use `coralogix_slo_v2` instead. Perform this migration with a 3.x provider version, before you upgrade to version 4.0.0. It manages the same kind of SLO in the SLO service.
 
 `coralogix_slo_v2` creates a **new SLO**. It does not take over the old one. The new SLO has a new ID and starts with no history. You must rewrite the HCL by hand.
 

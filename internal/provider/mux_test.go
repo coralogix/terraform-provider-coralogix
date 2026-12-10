@@ -37,7 +37,7 @@ func TestMuxServerHasTheResourcesOfBothProviders(t *testing.T) {
 			t.Fatalf("%s: %s", d.Summary, d.Detail)
 		}
 	}
-	for _, name := range []string{"coralogix_data_set", "coralogix_global_router"} { // SDKv2, framework
+	for _, name := range []string{"coralogix_hosted_dashboard", "coralogix_global_router"} { // SDKv2, framework
 		if _, ok := resp.ResourceSchemas[name]; !ok {
 			t.Errorf("the mux has no %s", name)
 		}

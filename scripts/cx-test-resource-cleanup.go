@@ -21,11 +21,10 @@ import (
 	"os"
 	"strings"
 
-	cxsdk "github.com/coralogix/coralogix-management-sdk/go"
 	tcoPolicys "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/policies_service"
+	teamgroupsservice "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/team_groups_management_service"
 	usersservice "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/users_management_service"
 	clientset "github.com/coralogix/terraform-provider-coralogix/internal/clientset"
-	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 var envLongToShort = map[string]string{
@@ -51,7 +50,8 @@ func main() {
 	region = strings.TrimSpace(strings.ToLower(region))
 	log.Println("Cleaning up all resources in region:", region)
 
-	cs := clientset.NewClientSet(region, apiKey, cxsdk.CoralogixGrpcEndpointFromRegion(region))
+	// The last argument is the host of the Grafana client. The cleanup does not use that client.
+	cs := clientset.NewClientSet(region, apiKey, "")
 	// Dashboards
 	dashboardClient := cs.Dashboards()
 	dashboards, _, err := dashboardClient.DashboardCatalogServiceGetDashboardCatalog(ctx).Execute()
@@ -103,29 +103,30 @@ func main() {
 	}
 
 	// Enrichments
-	enrichmentClient := cs.Enrichments()
-	enrichments, err := enrichmentClient.List(ctx, &cxsdk.GetEnrichmentsRequest{})
+	enrichmentClient, customEnrichmentClient := cs.DataEnrichments()
+	enrichments, _, err := enrichmentClient.EnrichmentServiceGetEnrichments(ctx).Execute()
 	if err == nil {
 		log.Println("Deleting all Enrichments")
-		ids := make([]*wrapperspb.UInt32Value, 0)
+		ids := make([]int64, 0)
 		for _, enrichment := range enrichments.GetEnrichments() {
-			ids = append(ids, wrapperspb.UInt32(enrichment.GetId()))
+			ids = append(ids, enrichment.GetId())
 		}
-		enrichmentClient.Delete(ctx, &cxsdk.DeleteEnrichmentsRequest{EnrichmentIds: ids})
+		if len(ids) > 0 {
+			_, _, _ = enrichmentClient.EnrichmentServiceRemoveEnrichments(ctx).EnrichmentIds(ids).Execute()
+		}
 	} else {
 		log.Print("Error listing Enrichments:", err)
 	}
 
-	// DataSets
-	dataSetClient := cs.DataSet()
-	dataSets, err := dataSetClient.List(ctx, &cxsdk.ListDataSetsRequest{})
+	// Custom enrichments (data sets)
+	customEnrichments, _, err := customEnrichmentClient.CustomEnrichmentServiceGetCustomEnrichments(ctx).Execute()
 	if err == nil {
-		log.Println("Deleting all DataSets")
-		for _, enrichment := range dataSets.GetCustomEnrichments() {
-			dataSetClient.Delete(ctx, &cxsdk.DeleteDataSetRequest{CustomEnrichmentId: wrapperspb.UInt32(enrichment.GetId())})
+		log.Println("Deleting all custom enrichments")
+		for _, customEnrichment := range customEnrichments.GetCustomEnrichments() {
+			_, _, _ = customEnrichmentClient.CustomEnrichmentServiceDeleteCustomEnrichment(ctx, customEnrichment.GetId()).Execute()
 		}
 	} else {
-		log.Print("Error listing DataSets:", err)
+		log.Print("Error listing custom enrichments:", err)
 	}
 
 	// Webhooks
@@ -199,19 +200,7 @@ func main() {
 		}
 	}
 	// Groups
-	groupClient := cxsdk.NewGroupsClient(cxsdk.NewSDKCallPropertiesCreator(region, cxsdk.NewAuthContext(apiKey, apiKey)))
-	groups, err := groupClient.List(ctx, &cxsdk.GetTeamGroupsRequest{})
-
-	if err == nil {
-		log.Println("Deleting all groups")
-		for _, group := range groups.GetGroups() {
-			if !strings.HasPrefix(group.Name, "CI Group") {
-				groupClient.Delete(ctx, &cxsdk.DeleteTeamGroupRequest{GroupId: group.GetGroupId()})
-			}
-		}
-	} else {
-		log.Print("Error listing groups:", err)
-	}
+	deleteTestGroups(ctx, cs.TeamGroups())
 	// Connectors
 	connectors, globalRouters, presets := cs.GetNotifications()
 	listConnectorsRes, _, err := connectors.ConnectorsServiceListConnectorSummaries(ctx).Execute()
@@ -251,35 +240,31 @@ func main() {
 	deactivateTestUsers(ctx, cs.Users())
 
 	// Views
-	viewsClient := cxsdk.NewViewsClient(cxsdk.NewSDKCallPropertiesCreator(region, cxsdk.NewAuthContext(apiKey, apiKey)))
-	views, err := viewsClient.List(ctx, &cxsdk.ListViewsRequest{})
+	viewsClient := cs.Views()
+	views, _, err := viewsClient.ViewsServiceListViews(ctx).Execute()
 	if err == nil {
 		log.Println("Deleting all views")
-		for _, view := range views.Views {
-			if view.Id != nil {
-				viewsClient.Delete(ctx, &cxsdk.DeleteViewRequest{
-					Id: view.Id,
-				})
-			}
-		}
-	} else {
-		log.Print("Error listing users:", err)
-	}
-
-	// Views
-	viewFoldersClient := cxsdk.NewViewFoldersClient(cxsdk.NewSDKCallPropertiesCreator(region, cxsdk.NewAuthContext(apiKey, apiKey)))
-	viewFolders, err := viewFoldersClient.List(ctx, &cxsdk.ListViewFoldersRequest{})
-	if err == nil {
-		log.Println("Deleting all viewFolders")
-		for _, f := range viewFolders.Folders {
-			if f.Id != nil {
-				viewFoldersClient.Delete(ctx, &cxsdk.DeleteViewFolderRequest{
-					Id: f.Id,
-				})
+		for _, view := range views.GetViews() {
+			if id := view.GetId(); id != 0 {
+				_, _, _ = viewsClient.ViewsServiceDeleteView(ctx, id).Execute()
 			}
 		}
 	} else {
 		log.Print("Error listing views:", err)
+	}
+
+	// View folders
+	viewFoldersClient := cs.ViewsFolders()
+	viewFolders, _, err := viewFoldersClient.ViewsFoldersServiceListViewFolders(ctx).Execute()
+	if err == nil {
+		log.Println("Deleting all view folders")
+		for _, f := range viewFolders.GetFolders() {
+			if id := f.GetId(); id != "" {
+				_, _, _ = viewFoldersClient.ViewsFoldersServiceDeleteViewFolder(ctx, id).Execute()
+			}
+		}
+	} else {
+		log.Print("Error listing view folders:", err)
 	}
 
 	// IPAccesss
@@ -306,6 +291,39 @@ func main() {
 		}
 	} else {
 		log.Print("Error listing SLOs:", err)
+	}
+}
+
+// deleteTestGroups deletes every group except the ones the CI setup keeps ("CI Group ...").
+// It reads every page first, so a delete does not move a group to a page already read.
+func deleteTestGroups(ctx context.Context, groupsClient *teamgroupsservice.TeamGroupsManagementServiceAPIService) {
+	var ids []int64
+	pageToken := ""
+	for {
+		req := groupsClient.GroupsMgmtServiceGetTeamGroups(ctx).PageSize(100)
+		if pageToken != "" {
+			req = req.PageToken(pageToken)
+		}
+		groups, _, err := req.Execute()
+		if err != nil {
+			log.Print("Error listing groups:", err)
+			return
+		}
+		for _, group := range groups.GetGroups() {
+			if !strings.HasPrefix(group.GetName(), "CI Group") {
+				ids = append(ids, group.GetGroupId())
+			}
+		}
+		next := groups.GetNextPageToken()
+		if len(groups.GetGroups()) == 0 || next == "" || next == pageToken {
+			break
+		}
+		pageToken = next
+	}
+
+	log.Println("Deleting all groups")
+	for _, id := range ids {
+		_, _, _ = groupsClient.GroupsMgmtServiceDeleteTeamGroup(ctx, id).Execute()
 	}
 }
 

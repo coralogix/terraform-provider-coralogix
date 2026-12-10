@@ -20,11 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	cxsdk "github.com/coralogix/coralogix-management-sdk/go"
 	cxsdkOpenapi "github.com/coralogix/coralogix-management-sdk/go/openapi/cxsdk"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/types/known/wrapperspb"
 )
 
 type stubOpenAPIError struct {
@@ -83,25 +79,6 @@ func TestFormatErrorsClassifyAndLabelOperation(t *testing.T) {
 			wantPrefix:  "error - transport failure",
 			wantSubstrs: []string{"operation - Read"},
 		},
-		{
-			name:        "rpc error appends google.rpc details",
-			got:         FormatRpcErrors(rpcErrorWithDetails(t, codes.InvalidArgument, "bad query", "unexpected EOF at position 4"), "https://example.com/alerts", ""),
-			wantPrefix:  "invalid argument error.",
-			wantSubstrs: []string{"operation - https://example.com/alerts", "details - ", "unexpected EOF at position 4"},
-		},
-		{
-			name:        "rpc error without details does not add a details line",
-			got:         FormatRpcErrors(rpcError(codes.InvalidArgument, "bad query"), "https://example.com/alerts", ""),
-			wantPrefix:  "invalid argument error.",
-			wantSubstrs: []string{"operation - https://example.com/alerts"},
-			notSubstrs:  []string{"details - "},
-		},
-		{
-			name:        "rpc error with an unclassified code falls to the default branch with url",
-			got:         FormatRpcErrors(rpcError(codes.PermissionDenied, "forbidden"), "https://example.com/alerts", ""),
-			wantPrefix:  "error - ",
-			wantSubstrs: []string{"operation - https://example.com/alerts"},
-		},
 	}
 
 	for _, tt := range tests {
@@ -140,7 +117,6 @@ func TestFormatErrorsDoNotEchoRequest(t *testing.T) {
 		name, got, secret string
 	}{
 		{"openapi", FormatOpenAPIErrors(openAPIError(http.StatusBadRequest, "400 Bad Request", ""), "Create", secretObj), "R0234ABCDSECRET"},
-		{"rpc", FormatRpcErrors(rpcError(codes.InvalidArgument, "bad request"), "https://example.com/x", `{"apiToken":"jira-secret"}`), "jira-secret"},
 	}
 	for _, c := range cases {
 		if strings.Contains(c.got, c.secret) {
@@ -150,19 +126,6 @@ func TestFormatErrorsDoNotEchoRequest(t *testing.T) {
 			t.Errorf("%s: diagnostic = %q, want no request line", c.name, c.got)
 		}
 	}
-}
-
-func rpcError(code codes.Code, msg string) error {
-	return cxsdk.NewSdkAPIError(status.Error(code, msg), "example-endpoint", "example-feature-group")
-}
-
-func rpcErrorWithDetails(t *testing.T, code codes.Code, msg, detail string) error {
-	t.Helper()
-	st, err := status.New(code, msg).WithDetails(wrapperspb.String(detail))
-	if err != nil {
-		t.Fatalf("status.WithDetails(%q) = %v", detail, err)
-	}
-	return cxsdk.NewSdkAPIError(st.Err(), "example-endpoint", "example-feature-group")
 }
 
 func TestCanonicalJSON(t *testing.T) {

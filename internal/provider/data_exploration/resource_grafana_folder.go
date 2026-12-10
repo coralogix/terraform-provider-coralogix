@@ -176,7 +176,7 @@ func DeleteFolder(ctx context.Context, d *schema.ResourceData, meta interface{})
 			d.SetId("")
 			return nil
 		}
-		return diag.Errorf("%s", utils.FormatRpcErrors(err, fmt.Sprintf("/grafana/api/folders/%s", folder.UID), fmt.Sprintf("%#v", folder)))
+		return diag.Errorf("%s", utils.FormatOpenAPIErrors(err, fmt.Sprintf("/grafana/api/folders/%s", folder.UID), nil))
 	}
 
 	d.SetId("")
