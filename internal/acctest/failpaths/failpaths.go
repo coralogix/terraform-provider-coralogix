@@ -23,6 +23,10 @@ import (
 	"github.com/zclconf/go-cty/cty/function/stdlib"
 )
 
+// writeOnlyCapable is the client capability of Terraform 1.11 and later: a config can set a write-only
+// attribute. The acceptance tests run such a Terraform.
+var writeOnlyCapable = &tfprotov6.ValidateResourceConfigClientCapabilities{WriteOnlyAttributesAllowed: true}
+
 // Spec describes a generated resource for Run.
 type Spec struct {
 	// ProviderServer serves the provider, as the binary does.
@@ -263,7 +267,7 @@ func newFailureHarness(t *testing.T, spec Spec) *failureHarness {
 		t.Skipf("the minimal config of %s does not fit its schema: %v", spec.TypeName, err)
 	}
 	// A config that Terraform would refuse never reaches the provider.
-	valid, err := h.server.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: spec.TypeName, Config: h.dynamic(h.typ, h.config)})
+	valid, err := h.server.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: spec.TypeName, Config: h.dynamic(h.typ, h.config), ClientCapabilities: writeOnlyCapable})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -371,7 +375,7 @@ func ValidateConfigs(t *testing.T, spec Spec, configs map[string]string) {
 				if err != nil {
 					t.Fatalf("copy %d does not fit the schema: %v", i+1, err)
 				}
-				resp, err := server.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: spec.TypeName, Config: h.dynamic(h.typ, value)})
+				resp, err := server.ValidateResourceConfig(h.ctx, &tfprotov6.ValidateResourceConfigRequest{TypeName: spec.TypeName, Config: h.dynamic(h.typ, value), ClientCapabilities: writeOnlyCapable})
 				if err != nil {
 					t.Fatal(err)
 				}

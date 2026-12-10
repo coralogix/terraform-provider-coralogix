@@ -25,6 +25,7 @@ import (
 	"example.com/iac-test-sdk/go/openapi/gen/rename_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/retag_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/rulebook_service"
+	"example.com/iac-test-sdk/go/openapi/gen/secret_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/settings_service"
 	"example.com/iac-test-sdk/go/openapi/gen/shared_things_service"
 	"example.com/iac-test-sdk/go/openapi/gen/storage_service"
@@ -54,6 +55,7 @@ type ClientSet struct {
 	Wrap             *wrap_things_service.WrapThingsServiceAPIService
 	UnionWrap        *union_wrap_things_service.UnionWrapThingsServiceAPIService
 	Custom           *custom_things_service.CustomThingsServiceAPIService
+	Secret           *secret_things_service.SecretThingsServiceAPIService
 	Shared           *shared_things_service.SharedThingsServiceAPIService
 	Echo             *echo_things_service.EchoThingsServiceAPIService
 	Eval             *eval_things_service.EvalThingsServiceAPIService
@@ -108,6 +110,10 @@ func (c *ClientSet) DefaultThings() *default_things_service.DefaultThingsService
 
 func (c *ClientSet) CustomThings() *custom_things_service.CustomThingsServiceAPIService {
 	return c.Custom
+}
+
+func (c *ClientSet) SecretThings() *secret_things_service.SecretThingsServiceAPIService {
+	return c.Secret
 }
 
 func (c *ClientSet) SharedThings() *shared_things_service.SharedThingsServiceAPIService {
