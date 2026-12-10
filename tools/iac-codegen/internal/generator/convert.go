@@ -448,6 +448,9 @@ type convField struct {
 	// ReadNullAsEmpty: flatten reads a missing string as "", and a missing list or set of objects
 	// as an empty collection.
 	ReadNullAsEmpty bool
+	// NullWhenSet are the sibling fields of a list or set of objects (readNullWhenSet): flatten reads
+	// the list as null when any of them holds a value.
+	NullWhenSet []*convField
 	// ReadNullAsDefault is the Go expression of the declared server default that flatten gives a
 	// value that the response leaves out. The server stores the default when a request leaves the
 	// value out, so the state holds it, and a configuration without the value plans no change.
@@ -1326,6 +1329,15 @@ func (b *convBuilder) buildRoot(out *convData, root convRoot) error {
 	}
 	if err := b.rootListsAndGroups(obj, root, fieldsPath, groups); err != nil {
 		return err
+	}
+	if !root.expand {
+		var names []string
+		for _, f := range b.resource.Fields {
+			names = append(names, f.Name)
+		}
+		if err := b.readNullWhenSet(obj, b.resource.Name, names); err != nil {
+			return err
+		}
 	}
 	if err := b.mark(obj, root.expand); err != nil {
 		return fmt.Errorf("%s: %w", root.path, err)
@@ -2904,6 +2916,13 @@ func (b *convBuilder) nested(t *model.Type) (*convObject, error) {
 		return nil, err
 	}
 	obj.DefaultArms = arms
+	var names []string
+	for _, f := range t.Fields {
+		names = append(names, f.Name)
+	}
+	if err := b.readNullWhenSet(obj, component, names); err != nil {
+		return nil, err
+	}
 	if obj.Unsupported, err = b.unsupportedArms(t, ref.Path); err != nil {
 		return nil, err
 	}
@@ -2912,6 +2931,41 @@ func (b *convBuilder) nested(t *model.Type) (*convObject, error) {
 		return nil, err
 	}
 	return obj, nil
+}
+
+// readNullWhenSet resolves the readNullWhenSet lines of the fields of component: the siblings that
+// the line names must be fields of the same object that flatten reads, and the field itself a list
+// or set of objects.
+func (b *convBuilder) readNullWhenSet(obj *convObject, component string, fields []string) error {
+	if b.file == nil {
+		return nil
+	}
+	for _, field := range fields {
+		names := b.file.Types[component].Fields[field].ReadNullWhenSet
+		if len(names) == 0 {
+			continue
+		}
+		cf := findConv(obj, terraformName(b.resource.Policy, component, field))
+		if cf == nil || cf.Conv != convObjects {
+			return fmt.Errorf("%s.%s: readNullWhenSet needs a list or set of objects", component, field)
+		}
+		for _, name := range names {
+			sibling := findConv(obj, name)
+			if sibling == nil || sibling == cf || sibling.Conv == "fixed" {
+				return fmt.Errorf("%s.%s: readNullWhenSet names %s, which is no other attribute of the object that flatten reads", component, field, name)
+			}
+			cf.NullWhenSet = append(cf.NullWhenSet, sibling)
+		}
+	}
+	return nil
+}
+
+// SetExpr is the Go condition that holds when flatten has given the field a value.
+func (f *convField) SetExpr() string {
+	if f.Conv == convObj && !f.ObjectValue {
+		return "out." + f.Model + " != nil"
+	}
+	return "!out." + f.Model + ".IsNull()"
 }
 
 // typedParentsOfBoth makes the SDK pointer that holds an inlined object a parent of both the request

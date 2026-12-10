@@ -1006,6 +1006,11 @@ type Field struct {
 	// enum that the API fills in. "empty" reads a missing string as "", and a missing list or set of objects as an
 	// empty collection.
 	ReadNullAs string `yaml:"readNullAs"`
+	// ReadNullWhenSet, on a list or set of objects, reads the field as null when any of the listed
+	// sibling attributes (Terraform names, in the same object) holds a value, as a released resource
+	// did for the targets that the API adds to a policy that has its own priority. The value of a
+	// sibling is set when its attribute is not null.
+	ReadNullWhenSet []string `yaml:"readNullWhenSet"`
 	// CarrySiblings, on an object field that holds a oneOf, shows the object as the arms of the
 	// oneOf: each arm attribute holds the other fields of the object (the siblings) next to the
 	// fields of the arm, as a released resource that showed rule = {parse = {name, source_field,
@@ -1945,6 +1950,7 @@ func (l Field) keys() []string {
 	add(l.Default != nil, "default")
 	add(l.ReadEmptyAs != "", "readEmptyAs")
 	add(l.ReadNullAs != "", "readNullAs")
+	add(len(l.ReadNullWhenSet) != 0, "readNullWhenSet")
 	add(l.SendNullAsEmpty, "sendNullAsEmpty")
 	add(l.UnsupportedIfEmpty != nil, "unsupportedIfEmpty")
 	add(l.SendUnknownAsZero, "sendUnknownAsZero")
@@ -2195,7 +2201,7 @@ func (l Field) emptyMode() bool {
 }
 
 func (l Field) emptyValue() bool {
-	return l.Default == nil && len(l.CreateAs) == 0 && l.Collection == "" && l.KeyedBy == nil && l.ReadEmptyAs == "" && l.ReadNullAs == "" && !l.RequireOne && !l.Fixed() &&
+	return l.Default == nil && len(l.CreateAs) == 0 && l.Collection == "" && l.KeyedBy == nil && l.ReadEmptyAs == "" && l.ReadNullAs == "" && len(l.ReadNullWhenSet) == 0 && !l.RequireOne && !l.Fixed() &&
 		l.emptyShape()
 }
 
@@ -2342,6 +2348,11 @@ func (l Field) checkConflicts() error {
 	// missing enum reads as: the generator checks that the field is an enum.
 	if l.ReadEmptyAs != "" && l.ReadNullAs != "" {
 		return errors.New("readEmptyAs and readNullAs cannot both be set")
+	}
+	for _, name := range l.ReadNullWhenSet {
+		if !tfNamePattern.MatchString(name) {
+			return fmt.Errorf("readNullWhenSet %q is not a Terraform attribute name", name)
+		}
 	}
 	if l.SendNullAsEmpty && l.ReadEmptyAs != "null" {
 		return errors.New("sendNullAsEmpty needs readEmptyAs: \"null\", or the stored \"\" reads back as \"\"")
@@ -2622,7 +2633,7 @@ func sortedIntKeys[V any](m map[int64]V) []int64 {
 // hasBehavior reports whether the line sets a behavior that a skipped field cannot have.
 func (l Field) hasBehavior() bool {
 	return l.ReadOnly || l.Computed != nil || l.DefaultFromSibling != "" || l.Required || l.Optional || l.SchemaOptional || len(l.CreateAs) != 0 || l.Collection != "" || l.Name != "" || l.KeyedBy != nil || l.Default != nil || l.KeepPriorOrder ||
-		l.ReadEmptyAs != "" || l.ReadNullAs != "" || l.RequireOne || l.Fixed() ||
+		l.ReadEmptyAs != "" || l.ReadNullAs != "" || len(l.ReadNullWhenSet) != 0 || l.RequireOne || l.Fixed() ||
 		len(l.Validators) != 0 || l.Equality != "" || l.Unwrap != nil || len(l.ValueNames) != 0 || l.hasTypeKey() || l.DefaultArm ||
 		l.RequiresReplace || l.UniqueBy != "" || l.Negate || l.Split != "" || l.DurationFormat != "" || l.Join != "" || l.ClientID != "" || l.DistributeTo != nil
 }

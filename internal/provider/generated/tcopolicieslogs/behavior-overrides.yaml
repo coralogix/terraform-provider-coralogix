@@ -80,6 +80,9 @@ types:
         name: quota_based_priority_override
         markdownDescription: 'Dynamically reassign the policy''s priority based on daily quota consumption tiers. Once all `usage_tiers` are exhausted, the policy''s top-level `priority` is used as the fallback ("Route the remaining quota to" in the UI), which must be more restrictive than the last tier.'
       targets:
+        # A policy with its own priority or override has targets that the API made. The released
+        # resource read them as null.
+        readNullWhenSet: [priority, quota_based_priority_override]
         markdownDescription: "Route matched logs to specific named datasets. Every target must specify its own `priority`. When `targets` is omitted the backend routes the policy to a single default `logs` dataset using the policy-level `priority`; that implicit target is not reflected in Terraform state."
         validators:
           - sizeAtLeast: 1
