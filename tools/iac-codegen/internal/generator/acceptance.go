@@ -43,6 +43,9 @@ func (c accCheck) address() string {
 
 // Call is the Go call of the check.
 func (c accCheck) Call() string {
+	if c.Absent {
+		return "resource.TestCheckNoResourceAttr(" + c.address() + ", " + strconv.Quote(c.Path) + ")"
+	}
 	if c.Set {
 		return "resource.TestCheckResourceAttrSet(" + c.address() + ", " + strconv.Quote(c.Path) + ")"
 	}
@@ -361,7 +364,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		return nil, err
 	}
 	if res.DataSource != nil {
-		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, file.DataSourceSkip)
+		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, append(slices.Clone(file.DataSourceSkip), writeOnlyDataSourceSkip(res.WriteOnlyInto, file.Values)...))
 	}
 	if err := out.checkSkipTests(); err != nil {
 		return nil, err

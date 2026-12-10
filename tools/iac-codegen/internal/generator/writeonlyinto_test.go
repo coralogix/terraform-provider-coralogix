@@ -106,3 +106,32 @@ func TestWriteOnlyImportIgnore(t *testing.T) {
 		t.Fatalf("ignore = %v", got)
 	}
 }
+
+// The data source reads the items that hold a write-only value, so it does not compare the count of
+// the set with the resource.
+func TestWriteOnlyDataSourceSkip(t *testing.T) {
+	into := []writeOnlyInto{{Secrets: "templates_wo", FirstItemSet: "overrides.0.message.fields"}}
+	if got := writeOnlyDataSourceSkip(into, map[string]string{}); len(got) != 0 {
+		t.Fatalf("skip = %v, want none without values", got)
+	}
+	got := writeOnlyDataSourceSkip(into, map[string]string{"templates_wo": `{ "0.a" = "x" }`})
+	if strings.Join(got, " ") != "overrides.0.message.fields.#" {
+		t.Fatalf("skip = %v", got)
+	}
+	ds := dataSourceStep(&crudData{TypeName: "thing", IDAttr: "id"}, nil, []accCheck{
+		{Path: "overrides.0.message.fields.#", Value: "1"},
+		{Path: "name", Value: "x"},
+	}, got)
+	if strings.Join(ds.Pairs, " ") != "id name" {
+		t.Fatalf("pairs = %v, want id name", ds.Pairs)
+	}
+}
+
+// A write-only value is never in state. Every check of it, a check of a values-and-choices step too,
+// asserts that it is absent.
+func TestAbsentCheckCall(t *testing.T) {
+	got := accCheck{Path: "templates_wo", Absent: true}.Call()
+	if got != `resource.TestCheckNoResourceAttr(resourceAddress, "templates_wo")` {
+		t.Fatalf("call = %s", got)
+	}
+}

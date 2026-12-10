@@ -252,7 +252,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
@@ -262,7 +261,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
-		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
@@ -641,7 +639,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
-		resource.TestCheckResourceAttr(resourceAddress, "config_overrides_templates_wo", ""),
+		resource.TestCheckNoResourceAttr(resourceAddress, "config_overrides_templates_wo"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "attachment_config", "DISABLED"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.#", "1"),
@@ -651,6 +649,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "parent_id", "preset_system_generic_https_alerts_empty"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides_templates_wo", ""),
+		resource.TestCheckNoResourceAttr(resourceAddress+"_2", "config_overrides_templates_wo"),
 	)
 }

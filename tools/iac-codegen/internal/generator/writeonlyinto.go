@@ -39,6 +39,18 @@ func writeOnlyImportIgnore(into []writeOnlyInto, values map[string]string) []str
 	return out
 }
 
+// writeOnlyDataSourceSkip returns the counts that the data source checks do not compare with the
+// resource: the data source reads the items that hold a write-only value, and the resource drops them.
+func writeOnlyDataSourceSkip(into []writeOnlyInto, values map[string]string) []string {
+	var out []string
+	for _, w := range into {
+		if _, ok := values[w.Secrets]; ok {
+			out = append(out, w.FirstItemSet+".#")
+		}
+	}
+	return out
+}
+
 // writeOnlyDescriptions replace the text that the data source copies from the resource: a data source
 // reads every item of the set, the ones with a write-only value too, and has no write-only map.
 func writeOnlyDescriptions(into []writeOnlyInto) []dsDescription {
