@@ -6,6 +6,9 @@
 - CHORE: The generated acceptance test can keep the main arm of a oneOf (`firstChoices` in `acceptance.yaml`), so the sweep still creates the other arms. An example of the API contract or of an `examples` knob can read an environment variable of the test (`@{env.NAME}`), and `envOffline` gives the offline tests a value that the validators accept. No resource changes.
 - CHORE: Pin Management SDK `v1.9.4-0.20261209161105-477c658660b6`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 
+#### resource/coralogix_webhook
+- CHORE: The generated acceptance test keeps the custom webhook as its main config and now creates an `event_bridge` webhook in its values-and-choices step. The handwritten EventBridge tests are removed. No resource changes.
+
 # Release 3.32.2
 
 #### resource/coralogix_saved_pathway

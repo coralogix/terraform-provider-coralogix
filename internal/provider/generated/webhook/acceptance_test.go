@@ -92,7 +92,13 @@ var apiFields = map[string]string{
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.
-var requiredEnv = []string{}
+var requiredEnv = []string{"TEST_TEAM_ID"}
+
+// offlineEnv are the values that the offline tests use for variables of requiredEnv, in place of
+// "offline", because a validator of the attribute that reads one refuses "offline".
+var offlineEnv = map[string]string{
+	"TEST_TEAM_ID": "12345",
+}
 
 // providerFactories serve the provider as the binary does: the SDKv2 and the framework providers
 // behind one mux, so a prerequisite can be any resource of the provider.
@@ -334,7 +340,11 @@ func TestFailurePathsWebhookGenerated(t *testing.T) {
 func TestConfigsValidateWebhookGenerated(t *testing.T) {
 	pairs := []string{"@{run}", "acc-offline"}
 	for _, name := range requiredEnv {
-		pairs = append(pairs, "@{env."+name+"}", "offline")
+		value, ok := offlineEnv[name]
+		if !ok {
+			value = "offline"
+		}
+		pairs = append(pairs, "@{env."+name+"}", value)
 	}
 	offline := strings.NewReplacer(pairs...)
 	failpaths.ValidateConfigs(t, failpaths.Spec{
@@ -470,6 +480,17 @@ const variant1Config = `resource "coralogix_webhook" "test" {
     }
     url = "https://@{run}.slack.com/"
   }
+}
+
+resource "coralogix_webhook" "test_2" {
+  event_bridge = {
+    detail = "@{run}-detail-2"
+    detail_type = "@{run}-detail_type-2"
+    event_bus_arn = "arn:aws:events:us-east-1:123456789012:event-bus/default"
+    role_name = "coralogix-acc-test-role"
+    source = "@{run}-source-2"
+  }
+  name = "@{run}-name"
 }`
 
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
@@ -486,5 +507,11 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.spike_anomalies.is_active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.digests.data_usage.is_active", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "slack.url", render(run, "https://@{run}.slack.com/")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.detail", render(run, "@{run}-detail-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.detail_type", render(run, "@{run}-detail_type-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.event_bus_arn", "arn:aws:events:us-east-1:123456789012:event-bus/default"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.role_name", "coralogix-acc-test-role"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "event_bridge.source", render(run, "@{run}-source-2")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name")),
 	)
 }
