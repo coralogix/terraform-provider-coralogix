@@ -66,9 +66,10 @@ A write-only attribute sends the value to Coralogix. Terraform never writes it t
 | `coralogix_webhook` | `jira.api_token_wo` | `jira.api_token_wo_version` |
 | `coralogix_webhook` | `url_wo` in `custom`, `slack`, `microsoft_teams`, `opsgenie`, and `demisto` | `url_wo_version` in the same block |
 | `coralogix_connector` | `config_overrides_templates_wo` | `config_overrides_templates_wo_versions` |
+| `coralogix_preset` | `config_overrides_templates_wo` | `config_overrides_templates_wo_versions` |
 | `coralogix_integration` | `parameters_wo` | `parameters_wo_versions` |
 
-A plain attribute stores its value in the state. Examples are `connector_config.fields[].value`, `pager_duty.service_key`, `jira.api_token`, `slack.url`, `config_overrides[].fields[].template`, and `parameters` of `coralogix_integration`.
+A plain attribute stores its value in the state. Examples are `connector_config.fields[].value`, `pager_duty.service_key`, `jira.api_token`, `slack.url`, `config_overrides[].fields[].template`, `config_overrides[].message_config.fields[].template` of `coralogix_preset`, and `parameters` of `coralogix_integration`.
 Do not use a plain attribute for a secret.
 
 Most URLs, templates, and parameters are not secret. Keep using the plain attribute for those.
@@ -103,6 +104,27 @@ config_overrides_templates_wo_versions = {
 }
 ```
 
+On `coralogix_preset`, `config_overrides_templates_wo` uses `<index>.<field_name>` as the key. `<index>` is the position of the override in `config_overrides`, from 0. Leave the secret template out of its `message_config.fields`:
+
+```hcl
+config_overrides = [
+  {
+    condition_type = { match_entity_type = {} }
+    message_config = {
+      fields = [{ field_name = "body", template = "{}" }]
+    }
+  }
+]
+config_overrides_templates_wo = {
+  "0.headers" = var.preset_headers
+}
+config_overrides_templates_wo_versions = {
+  "0.headers" = 1
+}
+```
+
+When you reorder `config_overrides`, change the keys too.
+
 A key is in the plain attribute or in the write-only attribute, not in both.
 
 ## Rotate a secret
@@ -125,4 +147,4 @@ Terraform does not save an ephemeral value in the plan file. If you run `terrafo
 An import and a data source read the secret from the API, because they have no configuration that says the value is write-only.
 
 - `terraform import` writes the secret to the state. The next `terraform apply` removes it. Treat an imported secret as exposed and rotate it.
-- `data.coralogix_connector`, `data.coralogix_webhook`, and `data.coralogix_integration` return the secret in their result, and Terraform stores it in the state of the configuration that uses the data source.
+- `data.coralogix_connector`, `data.coralogix_preset`, `data.coralogix_webhook`, and `data.coralogix_integration` return the secret in their result, and Terraform stores it in the state of the configuration that uses the data source.

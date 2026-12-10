@@ -67,6 +67,10 @@ func (d *DataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp 
 		name.Optional = true // and computed, as every copied attribute
 		resp.Schema.Attributes["name"] = name
 	}
+	utils.OverrideDatasourceDescriptions(&resp.Schema, map[string]string{
+		"config_overrides_templates_wo":          "Always null in a data source. Every `template` is in `config_overrides[].message_config.fields`, also one that the resource sets with `config_overrides_templates_wo`. A secret value is returned there.",
+		"config_overrides_templates_wo_versions": "Always null in a data source.",
+	})
 }
 
 func (d *DataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {

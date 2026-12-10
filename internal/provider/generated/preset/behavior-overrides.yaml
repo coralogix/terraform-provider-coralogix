@@ -67,6 +67,20 @@ types:
       # The handwritten resource always sends CUSTOM. The server stores CUSTOM and ignores any other value.
       presetType:
         requestValue: CUSTOM
+    extraAttributes:
+      config_overrides_templates_wo:
+        elementType: string
+        writeOnly: true
+        writeOnlyInto:
+          set: configOverrides.messageConfig.fields
+          name: fieldName
+          value: template
+          versions: config_overrides_templates_wo_versions
+        markdownDescription: "Templates that hold a credential, keyed by `<index>.<field_name>`, where `<index>` is the position of the override in `config_overrides`, for example `0.headers`. Terraform sends each template as a field of `config_overrides[<index>].message_config.fields` and never writes it to state. A key here must not also appear in those `fields`. Each entry needs a matching entry in `config_overrides_templates_wo_versions`. When you reorder `config_overrides`, change the keys too. Requires Terraform 1.11 or later.\n\nImporting is the one exception. An import has neither configuration nor prior state, so nothing identifies which template is a secret, and the API returns every template: the secret is written to state by the import itself. The following apply removes it again. Treat a secret that has been through an import as exposed, and rotate it. Reading the same preset through `data.coralogix_preset` also returns every template."
+      config_overrides_templates_wo_versions:
+        elementType: int64
+        inUpdate: true # an Update replaces the preset (PUT) and sends the templates
+        markdownDescription: "Version of each `config_overrides_templates_wo` entry, keyed by the same `<index>.<field_name>`. Increment a value to send a rotated secret: Terraform holds no copy of a write-only value, so it cannot notice that one changed. These versions are kept in state and are not secret."
 
   ConfigOverrides:
     fields:

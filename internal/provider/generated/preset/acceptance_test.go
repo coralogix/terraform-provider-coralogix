@@ -24,7 +24,12 @@ const resourceAddress = "coralogix_preset.test"
 
 // sensitiveFields are the API names of the fields that the schema marks sensitive or write-only. The recorder
 // redacts them in every request and response that a failure line shows.
-var sensitiveFields = []string{}
+var sensitiveFields = []string{
+	"configOverridesTemplates",
+	"config_overrides_templates",
+	"config_overrides_templates_wo",
+	"template",
+}
 
 // apiFields name the API field of each attribute, by its Terraform path without list positions.
 // ErrorCheck shows the field in the line of a failure.
@@ -113,6 +118,8 @@ const fullConfig = `resource "coralogix_preset" "test" {
   entity_type = "alerts"
   name = "@{run}-name"
   parent_id = "preset_system_generic_https_alerts_empty"
+  config_overrides_templates_wo = { "0.headers" = "{\"Authorization\":\"example-value\"}" }
+  config_overrides_templates_wo_versions = { "0.headers" = 1 }
 }`
 
 const updatedConfig = `resource "coralogix_preset" "test" {
@@ -139,6 +146,8 @@ const updatedConfig = `resource "coralogix_preset" "test" {
   entity_type = "alerts"
   name = "@{run}-name-updated"
   parent_id = "preset_system_generic_https_alerts_empty"
+  config_overrides_templates_wo = { "0.headers" = "{\"Authorization\":\"example-value-2\"}" }
+  config_overrides_templates_wo_versions = { "0.headers" = 2 }
 }`
 
 const minimalConfig = `resource "coralogix_preset" "test" {
@@ -160,6 +169,33 @@ const minimalConfig = `resource "coralogix_preset" "test" {
       }
     },
   ]
+  entity_type = "alerts"
+  name = "@{run}-name"
+  parent_id = "preset_system_generic_https_alerts_empty"
+}`
+
+// upgradeFullConfig is the full config without the attributes that provider 3.20.0 does not have.
+const upgradeFullConfig = `resource "coralogix_preset" "test" {
+  connector_type = "generic_https"
+  attachment_config = "AUTO"
+  config_overrides = [
+    {
+      condition_type = {
+        match_entity_type_and_sub_type = {
+          entity_sub_type = "logsImmediateResolved"
+        }
+      }
+      message_config = {
+        fields = [
+          {
+            field_name = "body"
+            template = "{}"
+          },
+        ]
+      }
+    },
+  ]
+  description = "@{run}-description"
   entity_type = "alerts"
   name = "@{run}-name"
   parent_id = "preset_system_generic_https_alerts_empty"
@@ -216,7 +252,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
@@ -226,7 +261,6 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "attachment_config", resourceAddress, "attachment_config"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.#", resourceAddress, "config_overrides.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type"),
-		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "config_overrides.0.message_config.fields.#", resourceAddress, "config_overrides.0.message_config.fields.#"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "entity_type", resourceAddress, "entity_type"),
 		resource.TestCheckResourceAttrPair(dataSourceByNameAddress, "name", resourceAddress, "name"),
@@ -249,6 +283,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
+		resource.TestCheckNoResourceAttr(resourceAddress, "config_overrides_templates_wo"),
 	)
 }
 
@@ -267,6 +302,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
+		resource.TestCheckNoResourceAttr(resourceAddress, "config_overrides_templates_wo"),
 	)
 }
 
@@ -285,6 +321,24 @@ func minimalChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
 		resource.TestCheckResourceAttr(resourceAddress, "attachment_config", "AUTO"),
 		resource.TestCheckNoResourceAttr(resourceAddress, "description"),
+	)
+}
+
+func upgradeFullChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "connector_type", "generic_https"),
+		resource.TestCheckResourceAttr(resourceAddress, "attachment_config", "AUTO"),
+		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.condition_type.match_entity_type_and_sub_type.entity_sub_type", "logsImmediateResolved"),
+		resource.TestCheckResourceAttr(resourceAddress, "config_overrides.0.message_config.fields.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "config_overrides.0.message_config.fields.*", map[string]string{
+			"field_name": "body",
+			"template":   "{}",
+		}),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
 	)
 }
 
@@ -312,6 +366,9 @@ var importStep = resource.TestStep{
 	ResourceName:      resourceAddress,
 	ImportState:       true,
 	ImportStateVerify: true,
+	// An import has no versions, so it cannot tell which items hold a write-only value, and reads
+	// them all. The next apply drops them again.
+	ImportStateVerifyIgnore: []string{"config_overrides_templates_wo_versions", "config_overrides.0.message_config.fields"},
 }
 
 // importPlanStep imports the resource with an import block, into a config that leaves every optional
@@ -496,7 +553,7 @@ func TestAccCoralogixResourcePresetGeneratedUpgrade(t *testing.T) {
 		run := newRun()
 		resource.Test(t, resource.TestCase{
 			PreCheck: func() { preCheck(t) },
-			Steps: upgradeSteps(run, fullConfig, fullChecks(run),
+			Steps: upgradeSteps(run, upgradeFullConfig, upgradeFullChecks(run),
 				updatedConfig, updatedChecks(run), []plancheck.PlanCheck{expectNoReplace{}}),
 		})
 	})
@@ -538,6 +595,8 @@ const variant1Config = `resource "coralogix_preset" "test" {
   entity_type = "alerts"
   name = "@{run}-name"
   parent_id = "preset_system_generic_https_alerts_empty"
+  config_overrides_templates_wo = { "0.headers" = "{\"Authorization\":\"example-value\"}" }
+  config_overrides_templates_wo_versions = { "0.headers" = 1 }
 }
 
 resource "coralogix_preset" "test_2" {
@@ -564,6 +623,8 @@ resource "coralogix_preset" "test_2" {
   entity_type = "alerts"
   name = "@{run}-name-2"
   parent_id = "preset_system_generic_https_alerts_empty"
+  config_overrides_templates_wo = { "0.headers" = "{\"Authorization\":\"example-value\"}" }
+  config_overrides_templates_wo_versions = { "0.headers" = 1 }
 }`
 
 // variant1Checks assert what the step sets: each attribute that the config states has its value.
@@ -578,6 +639,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "parent_id", "preset_system_generic_https_alerts_empty"),
+		resource.TestCheckNoResourceAttr(resourceAddress, "config_overrides_templates_wo"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "connector_type", "generic_https"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "attachment_config", "DISABLED"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "config_overrides.#", "1"),
@@ -587,5 +649,6 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "entity_type", "alerts"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "name", render(run, "@{run}-name-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "parent_id", "preset_system_generic_https_alerts_empty"),
+		resource.TestCheckNoResourceAttr(resourceAddress+"_2", "config_overrides_templates_wo"),
 	)
 }
