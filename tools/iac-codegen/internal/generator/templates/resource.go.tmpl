@@ -208,6 +208,9 @@ func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConf
 {{- if or $.UniqueChecks $.Float32Paths}}
 	resp.Diagnostics.Append(configChecks(req.Config.Raw)...)
 {{- end}}
+{{- if $.WriteOnlyInto}}
+	resp.Diagnostics.Append(validateWriteOnly(ctx, req.Config)...)
+{{- end}}
 	if r.hooks.ValidateConfig != nil {
 		resp.Diagnostics.Append(r.hooks.ValidateConfig(ctx, req.Config)...)
 	}
@@ -414,6 +417,12 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+{{- if $.WriteOnlyInto}}
+	resp.Diagnostics.Append(mergeWriteOnly(ctx, req.Config, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+{{- end}}
 	body, diags := expandCreate(ctx, &plan)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
@@ -1403,6 +1412,13 @@ func (r *Resource) setState(ctx context.Context, v *{{$sdk}}.{{.Resource}}, prio
 		if diags.HasError() {
 			return diags
 		}
+	}
+{{- end}}
+{{- if $.WriteOnlyInto}}
+	// The API returns the write-only values too. The versions say which items hold one.
+	diags.Append(dropWriteOnly(ctx, m)...)
+	if diags.HasError() {
+		return diags
 	}
 {{- end}}
 {{- range .KeptExtras}}{{if .AttrType}}

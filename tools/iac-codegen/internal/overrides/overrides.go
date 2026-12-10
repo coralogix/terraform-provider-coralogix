@@ -866,6 +866,10 @@ type ExtraAttribute struct {
 	MaskPaths []string `yaml:"maskPaths"`
 	// WriteOnly: Terraform sends the value and does not store it.
 	WriteOnly bool `yaml:"writeOnly"`
+	// WriteOnlyInto makes a write-only map of strings send each value as an item of a set of
+	// objects in the request, and keeps that item out of the state. The generated resource does
+	// it, so no hook is needed. See WriteOnlyInto.
+	WriteOnlyInto *WriteOnlyInto `yaml:"writeOnlyInto"`
 	// MarkdownDescription is the docs text of the attribute.
 	MarkdownDescription string `yaml:"markdownDescription"`
 	// Validators keep released checks on Terraform-only attributes.
@@ -890,6 +894,24 @@ type ExtraAttribute struct {
 	// keys of an extra attribute, except dynamic, writeOnly, and inUpdate, and they are optional
 	// unless they say required: true.
 	Attributes map[string]ExtraAttribute `yaml:"attributes"`
+}
+
+// WriteOnlyInto names the set of objects that a write-only map of the resource adds items to. A map
+// key is "<name>" when no list is on the way to the set, and "<index>.<name>" for each list on the
+// way, the outer list first: "0.headers" is the item named headers in the set of item 0. Create and
+// Update add an item with the name and the value of each entry to the set, and every other
+// attribute of the item null. A read drops the items that the versions map names.
+type WriteOnlyInto struct {
+	// Set is the dotted API path from the resource to the set of objects, for example
+	// configOverrides.messageConfig.fields. A step is an object or a list of objects.
+	Set string `yaml:"set"`
+	// Name is the string property of an item that the key names.
+	Name string `yaml:"name"`
+	// Value is the string property of an item that takes the write-only value.
+	Value string `yaml:"value"`
+	// Versions is the extra attribute of the resource with a version for each key: a map of int64
+	// with inUpdate: true. A change of a version sends the write-only values again.
+	Versions string `yaml:"versions"`
 }
 
 // Field overrides one field of an object. A field with a line keeps the released
@@ -2025,6 +2047,9 @@ func (e ExtraAttribute) checkAt(name string, nested bool) error {
 	if err := e.checkMode(nested); err != nil {
 		return err
 	}
+	if err := e.checkWriteOnlyInto(nested); err != nil {
+		return fmt.Errorf("writeOnlyInto: %w", err)
+	}
 	if e.MarkdownDescription == "" {
 		return errors.New("markdownDescription is required")
 	}
@@ -2034,6 +2059,33 @@ func (e ExtraAttribute) checkAt(name string, nested bool) error {
 	for child, attribute := range e.Attributes {
 		if err := attribute.checkAt(child, true); err != nil {
 			return fmt.Errorf("attributes.%s: %w", child, err)
+		}
+	}
+	return nil
+}
+
+// checkWriteOnlyInto checks the keys of writeOnlyInto that need no schema. The generator checks
+// the path, the item, and the versions attribute against the schema.
+func (e ExtraAttribute) checkWriteOnlyInto(nested bool) error {
+	w := e.WriteOnlyInto
+	if w == nil {
+		return nil
+	}
+	if nested {
+		return errors.New("an attribute inside an object cannot have it")
+	}
+	if !e.WriteOnly || e.Type != "" || e.ElementType != "string" {
+		return errors.New("it needs a map of strings with writeOnly: true")
+	}
+	if w.Set == "" || w.Name == "" || w.Value == "" || w.Versions == "" {
+		return errors.New("set, name, value, and versions are required")
+	}
+	if w.Name == w.Value {
+		return errors.New("name and value must be two properties")
+	}
+	for _, step := range strings.Split(w.Set, ".") {
+		if step == "" {
+			return fmt.Errorf("set %q has an empty step", w.Set)
 		}
 	}
 	return nil

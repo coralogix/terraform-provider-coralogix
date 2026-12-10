@@ -46,6 +46,7 @@ func TestGenerateWithLocalSDKAndPinnedDefault(t *testing.T) {
 		filepath.Join(input.SDKDir, "go.mod"),
 		filepath.Join(input.ModuleRoot, "go.mod"),
 		filepath.Join(input.ModuleRoot, "internal/clientset/clientset.go"),
+		filepath.Join(input.ModuleRoot, "internal/clientset/secretthings.go"),
 	} {
 		data, err := os.ReadFile(path)
 		if err != nil {

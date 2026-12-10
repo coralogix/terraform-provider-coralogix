@@ -43,6 +43,9 @@ func (c accCheck) address() string {
 
 // Call is the Go call of the check.
 func (c accCheck) Call() string {
+	if c.Absent {
+		return "resource.TestCheckNoResourceAttr(" + c.address() + ", " + strconv.Quote(c.Path) + ")"
+	}
 	if c.Set {
 		return "resource.TestCheckResourceAttrSet(" + c.address() + ", " + strconv.Quote(c.Path) + ")"
 	}
@@ -119,7 +122,8 @@ type acceptanceData struct {
 	// answer without its item, not a 404.
 	FailReadFromList       bool
 	IDAttr                 string
-	IDCustom               bool // the id attribute is not "id": the import step names it
+	IDCustom               bool     // the id attribute is not "id": the import step names it
+	ImportIgnore           []string // state paths that the import step does not compare: write-only items (writeOnlyImportIgnore)
 	Env                    []string
 	EnvOffline             map[string]string // the offline value of a variable of Env, in place of "offline"
 	SkipTests              map[string]string
@@ -308,9 +312,10 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		FailPathsImport:  providerModule + "/internal/acctest/failpaths",
 		FailReportImport: providerModule + "/internal/acctest/failreport",
 		APIFields:        apiFieldPairs(res.Attributes),
-		SensitiveFields:  sensitiveFieldNames(res.Attributes),
+		SensitiveFields:  sensitiveFieldNames(res.Attributes, writeOnlyValueFields(res.WriteOnlyInto)...),
 		IDAttr:           res.CRUD.IDAttr,
 		IDCustom:         res.CRUD.IDAttr != "id",
+		ImportIgnore:     writeOnlyImportIgnore(res.WriteOnlyInto, file.Values),
 		Env:              file.Env,
 		EnvOffline:       file.EnvOffline,
 		SkipTests:        file.SkipTests,
@@ -359,7 +364,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		return nil, err
 	}
 	if res.DataSource != nil {
-		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, file.DataSourceSkip)
+		out.DataSource = dataSourceStep(res.CRUD, res.DataSource.Name, out.Full.Checks, append(slices.Clone(file.DataSourceSkip), writeOnlyDataSourceSkip(res.WriteOnlyInto, file.Values)...))
 	}
 	if err := out.checkSkipTests(); err != nil {
 		return nil, err
@@ -2066,11 +2071,14 @@ func apiFieldPairs(attrs []*tfAttr) []apiFieldPair {
 }
 
 // sensitiveFieldNames lists the API names of the attributes that Terraform hides (sensitive) or never
-// stores (write-only), sorted and without duplicates.
-func sensitiveFieldNames(attrs []*tfAttr) []string {
+// stores (write-only), and the names in extra, sorted and without duplicates.
+func sensitiveFieldNames(attrs []*tfAttr, extra ...string) []string {
 	all := map[string]*tfAttr{}
 	schemaAttrs(all, "", attrs)
 	names := map[string]bool{}
+	for _, name := range extra {
+		names[name] = true
+	}
 	for _, a := range all {
 		if !a.Sensitive && !a.WriteOnly {
 			continue

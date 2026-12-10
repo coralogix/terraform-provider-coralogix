@@ -30,6 +30,9 @@ type tfResource struct {
 	PlanKeepsState bool
 	// EqualityFile: the package has equality.go, with the document comparisons.
 	EqualityFile bool
+	// WriteOnlyInto are the write-only maps whose values the request adds to a set of objects. The
+	// package then has writeonly.go.
+	WriteOnlyInto []writeOnlyInto
 	// EqualityPlan: equality.go also defines ModifyPlan, for the equality lines of fields and the
 	// enum aliases. An extra attribute with an equality line is only a plan modifier.
 	EqualityPlan      bool

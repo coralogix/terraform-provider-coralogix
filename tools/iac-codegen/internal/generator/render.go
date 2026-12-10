@@ -79,7 +79,13 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 	if err := attachExtraAttributes(data, file); err != nil {
 		return nil, err
 	}
+	if err := attachWriteOnlyInto(data, file); err != nil {
+		return nil, err
+	}
 	files := maps.Clone(generatedFiles)
+	if len(data.WriteOnlyInto) != 0 {
+		files["writeonly.go"] = "writeonly.go.tmpl"
+	}
 	if err := planEquality(data, files); err != nil {
 		return nil, err
 	}
@@ -93,6 +99,7 @@ func renderAll(r *model.Resource, refs []sdkcheck.Ref, pkg string, file *overrid
 		if data.DataSource, err = buildDataSource(r, refs, data.Conv, data.CRUD, file); err != nil {
 			return nil, err
 		}
+		data.DataSource.Descriptions = append(data.DataSource.Descriptions, writeOnlyDescriptions(data.WriteOnlyInto)...)
 		files[dataSourceFile] = "data_source.go.tmpl"
 	}
 	out, err := executeTemplates(files, data)
@@ -133,7 +140,7 @@ func planEquality(data *tfResource, files map[string]string) error {
 // order, and formats it.
 func executeTemplates(files map[string]string, data *tfResource) (map[string][]byte, error) {
 	out := map[string][]byte{}
-	order := []string{"schema.go", "model.go", "convert.go", "equality.go", "mask.go", "resource.go", "replace.go", "validate.go", dataSourceFile}
+	order := []string{"schema.go", "model.go", "convert.go", "equality.go", "mask.go", "resource.go", "replace.go", "validate.go", "writeonly.go", dataSourceFile}
 	for _, file := range order {
 		tmpl, ok := files[file]
 		if !ok {

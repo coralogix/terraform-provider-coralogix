@@ -71,6 +71,12 @@ func updateRequest(ctx context.Context, config, plan, state tfData) (*{{.SDKName
 	if diags.HasError() {
 		return nil, diags
 	}
+{{- if $.WriteOnlyInto}}
+	diags.Append(mergeWriteOnly(ctx, config, &m)...)
+	if diags.HasError() {
+		return nil, diags
+	}
+{{- end}}
 {{- if .EchoIDs}}
 	ctx = withStoredState(ctx, state)
 {{- end}}

@@ -276,6 +276,11 @@ var importStep = resource.TestStep{
 {{- if .IDCustom}}
 	ImportStateIdFunc: importID,
 {{- end}}
+{{- if .ImportIgnore}}
+	// An import has no versions, so it cannot tell which items hold a write-only value, and reads
+	// them all. The next apply drops them again.
+	ImportStateVerifyIgnore: []string{ {{- range $i, $p := .ImportIgnore}}{{if $i}}, {{end}}{{printf "%q" $p}}{{end -}} },
+{{- end}}
 }
 
 // importPlanStep imports the resource with an import block, into a config that leaves every optional
