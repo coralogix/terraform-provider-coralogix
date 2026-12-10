@@ -37,11 +37,11 @@ types:
     # A written policy holds these fields in "policy", next to its rumRules.
     requestWrapper: policy
     fields:
-      companyId: {skip: true}
-      deleted: {skip: true}
-      createdAt: {skip: true}
-      updatedAt: {skip: true}
-      priorityOverrideStatus: {skip: true}
+      companyId: {skip: true, serverOwned: true}
+      deleted: {skip: true, serverOwned: true}
+      createdAt: {skip: true, serverOwned: true}
+      updatedAt: {skip: true, serverOwned: true}
+      priorityOverrideStatus: {skip: true, serverOwned: true}
       id:
         markdownDescription: "tco-policy ID."
       name:
@@ -80,8 +80,8 @@ types:
       priorityOverride:
         name: quota_based_priority_override
         markdownDescription: "Dynamically reassign the policy's priority based on daily quota consumption tiers. Once all `usage_tiers` are exhausted, the policy's top-level `priority` is used as the fallback (\"Route the remaining quota to\" in the UI), which must be more restrictive than the last tier."
-      # The released policy has no targets: RUM policies have none.
-      targets: {skip: true}
+      # The released policy has no targets: RUM policies have none, and the server owns the field.
+      targets: {skip: true, serverOwned: true}
       # The released attributes of the rumRules are policy attributes. A RUM policy never has the rules of another source type.
       rumRules: {inline: true}
       logRules: {skip: true}
