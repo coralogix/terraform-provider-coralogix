@@ -58,6 +58,60 @@ func TestClassifyNamesTheOwnerOfMoreErrorForms(t *testing.T) {
 			code: failreport.NotDeployed, path: "", owner: "Infra",
 		},
 		{
+			// A CI run printed this. Terraform wraps the error text, so the words of the form can
+			// stand on several lines.
+			name: "was and now on wrapped lines",
+			err: "Error running apply: exit status 1\n" +
+				"        Error: Provider produced inconsistent result after apply\n" +
+				"        When applying changes to coralogix_webhook.test_2, provider\n" +
+				"        \"provider[\\\"registry.terraform.io/hashicorp/coralogix\\\"]\" produced an\n" +
+				"        unexpected new value: .event_bridge.external_id: was\n" +
+				"        cty.StringVal(\"0123456789abcdef0123456789abcdef@12345\"), but now null.\n" +
+				"        This is a bug in the provider, which should be reported in the provider's own\n" +
+				"        issue tracker.",
+			code: failreport.ReadDropsValue, path: "event_bridge.external_id", owner: "API",
+		},
+		{
+			name: "was and now wrapped after but now",
+			err: "unexpected new value: .event_bridge.external_id: was\n" +
+				"        cty.StringVal(\"abc\"), but now\n" +
+				"        null.\n        This is a bug in the provider.",
+			code: failreport.ReadDropsValue, path: "event_bridge.external_id", owner: "API",
+		},
+		{
+			name: "server normalizes on wrapped lines",
+			err: "unexpected new value: .name: was\n" +
+				"        cty.StringVal(\"A\"), but now cty.StringVal(\"B\").\n        This is a bug in the provider.",
+			code: failreport.ServerNormalize, path: "name", owner: "API",
+		},
+		{
+			// A CI run printed this. The gateway sends the enum as a number. A backend that does not
+			// know the value yet refuses the number.
+			name: "zod enum error with a number",
+			err: "Error: Unable to update alert\n" +
+				"        {\"code\":400,\"message\":\"Bad Request: [\\n  {\\n    \\\"received\\\": 24,\\n\n" +
+				"        \\\"code\\\": \\\"invalid_enum_value\\\",\\n    \\\"options\\\": [\\n      0,\\n      1\\n\n" +
+				"        ],\\n    \\\"message\\\": \\\"Invalid enum value. Expected 0 | 1 | 3 | 4 |\n" +
+				"        14 | 22, received '24'\\\"\\n  }\\n]\"}\n" +
+				"        400 Bad Request —",
+			code: failreport.NotDeployed, path: "", owner: "Infra",
+		},
+		{
+			// A value that the test made up is not a number of the contract.
+			name: "zod enum error with a made-up string",
+			err: "400 Bad Request — {\"code\":400,\"message\":\"Invalid enum value. Expected 0 | 1 | 3,\n" +
+				"        received 'acc-1'\"}",
+			code: failreport.ValueRejected, path: "", owner: "API",
+		},
+		{
+			// A later issue of the same zod error holds a number. The first issue is a made-up string
+			// value, so the match must not reach across the quotes.
+			name: "zod enum error with a made-up string and a later number",
+			err: "400 Bad Request — {\"code\":400,\"message\":\"[{\\\"message\\\": \\\"Invalid enum value. Expected 'a' | 'b',\n" +
+				"        received 'acc-1'\\\"}, {\\\"message\\\": \\\"Other, received '5'\\\"}]\"}",
+			code: failreport.ValueRejected, path: "", owner: "API",
+		},
+		{
 			// A value that the test made up is not a name of the contract: the API refused it.
 			name: "made-up value for an enum field",
 			err:  `rpc error: 400 invalid value for enum field priority: "acc-1"`,

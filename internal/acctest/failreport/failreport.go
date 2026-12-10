@@ -42,7 +42,7 @@ const (
 	DerivedDefault  Code = "DERIVED_DEFAULT"   // a value changed that the config of the step does not set
 	ServerNormalize Code = "SERVER_NORMALIZES" // was "A", but now "B"
 	ValueRejected   Code = "VALUE_REJECTED"    // 400, invalid value
-	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field, unrecognized enum value, or unknown enum name
+	NotDeployed     Code = "NOT_DEPLOYED"      // 400, unknown field, unknown enum value or name, or zod enum number
 	PlanNotEmpty    Code = "PLAN_NOT_EMPTY"    // the plan after apply is not empty
 	ImportDiff      Code = "IMPORT_DIFF"       // ImportStateVerify found a difference
 	DataSourceDiff  Code = "DATASOURCE_DIFF"   // the resource and the data source differ
@@ -79,9 +79,10 @@ type Classification struct {
 
 var (
 	// "path: was X, but now Y". Terraform writes X and Y as a plain value or as a cty value.
+	// Terraform wraps its error text, so any space may be a line break.
 	// A Terraform path: ".search[0].text", `.items["a b"].name`, ".tags[cty.StringVal(\"a\")]", ".map.%".
 	tfPath       = `((?:\.[\w%#*-]+|\[[^\]]*\])+)`
-	inconsistent = regexp.MustCompile(tfPath + `: was (.+?), but now (.+?)(?:\.\s|\.$|$|\n)`)
+	inconsistent = regexp.MustCompile(tfPath + `:\s+was\s+(.+?),\s+but\s+now\s+(.+?)(?:\.\s|\.$|$|\n)`)
 	vanished     = regexp.MustCompile(tfPath + `: element "[^"]*" has vanished`)
 	blockCount   = regexp.MustCompile(tfPath + `: block count changed from \d+ to 0`)
 	absent       = regexp.MustCompile(tfPath + `: resource absent, data source`)
@@ -94,9 +95,12 @@ var (
 	// Terraform wraps its error text, so any space may be a line break. The generated test sends only
 	// enum names of the contract, so a proto enum name (UPPER_SNAKE) that the JSON decoder of the
 	// server refuses is an enum value that the server does not have yet. A value that the test made
-	// up ("acc-1") is not such a name: it stays VALUE_REJECTED.
+	// up ("acc-1") is not such a name: it stays VALUE_REJECTED. The gateway turns an enum name into a
+	// number, so a TypeScript (zod) backend that does not know the value answers "invalid_enum_value"
+	// with a numeric "received". Only a number counts: it is the number of a name of the contract.
 	unknownField = regexp.MustCompile(`(?s)\b400\b.*(?:unknown\s+field|unrecognized\s+enum\s+value|` +
-		`invalid\s+value\s+for\s+enum\s+field\s+\w+:\s+\\*"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\\*")`)
+		`invalid\s+value\s+for\s+enum\s+field\s+\w+:\s+\\*"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*\\*"|` +
+		`(?i:invalid\s+enum\s+value\.\s+expected\s[^']*?,\s+received\s+'\d+'))`)
 	rejected = regexp.MustCompile(`(?is)\b400\b|invalid value for enum|invalid argument|InvalidArgument`)
 )
 

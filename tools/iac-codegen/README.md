@@ -753,12 +753,12 @@ TFGEN_FAILURE {"code":"READ_DROPS_VALUE","owner":"API","tfPath":"runbook","apiFi
 
 | Code | Trigger | Owner |
 | --- | --- | --- |
-| `READ_DROPS_VALUE` | `was "A", but now null`, a vanished map element, a block count that fell to 0, a planned set element that the read does not return | API |
-| `SERVER_DEFAULT` | `was null, but now "X"` | API |
-| `DERIVED_DEFAULT` | `was "A", but now "B"` for a path that the config of the step does not set | API |
-| `SERVER_NORMALIZES` | `was "A", but now "B"` for a path that the config sets | API |
+| `READ_DROPS_VALUE` | `was "A", but now null`, a vanished map element, a block count that fell to 0, a planned set element that the read does not return. Terraform may wrap `was … but now …` over lines | API |
+| `SERVER_DEFAULT` | `was null, but now "X"` (also wrapped) | API |
+| `DERIVED_DEFAULT` | `was "A", but now "B"` (also wrapped) for a path that the config of the step does not set | API |
+| `SERVER_NORMALIZES` | `was "A", but now "B"` (also wrapped) for a path that the config sets | API |
 | `VALUE_REJECTED` | `400`, an invalid value | API |
-| `NOT_DEPLOYED` | `400 unknown field`, `400 unrecognized enum value`, `400 invalid value for enum field x: "NAME"` with a proto enum name (UPPER_SNAKE): the server is older than the contract. Terraform may wrap these words over two lines. A made-up value (`"acc-1"`) stays `VALUE_REJECTED` | Infra: rerun |
+| `NOT_DEPLOYED` | `400 unknown field`, `400 unrecognized enum value`, `400 invalid value for enum field x: "NAME"` with a proto enum name (UPPER_SNAKE), `400 Invalid enum value. Expected …, received '<number>'` from a TypeScript (zod) backend: the server is older than the contract. Terraform may wrap these words over two lines. Only a number counts for zod. A made-up value (`"acc-1"`, `received 'acc-1'`) stays `VALUE_REJECTED` | Infra: rerun |
 | `PLAN_NOT_EMPTY` | the plan after apply is not empty | API |
 | `IMPORT_DIFF` | `ImportStateVerify` found a difference | API |
 | `DATASOURCE_DIFF` | the resource and the data source differ | API |
