@@ -113,13 +113,31 @@ func (w writeOnlyItems) validate(ctx context.Context, config tfData) diag.Diagno
 	if diags.HasError() || secrets.IsUnknown() || versions.IsUnknown() {
 		return diags
 	}
-	names, numbers := map[string]attr.Value{}, map[string]attr.Value{}
-	if !secrets.IsNull() {
-		names = secrets.Elements()
+	names, numbers := writeOnlyElements(secrets), writeOnlyElements(versions)
+	diags.Append(w.pairs(names, numbers)...)
+	for _, key := range writeOnlyKeys(names) {
+		check := func(ctx context.Context, set types.Set, name string) (attr.Value, error) {
+			return set, w.absent(ctx, set, name)
+		}
+		if _, err := w.edit(ctx, root, key, check); err != nil && !errors.Is(err, errWriteOnlyUnknown) {
+			diags.AddAttributeError(path.Root(w.secrets).AtMapKey(key), "Invalid write-only key", err.Error())
+		}
 	}
-	if !versions.IsNull() {
-		numbers = versions.Elements()
+	return diags
+}
+
+// writeOnlyElements returns the entries of a known map, and none of a null one.
+func writeOnlyElements(m types.Map) map[string]attr.Value {
+	if m.IsNull() {
+		return map[string]attr.Value{}
 	}
+	return m.Elements()
+}
+
+// pairs checks that each value has a version and each version has a value. validate runs it on the
+// configuration, and merge again on the values that the apply resolved, before the API call.
+func (w writeOnlyItems) pairs(names, numbers map[string]attr.Value) diag.Diagnostics {
+	var diags diag.Diagnostics
 	for _, key := range writeOnlyKeys(numbers) {
 		if _, ok := names[key]; !ok {
 			diags.AddAttributeError(path.Root(w.versions).AtMapKey(key), "Version without a write-only value",
@@ -138,27 +156,27 @@ func (w writeOnlyItems) validate(ctx context.Context, config tfData) diag.Diagno
 			diags.AddAttributeError(at, "Missing write-only version",
 				fmt.Sprintf("`%s` has no entry %q. Terraform cannot notice that a write-only value changed, so a version has to sit next to each one. Increment it to send a new value.", w.versions, key))
 		}
-		check := func(ctx context.Context, set types.Set, name string) (attr.Value, error) {
-			return set, w.absent(ctx, set, name)
-		}
-		if _, err := w.edit(ctx, root, key, check); err != nil && !errors.Is(err, errWriteOnlyUnknown) {
-			diags.AddAttributeError(at, "Invalid write-only key", err.Error())
-		}
 	}
 	return diags
 }
 
 func (w writeOnlyItems) merge(ctx context.Context, config tfData, root attr.Value) (attr.Value, diag.Diagnostics) {
-	var secrets types.Map
+	var secrets, versions types.Map
 	diags := config.GetAttribute(ctx, path.Root(w.secrets), &secrets)
-	if diags.HasError() || secrets.IsNull() {
+	diags.Append(config.GetAttribute(ctx, path.Root(w.versions), &versions)...)
+	if diags.HasError() {
 		return root, diags
 	}
-	if secrets.IsUnknown() {
-		diags.AddAttributeError(path.Root(w.secrets), "Unknown write-only value", "Terraform could not determine this value before the API call.")
+	if secrets.IsUnknown() || versions.IsUnknown() {
+		diags.AddAttributeError(path.Root(w.secrets), "Unknown write-only value", fmt.Sprintf("Terraform could not determine `%s` or `%s` before the API call.", w.secrets, w.versions))
 		return root, diags
 	}
-	values := secrets.Elements()
+	// The configuration check skips the pairs while a map is unknown, so check them here, before
+	// the API call: a value without a version would reach the API and then stay in the state.
+	values := writeOnlyElements(secrets)
+	if diags.Append(w.pairs(values, writeOnlyElements(versions))...); diags.HasError() {
+		return root, diags
+	}
 	for _, key := range writeOnlyKeys(values) {
 		at := path.Root(w.secrets).AtMapKey(key)
 		value, ok := values[key].(types.String)
