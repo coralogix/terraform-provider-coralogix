@@ -1,5 +1,8 @@
 # Unreleased
 
+#### provider
+- CHORE: The manifests of `coralogix_tco_policies_traces` and `coralogix_tco_policies_rum` say that the server owns the policy fields that the resource never takes as input (`targets`, `companyId`, `createdAt`, `updatedAt`, `deleted`, `priorityOverrideStatus`): they have `omit: computed` instead of `omit: skipped`. The resource generator has a `serverOwned` key for a skipped field. No Terraform resource changes.
+
 # Release 3.33.0
 
 #### resource/coralogix_slo_v2

@@ -967,6 +967,10 @@ type Field struct {
 	// the API manages out of its state. Flatten of the resource leaves the item out. The data
 	// source shows the field with a show line, and then keeps the item.
 	DropItemWhen any `yaml:"dropItemWhen"`
+	// ServerOwned, on a skipped field, says that the server owns the value: the resource never
+	// takes it as input, and the API still returns it. A manifest then shows the field as computed
+	// instead of skipped. Terraform does not change: the field has no attribute either way.
+	ServerOwned bool `yaml:"serverOwned"`
 	// Description and MarkdownDescription are the released texts of the docs. An empty
 	// string means that the released field had no description.
 	Description         *string `yaml:"description"`
@@ -1998,6 +2002,7 @@ func (l Field) keys() []string {
 	add(l.DistributeTo != nil, "distributeTo")
 	add(l.Inline, "inline")
 	add(l.DropItemWhen != nil, "dropItemWhen")
+	add(l.ServerOwned, "serverOwned")
 	return keys
 }
 
@@ -2238,7 +2243,7 @@ func (l Field) hasTypeKey() bool {
 }
 
 func (l Field) empty() bool {
-	return l.emptyMode() && l.emptyValue()
+	return l.emptyMode() && l.emptyValue() && !l.ServerOwned
 }
 
 func (l Field) emptyMode() bool {
@@ -2400,6 +2405,9 @@ func (l Field) checkConflicts() error {
 	}
 	if l.Skip && l.Fixed() {
 		return errors.New("requestValue sends the field, so skip cannot be set")
+	}
+	if err := l.checkServerOwned(); err != nil {
+		return err
 	}
 	if l.DropItemWhen != nil {
 		if !l.Skip {
@@ -2909,6 +2917,21 @@ func FieldKeys() []string {
 	walk(reflect.TypeOf(Field{}))
 	slices.Sort(out)
 	return out
+}
+
+// checkServerOwned checks the serverOwned key: it says why a skipped field has no attribute, and a
+// field that filters items is not owned by the server.
+func (l Field) checkServerOwned() error {
+	if !l.ServerOwned {
+		return nil
+	}
+	if !l.Skip {
+		return errors.New("serverOwned needs skip: true: it says why the field has no attribute")
+	}
+	if l.DropItemWhen != nil {
+		return errors.New("serverOwned and dropItemWhen cannot both be set: a filter field is not owned by the server")
+	}
+	return nil
 }
 
 // DropLine is a dropItemWhen line: the items of a list or set of Component objects are dropped when
