@@ -4,12 +4,10 @@
 package customrole
 
 import (
-	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -33,11 +31,8 @@ func Schema() schema.Schema {
 				MarkdownDescription: "Parent role name",
 			},
 			"permissions": schema.SetAttribute{
-				Required:    true,
-				ElementType: types.StringType,
-				Validators: []validator.Set{
-					setvalidator.SizeAtLeast(1),
-				},
+				Required:            true,
+				ElementType:         types.StringType,
 				MarkdownDescription: "Custom role permissions",
 			},
 			"id": schema.StringAttribute{
