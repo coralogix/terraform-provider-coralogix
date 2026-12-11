@@ -56,5 +56,4 @@ types:
         collection: set
         required: true
         equality: caseInsensitive
-        validators: [{sizeAtLeast: 1}]
         markdownDescription: "Custom role permissions"
