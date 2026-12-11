@@ -71,20 +71,10 @@ func NewTCOPoliciesRumDataSource() datasource.DataSource {
 }
 
 // tcoPoliciesLogsHooks are the hooks of the logs resource and data source. The API adds a default
-// target to a policy that has none, and a policy holds a priority, or a quota-based override, on
-// the policy or on its targets, never both. A policy with its own priority or override therefore
-// has targets that the API made, which the released resource reads as null.
+// target to a policy that has its own priority or override, and the released resource read those
+// targets as null: the readNullWhenSet line of targets in behavior-overrides.yaml does that.
 var tcoPoliciesLogsHooks = tcopolicieslogs.Hooks{
 	ValidateConfig: warnMultiValueRules,
-	BeforeFlatten: func(_ context.Context, v *tcoPolicys.GetCompanyPoliciesResponse) diag.Diagnostics {
-		for i := range v.Policies {
-			p := &v.Policies[i]
-			if p.GetPriority() != tcoPolicys.QUOTAV1PRIORITY_PRIORITY_TYPE_UNSPECIFIED || p.PriorityOverride != nil {
-				p.Targets = nil
-			}
-		}
-		return nil
-	},
 }
 
 // warnMultiValueRules warns about an applications or subsystems rule of type starts_with or

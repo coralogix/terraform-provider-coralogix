@@ -1,0 +1,19 @@
+# The behavior-overrides file of the synthetic resource whose targets the API fills in.
+resource: NullThing
+mode: existing
+
+validators:
+  inferred: false
+
+enums:
+  # The API returns the unspecified priority for a thing that has none.
+  NullPriority:
+    zeroNull: true
+    trimPrefix: NULL_PRIORITY_
+
+types:
+  NullThing:
+    fields:
+      # A thing with its own priority or limits has targets that the API made. The released resource
+      # read them as null.
+      targets: {readNullWhenSet: [priority, limits]}

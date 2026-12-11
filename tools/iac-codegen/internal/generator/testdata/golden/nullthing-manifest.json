@@ -1,0 +1,14 @@
+{
+  "formatVersion": 2,
+  "component": "NullThing",
+  "target": {"type":"resource","name":"coralogix_null_thing"},
+  "fields": [
+    {"path":"id","omit":"identity"},
+    {"path":"limits","target":"limits"},
+    {"path":"limits.max","target":"limits.max","number":"int"},
+    {"path":"priority","target":"priority","enum":{"NULL_PRIORITY_HIGH":"high","NULL_PRIORITY_LOW":"low","NULL_PRIORITY_UNSPECIFIED":null}},
+    {"path":"targets","target":"targets","collection":"list","absentWhenSet":["limits","priority"]},
+    {"path":"targets[].name","target":"targets[].name"},
+    {"path":"title","target":"title"}
+  ]
+}

@@ -138,7 +138,7 @@ func fieldKeys(file *overrides.File) map[string][]string {
 var (
 	manifestReadKeys = []string{"skip", "readOnly", "required", "optional", "schemaOptional", "computed", "name", "default",
 		"readEmptyAs", "readNullAs", "collection", "enumAs", "sensitive", "equality", "storedAs", "terraformType",
-		"dropItemWhen", "requestValue", "requestValueBy"}
+		"dropItemWhen", "requestValue", "requestValueBy", "readNullWhenSet"}
 	manifestNeutralKeys = []string{"description", "markdownDescription", "descriptionSuffix", "deprecation", "validators",
 		"useStateForUnknown", "useNonNullStateForUnknown", "requiresReplace", "uniqueBy", "keepPriorOrder",
 		"sendNullAsEmpty", "sendUnknownAsZero", "requestAs", "updateAs", "updateDefault", "clientID",
@@ -161,7 +161,7 @@ var tfAttrNeutral = []string{"Description", "PlainDescription", "VerbatimDescrip
 // convFieldRead and convFieldNeutral classify the fields of convField as tfAttrRead does.
 var convFieldRead = []string{"TFName", "Model", "SDK", "Conv", "Collection", "SDKType", "Object", "ElemType", "Enum",
 	"EnumZero", "EnumMap", "ReadEmptyAsNull", "ReadNullAsEmpty", "Equality", "Value", "DropWhen", "Missing",
-	"ReadNullAsValue", "ReadNullAsDefault", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue"}
+	"ReadNullAsValue", "ReadNullAsDefault", "EnumVariant", "CaseInsensitive", "RequestValue", "FixedValue", "NullWhenSet"}
 
 var convFieldNeutral = []string{"KeepPriorOrder", "PriorVia", "SetPrior", "ObjectValue", "FlattenOnly", "SendNullAsEmpty",
 	"SendUnknownAsZero", "ZeroType", "UnknownValue", "SendEmpty", "SDKSliceType", "ClientID", "EchoID", "RequestValueBy", "Carried", "refPath", "Zero"}
@@ -197,7 +197,7 @@ func (b *manifestBuilder) build(readHooks []string) *manifest.Manifest {
 	b.checkObject("the resource", b.r.Name, root)
 	arms := armNames(b.r.Groups)
 	for _, f := range b.r.Fields {
-		b.field(placeOf{prefix: "", target: "", component: b.r.Name, attrs: b.data.Attributes, conv: root, arms: arms}, f.Name, f.Type, 0)
+		b.field(placeOf{prefix: "", target: "", component: b.r.Name, attrs: b.data.Attributes, conv: root, arms: arms, fields: rootSiblings(b.r.Fields)}, f.Name, f.Type, 0)
 	}
 	b.skipped(b.r.Name, "", slices.Collect(func(yield func(string) bool) {
 		for _, f := range b.r.Fields {
@@ -336,6 +336,21 @@ type placeOf struct {
 	attrs     []*tfAttr
 	conv      *convObject
 	arms      map[string]bool // fields of the place that are oneOf arms
+	fields    []siblingOf     // the model fields of the place, for the siblings that a fact names
+}
+
+// siblingOf is a field of the model of a place.
+type siblingOf struct {
+	Name string
+	Type *model.Type
+}
+
+func siblingsOfFields(fields []*model.Field) []siblingOf {
+	out := make([]siblingOf, 0, len(fields))
+	for _, f := range fields {
+		out = append(out, siblingOf{f.Name, f.Type})
+	}
+	return out
 }
 
 func join(prefix, name string) string {
@@ -507,7 +522,7 @@ func (b *manifestBuilder) below(p placeOf, entry manifest.Field, t *model.Type, 
 			arms[f.Name] = true
 		}
 	}
-	next := placeOf{prefix: prefix, target: target, component: item.Schema, attrs: attr.Attributes, conv: cf.Object, arms: arms}
+	next := placeOf{prefix: prefix, target: target, component: item.Schema, attrs: attr.Attributes, conv: cf.Object, arms: arms, fields: siblingsOfFields(item.Fields)}
 	have := make([]string, 0, len(item.Fields))
 	for _, f := range item.Fields {
 		b.field(next, f.Name, f.Type, depth+1)
@@ -532,7 +547,7 @@ func (b *manifestBuilder) keyedBelow(entry manifest.Field, t *model.Type, attr *
 	prefix, target := entry.Path+manifestElemItem, entry.Target+manifestElemValue
 	b.add(manifest.Field{Path: join(prefix, t.Keyed.Key), Omit: manifest.OmitKey})
 	b.checkObject(entry.Path, elem.Schema, cf.Object)
-	next := placeOf{prefix: prefix, target: target, component: elem.Schema, attrs: attr.Attributes, conv: cf.Object, arms: armNames(elem.Groups)}
+	next := placeOf{prefix: prefix, target: target, component: elem.Schema, attrs: attr.Attributes, conv: cf.Object, arms: armNames(elem.Groups), fields: siblingsOfFields(elem.Fields)}
 	have := []string{t.Keyed.Key}
 	for _, f := range elem.Fields {
 		b.field(next, f.Name, f.Type, depth+1)
