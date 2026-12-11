@@ -1,5 +1,12 @@
 # What the generated acceptance test needs for coralogix_custom_role, besides the schema.
 resource: CustomRole
 
+values:
+  permissions: '["spans.events2metrics:UpdateConfig"]'
+
+# A role can hold no permissions of its own, so the update removes every permission.
+updatedValues:
+  permissions: '[]'
+
 minimal: []
 upgradeFrom: "3.24.0"
