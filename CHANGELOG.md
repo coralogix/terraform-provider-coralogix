@@ -1,6 +1,9 @@
 # Unreleased
 
 #### provider
+- SECURITY: Bump `golang.org/x/net` to `v0.65.0` (fixes CVE-2026-97044 and CVE-2026-97047).
+
+#### provider
 - CHORE: Pin Management SDK `v1.9.4-0.20261210153649-a2ff4113f68a`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 
 # Release 3.33.0
