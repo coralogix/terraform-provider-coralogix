@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.33.1
+
 #### resource/coralogix_custom_role
 - FIX: `permissions` accepts an empty set, for a role that only inherits the permissions of its parent role. The API and the Kubernetes operator already accept it.
 
