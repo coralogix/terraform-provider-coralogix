@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"testing"
 
 	ams "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/metrics_data_archive_service"
@@ -229,14 +230,29 @@ func TestRequireStorageNamesUnknownArm(t *testing.T) {
 	}
 }
 
-// The error of a response with no storage lists the arms of the schema in the released text.
+// The error of a response with no storage lists the arms of the schema, so a new arm of the API
+// is in it after regeneration with no edit here.
 func TestRequireStorageNamesTheArmsOfTheSchema(t *testing.T) {
-	diags := requireStorage(context.Background(), &ams.TenantConfigV2{})
+	ctx := context.Background()
+	arms := storageArmNames(ctx)
+	for _, released := range []string{"ibm", "s3", "gcs"} {
+		if !slices.Contains(arms, released) {
+			t.Fatalf("storage arms %v lack the released arm %s", arms, released)
+		}
+	}
+	diags := requireStorage(ctx, &ams.TenantConfigV2{})
 	if len(diags) != 1 {
 		t.Fatalf("diagnostics = %v", diags)
 	}
-	want := "the tenant configuration uses an unsupported storage backend; only IBM, S3 and GCS are supported"
+	want := "the tenant configuration uses an unsupported storage backend; only " + joinArmNames(arms) + " are supported"
 	if got := diags[0].Detail(); got != want {
 		t.Fatalf("detail = %q, want %q", got, want)
+	}
+}
+
+// The released arms give the released text.
+func TestJoinArmNamesKeepsTheReleasedText(t *testing.T) {
+	if got, want := joinArmNames([]string{"ibm", "s3", "gcs"}), "IBM, S3 and GCS"; got != want {
+		t.Fatalf("joinArmNames = %q, want %q", got, want)
 	}
 }
