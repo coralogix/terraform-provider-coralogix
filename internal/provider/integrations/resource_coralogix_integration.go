@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"log"
 	"math/big"
+	"reflect"
 	"slices"
 	"sort"
 
@@ -325,7 +326,39 @@ func parametersToDynamic(parameters []integrationsSDK.Parameter, keys []string) 
 	return types.DynamicValue(val), diags
 }
 
+// parameterNonArmFields are the fields of the SDK Parameter that are not value arms.
+var parameterNonArmFields = []string{"Key", "AdditionalProperties"}
+
+// parameterHandledArms are the value arms that parameterToAttr reads into state.
+var parameterHandledArms = []string{"StringList", "BooleanValue", "StringValue", "NumericValue", "ApiKey", "SensitiveData"}
+
+// unhandledParameterArm returns the name of a set value arm of the parameter (an SDK Parameter
+// struct) that parameterToAttr does not read. It returns "" when there is none. The arms come from
+// the fields of the struct, so a new arm of the SDK shows up here without a code change.
+func unhandledParameterArm(parameter any) string {
+	value := reflect.ValueOf(parameter)
+	for i := 0; i < value.NumField(); i++ {
+		field := value.Type().Field(i)
+		if !field.IsExported() || slices.Contains(parameterNonArmFields, field.Name) || slices.Contains(parameterHandledArms, field.Name) {
+			continue
+		}
+		switch value.Field(i).Kind() {
+		case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Interface:
+			if !value.Field(i).IsNil() {
+				return field.Name
+			}
+		}
+	}
+	return ""
+}
+
 func parameterToAttr(parameter integrationsSDK.Parameter) (attr.Value, attr.Type, diag.Diagnostics, bool) {
+	if arm := unhandledParameterArm(parameter); arm != "" {
+		return nil, nil, diag.Diagnostics{diag.NewErrorDiagnostic(
+			"Unsupported integration parameter",
+			fmt.Sprintf("Parameter %q has the value arm %q. This provider version cannot read it. Upgrade the provider.", keyOrEmpty(parameter.Key), arm),
+		)}, false
+	}
 	if parameter.StringList != nil {
 		values := make([]attr.Value, len(parameter.StringList.Values))
 		assignedTypes := make([]attr.Type, len(parameter.StringList.Values))
@@ -352,4 +385,11 @@ func parameterToAttr(parameter integrationsSDK.Parameter) (attr.Value, attr.Type
 		return types.StringValue("<redacted>"), types.StringType, nil, true
 	}
 	return nil, nil, nil, false
+}
+
+func keyOrEmpty(key *string) string {
+	if key == nil {
+		return ""
+	}
+	return *key
 }

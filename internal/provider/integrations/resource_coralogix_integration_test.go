@@ -256,3 +256,35 @@ func TestSetParametersExpandsTheParametersOfThePlan(t *testing.T) {
 		t.Fatalf("parameters = %+v, want RoleArn from the plan", got)
 	}
 }
+
+// fakeParameter has an arm that the provider does not know.
+type fakeParameter struct {
+	Key                  *string
+	StringValue          *string
+	FutureValue          *string
+	AdditionalProperties map[string]interface{}
+}
+
+func TestUnhandledParameterArmFindsNewArm(t *testing.T) {
+	text := "x"
+	if got := unhandledParameterArm(fakeParameter{StringValue: &text}); got != "" {
+		t.Fatalf("expected no unhandled arm, got %q", got)
+	}
+	if got := unhandledParameterArm(fakeParameter{FutureValue: &text}); got != "FutureValue" {
+		t.Fatalf("expected FutureValue, got %q", got)
+	}
+}
+
+func TestParameterToAttrReadsEveryRealArm(t *testing.T) {
+	key, text := "k", "v"
+	for _, parameter := range []cxsdk.Parameter{
+		{Key: &key, StringValue: &text},
+		{Key: &key, ApiKey: &cxsdk.ApiKeyData{Value: &text}},
+		{Key: &key, SensitiveData: map[string]interface{}{}},
+		{Key: &key, StringList: &cxsdk.StringList{Values: []string{text}}},
+	} {
+		if _, _, diags, ok := parameterToAttr(parameter); diags.HasError() || !ok {
+			t.Errorf("parameter %+v was not read: %v", parameter, diags)
+		}
+	}
+}
