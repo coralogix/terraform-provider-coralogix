@@ -17,6 +17,8 @@ package ai
 import (
 	"context"
 	"fmt"
+	"reflect"
+	"sort"
 
 	aievaluations "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/ai_evaluations_service"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -115,6 +117,14 @@ func flattenAICustomEvaluationCriteria(ctx context.Context, config aievaluations
 	prohibitedExamples := make([]string, 0)
 
 	for _, example := range config.GetExamples() {
+		if unknown := aiCustomEvaluationUnknownExampleFields(example); len(unknown) != 0 {
+			// The SDK type has a field that the resource does not model. It would be lost on update.
+			diags.AddError(
+				"Unsupported AI custom evaluation example field",
+				fmt.Sprintf("Custom evaluation examples can have the fields conversation and score. The SDK type has more set fields: %v.", unknown),
+			)
+			return types.ObjectNull(aiCustomEvaluationCriteriaAttributeTypes()), diags
+		}
 		if len(example.AdditionalProperties) != 0 {
 			// The resource shows the conversation and the score only. A field that it does not know
 			// would be lost on the next update, which replaces the whole list.
@@ -152,6 +162,23 @@ func flattenAICustomEvaluationCriteria(ctx context.Context, config aievaluations
 	})
 	diags.Append(criteriaDiags...)
 	return criteria, diags
+}
+
+// aiCustomEvaluationUnknownExampleFields returns the exported fields of an example that are set and
+// that the resource does not model. A new SDK field shows up here without a code change.
+func aiCustomEvaluationUnknownExampleFields(example any) []string {
+	modeled := map[string]bool{"Conversation": true, "Score": true, "AdditionalProperties": true}
+	value := reflect.ValueOf(example)
+	var unknown []string
+	for i := 0; i < value.NumField(); i++ {
+		field := value.Type().Field(i)
+		if !field.IsExported() || modeled[field.Name] || value.Field(i).IsZero() {
+			continue
+		}
+		unknown = append(unknown, field.Name)
+	}
+	sort.Strings(unknown)
+	return unknown
 }
 
 func flattenAICustomEvaluationCriterion(ctx context.Context, flags string, examples []string) (types.Object, diag.Diagnostics) {
