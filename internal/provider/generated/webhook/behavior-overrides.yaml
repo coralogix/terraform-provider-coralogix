@@ -27,8 +27,15 @@ types:
         skip: true
       updatedAt:
         skip: true
+      # The API keeps the url on the webhook, and Terraform shows it inside each arm. A new arm gets
+      # url, url_wo, and url_wo_version from GenericWebhookConfig. The hooks of the resource move the
+      # value. An arm that has its own url lines below keeps them.
       url:
-        skip: true
+        distributeTo:
+          arms:
+            like: GenericWebhookConfig
+            attributes: [url, url_wo, url_wo_version]
+            except: [EmailGroupConfig, IbmEventNotificationsConfig, PagerDutyConfig, AwsEventBridgeConfig]
       externalId:
         skip: true
       id:

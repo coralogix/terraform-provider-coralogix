@@ -545,6 +545,9 @@ func validateContract(c *contract, resourceName string, operationIDs model.Opera
 	if err := distributeFields(resource, file); err != nil {
 		return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName, err, "Fix the distributeTo line.")
 	}
+	if err := distributeToArms(resource, file); err != nil {
+		return nil, eligibilityIssue("OVERRIDE_INVALID", overrides.FileName, err, "Fix the distributeTo.arms line.")
+	}
 	if report = rendererIssues(resource, refs, file); len(report) != 0 {
 		return nil, &EligibilityError{Report: report.Normalize()}
 	}
