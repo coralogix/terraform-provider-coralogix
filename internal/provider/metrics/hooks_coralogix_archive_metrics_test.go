@@ -208,3 +208,23 @@ func TestArchiveMetricsGcsIsExclusive(t *testing.T) {
 	check("gcs and s3", map[string]tftypes.Value{"gcs": gcs, "s3": s3}, true)
 	check("none", nil, true)
 }
+
+// An arm that the SDK has and the schema has not (a fake one here) must fail the read with an
+// error that names the arm. Known arms must not.
+func TestRequireStorageNamesUnknownArm(t *testing.T) {
+	ctx := context.Background()
+	if diags := requireStorage(ctx, &ams.TenantConfigV2{Gcs: &ams.GcsConfig{}}); diags.HasError() {
+		t.Fatalf("known arm: %v", diags)
+	}
+	// reflect.StructOf builds a fake SDK struct with an extra arm.
+	fakeType := reflect.StructOf([]reflect.StructField{
+		{Name: "Gcs", Type: reflect.TypeOf(&ams.GcsConfig{}), Tag: `json:"gcs,omitempty"`},
+		{Name: "AzureBlob", Type: reflect.TypeOf(&ams.GcsConfig{}), Tag: `json:"azureBlob,omitempty"`},
+	})
+	fake := reflect.New(fakeType)
+	fake.Elem().Field(1).Set(reflect.ValueOf(&ams.GcsConfig{}))
+	got := unknownObjectFields(ctx, fake.Interface())
+	if len(got) != 1 || got[0] != "azureBlob" {
+		t.Fatalf("unknown fields = %v, want [azureBlob]", got)
+	}
+}
