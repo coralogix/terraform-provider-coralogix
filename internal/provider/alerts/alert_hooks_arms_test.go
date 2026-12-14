@@ -96,18 +96,21 @@ func TestNoDataPolicyArmsAreClassified(t *testing.T) {
 	}
 }
 
-// The derived list equals the list that was written by hand before.
-func TestAnalyticsArmsAreTheReleasedOnes(t *testing.T) {
-	want := []string{"analytics_result_count", "analytics_threshold"}
-	if got := analyticsArms(); !slices.Equal(got, want) {
-		t.Errorf("analyticsArms() = %v, want %v", got, want)
+// The derived list keeps the released analytics arms. It may gain new arms.
+func TestAnalyticsArmsKeepTheReleasedOnes(t *testing.T) {
+	got := analyticsArms()
+	for _, released := range []string{"analytics_result_count", "analytics_threshold"} {
+		if !slices.Contains(got, released) {
+			t.Errorf("analyticsArms() = %v, want it to contain %q", got, released)
+		}
 	}
 }
 
-// A new alert type with a no_data_policy needs no edit: the derivation includes it, and one without a
-// no_data_policy stays out.
+// A new alert type with a no_data_policy needs no edit: the derivation adds it to the list of the real
+// schema, and one without a no_data_policy stays out.
 func TestDeriveAnalyticsArmsIncludesANewArm(t *testing.T) {
 	arms := maps.Clone(schemaArms(t))
+	baseline := deriveAnalyticsArms(arms, apiArmType)
 	arms["future_arm"] = schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
 		"no_data_policy": schema.SingleNestedAttribute{},
 	}}
@@ -118,7 +121,7 @@ func TestDeriveAnalyticsArmsIncludesANewArm(t *testing.T) {
 		}
 		return apiArmType(arm)
 	})
-	want := []string{"analytics_result_count", "analytics_threshold", "future_arm"}
+	want := slices.Sorted(slices.Values(append(slices.Clone(baseline), "future_arm")))
 	if !slices.Equal(got, want) {
 		t.Errorf("deriveAnalyticsArms = %v, want %v", got, want)
 	}
