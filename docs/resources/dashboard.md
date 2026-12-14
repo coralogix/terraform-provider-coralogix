@@ -1699,7 +1699,7 @@ Optional:
 - `custom_unit` (String) The custom unit.
 - `unit` (String) Type of unit in which to return query results.
 
-Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value` (Number) The value.
 
 
@@ -1713,7 +1713,7 @@ Optional:
 - `start_value` (Number) The start value.
 - `unit` (String) Type of unit in which to return query results.
 
-Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 
 
@@ -2216,7 +2216,7 @@ Optional:
 - `scale_type` (String) Scale type - linear/logarithmic
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_definition` (Attributes) Configuration of stacked bars (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--stack_definition))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `x_axis_time_format` (String) Time format for the X axis (only applicable when X axis is time-based) Valid values: ["auto" "dd_mm" "dd_mm_hh_mm" "hh_mm" "hh_mm_dd_mm" "hh_mm_mm_dd" "mm_dd" "mm_dd_hh_mm" "unspecified"].
 - `xaxis` (Attributes) Specifies how to organize the x axis of the chart (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--xaxis))
 - `y_axis_max` (Number) Number indicating the upper band for y axis
@@ -3861,7 +3861,7 @@ Optional:
 - `show_outer_arc` (Boolean, Deprecated) Deprecated: use arcDisplay.thresholdArc instead. Whether to show the outer arc of gauge which graphically represents the min/max range
 - `threshold_type` (String) Type of the threshold, relative or absolute Valid values: ["absolute" "relative" "unspecified"].
 - `thresholds` (Attributes List) List of value thresholds, each with a certain color and an optional name label (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--gauge--thresholds))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes, Deprecated) (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--gauge--value_field))
 - `value_fields` (Attributes List) The value fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--gauge--value_fields))
 
@@ -3936,7 +3936,7 @@ Optional:
 - `decimal_precision` (Number) Number indicating the decimal precision of the numeric values, within range 0-15
 - `min_max` (Attributes) Defines min/max values range for the geomap, will affect color and cluster scaling. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--geomap--min_max))
 - `tooltip` (Attributes) Tooltip settings for the widget (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--geomap--tooltip))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--geomap--aggregation"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.geomap.aggregation`
@@ -4169,7 +4169,7 @@ Optional:
 - `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `show_numbers` (Boolean) Whether to render numeric values inside the heatmap tiles
 - `tooltip` (Attributes) Tooltip settings for the widget (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--heatmap--tooltip))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--heatmap--value_field))
 - `x_axis_fields` (Attributes List) List of observation fields used as x-axis categories in the heatmap grid. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--heatmap--x_axis_fields))
 - `x_axis_time_format` (String) Time format for the X axis (only applicable when X axis contains timestamp fields) Valid values: ["auto" "dd_mm" "dd_mm_hh_mm" "hh_mm" "hh_mm_dd_mm" "hh_mm_mm_dd" "mm_dd" "mm_dd_hh_mm" "unspecified"].
@@ -4236,7 +4236,7 @@ Optional:
 - `min` (Number) A minimum gauge value used in percentage threshold calculation and for visual value representation
 - `threshold_type` (String) Type of the threshold, relative or absolute Valid values: ["absolute" "relative" "unspecified"].
 - `thresholds` (Attributes List) List of value thresholds, each with a certain color and an optional name label (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--hexagon_bins--thresholds))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--hexagon_bins--value_field))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--hexagon_bins--category_fields"></a>
@@ -4301,7 +4301,7 @@ Optional:
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_name_template` (String) Custom template name of an individual stack
 - `sub_category_fields` (Attributes List) The sub category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--sub_category_fields))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars--value_field))
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
@@ -4374,7 +4374,7 @@ Optional:
 - `query_field_settings` (Attributes List) Per-query field settings (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--query_field_settings))
 - `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `sort_order` (Attributes) Sort order for bars - by category or by a specific observation field (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--horizontal_bars_multi--sort_order))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
 - `y_axis_view_by` (String) Specifies how to organize the y-axis view Valid values: ["category" "unspecified" "value"].
@@ -4477,7 +4477,7 @@ Optional:
 - `show_total` (Boolean) Whether to show the total amount as a title
 - `stack_name_template` (String) Custom template name of an individual slice in the stack
 - `sub_category_fields` (Attributes List) The sub category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--sub_category_fields))
-- `unit` (String) Unit of the value - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--value_field))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--pie_chart--category_fields"></a>
@@ -4556,7 +4556,7 @@ Optional:
 - `threshold_by` (String) Indicates which widget element should be colorized as the threshold, either the value or the background Valid values: ["background" "unspecified" "value"].
 - `threshold_type` (String) Type of the threshold, relative or absolute Valid values: ["absolute" "relative" "unspecified"].
 - `thresholds` (Attributes List) List of value thresholds, each with a certain color and an optional name label (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat--thresholds))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes, Deprecated) (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat--value_field))
 - `value_fields` (Attributes List) The value fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat--value_fields))
 
@@ -4624,7 +4624,7 @@ Optional:
 - `legend_by` (String) Indicates how to group the legend elements, either by thresholds or by query groups Valid values: ["groups" "thresholds" "unspecified"].
 - `primary_value` (Attributes) Primary value display configuration (required) (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat_card--primary_value))
 - `title` (Attributes) Optional title display configuration (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat_card--title))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or 'custom' Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_fields` (Attributes List) Fields to use for the stat card value (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat_card--value_fields))
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--stat_card--category_fields"></a>
@@ -4968,7 +4968,7 @@ Optional:
 - `decimal_precision` (Number) Number indicating the decimal precision of the numeric values, within range 0-15
 - `max` (Number) A maximum value used in percentage type unit (UNIT_PERCENT) for calculating displayed value
 - `min` (Number) A minimum value used in percentage type unit (UNIT_PERCENT) for calculating displayed value
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--rules--properties--definition--values_mapping"></a>
@@ -5053,7 +5053,7 @@ Optional:
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `temporal_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--temporal_field))
 - `tooltip` (Attributes) Tooltip settings for the widget (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--tooltip))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_fields` (Attributes List) The value fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_bars--value_fields))
 - `x_axis_time_format` (String) Time format for the X axis Valid values: ["auto" "dd_mm" "dd_mm_hh_mm" "hh_mm" "hh_mm_dd_mm" "hh_mm_mm_dd" "mm_dd" "mm_dd_hh_mm" "unspecified"].
 - `y_axis_max` (Number) Number indicating the upper band for y axis
@@ -5135,7 +5135,7 @@ Optional:
 - `stacked_line` (String) Type of stacked line, can be undefined, absolute or relative Valid values: ["absolute" "relative" "unspecified"].
 - `temporal_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--temporal_field))
 - `tooltip` (Attributes) Tooltip settings for the widget (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--tooltip))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `use_data_time_range` (Boolean) When used, dashboard or widget time frame is ignored and X axis will represent only dates present in received data which can differ significantly from time ranges that were requested.
 - `value_fields` (Attributes List) The value fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines--value_fields))
 - `x_axis_time_format` (String) Time format for the X axis Valid values: ["auto" "dd_mm" "dd_mm_hh_mm" "hh_mm" "hh_mm_dd_mm" "hh_mm_mm_dd" "mm_dd" "mm_dd_hh_mm" "unspecified"].
@@ -5242,7 +5242,7 @@ Optional:
 - `series_count_limit` (Number) Max count of the series per query
 - `series_name_template` (String) Custom template for the series name
 - `temporal_field` (Attributes) Temporal field for time series data (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--temporal_field))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_fields` (Attributes List) A list of numeric/value observation fields to display from the query results (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--time_series_lines_multi--query_display_settings--value_fields))
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
@@ -5315,7 +5315,7 @@ Optional:
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_name_template` (String) Custom template name of an individual stack
 - `sub_category_fields` (Attributes List) The sub category fields. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--sub_category_fields))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value_field` (Attributes) Observation field. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars--value_field))
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
@@ -5387,7 +5387,7 @@ Optional:
 - `query_field_settings` (Attributes List) Per-query field settings (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--query_field_settings))
 - `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `sort_order` (Attributes) Sort order for bars - by category or by a specific observation field (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--vertical_bars_multi--sort_order))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
 
@@ -5478,7 +5478,7 @@ Required:
 - `query` (Attributes) A query object containing query definition (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--gauge--query))
 - `unit` (String) Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.
 
-To set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "none" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+To set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "none" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 Optional:
 
@@ -6010,7 +6010,7 @@ Optional:
 - `min` (Number) A minimum value used in percentage threshold calculation and for visual value representation
 - `threshold_type` (String) Type of the threshold, relative or absolute Valid values: ["absolute" "relative" "unspecified"].
 - `thresholds` (Attributes Set) List of value thresholds, each with a certain color and an optional name label (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--hexagon--thresholds))
-- `unit` (String) Unit of the value - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the value - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--hexagon--query"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.hexagon.query`
@@ -6519,7 +6519,7 @@ Optional:
 - `scale_type` (String) Scale type - linear/logarithmic
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_definition` (Attributes) Configuration of stacked bars (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--stack_definition))
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
 - `y_axis_view_by` (String) Specifies how to organize the y-axis view Valid values: ["category" "value"].
@@ -7097,7 +7097,7 @@ Optional:
 - `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `series_count_limit` (Number) Max count of the series per query
 - `series_name_template` (String) Custom template for the series name
-- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bytes" "bytes_iec" "custom" "datetime_iso" "euro" "euro_cents" "gbytes" "gibytes" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "nanoseconds" "percent" "percent01" "percent100" "seconds" "unspecified" "usd" "usd_cents"].
+- `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `y_axis_max` (Number) Number indicating the upper band for y axis
 - `y_axis_min` (Number) Number indicating the lower band for y axis
 

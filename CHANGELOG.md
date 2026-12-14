@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_dashboard
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261214114658-8aa418f066b7`.
+
 # Release 3.33.1
 
 #### resource/coralogix_custom_role
