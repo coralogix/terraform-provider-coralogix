@@ -9,7 +9,7 @@
 #### resource/coralogix_archive_metrics
 - FIX: A read fails with an error that names a new storage backend, and not "no storage", when the API returns a backend that this provider version does not support.
 
-#### resource/coralogix_ai_custom_evaluation_criteria
+#### resource/coralogix_ai_custom_evaluation
 - FIX: Fail with a clear error when the API returns an example field that the resource does not model, instead of dropping it on the next update.
 
 #### resource/coralogix_integration
