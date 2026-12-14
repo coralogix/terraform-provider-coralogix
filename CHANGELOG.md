@@ -15,6 +15,9 @@
 #### resource/coralogix_integration
 - FIX: Fail with a clear error, instead of silently dropping the value, when the API returns an integration parameter of a type that this provider version does not support.
 
+#### resource/coralogix_ai_evaluation
+- FIX: The error for an unsupported config type no longer lists the supported types, so it stays correct when the API adds a type.
+
 # Release 3.33.1
 
 #### resource/coralogix_custom_role
