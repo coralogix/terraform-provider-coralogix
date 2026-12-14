@@ -18,15 +18,21 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"reflect"
 	"slices"
+	"sync"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+
+	alertapi "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
+	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/alert"
 )
 
 const priorityDeprecationMessage = "This field will be removed in the future in favor of the 'override' property where possible."
@@ -40,10 +46,48 @@ const noDataPolicyUnspecifiedDeprecationMessage = "`UNSPECIFIED` is a protobuf s
 // each one exists.
 var armsWithoutGroupBy = []string{"logs_immediate", "logs_new_value", "tracing_immediate"}
 
-// analytics arms of type_definition, whose no_data_policy must not be empty: the API returns a missing one
-// as null. The other arms that have a no_data_policy are in noDataPolicyReadAsEmpty (alert_hooks_defaults.go),
-// and TestNoDataPolicyArmsAreClassified fails for a new arm with a no_data_policy that is in neither.
-var analyticsArms = []string{"analytics_result_count", "analytics_threshold"}
+// analyticsArms are the arms of type_definition that have a no_data_policy and are not in
+// noDataPolicyReadAsEmpty (alert_hooks_defaults.go). The API returns a missing no_data_policy of these arms as
+// null, so the policy must not be empty. The schema gives the list, so a new alert type with a no_data_policy
+// joins it with no edit.
+var analyticsArms = sync.OnceValue(func() []string {
+	typeDefinition, ok := alert.Schema().Attributes["type_definition"].(schema.SingleNestedAttribute)
+	if !ok {
+		return []string{}
+	}
+	return deriveAnalyticsArms(typeDefinition.Attributes, apiArmType)
+})
+
+// apiArmType returns the API type of an arm of type_definition, or nil when the API alert has no such arm.
+func apiArmType(arm string) reflect.Type {
+	field, ok := reflect.TypeOf(alertapi.AlertDefProperties{}).FieldByName(goFieldName(arm))
+	if !ok || field.Type.Kind() != reflect.Pointer {
+		return nil
+	}
+	return field.Type.Elem()
+}
+
+// deriveAnalyticsArms returns, sorted, the arms that have a no_data_policy and whose API type
+// (armType) is not in noDataPolicyReadAsEmpty.
+func deriveAnalyticsArms(arms map[string]schema.Attribute, armType func(string) reflect.Type) []string {
+	derived := []string{}
+	for _, arm := range slices.Sorted(maps.Keys(arms)) {
+		if armHasAttribute(arms[arm], "no_data_policy") && !isNoDataPolicyReadAsEmpty(armType(arm)) {
+			derived = append(derived, arm)
+		}
+	}
+	return derived
+}
+
+// armHasAttribute reports whether the arm has a direct attribute of that name.
+func armHasAttribute(arm schema.Attribute, name string) bool {
+	object, ok := arm.(schema.SingleNestedAttribute)
+	if !ok {
+		return false
+	}
+	_, found := object.Attributes[name]
+	return found
+}
 
 // validateAlertConfig checks what no attribute validator of the generated schema states.
 func validateAlertConfig(ctx context.Context, config tfsdk.Config) diag.Diagnostics {
@@ -253,7 +297,7 @@ func warnNoDataPolicyUnspecified(typeDefinition types.Object) diag.Diagnostics {
 // unset. An unknown attribute is not null, so only a block whose attributes are all absent fails.
 func checkAnalyticsNoDataPolicy(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		if !armIsSet(typeDefinition, arm) {
 			continue
 		}
@@ -285,7 +329,7 @@ const maxAnalyticsRules = 5
 // checkAnalyticsRuleCount rejects more rules than the API takes. The generated schema checks the minimum.
 func checkAnalyticsRuleCount(ctx context.Context, config tfsdk.Config, typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		if !armIsSet(typeDefinition, arm) {
 			continue
 		}
@@ -327,7 +371,7 @@ func checkResultCountOperator(typeDefinition types.Object) diag.Diagnostics {
 // defaults to at most the timeframe on the server, so only two known values are compared.
 func warnEvaluationPeriodLongerThanTimeframe(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		if !armIsSet(typeDefinition, arm) {
 			continue
 		}

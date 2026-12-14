@@ -25,7 +25,8 @@ var (
 	simpleFilterType     = reflect.TypeOf(alertapi.LogsSimpleFilter{})
 	noDataPolicyType     = reflect.TypeOf((*alertapi.NoDataPolicy)(nil))
 	// noDataPolicyReadAsEmpty are the alert types whose released read shows a missing no-data policy
-	// as an object without values.
+	// as an object without values. This list is frozen released behavior: a new alert type is not added.
+	// Every other alert type with a no_data_policy reads a missing policy as null (analyticsArms).
 	noDataPolicyReadAsEmpty = []reflect.Type{reflect.TypeOf(alertapi.LogsThresholdType{}), reflect.TypeOf(alertapi.MetricThresholdType{})}
 )
 
