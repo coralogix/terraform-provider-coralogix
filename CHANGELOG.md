@@ -3,6 +3,18 @@
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261214114658-8aa418f066b7`.
 
+#### resource/coralogix_webhook
+- FIX: A new webhook type of the API sends its `type` without a provider code change. Released types send the same request as before.
+
+#### resource/coralogix_archive_metrics
+- FIX: A read fails with an error that names a new storage backend, and not "no storage", when the API returns a backend that this provider version does not support.
+
+#### resource/coralogix_ai_custom_evaluation_criteria
+- FIX: Fail with a clear error when the API returns an example field that the resource does not model, instead of dropping it on the next update.
+
+#### resource/coralogix_integration
+- FIX: Fail with a clear error, instead of silently dropping the value, when the API returns an integration parameter of a type that this provider version does not support.
+
 # Release 3.33.1
 
 #### resource/coralogix_custom_role
