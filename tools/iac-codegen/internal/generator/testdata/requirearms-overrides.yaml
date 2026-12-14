@@ -1,0 +1,25 @@
+# The storage singleton with requireOne on two arms of its top-level oneOf. Gcs has no line, so it
+# joins the ExactlyOneOf of s3 and ibm: a new arm of the API needs no line.
+resource: StorageConfig
+mode: existing
+typeName: storage_thing
+
+validators:
+  inferred: false
+
+singletonID: {fixed: storage-thing-settings}
+
+api:
+  operations:
+    create: StorageService_SetConfig
+    get: StorageService_GetConfig
+    update: StorageService_SetConfig
+    delete: none
+
+dataSource: {}
+
+types:
+  StorageConfig:
+    fields:
+      s3: {requireOne: true}
+      ibm: {requireOne: true}

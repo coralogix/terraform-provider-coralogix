@@ -228,3 +228,15 @@ func TestRequireStorageNamesUnknownArm(t *testing.T) {
 		t.Fatalf("unknown fields = %v, want [azureBlob]", got)
 	}
 }
+
+// The error of a response with no storage lists the arms of the schema in the released text.
+func TestRequireStorageNamesTheArmsOfTheSchema(t *testing.T) {
+	diags := requireStorage(context.Background(), &ams.TenantConfigV2{})
+	if len(diags) != 1 {
+		t.Fatalf("diagnostics = %v", diags)
+	}
+	want := "the tenant configuration uses an unsupported storage backend; only IBM, S3 and GCS are supported"
+	if got := diags[0].Detail(); got != want {
+		t.Fatalf("detail = %q, want %q", got, want)
+	}
+}
