@@ -4,9 +4,12 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
+	"unicode"
 
 	webhooks "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/outgoing_webhooks_service"
 	generatedwebhook "github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/webhook"
@@ -435,22 +438,16 @@ func webhookWriteCollections(data *webhooks.OutgoingWebhookInputData) {
 
 func webhookWriteURL(model *generatedwebhook.OutgoingWebhookModel, data *webhooks.OutgoingWebhookInputData) {
 	// A write-only URL lives only in the configuration, so it comes first.
-	for _, url := range []types.String{
-		webhookURLWo(model.GenericWebhook), webhookURLWo(model.Slack), webhookURLWo(model.MicrosoftTeams),
-		webhookURLWo(model.Opsgenie), webhookURLWo(model.Demisto),
-	} {
-		if !url.IsNull() && !url.IsUnknown() {
-			data.Url = url.ValueStringPointer()
-			return
-		}
-	}
-	for _, url := range []types.String{
-		webhookURL(model.GenericWebhook), webhookURL(model.Slack), webhookURL(model.Jira),
-		webhookURL(model.MsTeamsWorkflow), webhookURL(model.Opsgenie), webhookURL(model.Demisto), webhookURL(model.SendLog),
-	} {
-		if !url.IsNull() && !url.IsUnknown() {
-			data.Url = url.ValueStringPointer()
-			break
+	for _, name := range []string{"UrlWo", "Url"} {
+		for _, arm := range webhookModelArms(reflect.ValueOf(model)) {
+			field, ok := webhookArmField(arm, name)
+			if !ok {
+				continue
+			}
+			if url, ok := field.Interface().(types.String); ok && !url.IsNull() && !url.IsUnknown() {
+				data.Url = url.ValueStringPointer()
+				return
+			}
 		}
 	}
 }
@@ -512,106 +509,95 @@ func webhookWriteSlack(ctx context.Context, model *generatedwebhook.OutgoingWebh
 	return diags
 }
 
-// Released webhook arms send type to preserve their request bodies. The API infers type from a
-// future config arm, so an arm that is not listed here leaves type unset.
+// releasedWebhookTypes lists the arms of the released resource by field name of the SDK input
+// data. An empty value means that the released resource sent no type for the arm.
+var releasedWebhookTypes = map[string]webhooks.WebhookType{
+	"GenericWebhook":        webhooks.WEBHOOKTYPE_GENERIC,
+	"Slack":                 webhooks.WEBHOOKTYPE_SLACK,
+	"PagerDuty":             webhooks.WEBHOOKTYPE_PAGERDUTY,
+	"SendLog":               webhooks.WEBHOOKTYPE_SEND_LOG,
+	"EmailGroup":            webhooks.WEBHOOKTYPE_EMAIL_GROUP,
+	"MsTeamsWorkflow":       webhooks.WEBHOOKTYPE_MS_TEAMS_WORKFLOW,
+	"Jira":                  webhooks.WEBHOOKTYPE_JIRA,
+	"Opsgenie":              webhooks.WEBHOOKTYPE_OPSGENIE,
+	"Demisto":               webhooks.WEBHOOKTYPE_DEMISTO,
+	"AwsEventBridge":        webhooks.WEBHOOKTYPE_AWS_EVENT_BRIDGE,
+	"IbmEventNotifications": webhooks.WEBHOOKTYPE_IBM_EVENT_NOTIFICATIONS,
+	"MicrosoftTeams":        "",
+}
+
+// releasedWebhookType returns the type to send for the arm that is set. A released arm sends the
+// type of the released resource. A new arm sends the SDK type that its field name gives
+// (`NewThing` gives `NEW_THING`). When the SDK has no such type, the type stays unset and the API
+// infers it.
 func releasedWebhookType(data *webhooks.OutgoingWebhookInputData) webhooks.WebhookType {
-	switch {
-	case data.GenericWebhook != nil:
-		return webhooks.WEBHOOKTYPE_GENERIC
-	case data.Slack != nil:
-		return webhooks.WEBHOOKTYPE_SLACK
-	case data.PagerDuty != nil:
-		return webhooks.WEBHOOKTYPE_PAGERDUTY
-	case data.SendLog != nil:
-		return webhooks.WEBHOOKTYPE_SEND_LOG
-	case data.EmailGroup != nil:
-		return webhooks.WEBHOOKTYPE_EMAIL_GROUP
-	case data.MsTeamsWorkflow != nil:
-		return webhooks.WEBHOOKTYPE_MS_TEAMS_WORKFLOW
-	case data.Jira != nil:
-		return webhooks.WEBHOOKTYPE_JIRA
-	case data.Opsgenie != nil:
-		return webhooks.WEBHOOKTYPE_OPSGENIE
-	case data.Demisto != nil:
-		return webhooks.WEBHOOKTYPE_DEMISTO
-	case data.AwsEventBridge != nil:
-		return webhooks.WEBHOOKTYPE_AWS_EVENT_BRIDGE
-	case data.IbmEventNotifications != nil:
-		return webhooks.WEBHOOKTYPE_IBM_EVENT_NOTIFICATIONS
+	return webhookTypeOfArm(data, releasedWebhookTypes, webhooks.AllowedWebhookTypeEnumValues)
+}
+
+// webhookTypeOfArm finds the arm of the input data that is set. The arms are the pointer and
+// map fields of the struct.
+func webhookTypeOfArm(data any, released map[string]webhooks.WebhookType, known []webhooks.WebhookType) webhooks.WebhookType {
+	value := reflect.ValueOf(data).Elem()
+	for i := 0; i < value.NumField(); i++ {
+		field := value.Type().Field(i)
+		if !field.IsExported() || field.Name == "Type" || field.Name == "Url" {
+			continue
+		}
+		if kind := value.Field(i).Kind(); (kind != reflect.Pointer && kind != reflect.Map) || value.Field(i).IsNil() {
+			continue
+		}
+		if kind, ok := released[field.Name]; ok {
+			return kind
+		}
+		derived := webhooks.WebhookType(upperSnake(field.Name))
+		if slices.Contains(known, derived) {
+			return derived
+		}
 	}
 	return ""
 }
 
-// webhookURLWo returns the write-only URL of an arm, or null when the arm has none.
-func webhookURLWo(m any) types.String {
-	switch v := m.(type) {
-	case *generatedwebhook.GenericWebhookConfigModel:
-		if v != nil {
-			return v.UrlWo
+func upperSnake(name string) string {
+	var out []rune
+	for i, r := range name {
+		if unicode.IsUpper(r) && i > 0 {
+			out = append(out, '_')
 		}
-	case *generatedwebhook.SlackConfigModel:
-		if v != nil {
-			return v.UrlWo
-		}
-	case *generatedwebhook.MicrosoftTeamsConfigModel:
-		if v != nil {
-			return v.UrlWo
-		}
-	case *generatedwebhook.OpsgenieConfigModel:
-		if v != nil {
-			return v.UrlWo
-		}
-	case *generatedwebhook.DemistoConfigModel:
-		if v != nil {
-			return v.UrlWo
-		}
+		out = append(out, unicode.ToUpper(r))
 	}
-	return types.StringNull()
+	return string(out)
 }
 
-func webhookURL(m any) types.String {
-	switch v := m.(type) {
-	case *generatedwebhook.GenericWebhookConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.SlackConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.JiraConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.MSTeamsWorkflowConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.OpsgenieConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.DemistoConfigModel:
-		if v != nil {
-			return v.Url
-		}
-	case *generatedwebhook.SendLogConfigModel:
-		if v != nil {
-			return v.Url
+// webhookModelArms returns the arms that are set in the model, as struct values. An arm is a
+// pointer field that points to a struct.
+func webhookModelArms(model reflect.Value) []reflect.Value {
+	model = model.Elem()
+	var arms []reflect.Value
+	for i := 0; i < model.NumField(); i++ {
+		field := model.Field(i)
+		if field.Kind() == reflect.Pointer && field.Type().Elem().Kind() == reflect.Struct && !field.IsNil() {
+			arms = append(arms, field.Elem())
 		}
 	}
-	return types.StringNull()
+	return arms
+}
+
+// webhookArmField returns a settable field of an arm, if the arm has it.
+func webhookArmField(arm reflect.Value, name string) (reflect.Value, bool) {
+	field := arm.FieldByName(name)
+	return field, field.IsValid() && field.CanSet()
 }
 
 func webhookAfterFlatten(ctx context.Context, model *generatedwebhook.OutgoingWebhookModel, value *webhooks.OutgoingWebhook) diag.Diagnostics {
 	var diags diag.Diagnostics
 	model.ExternalId = types.StringValue(strconv.FormatInt(value.ExternalId, 10))
 	url := types.StringPointerValue(value.Url)
-	if model.GenericWebhook != nil {
-		model.GenericWebhook.Url = url
+	for _, arm := range webhookModelArms(reflect.ValueOf(model)) {
+		if field, ok := webhookArmField(arm, "Url"); ok {
+			field.Set(reflect.ValueOf(url))
+		}
 	}
 	if model.Slack != nil {
-		model.Slack.Url = url
 		if len(value.Slack.Digests) > 0 {
 			var names []string
 			for _, digest := range value.Slack.Digests {
@@ -624,24 +610,6 @@ func webhookAfterFlatten(ctx context.Context, model *generatedwebhook.OutgoingWe
 		var d diag.Diagnostics
 		model.Slack.Digests, d = digestsMissingActiveAsFalse(model.Slack.Digests)
 		diags.Append(d...)
-	}
-	if model.Jira != nil {
-		model.Jira.Url = url
-	}
-	if model.MsTeamsWorkflow != nil {
-		model.MsTeamsWorkflow.Url = url
-	}
-	if model.MicrosoftTeams != nil {
-		model.MicrosoftTeams.Url = url
-	}
-	if model.Opsgenie != nil {
-		model.Opsgenie.Url = url
-	}
-	if model.Demisto != nil {
-		model.Demisto.Url = url
-	}
-	if model.SendLog != nil {
-		model.SendLog.Url = url
 	}
 	return diags
 }
@@ -729,25 +697,22 @@ func webhookKeepCredentialVersions(current, previous *generatedwebhook.OutgoingW
 // read, so flatten puts it in url. An arm whose prior url_wo_version is set has its url cleared
 // and its version kept, as the plan has them.
 func webhookStripWriteOnlyURLs(current, previous *generatedwebhook.OutgoingWebhookModel) {
-	if current.GenericWebhook != nil && previous.GenericWebhook != nil && !previous.GenericWebhook.UrlWoVersion.IsNull() {
-		current.GenericWebhook.Url = types.StringNull()
-		current.GenericWebhook.UrlWoVersion = previous.GenericWebhook.UrlWoVersion
-	}
-	if current.Slack != nil && previous.Slack != nil && !previous.Slack.UrlWoVersion.IsNull() {
-		current.Slack.Url = types.StringNull()
-		current.Slack.UrlWoVersion = previous.Slack.UrlWoVersion
-	}
-	if current.MicrosoftTeams != nil && previous.MicrosoftTeams != nil && !previous.MicrosoftTeams.UrlWoVersion.IsNull() {
-		current.MicrosoftTeams.Url = types.StringNull()
-		current.MicrosoftTeams.UrlWoVersion = previous.MicrosoftTeams.UrlWoVersion
-	}
-	if current.Opsgenie != nil && previous.Opsgenie != nil && !previous.Opsgenie.UrlWoVersion.IsNull() {
-		current.Opsgenie.Url = types.StringNull()
-		current.Opsgenie.UrlWoVersion = previous.Opsgenie.UrlWoVersion
-	}
-	if current.Demisto != nil && previous.Demisto != nil && !previous.Demisto.UrlWoVersion.IsNull() {
-		current.Demisto.Url = types.StringNull()
-		current.Demisto.UrlWoVersion = previous.Demisto.UrlWoVersion
+	currentValue, previousValue := reflect.ValueOf(current).Elem(), reflect.ValueOf(previous).Elem()
+	for i := 0; i < currentValue.NumField(); i++ {
+		now, before := currentValue.Field(i), previousValue.Field(i)
+		if now.Kind() != reflect.Pointer || now.Type().Elem().Kind() != reflect.Struct || now.IsNil() || before.IsNil() {
+			continue
+		}
+		version, ok := webhookArmField(before.Elem(), "UrlWoVersion")
+		if !ok || version.Interface().(types.Int64).IsNull() {
+			continue
+		}
+		if url, ok := webhookArmField(now.Elem(), "Url"); ok {
+			url.Set(reflect.ValueOf(types.StringNull()))
+		}
+		if target, ok := webhookArmField(now.Elem(), "UrlWoVersion"); ok {
+			target.Set(version)
+		}
 	}
 }
 
