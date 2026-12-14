@@ -1,0 +1,38 @@
+# The storage singleton with a distributeTo.arms line: the top-level prefix is no attribute, and
+# each arm of the oneOf shows prefix and prefix_version. S3 has its own lines, which stay as they
+# are. Ibm is in except, so it gets nothing. Gcs has no line, so it gets the copy of the S3 lines.
+resource: StorageConfig
+mode: existing
+typeName: storage_thing
+
+validators:
+  inferred: false
+
+singletonID: {fixed: storage-thing-settings}
+
+api:
+  operations:
+    create: StorageService_SetConfig
+    get: StorageService_GetConfig
+    update: StorageService_SetConfig
+    delete: none
+
+dataSource: {}
+
+types:
+  StorageConfig:
+    fields:
+      prefix:
+        distributeTo:
+          arms:
+            like: S3
+            attributes: [prefix, prefix_version]
+            except: [Ibm]
+  S3:
+    extraAttributes:
+      prefix:
+        markdownDescription: Key prefix of the S3 arm.
+        type: string
+      prefix_version:
+        markdownDescription: Version of the prefix.
+        type: int64

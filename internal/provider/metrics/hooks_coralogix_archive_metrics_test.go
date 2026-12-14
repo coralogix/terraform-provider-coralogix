@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"testing"
 
 	ams "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/metrics_data_archive_service"
@@ -207,4 +208,51 @@ func TestArchiveMetricsGcsIsExclusive(t *testing.T) {
 	check("gcs only", map[string]tftypes.Value{"gcs": gcs}, false)
 	check("gcs and s3", map[string]tftypes.Value{"gcs": gcs, "s3": s3}, true)
 	check("none", nil, true)
+}
+
+// An arm that the SDK has and the schema has not (a fake one here) must fail the read with an
+// error that names the arm. Known arms must not.
+func TestRequireStorageNamesUnknownArm(t *testing.T) {
+	ctx := context.Background()
+	if diags := requireStorage(ctx, &ams.TenantConfigV2{Gcs: &ams.GcsConfig{}}); diags.HasError() {
+		t.Fatalf("known arm: %v", diags)
+	}
+	// reflect.StructOf builds a fake SDK struct with an extra arm.
+	fakeType := reflect.StructOf([]reflect.StructField{
+		{Name: "Gcs", Type: reflect.TypeOf(&ams.GcsConfig{}), Tag: `json:"gcs,omitempty"`},
+		{Name: "AzureBlob", Type: reflect.TypeOf(&ams.GcsConfig{}), Tag: `json:"azureBlob,omitempty"`},
+	})
+	fake := reflect.New(fakeType)
+	fake.Elem().Field(1).Set(reflect.ValueOf(&ams.GcsConfig{}))
+	got := unknownObjectFields(ctx, fake.Interface())
+	if len(got) != 1 || got[0] != "azureBlob" {
+		t.Fatalf("unknown fields = %v, want [azureBlob]", got)
+	}
+}
+
+// The error of a response with no storage lists the arms of the schema, so a new arm of the API
+// is in it after regeneration with no edit here.
+func TestRequireStorageNamesTheArmsOfTheSchema(t *testing.T) {
+	ctx := context.Background()
+	arms := storageArmNames(ctx)
+	for _, released := range []string{"ibm", "s3", "gcs"} {
+		if !slices.Contains(arms, released) {
+			t.Fatalf("storage arms %v lack the released arm %s", arms, released)
+		}
+	}
+	diags := requireStorage(ctx, &ams.TenantConfigV2{})
+	if len(diags) != 1 {
+		t.Fatalf("diagnostics = %v", diags)
+	}
+	want := "the tenant configuration uses an unsupported storage backend; only " + joinArmNames(arms) + " are supported"
+	if got := diags[0].Detail(); got != want {
+		t.Fatalf("detail = %q, want %q", got, want)
+	}
+}
+
+// The released arms give the released text.
+func TestJoinArmNamesKeepsTheReleasedText(t *testing.T) {
+	if got, want := joinArmNames([]string{"ibm", "s3", "gcs"}), "IBM, S3 and GCS"; got != want {
+		t.Fatalf("joinArmNames = %q, want %q", got, want)
+	}
 }

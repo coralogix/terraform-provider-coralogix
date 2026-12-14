@@ -24,6 +24,7 @@ import (
 	"reflect"
 	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 	"testing"
 
@@ -78,6 +79,11 @@ type dashboardOneOfModelCoverage struct {
 //   - acceptance-gap: the structured provider supports create and read hydration, but no branch-specific acceptance fixture exists.
 //   - api-only: the generated API branch is not safely creatable through the structured provider. Hydration is recorded separately.
 //   - legacy-migration: the branch is accepted only for old state/backend normalization and is not valid new configuration.
+//
+// A generated model or branch with no row here is not an error. The generated
+// acceptance test TestAccCoralogixResourceDashboardGenerated sets every oneOf arm,
+// so it covers that arm. Rows stay only for exceptions and for recorded decisions.
+// A row for a model or branch that the SDK no longer has still fails.
 //
 // Enum values are deliberately absent. This manifest contains generated oneOf
 // branches only; enum exhaustiveness belongs in unit/table tests unless selecting
@@ -770,101 +776,124 @@ func dashboardOpenAPIOneOfCoverageManifest() map[string]dashboardOneOfModelCover
 	}
 }
 
-type dashboardProtoOnlyBranch struct {
-	Model       string
-	Branch      string
-	ProtoSource string
-	Explanation string
-}
-
-var dashboardProtoOnlyBranches = []dashboardProtoOnlyBranch{
-	{
-		Model:       "AnnotationEvent",
-		Branch:      "instant",
-		ProtoSource: "common/annotation_event.proto#AnnotationEvent.value.instant",
-		Explanation: "the current OpenAPI document does not reference AnnotationEvent as a guarded generated union",
-	},
-	{
-		Model:       "AnnotationEvent",
-		Branch:      "range",
-		ProtoSource: "common/annotation_event.proto#AnnotationEvent.value.range",
-		Explanation: "the current OpenAPI document does not reference AnnotationEvent as a guarded generated union",
-	},
-}
-
-// These seven protobuf oneofs are presence wrappers with one live arm, not
-// unions. They are intentionally kept out of the 218-branch generated-union
-// manifest and should not be confused with enums.
-var dashboardSingleArmProtoOneOfs = []string{
-	"ast/annotations/annotation.proto#Annotation.EventRecurrenceSource.Recurrence.frequency_type.weekly",
-	"ast/annotations/annotation.proto#Annotation.MetricsSource.Strategy.value.start_time_metric",
-	"ast/filters/filter.proto#Filter.NotEquals.Selection.value.list",
-	"ast/layout.proto#SectionColor.value.predefined",
-	"ast/variables/variable.proto#MultiSelect.Query.MetricsQuery.Selection.value.list",
-	"ast/variables_v2/variable_source.proto#VariableSourceV2.QuerySource.DataprimeQuery.Type.value.query_text",
-	"ast/variables_v2/variable_source.proto#VariableSourceV2.QuerySource.MetricsQuery.Selection.value.list",
-}
-
 func TestDashboardOpenAPIOneOfCoverageManifest(t *testing.T) {
 	generated := generatedDashboardOneOfGuards(t)
 	tests := dashboardTestFunctions(t)
 
-	if got := len(generated); got != 63 {
-		t.Fatalf("generated dashboard union-bearing models = %d, want 63", got)
+	// A sanity floor only. It catches an empty guard inventory, and an SDK
+	// addition can never break it.
+	if len(generated) == 0 {
+		t.Fatal("the generated dashboard union inventory is empty; this guard would pass without checking anything")
 	}
 
-	generatedBranches := 0
-	for _, branches := range generated {
-		generatedBranches += len(branches)
-	}
-	if generatedBranches != 218 {
-		t.Fatalf("generated dashboard union branches = %d, want 218", generatedBranches)
+	for _, issue := range dashboardOneOfCoverageIssues(generated, dashboardOpenAPIOneOfCoverage) {
+		t.Error(issue)
 	}
 
 	for model, generatedModelBranches := range generated {
 		modelCoverage, ok := dashboardOpenAPIOneOfCoverage[model]
 		if !ok {
-			t.Errorf("generated model %s is unclassified", model)
 			continue
 		}
-		if modelCoverage.ProtoSource == "" {
-			t.Errorf("model %s has no protobuf source", model)
-		}
-
 		for branch := range generatedModelBranches {
-			coverage, ok := modelCoverage.Branches[branch]
-			if !ok {
-				t.Errorf("generated branch %s.%s is unclassified", model, branch)
-				continue
-			}
-			validateDashboardOneOfCoverage(t, tests, model, branch, coverage)
-		}
-
-		for branch := range modelCoverage.Branches {
-			if _, ok := generatedModelBranches[branch]; !ok {
-				t.Errorf("manifest branch %s.%s does not exist in the pinned SDK", model, branch)
+			if coverage, ok := modelCoverage.Branches[branch]; ok {
+				validateDashboardOneOfCoverage(t, tests, model, branch, coverage)
 			}
 		}
-	}
-
-	for model := range dashboardOpenAPIOneOfCoverage {
-		if _, ok := generated[model]; !ok {
-			t.Errorf("manifest model %s does not exist in the pinned SDK guards", model)
-		}
-	}
-
-	manifestBranches := 0
-	for _, model := range dashboardOpenAPIOneOfCoverage {
-		manifestBranches += len(model.Branches)
-	}
-	if manifestBranches != 218 {
-		t.Errorf("manifest branches = %d, want 218", manifestBranches)
 	}
 
 	// Both used to be api-only, because the provider validator rejected them.
 	// The provider carries all five auto refresh intervals now.
 	assertDashboardCoveredBranch(t, "Dashboard", "oneMinute", dashboardAutoRefreshRoundTripTestName)
 	assertDashboardCoveredBranch(t, "Dashboard", "fifteenMinutes", dashboardAutoRefreshRoundTripTestName)
+}
+
+// dashboardOneOfCoverageIssues decides which manifest rows are wrong.
+// A generated model or branch without a row is not an issue. The generated
+// acceptance sweep covers it. A row for a model or branch that the SDK no longer
+// has is an issue, because a removal is a breaking change.
+func dashboardOneOfCoverageIssues(generated map[string]map[string]struct{}, manifest map[string]dashboardOneOfModelCoverage) []string {
+	var issues []string
+	for model, modelCoverage := range manifest {
+		generatedBranches, ok := generated[model]
+		if !ok {
+			issues = append(issues, "manifest model "+model+" does not exist in the pinned SDK guards")
+			continue
+		}
+		if modelCoverage.ProtoSource == "" {
+			issues = append(issues, "model "+model+" has no protobuf source")
+		}
+		for branch := range modelCoverage.Branches {
+			if _, ok := generatedBranches[branch]; !ok {
+				issues = append(issues, "manifest branch "+model+"."+branch+" does not exist in the pinned SDK")
+			}
+		}
+	}
+	sort.Strings(issues)
+	return issues
+}
+
+// The oracle for the policy above. A new branch or a new model in the SDK must
+// not need a manifest edit. A removed branch must still fail.
+func TestDashboardOneOfCoverageIssuesOracle(t *testing.T) {
+	generated := generatedDashboardOneOfGuards(t)
+	extended := make(map[string]map[string]struct{}, len(generated)+1)
+	var existingModel string
+	for model, branches := range generated {
+		copied := make(map[string]struct{}, len(branches)+1)
+		for branch := range branches {
+			copied[branch] = struct{}{}
+		}
+		extended[model] = copied
+		if _, ok := dashboardOpenAPIOneOfCoverage[model]; ok && existingModel == "" {
+			existingModel = model
+		}
+	}
+	if existingModel == "" {
+		t.Fatal("no generated model has a manifest row; the oracle has nothing to extend")
+	}
+
+	t.Run("new branch and new model need no row", func(t *testing.T) {
+		extended[existingModel]["syntheticNewBranch"] = struct{}{}
+		extended["SyntheticNewModel"] = map[string]struct{}{"syntheticArm": {}}
+		defer delete(extended[existingModel], "syntheticNewBranch")
+		defer delete(extended, "SyntheticNewModel")
+
+		if issues := dashboardOneOfCoverageIssues(extended, dashboardOpenAPIOneOfCoverage); len(issues) != 0 {
+			t.Fatalf("an SDK addition must not need a manifest edit, got issues: %v", issues)
+		}
+	})
+
+	t.Run("removed branch or model still fails", func(t *testing.T) {
+		manifest := make(map[string]dashboardOneOfModelCoverage, len(dashboardOpenAPIOneOfCoverage)+1)
+		for model, coverage := range dashboardOpenAPIOneOfCoverage {
+			manifest[model] = coverage
+		}
+		manifest["SyntheticRemovedModel"] = dashboardOneOfModelCoverage{ProtoSource: "synthetic.proto"}
+		stale := dashboardOpenAPIOneOfCoverage[existingModel]
+		branches := make(map[string]dashboardOneOfBranchCoverage, len(stale.Branches)+1)
+		for branch, coverage := range stale.Branches {
+			branches[branch] = coverage
+		}
+		branches["syntheticRemovedBranch"] = gap("synthetic")
+		stale.Branches = branches
+		manifest[existingModel] = stale
+
+		issues := dashboardOneOfCoverageIssues(generated, manifest)
+		want := []string{
+			"manifest branch " + existingModel + ".syntheticRemovedBranch does not exist in the pinned SDK",
+			"manifest model SyntheticRemovedModel does not exist in the pinned SDK guards",
+		}
+		for _, w := range want {
+			found := false
+			for _, issue := range issues {
+				found = found || issue == w
+			}
+			if !found {
+				t.Errorf("missing issue %q in %v", w, issues)
+			}
+		}
+	})
 }
 
 func TestDashboardOpenAPIStructuredAcceptanceLifecycleDelegation(t *testing.T) {
@@ -881,23 +910,6 @@ func TestDashboardOpenAPIStructuredAcceptanceLifecycleDelegation(t *testing.T) {
 }
 
 func TestDashboardProtoAndRESTOneOfReconciliation(t *testing.T) {
-	// Source inventory: 71 protobuf oneofs = 64 multi-branch unions and seven
-	// single-arm presence wrappers. The 64 unions have 218 branches.
-	const (
-		protoOneOfs            = 71
-		protoMultiBranchOneOfs = 64
-		protoMultiBranches     = 218
-	)
-	if protoOneOfs-protoMultiBranchOneOfs != len(dashboardSingleArmProtoOneOfs) {
-		t.Fatalf("single-arm protobuf reconciliation is incomplete")
-	}
-	if protoMultiBranches != 218 {
-		t.Fatalf("protobuf multi-branch count changed")
-	}
-	if len(dashboardProtoOnlyBranches) != 2 {
-		t.Fatalf("proto-only branch reconciliation = %d, want 2", len(dashboardProtoOnlyBranches))
-	}
-
 	filterPath := dashboardOpenAPIOneOfCoverage["FilterPathAndValues"]
 	if !strings.Contains(filterPath.ProtoSource, "events/v3/events_query_filter.proto") {
 		t.Fatalf("FilterPathAndValues must identify its imported, REST-only-for-dashboards protobuf source")
@@ -912,14 +924,6 @@ func TestDashboardProtoAndRESTOneOfReconciliation(t *testing.T) {
 	}
 	if dashboard.Reconciliation == "" {
 		t.Fatalf("Dashboard merge discrepancy has no explanation")
-	}
-
-	// The two imported FilterPathAndValues branches replace the two proto-only
-	// AnnotationEvent branches in the guarded REST inventory. Merging the two
-	// Dashboard oneofs reduces 64 source unions to 63 generated models without
-	// changing the reconciled 218 branch count.
-	if got := len(dashboardOpenAPIOneOfCoverage); got != 63 {
-		t.Fatalf("reconciled generated models = %d, want 63", got)
 	}
 }
 

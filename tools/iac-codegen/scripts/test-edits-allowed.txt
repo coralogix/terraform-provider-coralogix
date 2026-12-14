@@ -196,3 +196,142 @@ internal/provider/generated/archivemetrics/acceptance_test.go	t.Skipf("%s is not
 internal/provider/generated/integration/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
 internal/provider/generated/slov2/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
 internal/provider/generated/webhook/acceptance_test.go	t.Skipf("%s is not set: the test config reads it", name)
+
+# The SDK contract-additions change made these tests accept a new arm, model, or attribute
+# instead of listing today's ones. The removed lines are the hand lists.
+internal/provider/alerts/alert_hooks_arms_test.go	// armHasAttribute reports whether the arm has a direct attribute of that name.
+internal/provider/alerts/alert_hooks_arms_test.go	func armHasAttribute(arm schema.Attribute, name string) bool {
+internal/provider/alerts/alert_hooks_arms_test.go	object, ok := arm.(schema.SingleNestedAttribute)
+internal/provider/alerts/alert_hooks_arms_test.go	if !ok {
+internal/provider/alerts/alert_hooks_arms_test.go	return false
+internal/provider/alerts/alert_hooks_arms_test.go	}
+internal/provider/alerts/alert_hooks_arms_test.go	_, found := object.Attributes[name]
+internal/provider/alerts/alert_hooks_arms_test.go	return found
+internal/provider/alerts/alert_hooks_arms_test.go	
+internal/provider/alerts/alert_hooks_arms_test.go	// whose empty block is rejected) or as an object without values (noDataPolicyReadAsEmpty). A new one
+internal/provider/alerts/alert_hooks_arms_test.go	// takes the first, unless it is listed.
+internal/provider/alerts/alert_hooks_arms_test.go	field, ok := reflect.TypeOf(alertapi.AlertDefProperties{}).FieldByName(goFieldName(arm))
+internal/provider/alerts/alert_hooks_arms_test.go	if ok && field.Type.Kind() == reflect.Pointer && field.Type.Elem() == candidate {
+internal/provider/alerts/alert_hooks_arms_test.go	inAnalytics := slices.Contains(analyticsArms, arm)
+internal/provider/alerts/alert_hooks_arms_test.go	t.Errorf("alert type %q has a no_data_policy: it must be in exactly one of analyticsArms (alert_hooks_validate.go, "+
+internal/provider/alerts/alert_hooks_arms_test.go	"missing policy reads as null) and noDataPolicyReadAsEmpty (alert_hooks_defaults.go, missing policy reads as an object "+
+internal/provider/alerts/alert_hooks_arms_test.go	"without values); in analyticsArms = %v, in noDataPolicyReadAsEmpty = %v", arm, inAnalytics, readAsEmpty[arm])
+internal/provider/alerts/alert_hooks_arms_test.go	for _, arm := range analyticsArms {
+internal/provider/alerts/alert_hooks_arms_test.go	if _, ok := arms[arm]; !ok {
+internal/provider/alerts/alert_hooks_arms_test.go	t.Errorf("analyticsArms lists %q, which the schema no longer has as an alert type: remove it (alert_hooks_validate.go)", arm)
+internal/provider/alerts/alert_hooks_arms_test.go	if anyArmIsSet(unknown, armsWithoutGroupBy) || anyArmIsSet(unknown, analyticsArms) {
+internal/provider/alerts/alert_hooks_arms_test.go	t.Error("an alert type that no table lists is in armsWithoutGroupBy or analyticsArms")
+internal/provider/alerts/alert_hooks_validate_test.go	for _, arm := range analyticsArms {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	type dashboardProtoOnlyBranch struct {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Model       string
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Branch      string
+internal/provider/dashboard_openapi_oneof_coverage_test.go	ProtoSource string
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Explanation string
+internal/provider/dashboard_openapi_oneof_coverage_test.go	}
+internal/provider/dashboard_openapi_oneof_coverage_test.go	
+internal/provider/dashboard_openapi_oneof_coverage_test.go	var dashboardProtoOnlyBranches = []dashboardProtoOnlyBranch{
+internal/provider/dashboard_openapi_oneof_coverage_test.go	{
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Model:       "AnnotationEvent",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Branch:      "instant",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	ProtoSource: "common/annotation_event.proto#AnnotationEvent.value.instant",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Explanation: "the current OpenAPI document does not reference AnnotationEvent as a guarded generated union",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	},
+internal/provider/dashboard_openapi_oneof_coverage_test.go	Branch:      "range",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	ProtoSource: "common/annotation_event.proto#AnnotationEvent.value.range",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// These seven protobuf oneofs are presence wrappers with one live arm, not
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// unions. They are intentionally kept out of the 218-branch generated-union
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// manifest and should not be confused with enums.
+internal/provider/dashboard_openapi_oneof_coverage_test.go	var dashboardSingleArmProtoOneOfs = []string{
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/annotations/annotation.proto#Annotation.EventRecurrenceSource.Recurrence.frequency_type.weekly",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/annotations/annotation.proto#Annotation.MetricsSource.Strategy.value.start_time_metric",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/filters/filter.proto#Filter.NotEquals.Selection.value.list",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/layout.proto#SectionColor.value.predefined",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/variables/variable.proto#MultiSelect.Query.MetricsQuery.Selection.value.list",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/variables_v2/variable_source.proto#VariableSourceV2.QuerySource.DataprimeQuery.Type.value.query_text",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	"ast/variables_v2/variable_source.proto#VariableSourceV2.QuerySource.MetricsQuery.Selection.value.list",
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if got := len(generated); got != 63 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("generated dashboard union-bearing models = %d, want 63", got)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	generatedBranches := 0
+internal/provider/dashboard_openapi_oneof_coverage_test.go	for _, branches := range generated {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	generatedBranches += len(branches)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if generatedBranches != 218 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("generated dashboard union branches = %d, want 218", generatedBranches)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("generated model %s is unclassified", model)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if modelCoverage.ProtoSource == "" {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("model %s has no protobuf source", model)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	coverage, ok := modelCoverage.Branches[branch]
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if !ok {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("generated branch %s.%s is unclassified", model, branch)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	continue
+internal/provider/dashboard_openapi_oneof_coverage_test.go	validateDashboardOneOfCoverage(t, tests, model, branch, coverage)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if _, ok := generatedModelBranches[branch]; !ok {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("manifest branch %s.%s does not exist in the pinned SDK", model, branch)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	for model := range dashboardOpenAPIOneOfCoverage {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if _, ok := generated[model]; !ok {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("manifest model %s does not exist in the pinned SDK guards", model)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	manifestBranches := 0
+internal/provider/dashboard_openapi_oneof_coverage_test.go	for _, model := range dashboardOpenAPIOneOfCoverage {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	manifestBranches += len(model.Branches)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if manifestBranches != 218 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Errorf("manifest branches = %d, want 218", manifestBranches)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// Both used to be api-only, because the provider validator rejected them.
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// The provider carries all five auto refresh intervals now.
+internal/provider/dashboard_openapi_oneof_coverage_test.go	assertDashboardCoveredBranch(t, "Dashboard", "oneMinute", dashboardAutoRefreshRoundTripTestName)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	assertDashboardCoveredBranch(t, "Dashboard", "fifteenMinutes", dashboardAutoRefreshRoundTripTestName)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// Source inventory: 71 protobuf oneofs = 64 multi-branch unions and seven
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// single-arm presence wrappers. The 64 unions have 218 branches.
+internal/provider/dashboard_openapi_oneof_coverage_test.go	const (
+internal/provider/dashboard_openapi_oneof_coverage_test.go	protoOneOfs            = 71
+internal/provider/dashboard_openapi_oneof_coverage_test.go	protoMultiBranchOneOfs = 64
+internal/provider/dashboard_openapi_oneof_coverage_test.go	protoMultiBranches     = 218
+internal/provider/dashboard_openapi_oneof_coverage_test.go	)
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if protoOneOfs-protoMultiBranchOneOfs != len(dashboardSingleArmProtoOneOfs) {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("single-arm protobuf reconciliation is incomplete")
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if protoMultiBranches != 218 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("protobuf multi-branch count changed")
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if len(dashboardProtoOnlyBranches) != 2 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("proto-only branch reconciliation = %d, want 2", len(dashboardProtoOnlyBranches))
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// The two imported FilterPathAndValues branches replace the two proto-only
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// AnnotationEvent branches in the guarded REST inventory. Merging the two
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// Dashboard oneofs reduces 64 source unions to 63 generated models without
+internal/provider/dashboard_openapi_oneof_coverage_test.go	// changing the reconciled 218 branch count.
+internal/provider/dashboard_openapi_oneof_coverage_test.go	if got := len(dashboardOpenAPIOneOfCoverage); got != 63 {
+internal/provider/dashboard_openapi_oneof_coverage_test.go	t.Fatalf("reconciled generated models = %d, want 63", got)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	planRuleType = tftypes.Object{AttributeTypes: map[string]tftypes.Type{
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"evaluation_delay_ms": tftypes.Number,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"expr":                tftypes.String,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"labels":              tftypes.Map{ElementType: tftypes.String},
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"record":              tftypes.String,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	}}
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	planGroupType = tftypes.Object{AttributeTypes: map[string]tftypes.Type{
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"interval": tftypes.Number,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"limit":    tftypes.Number,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"name":     tftypes.String,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"rules":    tftypes.List{ElementType: planRuleType},
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	unknownRule  = tftypes.NewValue(planRuleType, tftypes.UnknownValue)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	unknownGroup = tftypes.NewValue(planGroupType, tftypes.UnknownValue)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	return tftypes.NewValue(planRuleType, map[string]tftypes.Value{
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"evaluation_delay_ms": tftypes.NewValue(tftypes.Number, nil),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"expr":                tftypes.NewValue(tftypes.String, "vector(1)"),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"labels":              value,
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"record":              tftypes.NewValue(tftypes.String, record),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	return tftypes.NewValue(planGroupType, map[string]tftypes.Value{
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"interval": tftypes.NewValue(tftypes.Number, nil),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"limit":    tftypes.NewValue(tftypes.Number, nil),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"name":     tftypes.NewValue(tftypes.String, name),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"rules":    tftypes.NewValue(tftypes.List{ElementType: planRuleType}, rules),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	func planRoot(t *testing.T, typ tftypes.Type, groups ...tftypes.Value) tftypes.Value {
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	t.Helper()
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	object, ok := typ.(tftypes.Object)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	if !ok {
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	t.Fatalf("the schema type is %T", typ)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	}
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	return tftypes.NewValue(typ, map[string]tftypes.Value{
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"groups":       tftypes.NewValue(object.AttributeTypes["groups"], groups),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"id":           tftypes.NewValue(tftypes.String, "id-1"),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"name":         tftypes.NewValue(tftypes.String, "tf-set"),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	"yaml_content": tftypes.NewValue(tftypes.String, nil),
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	typ := s.Type().TerraformType(ctx)
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	plan := tfsdk.Plan{Schema: s, Raw: planRoot(t, typ, tc.plan...)}
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	Config: tfsdk.Config{Schema: s, Raw: planRoot(t, typ, tc.config...)},
+internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	State:  tfsdk.State{Schema: s, Raw: planRoot(t, typ, tc.state...)},

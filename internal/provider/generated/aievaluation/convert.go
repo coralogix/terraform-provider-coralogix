@@ -461,10 +461,10 @@ func flattenEvaluationConfig(ctx context.Context, p path.Path, v *ai_evaluations
 		return nil
 	}
 	if v.CustomEvaluation != nil && !unsupportedAllowed(ctx) {
-		diags.AddError("Unsupported AI evaluation config", "Only Allowed Topics, Competition, Hallucination Completeness, Hallucination Context Adherence, Hallucination Context Relevance, Hallucination Correctness, Hallucination Task Adherence, Language Mismatch, PII, Prompt Injection, Restricted Topics, Sexism, SQL Allowed Tables, SQL Hallucination, SQL Read Only, SQL Restricted Tables, and Toxicity AI evaluation configs are currently supported by this resource.")
+		diags.AddError("Unsupported AI evaluation config", "This AI evaluation config type is not supported by this resource. Use one of the config types in the resource schema.")
 	}
 	if v.SqlLoad != nil && !unsupportedAllowed(ctx) {
-		diags.AddError("Unsupported AI evaluation config", "Only Allowed Topics, Competition, Hallucination Completeness, Hallucination Context Adherence, Hallucination Context Relevance, Hallucination Correctness, Hallucination Task Adherence, Language Mismatch, PII, Prompt Injection, Restricted Topics, Sexism, SQL Allowed Tables, SQL Hallucination, SQL Read Only, SQL Restricted Tables, and Toxicity AI evaluation configs are currently supported by this resource.")
+		diags.AddError("Unsupported AI evaluation config", "This AI evaluation config type is not supported by this resource. Use one of the config types in the resource schema.")
 	}
 	out := &EvaluationConfigModel{}
 	out.AllowedTopics = flattenAllowedTopicsConfig(ctx, p.AtName("allowed_topics"), v.AllowedTopics, diags)

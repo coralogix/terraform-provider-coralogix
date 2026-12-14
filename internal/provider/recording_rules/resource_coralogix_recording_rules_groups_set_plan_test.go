@@ -26,22 +26,50 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
+// The plan types come from the real schema, so a new schema attribute needs no edit here.
 var (
-	planRuleType = tftypes.Object{AttributeTypes: map[string]tftypes.Type{
-		"evaluation_delay_ms": tftypes.Number,
-		"expr":                tftypes.String,
-		"labels":              tftypes.Map{ElementType: tftypes.String},
-		"record":              tftypes.String,
-	}}
-	planGroupType = tftypes.Object{AttributeTypes: map[string]tftypes.Type{
-		"interval": tftypes.Number,
-		"limit":    tftypes.Number,
-		"name":     tftypes.String,
-		"rules":    tftypes.List{ElementType: planRuleType},
-	}}
-	unknownRule  = tftypes.NewValue(planRuleType, tftypes.UnknownValue)
-	unknownGroup = tftypes.NewValue(planGroupType, tftypes.UnknownValue)
+	planRootType, planGroupType, planRuleType = planTypesFromSchema()
+	unknownRule                               = tftypes.NewValue(planRuleType, tftypes.UnknownValue)
+	unknownGroup                              = tftypes.NewValue(planGroupType, tftypes.UnknownValue)
 )
+
+// planTypesFromSchema returns the root, group, and rule types of the generated schema.
+func planTypesFromSchema() (root, group, rule tftypes.Object) {
+	ctx := context.Background()
+	var resp resource.SchemaResponse
+	NewRecordingRuleGroupSetResource().Schema(ctx, resource.SchemaRequest{}, &resp)
+	root = resp.Schema.Type().TerraformType(ctx).(tftypes.Object)
+	group = elementType(root.AttributeTypes["groups"])
+	rule = elementType(group.AttributeTypes["rules"])
+	return root, group, rule
+}
+
+// elementType returns the object element type of a list or set type.
+func elementType(collection tftypes.Type) tftypes.Object {
+	switch c := collection.(type) {
+	case tftypes.List:
+		return c.ElementType.(tftypes.Object)
+	case tftypes.Set:
+		return c.ElementType.(tftypes.Object)
+	}
+	panic(fmt.Sprintf("%T is not a list or a set", collection))
+}
+
+// objectWith builds an object value. Every attribute of typ is null, except those in set.
+// It panics when set names an attribute that typ does not have.
+func objectWith(typ tftypes.Object, set map[string]tftypes.Value) tftypes.Value {
+	values := make(map[string]tftypes.Value, len(typ.AttributeTypes))
+	for name, attrType := range typ.AttributeTypes {
+		values[name] = tftypes.NewValue(attrType, nil)
+	}
+	for name, value := range set {
+		if _, ok := typ.AttributeTypes[name]; !ok {
+			panic(fmt.Sprintf("the schema has no attribute %q", name))
+		}
+		values[name] = value
+	}
+	return tftypes.NewValue(typ, values)
+}
 
 // unknownLabels marks labels that Terraform plans as unknown.
 const unknownLabels = "(unknown)"
@@ -60,35 +88,48 @@ func planRule(record string, labels any) tftypes.Value {
 		}
 		value = tftypes.NewValue(labelsType, elems)
 	}
-	return tftypes.NewValue(planRuleType, map[string]tftypes.Value{
-		"evaluation_delay_ms": tftypes.NewValue(tftypes.Number, nil),
-		"expr":                tftypes.NewValue(tftypes.String, "vector(1)"),
-		"labels":              value,
-		"record":              tftypes.NewValue(tftypes.String, record),
+	return objectWith(planRuleType, map[string]tftypes.Value{
+		"expr":   tftypes.NewValue(tftypes.String, "vector(1)"),
+		"labels": value,
+		"record": tftypes.NewValue(tftypes.String, record),
 	})
 }
 
 func planGroup(name string, rules ...tftypes.Value) tftypes.Value {
-	return tftypes.NewValue(planGroupType, map[string]tftypes.Value{
-		"interval": tftypes.NewValue(tftypes.Number, nil),
-		"limit":    tftypes.NewValue(tftypes.Number, nil),
-		"name":     tftypes.NewValue(tftypes.String, name),
-		"rules":    tftypes.NewValue(tftypes.List{ElementType: planRuleType}, rules),
+	return objectWith(planGroupType, map[string]tftypes.Value{
+		"name":  tftypes.NewValue(tftypes.String, name),
+		"rules": tftypes.NewValue(planGroupType.AttributeTypes["rules"], rules),
 	})
 }
 
-func planRoot(t *testing.T, typ tftypes.Type, groups ...tftypes.Value) tftypes.Value {
-	t.Helper()
-	object, ok := typ.(tftypes.Object)
-	if !ok {
-		t.Fatalf("the schema type is %T", typ)
-	}
-	return tftypes.NewValue(typ, map[string]tftypes.Value{
-		"groups":       tftypes.NewValue(object.AttributeTypes["groups"], groups),
-		"id":           tftypes.NewValue(tftypes.String, "id-1"),
-		"name":         tftypes.NewValue(tftypes.String, "tf-set"),
-		"yaml_content": tftypes.NewValue(tftypes.String, nil),
+func planRoot(groups ...tftypes.Value) tftypes.Value {
+	return objectWith(planRootType, map[string]tftypes.Value{
+		"groups": tftypes.NewValue(planRootType.AttributeTypes["groups"], groups),
+		"id":     tftypes.NewValue(tftypes.String, "id-1"),
+		"name":   tftypes.NewValue(tftypes.String, "tf-set"),
 	})
+}
+
+// A new schema attribute must be null in a built value, and a removed one must fail the test.
+func TestObjectWithFillsNewAttributesWithNull(t *testing.T) {
+	attrs := maps.Clone(planRuleType.AttributeTypes)
+	attrs["future_field"] = tftypes.String
+	future := tftypes.Object{AttributeTypes: attrs}
+
+	value := objectWith(future, map[string]tftypes.Value{"record": tftypes.NewValue(tftypes.String, "r")})
+	var got map[string]tftypes.Value
+	if err := value.As(&got); err != nil {
+		t.Fatal(err)
+	}
+	if !got["future_field"].IsNull() {
+		t.Fatal("future_field must be null")
+	}
+	defer func() {
+		if recover() == nil {
+			t.Fatal("an attribute that the type lacks must panic")
+		}
+	}()
+	objectWith(planRuleType, map[string]tftypes.Value{"gone": tftypes.NewValue(tftypes.String, "x")})
 }
 
 // plannedLabels lists the labels of every known planned rule as group/record=labels.
@@ -175,7 +216,6 @@ func TestModifyPlanKeepsOmittedLabels(t *testing.T) {
 		t.Fatalf("schema: %v", schemaResp.Diagnostics)
 	}
 	s := schemaResp.Schema
-	typ := s.Type().TerraformType(ctx)
 	a := map[string]string{"a": "1"}
 	b := map[string]string{"b": "2"}
 
@@ -235,11 +275,11 @@ func TestModifyPlanKeepsOmittedLabels(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			plan := tfsdk.Plan{Schema: s, Raw: planRoot(t, typ, tc.plan...)}
+			plan := tfsdk.Plan{Schema: s, Raw: planRoot(tc.plan...)}
 			req := resource.ModifyPlanRequest{
-				Config: tfsdk.Config{Schema: s, Raw: planRoot(t, typ, tc.config...)},
+				Config: tfsdk.Config{Schema: s, Raw: planRoot(tc.config...)},
 				Plan:   plan,
-				State:  tfsdk.State{Schema: s, Raw: planRoot(t, typ, tc.state...)},
+				State:  tfsdk.State{Schema: s, Raw: planRoot(tc.state...)},
 			}
 			resp := resource.ModifyPlanResponse{Plan: plan}
 			r.(resource.ResourceWithModifyPlan).ModifyPlan(ctx, req, &resp)

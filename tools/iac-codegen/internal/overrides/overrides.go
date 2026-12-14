@@ -1009,6 +1009,8 @@ type Field struct {
 	// DistributeTo, on a top-level list of objects, shows the items of the list inside the items of
 	// another component, as a released resource showed the custom actions of a widget, which the
 	// API keeps in one list of the dashboard. The list is not an attribute of the resource.
+	// On a top-level scalar, distributeTo.arms shows the scalar inside the arms of a oneOf: see
+	// DistributeArms.
 	DistributeTo *Distribute `yaml:"distributeTo"`
 	// DefaultFromSibling plans the value of a sibling attribute (its Terraform name) for a computed
 	// string that the configuration leaves out, as a released label that was the value when omitted.
@@ -1128,7 +1130,36 @@ type Distribute struct {
 	// Keep is a dotted path of API names in a list item, such as definition.customAction. Flatten
 	// shows only the items whose value at the path is set, and leaves the other items out.
 	Keep string `yaml:"keep"`
+	// Arms is the second form of the line, for a top-level scalar that Terraform shows inside the
+	// arms of a oneOf. It excludes item, as, by, and keep.
+	Arms *DistributeArms `yaml:"arms"`
 }
+
+// DistributeArms is the arms form of a distributeTo line. The API keeps one value, such as the url
+// of a webhook, on the resource, and Terraform shows it inside each arm of a oneOf. The hooks of
+// the resource move the value: the generator writes no code for it. The generator gives each arm
+// the attributes, so a new arm needs no line of its own.
+//
+// The field is no attribute of the resource, as with skip: true, so the generator takes the line as
+// a skip. For each arm type that is not in Except, and that has no extraAttributes entry named
+// Attributes[0] yet, the generator adds copies of the entries of the type Like that Attributes
+// names, as if the file had them under the arm type. An arm type that has such an entry keeps its
+// own lines: a released arm freezes its attributes.
+type DistributeArms struct {
+	// Like is the type whose extraAttributes are the copies. It must have every name of Attributes.
+	Like string `yaml:"like"`
+	// Attributes are the names of the extraAttributes of Like that a new arm gets. The first one
+	// tells whether an arm has its own lines.
+	Attributes []string `yaml:"attributes"`
+	// Except are the arm types that get nothing, such as the arms that have no value.
+	Except []string `yaml:"except"`
+}
+
+// listForm reports whether the line is the form that distributes a list.
+func (d *Distribute) listForm() bool { return d != nil && d.Arms == nil }
+
+// armsForm reports whether the line is the arms form.
+func (d *Distribute) armsForm() bool { return d != nil && d.Arms != nil }
 
 // DistributeBy names the fields that hold the id of a distributeTo line.
 type DistributeBy struct {
@@ -1150,6 +1181,9 @@ type Distribution struct {
 
 // check reports a distributeTo line that lacks a key, or names a bad one.
 func (d *Distribute) check() error {
+	if d.Arms != nil {
+		return d.checkArms()
+	}
 	if d.Item == "" || d.As == "" || d.By.ListField == "" || d.By.ItemField == "" {
 		return errors.New("distributeTo needs item, as, and by with listField and itemField")
 	}
@@ -1167,6 +1201,63 @@ func (d *Distribute) check() error {
 	return nil
 }
 
+// checkArms checks the arms form of a distributeTo line, except that Like names a type that has
+// the attributes: the file check does that.
+func (d *Distribute) checkArms() error {
+	a := d.Arms
+	if d.Item != "" || d.As != "" || d.By != (DistributeBy{}) || d.Keep != "" {
+		return errors.New("distributeTo.arms shows a scalar inside the arms of a oneOf, so item, as, by, and keep cannot be set with it")
+	}
+	if a.Like == "" || len(a.Attributes) == 0 {
+		return errors.New("distributeTo.arms needs like (a type) and attributes (names of its extraAttributes)")
+	}
+	for i, name := range a.Attributes {
+		if slices.Contains(a.Attributes[:i], name) {
+			return fmt.Errorf("distributeTo.arms.attributes names %s twice", name)
+		}
+	}
+	if slices.Contains(a.Except, a.Like) {
+		return fmt.Errorf("distributeTo.arms.except has %s, which is the type that the copies come from", a.Like)
+	}
+	return nil
+}
+
+// checkDistributeArms checks that each distributeTo.arms line names a type that has the attributes
+// to copy.
+func (f *File) checkDistributeArms() error {
+	for _, name := range sortedKeys(f.Types[f.Resource].Fields) {
+		line := f.Types[f.Resource].Fields[name]
+		if line.DistributeTo == nil || line.DistributeTo.Arms == nil {
+			continue
+		}
+		a := line.DistributeTo.Arms
+		like, ok := f.Types[a.Like]
+		if !ok {
+			return fmt.Errorf("types.%s.fields.%s: distributeTo.arms.like names %s, which has no line in types", f.Resource, name, a.Like)
+		}
+		for _, attr := range a.Attributes {
+			if _, ok := like.ExtraAttributes[attr]; !ok {
+				return fmt.Errorf("types.%s.fields.%s: distributeTo.arms.like %s has no extraAttributes entry %s", f.Resource, name, a.Like, attr)
+			}
+		}
+	}
+	return nil
+}
+
+// DistributedArms returns the arms-form lines of the resource, by the name of the top-level field.
+func (f *File) DistributedArms() map[string]*DistributeArms {
+	out := map[string]*DistributeArms{}
+	if f == nil {
+		return out
+	}
+	for name, line := range f.Types[f.Resource].Fields {
+		if line.DistributeTo != nil && line.DistributeTo.Arms != nil {
+			out[name] = line.DistributeTo.Arms
+		}
+	}
+	return out
+}
+
 // DistributedFields returns the top-level fields that distributeTo lines name, in order.
 func (f *File) DistributedFields(resource string) []string {
 	if f == nil {
@@ -1174,7 +1265,7 @@ func (f *File) DistributedFields(resource string) []string {
 	}
 	var out []string
 	for _, name := range sortedKeys(f.Types[resource].Fields) {
-		if f.Types[resource].Fields[name].DistributeTo != nil {
+		if f.Types[resource].Fields[name].DistributeTo.listForm() {
 			out = append(out, name)
 		}
 	}
@@ -1499,7 +1590,19 @@ func Parse(data []byte) (*File, error) {
 	if err := f.check(); err != nil {
 		return nil, fmt.Errorf("%s: %w", FileName, err)
 	}
+	f.skipDistributedArms()
 	return &f, nil
+}
+
+// skipDistributedArms makes the field of a distributeTo.arms line a skipped field, which is what it
+// is: no attribute of the resource.
+func (f *File) skipDistributedArms() {
+	for name, line := range f.Types[f.Resource].Fields {
+		if line.DistributeTo.armsForm() {
+			line.Skip = true
+			f.Types[f.Resource].Fields[name] = line
+		}
+	}
 }
 
 func (f *File) check() error {
@@ -1556,7 +1659,7 @@ func (f *File) checkSections() error {
 	if err := f.checkTypes(); err != nil {
 		return err
 	}
-	return nil
+	return f.checkDistributeArms()
 }
 
 // applyClientIDs makes the fields with a clientID line computed with UseNonNullStateForUnknown, as
@@ -2311,7 +2414,7 @@ func (l Field) check() error {
 	if err := l.checkDescriptionSuffix(); err != nil {
 		return err
 	}
-	if l.Skip && (l.hasBehavior() || l.Name != "") {
+	if l.Skip && (l.hasBehavior() || l.Name != "") && !l.DistributeTo.armsForm() {
 		return errors.New("a skipped field has no other behavior")
 	}
 	if l.TerraformType != "" && !slices.Contains([]string{"Int64", "String", "Float64", "Number"}, l.TerraformType) {
@@ -2444,6 +2547,15 @@ func (l Field) checkDistributeTo() error {
 	}
 	if err := l.DistributeTo.check(); err != nil {
 		return err
+	}
+	if l.DistributeTo.Arms != nil {
+		// The field has no attribute, so the line says nothing else. skip: true is what the
+		// generator takes the line as, so it may be written out.
+		others := slices.DeleteFunc(l.keys(), func(key string) bool { return key == "distributeTo" || key == "skip" })
+		if len(others) != 0 {
+			return fmt.Errorf("distributeTo.arms makes the field no attribute, so the line sets nothing besides it, not %s", strings.Join(others, ", "))
+		}
+		return nil
 	}
 	others := slices.DeleteFunc(l.keys(), func(key string) bool {
 		return key == "distributeTo" || key == "description" || key == "markdownDescription" || key == "validators"

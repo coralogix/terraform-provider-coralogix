@@ -287,7 +287,7 @@ func TestValidateAnalyticsNoDataPolicy(t *testing.T) {
 		{"state set is fine", nullObject(policyType, map[string]tftypes.Value{"state": stringValue("ALERTING")}), false},
 		{"unknown child is fine", nullObject(policyType, map[string]tftypes.Value{"state": tftypes.NewValue(tftypes.String, tftypes.UnknownValue)}), false},
 	}
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		for _, tc := range cases {
 			t.Run(arm+" "+tc.name, func(t *testing.T) {
 				set := map[string]tftypes.Value{
@@ -376,7 +376,7 @@ func TestResultCountExpressionRejectsTrimmedWhitespace(t *testing.T) {
 
 func TestValidateAnalyticsRuleCount(t *testing.T) {
 	ctx := context.Background()
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		rulesType := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", arm, "rules")
 		rule := nullObject(rulesType.(tftypes.List).ElementType, nil)
 		for count, wantError := range map[int]bool{1: false, 5: false, 6: true} {
@@ -417,7 +417,7 @@ func TestValidateEvaluationPeriodLongerThanTimeframe(t *testing.T) {
 		{"null period does not warn", null, number(10), false},
 		{"null timeframe does not warn", number(30), null, false},
 	}
-	for _, arm := range analyticsArms {
+	for _, arm := range analyticsArms() {
 		for _, tt := range tests {
 			t.Run(arm+" "+tt.name, func(t *testing.T) {
 				set := map[string]tftypes.Value{

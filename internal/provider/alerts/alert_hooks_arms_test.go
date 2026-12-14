@@ -43,16 +43,6 @@ func schemaArms(t *testing.T) map[string]schema.Attribute {
 	return typeDefinition.Attributes
 }
 
-// armHasAttribute reports whether the arm has a direct attribute of that name.
-func armHasAttribute(arm schema.Attribute, name string) bool {
-	object, ok := arm.(schema.SingleNestedAttribute)
-	if !ok {
-		return false
-	}
-	_, found := object.Attributes[name]
-	return found
-}
-
 func inAny(arm string, tables ...[]string) bool {
 	for _, table := range tables {
 		if slices.Contains(table, arm) {
@@ -75,16 +65,15 @@ func TestEveryArmHasAFieldInTheAPIAlert(t *testing.T) {
 }
 
 // An alert type has a no_data_policy that the API returns as null when the policy is missing (analyticsArms,
-// whose empty block is rejected) or as an object without values (noDataPolicyReadAsEmpty). A new one
-// takes the first, unless it is listed.
+// whose empty block is rejected) or as an object without values (noDataPolicyReadAsEmpty, a frozen list). A
+// new alert type is in analyticsArms by construction, so only a contradiction fails here.
 func TestNoDataPolicyArmsAreClassified(t *testing.T) {
 	arms := schemaArms(t)
 	readAsEmpty := map[string]bool{}
 	for _, candidate := range noDataPolicyReadAsEmpty {
 		var matches []string
 		for arm := range arms {
-			field, ok := reflect.TypeOf(alertapi.AlertDefProperties{}).FieldByName(goFieldName(arm))
-			if ok && field.Type.Kind() == reflect.Pointer && field.Type.Elem() == candidate {
+			if apiArmType(arm) == candidate {
 				matches = append(matches, arm)
 			}
 		}
@@ -96,20 +85,45 @@ func TestNoDataPolicyArmsAreClassified(t *testing.T) {
 	}
 	for _, arm := range slices.Sorted(maps.Keys(arms)) {
 		hasPolicy := armHasAttribute(arms[arm], "no_data_policy")
-		inAnalytics := slices.Contains(analyticsArms, arm)
+		inAnalytics := slices.Contains(analyticsArms(), arm)
 		switch {
 		case hasPolicy && inAnalytics == readAsEmpty[arm]:
-			t.Errorf("alert type %q has a no_data_policy: it must be in exactly one of analyticsArms (alert_hooks_validate.go, "+
-				"missing policy reads as null) and noDataPolicyReadAsEmpty (alert_hooks_defaults.go, missing policy reads as an object "+
-				"without values); in analyticsArms = %v, in noDataPolicyReadAsEmpty = %v", arm, inAnalytics, readAsEmpty[arm])
+			t.Errorf("alert type %q has a no_data_policy: it must be in exactly one of analyticsArms and noDataPolicyReadAsEmpty; "+
+				"in analyticsArms = %v, in noDataPolicyReadAsEmpty = %v", arm, inAnalytics, readAsEmpty[arm])
 		case !hasPolicy && (inAnalytics || readAsEmpty[arm]):
 			t.Errorf("alert type %q has no no_data_policy in the schema, but a table lists it: remove it", arm)
 		}
 	}
-	for _, arm := range analyticsArms {
-		if _, ok := arms[arm]; !ok {
-			t.Errorf("analyticsArms lists %q, which the schema no longer has as an alert type: remove it (alert_hooks_validate.go)", arm)
+}
+
+// The derived list keeps the released analytics arms. It may gain new arms.
+func TestAnalyticsArmsKeepTheReleasedOnes(t *testing.T) {
+	got := analyticsArms()
+	for _, released := range []string{"analytics_result_count", "analytics_threshold"} {
+		if !slices.Contains(got, released) {
+			t.Errorf("analyticsArms() = %v, want it to contain %q", got, released)
 		}
+	}
+}
+
+// A new alert type with a no_data_policy needs no edit: the derivation adds it to the list of the real
+// schema, and one without a no_data_policy stays out.
+func TestDeriveAnalyticsArmsIncludesANewArm(t *testing.T) {
+	arms := maps.Clone(schemaArms(t))
+	baseline := deriveAnalyticsArms(arms, apiArmType)
+	arms["future_arm"] = schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{
+		"no_data_policy": schema.SingleNestedAttribute{},
+	}}
+	arms["future_arm_without_policy"] = schema.SingleNestedAttribute{Attributes: map[string]schema.Attribute{}}
+	got := deriveAnalyticsArms(arms, func(arm string) reflect.Type {
+		if arm == "future_arm" || arm == "future_arm_without_policy" {
+			return nil
+		}
+		return apiArmType(arm)
+	})
+	want := slices.Sorted(slices.Values(append(slices.Clone(baseline), "future_arm")))
+	if !slices.Equal(got, want) {
+		t.Errorf("deriveAnalyticsArms = %v, want %v", got, want)
 	}
 }
 
@@ -117,8 +131,8 @@ func TestHooksToleratePlanAndReadOfAnUnknownArm(t *testing.T) {
 	// An alert type that no table lists: the attribute of type_definition has an arm the tables do not know.
 	unknown := types.ObjectValueMust(map[string]attr.Type{"future_alert_type": types.ObjectType{AttrTypes: map[string]attr.Type{}}},
 		map[string]attr.Value{"future_alert_type": types.ObjectValueMust(map[string]attr.Type{}, map[string]attr.Value{})})
-	if anyArmIsSet(unknown, armsWithoutGroupBy) || anyArmIsSet(unknown, analyticsArms) {
-		t.Error("an alert type that no table lists is in armsWithoutGroupBy or analyticsArms")
+	if anyArmIsSet(unknown, armsWithoutGroupBy) || anyArmIsSet(unknown, analyticsArms()) {
+		t.Error("an alert type that no table lists is in armsWithoutGroupBy or analyticsArms()")
 	}
 	if anyArmHasOverrideRules(context.Background(), unknown) {
 		t.Error("an alert type without rules has override rules")

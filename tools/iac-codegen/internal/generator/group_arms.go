@@ -20,6 +20,7 @@ func extendGroupArms(resource *model.Resource, file *overrides.File) {
 		return
 	}
 	extendResourceGroups(resource, file)
+	extendRequireOneArms(resource, file)
 	if len(file.Types) == 0 {
 		return
 	}
@@ -118,4 +119,35 @@ func armHolder(line overrides.Type, arms []string) string {
 		}
 	}
 	return ""
+}
+
+// extendRequireOneArms makes a new arm of a top-level oneOf one of the arms that the user must
+// choose from. Field lines with requireOne: true list the arms that the released resource has, and
+// together they make one ExactlyOneOf. When the API adds an arm, no line names it, so the arm would
+// stay out of the ExactlyOneOf. When two or more arms of a oneOf have a requireOne line, every arm
+// of that oneOf that no line names gets requireOne too. An arm that a field line names without
+// requireOne, that a group holds, or that unsupportedArms lists, stays as the lines put it. One
+// requireOne line stands for its own arm, so it extends nothing.
+func extendRequireOneArms(resource *model.Resource, file *overrides.File) {
+	line, ok := file.Types[resource.Name]
+	if !ok {
+		return
+	}
+	for _, o := range resource.Groups {
+		required := 0
+		for _, arm := range o.Arms {
+			if line.Fields[arm].RequireOne {
+				required++
+			}
+		}
+		if required < 2 {
+			continue
+		}
+		for _, arm := range o.Arms {
+			if _, named := line.Fields[arm]; named || file.GroupOf(arm) != "" || slices.Contains(line.UnsupportedArms, arm) {
+				continue
+			}
+			line.Fields[arm] = overrides.Field{RequireOne: true}
+		}
+	}
 }
