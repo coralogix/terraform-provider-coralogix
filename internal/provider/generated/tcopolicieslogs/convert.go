@@ -739,6 +739,10 @@ func flattenPolicy(ctx context.Context, p path.Path, v *policies_service.Policy,
 		}
 		out.Targets = flattenList(ctx, types.ObjectType{AttrTypes: v1TargetAttrTypes()}, items, diags)
 	}
+	if !out.Priority.IsNull() || out.PriorityOverride != nil {
+		// readNullWhenSet: the API fills this list in when a sibling has a value, so it reads as null.
+		out.Targets = types.ListNull(types.ObjectType{AttrTypes: v1TargetAttrTypes()})
+	}
 	return out
 }
 

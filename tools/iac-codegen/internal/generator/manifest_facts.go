@@ -61,6 +61,9 @@ func (b *manifestBuilder) facts(e *manifest.Field, p placeOf, name string, t *mo
 	if t.Keyed != nil {
 		e.KeyedBy = t.Keyed.Key
 	}
+	if !b.absentWhenSet(e, p, cf) {
+		return false
+	}
 	if t.Kind == model.List || t.Kind == model.Set {
 		switch cf.Collection {
 		case "List":
@@ -321,4 +324,54 @@ func (b *manifestBuilder) checkedDefault(e *manifest.Field, t *model.Type, value
 		}
 	}
 	return raw, true
+}
+
+func rootSiblings(fields []*model.ResourceField) []siblingOf {
+	out := make([]siblingOf, 0, len(fields))
+	for _, f := range fields {
+		out = append(out, siblingOf{f.Name, f.Type})
+	}
+	return out
+}
+
+// absentWhenSet adds the readNullWhenSet fact of a field to its entry.
+func (b *manifestBuilder) absentWhenSet(e *manifest.Field, p placeOf, cf *convField) bool {
+	if len(cf.NullWhenSet) == 0 {
+		return true
+	}
+	paths, ok := b.nullWhenSetPaths(p, cf)
+	e.AbsentWhenSet = paths
+	return ok
+}
+
+// nullWhenSetPaths are the API paths of the siblings that a readNullWhenSet line names: the entries
+// that say whether the API holds a value for them. A sibling that sits in an inlined object has the
+// path of that object, and the path of an unwrapped value ends in its wrapper.
+func (b *manifestBuilder) nullWhenSetPaths(p placeOf, cf *convField) ([]string, bool) {
+	var paths []string
+	for _, s := range cf.NullWhenSet {
+		var found bool
+		for _, f := range p.fields {
+			attr := findAttr(p.attrs, p.component, f.Name)
+			if attr == nil || attr.Name != s.TFName {
+				continue
+			}
+			prefix := p.prefix
+			if chain := b.file.NestedParents(p.component, f.Name); len(chain) == 1 {
+				prefix = join(p.prefix, chain[0].Field)
+			}
+			path := join(prefix, f.Name)
+			if wrapper := f.Type.WrapperPath(); wrapper != "" {
+				path += "." + wrapper
+			}
+			paths = append(paths, path)
+			found = true
+			break
+		}
+		if !found {
+			b.problem("%s: readNullWhenSet names %s, which has no field in the model", p.prefix, s.TFName)
+			return nil, false
+		}
+	}
+	return paths, true
 }

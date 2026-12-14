@@ -1,0 +1,114 @@
+# A resource that users already have, whose list of targets the API fills in when the thing has its
+# own priority or its own limits. The released resource read the list as null in that case
+# (readNullWhenSet).
+openapi: 3.1.0
+info: {title: null, version: 1.0.0}
+paths:
+  /null/v1/things:
+    post:
+      tags: [Null Things Service]
+      operationId: NullThingsService_CreateNullThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Create Null Thing Request
+              type: object
+              required: []
+              properties:
+                title: {type: string, x-coralogix-presence: true}
+                priority:
+                  allOf:
+                    - $ref: '#/components/schemas/NullPriority'
+                  x-coralogix-presence: true
+                limits: {$ref: '#/components/schemas/NullLimits'}
+                targets:
+                  type: array
+                  items: {$ref: '#/components/schemas/NullTarget'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NullThing'}
+  /null/v1/things/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Null Things Service]
+      operationId: NullThingsService_GetNullThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NullThing'}
+    put:
+      tags: [Null Things Service]
+      operationId: NullThingsService_ReplaceNullThing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              title: Replace Null Thing Request
+              type: object
+              required: []
+              properties:
+                title: {type: string, x-coralogix-presence: true}
+                priority:
+                  allOf:
+                    - $ref: '#/components/schemas/NullPriority'
+                  x-coralogix-presence: true
+                limits: {$ref: '#/components/schemas/NullLimits'}
+                targets:
+                  type: array
+                  items: {$ref: '#/components/schemas/NullTarget'}
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NullThing'}
+    delete:
+      tags: [Null Things Service]
+      operationId: NullThingsService_DeleteNullThing
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DeleteNullThingResponse'}
+components:
+  schemas:
+    DeleteNullThingResponse:
+      type: object
+      required: []
+    NullThing:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, readOnly: true}
+        title: {type: string, x-coralogix-presence: true}
+        priority:
+          allOf:
+            - $ref: '#/components/schemas/NullPriority'
+          x-coralogix-presence: true
+        limits: {$ref: '#/components/schemas/NullLimits'}
+        targets:
+          type: array
+          items: {$ref: '#/components/schemas/NullTarget'}
+    NullLimits:
+      type: object
+      required: []
+      properties:
+        max: {type: integer, format: int32, x-coralogix-presence: true}
+    NullTarget:
+      type: object
+      required: []
+      properties:
+        name: {type: string, x-coralogix-presence: true}
+    NullPriority:
+      type: string
+      enum: [NULL_PRIORITY_UNSPECIFIED, NULL_PRIORITY_HIGH, NULL_PRIORITY_LOW]

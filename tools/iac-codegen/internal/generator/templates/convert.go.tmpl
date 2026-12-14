@@ -827,6 +827,14 @@ func flatten{{.Func}}(ctx context.Context, p path.Path, v *{{if not .Local}}{{$s
 {{- template "flattenField" .}}
 {{- end}}
 {{- end}}
+{{- range .Fields}}
+{{- if .NullWhenSet}}
+	if {{range $i, $s := .NullWhenSet}}{{if $i}} || {{end}}{{$s.SetExpr}}{{end}} {
+		// readNullWhenSet: the API fills this list in when a sibling has a value, so it reads as null.
+		out.{{.Model}} = types.{{.Collection}}Null(types.ObjectType{AttrTypes: {{.Object.AttrTypesFunc}}()})
+	}
+{{- end}}
+{{- end}}
 {{- range .ExtraFlatten}}
 	out.{{.Name}} = {{.Expr}}
 {{- if .Keep}}
