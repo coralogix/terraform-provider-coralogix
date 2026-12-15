@@ -13,6 +13,7 @@ import (
 	"github.com/coralogix/coralogix-management-sdk/iac/issue"
 	"github.com/coralogix/coralogix-management-sdk/iac/manifest"
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	iacoverrides "github.com/coralogix/coralogix-management-sdk/iac/overrides"
 	"github.com/coralogix/coralogix-management-sdk/iac/sdkcheck"
 	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 )
@@ -51,7 +52,7 @@ func manifestForContract(r *model.Resource, refs []sdkcheck.Ref, file *overrides
 		return manifestResult{}, err
 	}
 	out := manifestResult{TypeName: data.CRUD.TypeName}
-	b := &manifestBuilder{r: r, data: data, file: file, keys: fieldKeys(file), inlined: map[string]bool{}}
+	b := &manifestBuilder{r: r, data: data, file: file, keys: fieldKeys(file), inlined: map[string]bool{}, plain: plain}
 	m := b.build(readHooks)
 	if len(b.problems) != 0 {
 		out.Report = b.report()
@@ -97,6 +98,7 @@ type manifestBuilder struct {
 	fields   []manifest.Field
 	problems []string
 	inlined  map[string]bool // the paths of the objects that have an inline entry
+	plain    *plainContract  // the contract that says which skipped fields are read-only; nil when unknown
 }
 
 func (b *manifestBuilder) report() issue.Report {
@@ -138,7 +140,7 @@ func fieldKeys(file *overrides.File) map[string][]string {
 var (
 	manifestReadKeys = []string{"skip", "readOnly", "required", "optional", "schemaOptional", "computed", "name", "default",
 		"readEmptyAs", "readNullAs", "collection", "enumAs", "sensitive", "equality", "storedAs", "terraformType",
-		"dropItemWhen", "requestValue", "requestValueBy"}
+		"dropItemWhen", "serverOwned", "requestValue", "requestValueBy"}
 	manifestNeutralKeys = []string{"description", "markdownDescription", "descriptionSuffix", "deprecation", "validators",
 		"useStateForUnknown", "useNonNullStateForUnknown", "requiresReplace", "uniqueBy", "keepPriorOrder",
 		"sendNullAsEmpty", "sendUnknownAsZero", "requestAs", "updateAs", "updateDefault", "clientID",
@@ -587,7 +589,9 @@ const (
 )
 
 // skipped adds an entry for each field of the component that a skip line removed from the model.
-// The API still sends it. A dropItemWhen line makes it the filter of the item.
+// The API still sends it. A dropItemWhen line makes it the filter of the item, and a serverOwned
+// line, or a contract that marks the field read-only, says that the server owns the value, so the
+// entry is computed.
 func (b *manifestBuilder) skipped(component, prefix string, have []string) {
 	for _, key := range b.r.Policy.Skip {
 		i := strings.LastIndexByte(key, '.')
@@ -605,7 +609,11 @@ func (b *manifestBuilder) skipped(component, prefix string, have []string) {
 			line = b.file.Types[component].Fields[field]
 		}
 		if line.DropItemWhen == nil {
-			b.add(manifest.Field{Path: path, Omit: manifest.OmitSkipped})
+			omit := manifest.OmitSkipped
+			if line.ServerOwned || b.contractReadOnly(component, field) {
+				omit = manifest.OmitComputed
+			}
+			b.add(manifest.Field{Path: path, Omit: omit})
 			continue
 		}
 		value, err := json.Marshal(line.DropItemWhen)
@@ -615,6 +623,25 @@ func (b *manifestBuilder) skipped(component, prefix string, have []string) {
 		}
 		b.add(manifest.Field{Path: path, Omit: manifest.OmitFilter, DropItemWhen: value})
 	}
+}
+
+// contractReadOnly reports whether the contract marks the field of the component read-only.
+func (b *manifestBuilder) contractReadOnly(component, field string) bool {
+	if b.plain == nil || b.plain.doc == nil || b.plain.doc.Components == nil || b.plain.doc.Components.Schemas == nil {
+		return false
+	}
+	proxy := b.plain.doc.Components.Schemas.GetOrZero(component)
+	if proxy == nil {
+		return false
+	}
+	schema, err := proxy.BuildSchema()
+	if err != nil {
+		return false
+	}
+	if schema.Properties == nil || schema.Properties.GetOrZero(field) == nil {
+		return false
+	}
+	return iacoverrides.ContractReadOnly(schema, field)
 }
 
 // manifestReport is where a run says that a resource has no manifest.

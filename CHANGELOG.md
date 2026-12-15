@@ -1,5 +1,8 @@
 # Unreleased
 
+#### provider
+- CHORE: The manifests of `coralogix_tco_policies_traces` and `coralogix_tco_policies_rum` show the read-only policy fields (`companyId`, `createdAt`, `updatedAt`, `deleted`, `priorityOverrideStatus`) as `omit: computed`, because the contract marks them read-only. The manifest of `coralogix_tco_policies_traces` also shows `targets` as computed, because the API adds a `spans` target to every span policy. The manifest of `coralogix_global_router` shows the `id` of its target items as `omit: computed`, because the contract marks it read-only. The resource generator has a `serverOwned` key for a skipped field that the server fills and the contract does not mark read-only. No Terraform resource changes.
+
 #### resource/coralogix_integration
 - DOCS: Update the example to the current `aws-metrics-collector` and `aws-resource-catalog` revision `1.1.0`. `aws-metrics-collector` requires `ExternalId`, `AwsRegions`, `Statistics`, `DiscoverNamespaces`, and `IncludeLinkedAccounts`. `aws-resource-catalog` requires `ExternalId`, `AwsRegions`, and at least one scan option such as `ScanEc2Instances = true`. The API no longer creates integrations on retired revisions such as `0.1.0`.
 
