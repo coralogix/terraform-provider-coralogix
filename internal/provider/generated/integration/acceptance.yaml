@@ -2,15 +2,15 @@
 # The test calls the integration test of the API, so it needs a role that the tenant can assume.
 resource: DeployedIntegrationInformation
 
-env: [AWS_TEST_ROLE]
+env: [AWS_TEST_ROLE, AWS_TEST_EXTERNAL_ID]
 
 values:
   integration_key: '"aws-resource-catalog"'
-  version: '"0.1.0"'
-  parameters: '{ IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }'
+  version: '"1.1.0"'
+  parameters: '{ IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID}", AwsRegions = ["eu-north-1"] }'
 # The update changes a value inside parameters, so the apply sends the test call, the PUT, and the read.
 updatedValues:
-  parameters: '{ IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }'
+  parameters: '{ IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID}", AwsRegions = ["eu-north-1"] }'
 
 # The released provider creates the same configuration, and this build must plan no change for it.
 upgradeFrom: "3.23.0"
