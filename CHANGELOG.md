@@ -1,7 +1,7 @@
 # Unreleased
 
 #### resource/coralogix_integration
-- DOCS: Update the example to the current `aws-metrics-collector` and `aws-resource-catalog` revision `1.1.0`. `aws-metrics-collector` requires `ExternalId`, `AwsRegions`, `Statistics`, `DiscoverNamespaces`, and `IncludeLinkedAccounts`. The API no longer creates integrations on retired revisions such as `0.1.0`.
+- DOCS: Update the example to the current `aws-metrics-collector` and `aws-resource-catalog` revision `1.1.0`. `aws-metrics-collector` requires `ExternalId`, `AwsRegions`, `Statistics`, `DiscoverNamespaces`, and `IncludeLinkedAccounts`. `aws-resource-catalog` requires `ExternalId`, `AwsRegions`, and at least one scan option such as `ScanEc2Instances = true`. The API no longer creates integrations on retired revisions such as `0.1.0`.
 
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261214114658-8aa418f066b7`.

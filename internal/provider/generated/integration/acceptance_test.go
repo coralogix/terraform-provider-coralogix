@@ -88,26 +88,26 @@ const prerequisites = ``
 const fullConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
   version = "1.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"] }
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 const updatedConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
   version = "1.1.0"
-  parameters = { IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"] }
+  parameters = { IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 const minimalConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
   version = "1.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"] }
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 // upgradeMinimalConfig is the minimal config plus the fields that the released provider needs.
 const upgradeMinimalConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
   version = "1.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"] }
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 func config(run, resourceBlock string) string {

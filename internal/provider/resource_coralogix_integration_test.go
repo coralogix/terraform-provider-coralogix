@@ -61,7 +61,12 @@ func testAccAwsExternalIDPreCheck(t *testing.T) {
 	requireEnv(t, "AWS_TEST_EXTERNAL_ID_SECRET", "TEST_TEAM_ID")
 }
 
+// skipAwsRoleTests says why the tests that need a real AWS role are skipped.
+// Remove the skip when the EU2 metrics collector can assume AWS_TEST_ROLE.
+const skipAwsRoleTests = "the EU2 metrics collector cannot assume the CI AWS role yet"
+
 func TestAccCoralogixResourceIntegrationWithoutSensitiveData(t *testing.T) {
+	t.Skip(skipAwsRoleTests)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccAwsRolePreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -89,6 +94,7 @@ func TestAccCoralogixResourceIntegrationWithoutSensitiveData(t *testing.T) {
 }
 
 func TestAccCoralogixResourceIntegrationWithVariablesWithoutSensitiveData(t *testing.T) {
+	t.Skip(skipAwsRoleTests)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { testAccAwsRolePreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

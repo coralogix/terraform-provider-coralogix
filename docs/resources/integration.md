@@ -59,6 +59,8 @@ resource "coralogix_integration" "aws-resource-catalog" {
     # The trust policy of the role must require this external ID.
     ExternalId = "<external-id-secret>@<coralogix-company-id>"
     AwsRegions = ["eu-north-1"]
+    # Select at least one resource type to scan.
+    ScanEc2Instances = true
   }
 }
 
