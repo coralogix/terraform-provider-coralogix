@@ -37,11 +37,11 @@ types:
     # A written policy holds these fields in "policy", next to its spanRules.
     requestWrapper: policy
     fields:
-      companyId: {skip: true, serverOwned: true}
-      deleted: {skip: true, serverOwned: true}
-      createdAt: {skip: true, serverOwned: true}
-      updatedAt: {skip: true, serverOwned: true}
-      priorityOverrideStatus: {skip: true, serverOwned: true}
+      companyId: {skip: true}
+      deleted: {skip: true}
+      createdAt: {skip: true}
+      updatedAt: {skip: true}
+      priorityOverrideStatus: {skip: true}
       id:
         markdownDescription: "tco-policy ID."
       name:

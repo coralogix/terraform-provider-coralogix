@@ -34,6 +34,8 @@ types:
       # The server owns the owner: the resource never sends it, and a read returns it.
       owner: {skip: true, serverOwned: true}
       note: {skip: true}
+      # The contract says that the server owns the stamp, so a skip line is all that the manifest needs.
+      stamp: {skip: true}
       values:
         split: ","
         name: names

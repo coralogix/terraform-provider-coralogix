@@ -66,6 +66,7 @@ components:
         bRules: {$ref: '#/components/schemas/Rules'}
         owner: {type: string, description: The server fills the owner, and a read returns it.}
         note: {type: string, description: A note that the resource does not show.}
+        stamp: {type: string, readOnly: true, description: The server stamps the thing.}
     KindAThingWrite:
       type: object
       required: [thing, aRules]

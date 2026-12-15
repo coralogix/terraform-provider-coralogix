@@ -3,6 +3,7 @@ package generator
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/manifest"
@@ -40,5 +41,34 @@ func TestManifestServerOwnedSkip(t *testing.T) {
 	}
 	if f := entries["things[].note"]; f.Omit != manifest.OmitSkipped {
 		t.Errorf("a skipped field: got %+v, want omit skipped", f)
+	}
+	if f := entries["things[].stamp"]; f.Omit != manifest.OmitComputed {
+		t.Errorf("a skipped field that the contract marks read-only: got %+v, want omit computed", f)
+	}
+}
+
+// A serverOwned line on a field that the contract marks read-only repeats the contract: the
+// generator rejects it, and says to delete the key.
+func TestServerOwnedOnReadOnlyFieldIsStale(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "manifestowned.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	over, err := os.ReadFile(filepath.Join("testdata", "manifestowned-overrides.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Replace(string(over), "stamp: {skip: true}", "stamp: {skip: true, serverOwned: true}", 1)
+	if text == string(over) {
+		t.Fatal("the stamp line is missing from the fixture")
+	}
+	_, err = validateOpenAPIWith(spec, "ThingList", model.OperationIDs{}, "sdk", "provider", mustParse(t, text))
+	if err == nil {
+		t.Fatal("serverOwned on a read-only field: got no error")
+	}
+	for _, want := range []string{`the contract already states that "stamp" is serverOwned`, "Delete only the key serverOwned. Keep skip"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q lacks %q", err, want)
+		}
 	}
 }

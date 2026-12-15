@@ -567,6 +567,23 @@ func componentWalker(out map[string]bool) func(*base.SchemaProxy) {
 	return walk
 }
 
+// readOnlyStaleKeys returns the keys of the line that the contract already states, because it marks
+// the field read-only: readOnly, and serverOwned, since the manifest shows a skipped read-only field
+// as computed by itself.
+func readOnlyStaleKeys(schema *base.Schema, line overrides.Line) []string {
+	if !iacoverrides.ContractReadOnly(schema, line.Field) {
+		return nil
+	}
+	var stale []string
+	if line.ReadOnly {
+		stale = append(stale, "readOnly")
+	}
+	if slices.Contains(line.Keys, "serverOwned") {
+		stale = append(stale, "serverOwned")
+	}
+	return stale
+}
+
 // fieldLineProblem checks a field line. The field must exist. A readOnly or required key is
 // stale when the contract states the same fact.
 // group lists the fields of the group that holds the field, or is nil (see siblingFields).
@@ -580,10 +597,7 @@ func fieldLineProblem(schema *base.Schema, line overrides.Line, group []string, 
 	if problem := equalityProblem(schema, line); problem != nil {
 		return problem
 	}
-	var stale []string
-	if line.ReadOnly && iacoverrides.ContractReadOnly(schema, line.Field) {
-		stale = append(stale, "readOnly")
-	}
+	stale := readOnlyStaleKeys(schema, line)
 	if line.Deprecation == overrides.DeprecationText {
 		// The generator writes this text for a deprecated field by itself.
 		stale = append(stale, "deprecation")
