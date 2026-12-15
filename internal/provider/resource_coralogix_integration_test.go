@@ -29,19 +29,36 @@ var integrationWithoutSensitiveDataName = "aws-metrics-collector"
 var integrationWithSensitiveDataName = "gcp-metrics-collector"
 var testRoleArn = os.Getenv("AWS_TEST_ROLE")
 
-// testExternalID is the ExternalId that the trust policy of AWS_TEST_ROLE requires.
-// The API checks that the part after "@" is the company id of the caller.
-var testExternalID = os.Getenv("AWS_TEST_EXTERNAL_ID")
+// testExternalID returns the ExternalId that the trust policy of AWS_TEST_ROLE requires.
+// The format is "<secret>@<company id>". The API checks that the part after "@" is the
+// company id of the caller. CI exports TEST_TEAM_ID at run time.
+func testExternalID() string {
+	return os.Getenv("AWS_TEST_EXTERNAL_ID_SECRET") + "@" + os.Getenv("TEST_TEAM_ID")
+}
+
+// requireEnv fails the test when one of the variables is unset. It names only the variables.
+func requireEnv(t *testing.T, names ...string) {
+	t.Helper()
+	for _, name := range names {
+		if os.Getenv(name) == "" {
+			t.Fatalf("%s must be set for this acceptance test", name)
+		}
+	}
+}
 
 // testAccAwsRolePreCheck fails fast when the real AWS role inputs are missing.
 func testAccAwsRolePreCheck(t *testing.T) {
 	t.Helper()
 	testAccPreCheck(t)
-	for _, name := range []string{"AWS_TEST_ROLE", "AWS_TEST_EXTERNAL_ID"} {
-		if os.Getenv(name) == "" {
-			t.Fatalf("%s must be set for this acceptance test", name)
-		}
-	}
+	requireEnv(t, "AWS_TEST_ROLE", "AWS_TEST_EXTERNAL_ID_SECRET", "TEST_TEAM_ID")
+}
+
+// testAccAwsExternalIDPreCheck fails fast when the ExternalId inputs are missing.
+// It does not need AWS_TEST_ROLE, because the test uses a role that does not exist.
+func testAccAwsExternalIDPreCheck(t *testing.T) {
+	t.Helper()
+	testAccPreCheck(t)
+	requireEnv(t, "AWS_TEST_EXTERNAL_ID_SECRET", "TEST_TEAM_ID")
 }
 
 func TestAccCoralogixResourceIntegrationWithoutSensitiveData(t *testing.T) {
@@ -64,7 +81,7 @@ func TestAccCoralogixResourceIntegrationWithoutSensitiveData(t *testing.T) {
 					resource.TestCheckResourceAttr("coralogix_integration.no_sensitive_data_test", "parameters.EnrichWithTags", "true"),
 					resource.TestCheckResourceAttr("coralogix_integration.no_sensitive_data_test", "parameters.IntegrationName", "sdk-integration-no-sensitive-data-setup"),
 					resource.TestCheckResourceAttr("coralogix_integration.no_sensitive_data_test", "parameters.AwsRoleArn", testRoleArn),
-					resource.TestCheckResourceAttr("coralogix_integration.no_sensitive_data_test", "parameters.ExternalId", testExternalID),
+					resource.TestCheckResourceAttr("coralogix_integration.no_sensitive_data_test", "parameters.ExternalId", testExternalID()),
 				),
 			},
 		},
@@ -91,7 +108,7 @@ func TestAccCoralogixResourceIntegrationWithVariablesWithoutSensitiveData(t *tes
 					resource.TestCheckResourceAttr("coralogix_integration.variable_test", "parameters.EnrichWithTags", "true"),
 					resource.TestCheckResourceAttr("coralogix_integration.variable_test", "parameters.IntegrationName", "sdk-integration-no-sensitive-data-setup"),
 					resource.TestCheckResourceAttr("coralogix_integration.variable_test", "parameters.AwsRoleArn", testRoleArn),
-					resource.TestCheckResourceAttr("coralogix_integration.variable_test", "parameters.ExternalId", testExternalID),
+					resource.TestCheckResourceAttr("coralogix_integration.variable_test", "parameters.ExternalId", testExternalID()),
 				),
 			},
 		},
@@ -125,13 +142,14 @@ func TestAccCoralogixResourceIntegrationWithSensitiveData(t *testing.T) {
 
 func TestAccCoralogixResourceIntegrationInvalidConfigReadableError(t *testing.T) {
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { testAccPreCheck(t) },
+		PreCheck:                 func() { testAccAwsExternalIDPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckIntegrationDestroy,
 		Steps: []resource.TestStep{
 			{
 				// Assumes the integration test call of the API reports the bad role before any other
-				// problem. The ExternalId is fake but valid, because the role does not exist.
+				// problem. The ExternalId is the real one, so the API accepts its format and
+				// rejects only the role, which does not exist.
 				Config:      testAccCoralogixResourceIntegrationInvalidConfig(),
 				ExpectError: regexp.MustCompile(`API responded with an error: Failed to get sdk config: Wrong IAM role`),
 			},
@@ -191,7 +209,7 @@ parameters = {
 	EnrichWithTags = true
 }
 }
-	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName, testRoleArn, testExternalID)
+	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName, testRoleArn, testExternalID())
 }
 
 func testAccCoralogixResourceIntegrationWithSensitiveData(serviceAccountKey string) string {
@@ -219,7 +237,7 @@ parameters = {
 	SubsystemName = "%v"
 	MetricNamespaces = ["AWS/S3"]
 	AwsRoleArn = "arn:aws:iam::000000000000:role/nonexistent-invalid-role"
-	ExternalId = "tf-acc-fake-external-id@0"
+	ExternalId = "%v"
 	IntegrationName = "sdk-integration-invalid-config-setup"
 	AwsRegions = ["eu-north-1"]
 	Statistics = ["Average"]
@@ -229,7 +247,7 @@ parameters = {
 	EnrichWithTags = true
 }
 }
-	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName)
+	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName, testExternalID())
 }
 
 func testAccCoralogixResourceIntegrationVariablesWithoutSensitiveData() string {
@@ -266,5 +284,5 @@ func testAccCoralogixResourceIntegrationVariablesWithoutSensitiveData() string {
 		"AWS/Transfer"
 		]
 	}
-	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName, testRoleArn, testExternalID)
+	`, integrationWithoutSensitiveDataName, integrationWithoutSensitiveDataName, testRoleArn, testExternalID())
 }
