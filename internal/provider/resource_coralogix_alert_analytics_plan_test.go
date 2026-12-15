@@ -259,7 +259,8 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 // TestPlanAnalyticsOptionalsCanBeCleared asserts the other half of the set/unset
 // contract: removing an optional analytics attribute from the configuration plans
 // it back to null rather than silently preserving the prior value, which is what
-// Optional+Computed with UseStateForUnknown would do.
+// Optional+Computed with UseStateForUnknown would do. The operator that a previous
+// apply stored keeps its value.
 func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 	ctx := context.Background()
 	object := alertResourceObjectType(ctx, t)
@@ -298,26 +299,17 @@ func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 		}
 	}`, nil)
 
-	want := alertValueFromJSON(t, object, `{
-		"id": "an-alert-id",
-		"name": "analytics result count alert",
-		"enabled": true,
-		"priority": "P3",
-		"phantom_mode": false,
-		"deleted": false,
-		"type_definition": {
-			"analytics_result_count": {
-				"dataprime_query": {"query": "source logs | count"},
-				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
-				"timeframe_minutes": 10,
-				"custom_evaluation_delay": null,
-				"operator": "MORE_THAN"
-			}
-		}
-	}`, map[string]string{"notification_group": alertNotificationGroupDefault})
-
+	// The plan is an update, so the framework plans every computed attribute that the
+	// config leaves out as unknown. Compare only the attributes under test: a whole-object
+	// comparison would fail on each new computed attribute of the API.
 	planned := planAlertResourceChange(ctx, t, object, prior, config)
-	if !planned.Equal(want) {
-		t.Fatalf("removing the optional attributes did not plan them back to null:%s", describeValueDiff(t, want, planned))
+	for attribute, want := range map[string]tftypes.Value{
+		"custom_evaluation_delay": tftypes.NewValue(tftypes.Number, nil),
+		"operator":                tftypes.NewValue(tftypes.String, "MORE_THAN"),
+	} {
+		got := alertNestedValue(t, planned, "type_definition", "analytics_result_count", attribute)
+		if !got.Equal(want) {
+			t.Errorf("%s was planned as %s, want %s", attribute, got.String(), want.String())
+		}
 	}
 }
