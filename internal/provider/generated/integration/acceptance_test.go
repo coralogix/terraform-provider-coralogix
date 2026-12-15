@@ -38,7 +38,14 @@ var apiFields = map[string]string{
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.
-var requiredEnv = []string{"AWS_TEST_ROLE"}
+var requiredEnv = []string{"AWS_TEST_ROLE", "AWS_TEST_EXTERNAL_ID_SECRET", "TEST_TEAM_ID"}
+
+// offlineEnv are the values that the offline tests use for variables of requiredEnv, in place of
+// "offline", because a validator of the attribute that reads one refuses "offline".
+var offlineEnv = map[string]string{
+	"AWS_TEST_EXTERNAL_ID_SECRET": "offline-external-id-secret",
+	"TEST_TEAM_ID":                "12345",
+}
 
 // providerFactories serve the provider as the binary does: the SDKv2 and the framework providers
 // behind one mux, so a prerequisite can be any resource of the provider.
@@ -80,27 +87,27 @@ const prerequisites = ``
 
 const fullConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
-  version = "0.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }
+  version = "1.1.0"
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 const updatedConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
-  version = "0.1.0"
-  parameters = { IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }
+  version = "1.1.0"
+  parameters = { IntegrationName = "@{run}-catalog-updated", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 const minimalConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
-  version = "0.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }
+  version = "1.1.0"
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 // upgradeMinimalConfig is the minimal config plus the fields that the released provider needs.
 const upgradeMinimalConfig = `resource "coralogix_integration" "test" {
   integration_key = "aws-resource-catalog"
-  version = "0.1.0"
-  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}" }
+  version = "1.1.0"
+  parameters = { IntegrationName = "@{run}-catalog", AwsRoleArn = "@{env.AWS_TEST_ROLE}", ExternalId = "@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", AwsRegions = ["eu-north-1"], ScanEc2Instances = true }
 }`
 
 func config(run, resourceBlock string) string {
@@ -126,28 +133,28 @@ func dataSourceChecks() resource.TestCheckFunc {
 func fullChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "integration_key", "aws-resource-catalog"),
-		resource.TestCheckResourceAttr(resourceAddress, "version", "0.1.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "version", "1.1.0"),
 	)
 }
 
 func updatedChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "integration_key", "aws-resource-catalog"),
-		resource.TestCheckResourceAttr(resourceAddress, "version", "0.1.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "version", "1.1.0"),
 	)
 }
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "integration_key", "aws-resource-catalog"),
-		resource.TestCheckResourceAttr(resourceAddress, "version", "0.1.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "version", "1.1.0"),
 	)
 }
 
 func upgradeMinimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "integration_key", "aws-resource-catalog"),
-		resource.TestCheckResourceAttr(resourceAddress, "version", "0.1.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "version", "1.1.0"),
 	)
 }
 
@@ -219,7 +226,11 @@ func TestAccCoralogixResourceIntegrationGenerated(t *testing.T) {
 func TestFailurePathsIntegrationGenerated(t *testing.T) {
 	for _, name := range requiredEnv {
 		if os.Getenv(name) == "" {
-			t.Setenv(name, "offline")
+			value, ok := offlineEnv[name]
+			if !ok {
+				value = "offline"
+			}
+			t.Setenv(name, value)
 		}
 	}
 	failpaths.Run(t, failpaths.Spec{
@@ -237,7 +248,11 @@ func TestFailurePathsIntegrationGenerated(t *testing.T) {
 func TestConfigsValidateIntegrationGenerated(t *testing.T) {
 	pairs := []string{"@{run}", "acc-offline"}
 	for _, name := range requiredEnv {
-		pairs = append(pairs, "@{env."+name+"}", "offline")
+		value, ok := offlineEnv[name]
+		if !ok {
+			value = "offline"
+		}
+		pairs = append(pairs, "@{env."+name+"}", value)
 	}
 	offline := strings.NewReplacer(pairs...)
 	failpaths.ValidateConfigs(t, failpaths.Spec{

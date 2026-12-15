@@ -29,27 +29,38 @@ provider "coralogix" {
 
 resource "coralogix_integration" "example" {
   integration_key = "aws-metrics-collector"
-  version         = "0.1.0"
+  version         = "1.1.0"
   # Note that the attribute casing is important here
   parameters = {
     ApplicationName  = "cxsdk"
     SubsystemName    = "aws-metrics-collector"
     MetricNamespaces = ["AWS/S3"]
     AwsRoleArn       = "arn:aws:iam::123456789012:role/example-role"
-    IntegrationName  = "sdk-integration-setup"
-    AwsRegion        = "eu-north-1"
-    WithAggregations = false
-    EnrichWithTags   = true
+    # The trust policy of the role must require this external ID.
+    # The part after "@" is your Coralogix company ID.
+    ExternalId            = "<external-id-secret>@<coralogix-company-id>"
+    IntegrationName       = "sdk-integration-setup"
+    AwsRegions            = ["eu-north-1"]
+    Statistics            = ["Average"]
+    WithAggregations      = false
+    EnrichWithTags        = true
+    DiscoverNamespaces    = false
+    IncludeLinkedAccounts = false
   }
 }
 
 resource "coralogix_integration" "aws-resource-catalog" {
   integration_key = "aws-resource-catalog"
-  version         = "0.1.0"
+  version         = "1.1.0"
 
   parameters = {
     IntegrationName = "aws-resource-catalog"
     AwsRoleArn      = "arn:aws:iam::123456789012:role/S3Access"
+    # The trust policy of the role must require this external ID.
+    ExternalId = "<external-id-secret>@<coralogix-company-id>"
+    AwsRegions = ["eu-north-1"]
+    # Select at least one resource type to scan.
+    ScanEc2Instances = true
   }
 }
 
