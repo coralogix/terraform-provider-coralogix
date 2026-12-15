@@ -14,4 +14,4 @@
 
 package clientset
 
-const TF_PROVIDER_VERSION = "3.33.1"
+const TF_PROVIDER_VERSION = "3.34.0"
