@@ -6,6 +6,9 @@
 #### resource/coralogix_alert
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261215130601-c3e6430bc63a`.
 
+#### resource/coralogix_integration
+- DOCS: Clarify the 16-character minimum before `@` and the company ID suffix in the AWS Metrics and Infrastructure Explorer examples.
+
 # Release 3.34.0
 
 #### provider
