@@ -46,7 +46,7 @@ Read-Only:
 - `auto_resolve_mode` (String) Controls whether the associated case is automatically resolved when the alert resolves. Defaults to enabled when unspecified. Valid values: ["disabled" "enabled"].
 - `destinations` (Attributes List) Notification Center destinations notified about the cases opened by this alert. The API accepts at most 100 destinations and rejects two destinations with the same `connector_id`, `preset_id` and `condition`. (see [below for nested schema](#nestedatt--case_settings--destinations))
 - `enrichment_queries` (Attributes List) Queries that enrich the cases opened by this alert. The API accepts at most one query. (see [below for nested schema](#nestedatt--case_settings--enrichment_queries))
-- `overrides` (Attributes) Case settings that this alert sets for the cases that it creates. When omitted, the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides. (see [below for nested schema](#nestedatt--case_settings--overrides))
+- `overrides` (Attributes) Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides. (see [below for nested schema](#nestedatt--case_settings--overrides))
 
 <a id="nestedatt--case_settings--destinations"></a>
 ### Nested Schema for `case_settings.destinations`
@@ -82,8 +82,8 @@ Read-Only:
 
 Read-Only:
 
-- `kpi` (Attributes) KPI thresholds for the cases that this alert creates. When omitted, the company KPI settings apply. When present, the value replaces the company KPI settings as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--kpi))
-- `priority_escalation` (Attributes) Priority escalation settings for the cases that this alert creates. When omitted, the company priority escalation settings apply. When present, the value replaces the company settings as a whole for these cases. enabled set to false turns off escalation for these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--priority_escalation))
+- `kpi` (Attributes) KPI thresholds for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--kpi))
+- `priority_escalation` (Attributes) Priority escalation settings for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. enabled set to false turns off escalation for these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--priority_escalation))
 
 <a id="nestedatt--case_settings--overrides--kpi"></a>
 ### Nested Schema for `case_settings.overrides.kpi`
