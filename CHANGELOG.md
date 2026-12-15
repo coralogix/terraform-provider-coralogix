@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_alert
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261215130601-c3e6430bc63a`.
+
 # Release 3.34.0
 
 #### provider
