@@ -384,3 +384,40 @@ func TestPlaceInlineIsChecked(t *testing.T) {
 		})
 	}
 }
+
+// An unsupportedArms line of the resource can name an arm of the object that the resource
+// inlines. The arm leaves the schema, and a read that selects it fails: the check reads the arm
+// through the object, and a response without the object still reports the missing object.
+func TestGoldenOutputUnionWrapUnsupportedArm(t *testing.T) {
+	spec, err := os.ReadFile(filepath.Join("testdata", "unionwrapthing.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input, loadDir := syntheticInput(t)
+	input.OpenAPI = spec
+	out := filepath.Join(t.TempDir(), "unionwrapthing")
+	options := Options{Resource: "UnionWrapThing", OutputDir: out, OverridesPath: filepath.Join("testdata", "unionwrapunsupported-overrides.yaml")}
+	if err := generateFromInput(options, input, loadDir); err != nil {
+		t.Fatal(err)
+	}
+	golden := filepath.Join("testdata", "golden", "unionwrapunsupported")
+	if *updateGolden {
+		if err := os.RemoveAll(golden); err != nil {
+			t.Fatal(err)
+		}
+		if err := copyDirectory(out, golden); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if diff := compareDirectories(golden, out); diff != "" {
+		t.Fatalf("golden output differs; run go test ./internal/generator -run TestGoldenOutputUnionWrapUnsupportedArm -update:\n%s", diff)
+	}
+	semantics, err := os.ReadFile(filepath.Join("testdata", "unionwrapunsupported_semantics_test.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(out, "semantics_test.go"), semantics, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	compileGenerated(t, out, input)
+}

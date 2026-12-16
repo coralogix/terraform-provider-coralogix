@@ -313,7 +313,7 @@ func flatten(ctx context.Context, v *{{$sdk}}.{{.Resource.SDK}}{{if .HasPrior}},
 		return nil, diags
 	}
 {{- range .RootUnsupported}}
-	if v.{{.SDK}} != nil && !unsupportedAllowed(ctx) {
+	if {{if .Guard}}v.{{.Guard}} != nil && {{end}}v.{{.SDK}} != nil && !unsupportedAllowed(ctx) {
 		diags.AddError({{printf "%q" .Summary}}, {{printf "%q" .Detail}})
 		return nil, diags
 	}

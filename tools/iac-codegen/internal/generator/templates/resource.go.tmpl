@@ -1297,7 +1297,7 @@ func (r *Resource) delete(ctx context.Context, id {{.IDGoType}}) error {
 // has no resource: it returns another arm, or an empty one.
 func absent(v *{{$sdk}}.{{.Resource}}) bool {
 {{- range .RootUnsupported}}
-	if v != nil && v.{{.}} != nil {
+	if v != nil && {{if .Guard}}v.{{.Guard}} != nil && {{end}}v.{{.SDK}} != nil {
 		return false // flatten reports the arm that the resource does not support
 	}
 {{- end}}
