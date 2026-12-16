@@ -16,6 +16,8 @@ package provider
 
 import (
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 func connectorTemplateConfig(overrides []any, wo, versions j) j {
@@ -37,7 +39,7 @@ func alertsOverride(fields ...any) j {
 // A write-only template must reach the API and stay out of state. The API returns every template
 // on a read, so the read must not copy it into config_overrides, or the next plan shows a diff.
 func TestConnectorWriteOnlyTemplates(t *testing.T) {
-	h := newConnectorHarness(t)
+	h, api := newConnectorHarnessWithFake(t)
 	secret, rotated := randomSecret(t), randomSecret(t)
 	plainField := j{"field_name": "title", "template": "plain title"}
 	overrides := []any{alertsOverride(plainField)}
@@ -74,6 +76,9 @@ func TestConnectorWriteOnlyTemplates(t *testing.T) {
 	requireReplanEmpty(t, step, "rotation")
 	if got := sentOverrideTemplates(t, step.Requests)["ALERTS.body"]; got != rotated {
 		t.Fatalf("the API got %q after rotation, want the new value", got)
+	}
+	if got := api.storedOverrideTemplates(connectorID(t, state))["ALERTS.body"]; got != rotated {
+		t.Fatalf("the API holds %q after rotation, want the new value", got)
 	}
 	requireNoSecret(t, state, rotated, secret)
 }
@@ -150,10 +155,11 @@ func TestConnectorWriteOnlyTemplateWithDottedFieldName(t *testing.T) {
 	requireNoSecret(t, state, secret)
 }
 
-// An edit of another attribute sends the whole connector again. The write-only template must be in
-// that request, or the API would lose it, and the state must still not hold it.
+// An edit of another attribute must not lose the write-only template at the API, and the state
+// must still not hold it. A PUT sends the whole connector again, so it must send the template. A
+// PATCH sends only the fields of its mask, and the API keeps the rest.
 func TestConnectorEditKeepsWriteOnlyTemplate(t *testing.T) {
-	h := newConnectorHarness(t)
+	h, api := newConnectorHarnessWithFake(t)
 	secret := randomSecret(t)
 	wo, versions := j{"alerts.body": secret}, j{"alerts.body": float64(1)}
 	overrides := []any{alertsOverride(j{"field_name": "title", "template": "plain title"})}
@@ -168,9 +174,19 @@ func TestConnectorEditKeepsWriteOnlyTemplate(t *testing.T) {
 	if step.NoChange {
 		t.Fatal("editing the name planned no change")
 	}
-	if got := sentOverrideTemplates(t, step.Requests)["ALERTS.body"]; got != secret {
-		t.Fatalf("the API got %q after an edit, want the write-only template", got)
+	if got := api.storedOverrideTemplates(connectorID(t, state))["ALERTS.body"]; got != secret {
+		t.Fatalf("the API holds %q after an edit, want the write-only template", got)
 	}
 	requireReplanEmpty(t, step, "the edit")
 	requireNoSecret(t, state, secret)
+}
+
+func connectorID(t *testing.T, state tftypes.Value) string {
+	t.Helper()
+	attrs, _ := toJSON(state).(map[string]any)
+	id, _ := attrs["id"].(string)
+	if id == "" {
+		t.Fatalf("state has no id: %v", attrs)
+	}
+	return id
 }
