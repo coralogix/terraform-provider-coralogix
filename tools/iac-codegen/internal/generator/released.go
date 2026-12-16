@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
 	"github.com/coralogix/coralogix-management-sdk/iac/sdkcheck"
@@ -249,6 +250,40 @@ func (b *convBuilder) unsupportedArms(t *model.Type, at string) ([]unsupportedAr
 // diagnostic that flatten reports when a response selects it.
 type unsupportedArm struct {
 	SDK, Summary, Detail string
+	// Guard is the Go field of the inlined object that holds the arm when the SDK holds that
+	// object in a pointer: a check reads the arm through it only when it is set.
+	Guard string
+}
+
+// rootUnsupportedArms returns the unsupportedArms of the resource itself, sorted by Go path. An arm
+// of an object that an inline line folds into the resource is a field of that object, so its path
+// goes through the object.
+func rootUnsupportedArms(ix *refIndex, file *overrides.File, resource string) ([]unsupportedArm, error) {
+	if file == nil {
+		return nil, nil
+	}
+	line := file.Types[resource]
+	var out []unsupportedArm
+	for _, arm := range line.UnsupportedArms {
+		ref, err := ix.fieldRef("fields." + arm)
+		if err != nil {
+			return nil, fmt.Errorf("unsupported arm %s: %w", arm, err)
+		}
+		u := unsupportedArm{SDK: ref.Name, Summary: line.UnsupportedSummary, Detail: line.UnsupportedDetail}
+		if parent := file.ParentOf("get", arm); parent != nil {
+			holder, err := ix.fieldRef("fields." + parent.Field)
+			if err != nil {
+				return nil, fmt.Errorf("unsupported arm %s: %w", arm, err)
+			}
+			u.SDK = holder.Name + "." + ref.Name
+			if strings.HasPrefix(holder.Want, "*") {
+				u.Guard = holder.Name
+			}
+		}
+		out = append(out, u)
+	}
+	slices.SortFunc(out, func(a, b unsupportedArm) int { return strings.Compare(a.SDK, b.SDK) })
+	return out, nil
 }
 
 // reachableComponents returns the components that the fields of r reach, the resource included,

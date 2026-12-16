@@ -97,9 +97,9 @@ type crudData struct {
 	// Arms are the Go fields of the inlined oneOf arms of the resource. Read treats a response
 	// without one as a resource that does not exist.
 	Arms []string
-	// RootUnsupported are the Go fields of the oneOf arms of the resource that it does not
-	// configure. A response that selects one exists: flatten reports it.
-	RootUnsupported []string
+	// RootUnsupported are the oneOf arms of the resource that it does not configure. A response
+	// that selects one exists: flatten reports it.
+	RootUnsupported []unsupportedArm
 	// Replace: Update is a full replace (PUT, E11) with no update mask.
 	Replace bool
 	// UpdateIDInBody: the Update call takes no id. The id is a field of the body.
@@ -313,14 +313,8 @@ func buildCRUDWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 	if out.Switch, err = buildSwitch(r, ix, client.Name, file); err != nil {
 		return nil, err
 	}
-	if file != nil {
-		for _, arm := range file.Types[r.Name].UnsupportedArms {
-			ref, err := ix.fieldRef("fields." + arm)
-			if err != nil {
-				return nil, err
-			}
-			out.RootUnsupported = append(out.RootUnsupported, ref.Name)
-		}
+	if out.RootUnsupported, err = rootUnsupportedArms(ix, file, r.Name); err != nil {
+		return nil, err
 	}
 	for _, parent := range inlinedParents(r, file) {
 		if parent.Arm {

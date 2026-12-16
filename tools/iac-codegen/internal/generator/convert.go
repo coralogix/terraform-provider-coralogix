@@ -1016,7 +1016,7 @@ func buildConvWith(r *model.Resource, refs []sdkcheck.Ref, file *overrides.File)
 	if err := checkObjects(b.objects); err != nil {
 		return nil, err
 	}
-	rootUnsupported, err := b.unsupportedArms(&model.Type{Schema: b.resource.Name}, "fields")
+	rootUnsupported, err := rootUnsupportedArms(b.ix, b.file, b.resource.Name)
 	if err != nil {
 		return nil, err
 	}
