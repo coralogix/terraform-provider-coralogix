@@ -38,7 +38,7 @@ EXTRA_ROOT_TESTS = {
     },
 }
 SERIAL_OUTS = {
-    "archivelogs", "archivemetrics", "archiveretentions", "globalrouter",
+    "archivelogs", "archivemetrics", "archiveretentions", "casesettings", "globalrouter",
     "ipaccess", "parsingrules", "productanalyticsfunnels", "productanalyticsheatmaps",
     "productanalyticspathways", "productanalyticssettings", "quotaallocationruleset",
     "recordingrulesgroupsset",
@@ -157,7 +157,7 @@ def subtest_matches(pattern: str, parent: str, child: str) -> bool:
 def required_inputs(out: str, selected_names: list[str]) -> list[str]:
     acceptance = ROOT / "internal/provider/generated" / out / "acceptance.yaml"
     values = ["CORALOGIX_API_KEY",
-              "CORALOGIX_ENV" if out == "ipaccess" else "CORALOGIX_DOMAIN"]
+              "CORALOGIX_ENV" if out in ("ipaccess", "casesettings") else "CORALOGIX_DOMAIN"]
     if acceptance.exists():
         match = re.search(r"^env:\s*\[([^]]*)\]", acceptance.read_text(), re.M)
         if match:
@@ -166,6 +166,8 @@ def required_inputs(out: str, selected_names: list[str]) -> list[str]:
         values.append("CORALOGIX_ORG_API_KEY")
     if out == "ipaccess":
         values.extend(("TF_ACC_PROVIDER_NAMESPACE", "IP_ACCESS_GENERATED_LIVE_ALLOW_MUTATION"))
+    if out == "casesettings":
+        values.append("CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION")
     if any("GeneratedUpgrade" in name or "Migration" in name
            for name in selected_names):
         values.append("TF_ACC_PROVIDER_NAMESPACE")
