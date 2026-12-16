@@ -1,0 +1,26 @@
+# What the generated acceptance test needs for coralogix_case_settings, besides the schema.
+#
+# The team has one case settings configuration: a second create fails, and the delete of the
+# resource removes the configuration. The test refuses to run unless CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION
+# is set and the team has none (a configuration of an earlier cancelled run, named case-settings-acc-..., is removed).
+# The test belongs in the serialized case-settings shard of .github/workflows/acceptance-tests.yml.
+resource: CaseSettings
+leftovers: internal/acctest.RequireDisposableCaseSettingsTeam
+# A team has one configuration, so a step holds one copy of the resource and the sweep covers the
+# enum values and the oneOf arms over several steps.
+stepCopies: 1
+
+values:
+  # The name of a configuration left behind by a cancelled run starts with case-settings-acc-
+  # (the run is acc-<8 characters>), which is the only name that the guard removes
+  # (internal/acctest/case_settings.go). The docs example shows case-settings-example.
+  name: '"case-settings-@{run}"'
+  # An escalation moves to a more severe priority.
+  case_lifecycle.priority_escalation_settings.rules[].from_priority: '"CASE_PRIORITY_P2"'
+  case_lifecycle.priority_escalation_settings.rules[].to_priority: '"CASE_PRIORITY_P1"'
+  label_overrides.items[].case_lifecycle.priority_escalation_settings.rules[].from_priority: '"CASE_PRIORITY_P2"'
+  label_overrides.items[].case_lifecycle.priority_escalation_settings.rules[].to_priority: '"CASE_PRIORITY_P1"'
+
+# The API rejects two default resolution codes with the same order, so each code of a list gets its own.
+distinct:
+  - case_lifecycle.resolution_codes.default_codes[].order

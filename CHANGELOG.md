@@ -1,5 +1,11 @@
 # Unreleased
 
+#### data-source/coralogix_case_settings
+- FEAT: Add `data.coralogix_case_settings`, generated from the API contract.
+
+#### resource/coralogix_case_settings
+- FEAT: Add `coralogix_case_settings`, generated from the API contract.
+
 #### provider
 - CHORE: Pin Management SDK `v1.9.4-0.20261215162135-7246281228c0`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 - CHORE: Pin Management SDK `v1.9.4-0.20261216104329-1dd43346e5d1`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.

@@ -54,6 +54,11 @@ type File struct {
 	// with the rest, for a component that sits at many paths (**.time_frame.relative.duration). A line
 	// of the exact path wins.
 	Values map[string]string `yaml:"values"`
+	// Distinct lists the paths of fields below the items of a list. The items of one list in a config
+	// take another value of each field: an enum takes the next value of the contract, an integer the
+	// next number from its minimum (or 1). Use it when the API rejects two items with the same value,
+	// such as the order of the codes of a list. A path has the same form as in values, without **.
+	Distinct []string `yaml:"distinct"`
 	// UpdatedValues maps the path of a field that values sets to the HCL expression of the updated
 	// config, for a value that the generator cannot change on its own, such as the object of a
 	// dynamic attribute. An immutable field keeps its value of the full config.
@@ -192,7 +197,7 @@ func (f *File) check() error {
 	if f.Resource == "" {
 		return errors.New("resource is required")
 	}
-	steps := []func() error{f.checkEnv, f.checkValues, f.checkUpdatedValues, f.checkUpgradeValues, f.checkPaths, f.checkVersionAndText, f.checkUpgradeCases, f.checkSkipLists}
+	steps := []func() error{f.checkEnv, f.checkValues, f.checkDistinct, f.checkUpdatedValues, f.checkUpgradeValues, f.checkPaths, f.checkVersionAndText, f.checkUpgradeCases, f.checkSkipLists}
 	for _, step := range steps {
 		if err := step(); err != nil {
 			return err
@@ -233,6 +238,39 @@ func (f *File) checkValues() error {
 		}
 		if err := f.checkPlaceholders("values."+path, f.Values[path]); err != nil {
 			return err
+		}
+	}
+	return nil
+}
+
+// WildcardMatches says that the values line (a path, or ** and the end of one) names the path.
+func WildcardMatches(line, path string) bool {
+	if rest, wild := strings.CutPrefix(line, "**."); wild {
+		return path == rest || strings.HasSuffix(path, "."+rest)
+	}
+	return line == path
+}
+
+// checkDistinct checks the form of each distinct path, and that no other line of the file sets it:
+// a fixed value reaches every item, so the key could not give the items different values.
+func (f *File) checkDistinct() error {
+	for i, path := range f.Distinct {
+		where := fmt.Sprintf("distinct[%d] %q", i, path)
+		if !fieldPath.MatchString(path) {
+			return fmt.Errorf("%s is not a field path such as rules[].order. Fix: write the path of one field, as in values", where)
+		}
+		if slices.Contains(f.Distinct[:i], path) {
+			return fmt.Errorf("%s is listed twice. Fix: remove one line", where)
+		}
+		for _, line := range f.valuePaths() {
+			if WildcardMatches(line, path) {
+				return fmt.Errorf("%s: values.%s also sets it, and a fixed value gives every item the same value. Fix: remove one of the two lines", where, line)
+			}
+		}
+		for _, c := range f.UpgradeCases {
+			if _, ok := c.Values[path]; ok {
+				return fmt.Errorf("%s: upgradeCases.%s.values also sets it. Fix: remove one of the two lines", where, c.Name)
+			}
 		}
 	}
 	return nil

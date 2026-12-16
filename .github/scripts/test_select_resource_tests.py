@@ -103,6 +103,12 @@ class SelectorTests(unittest.TestCase):
         self.assertIn("TF_ACC_PROVIDER_NAMESPACE", required)
         self.assertIn("IP_ACCESS_GENERATED_LIVE_ALLOW_MUTATION", required)
 
+    def test_case_settings_live_test_requires_its_mutation_acknowledgement(self):
+        required = selector.required_inputs("casesettings", ["TestAccCoralogixResourceCaseSettingsGenerated"])
+        self.assertIn("CORALOGIX_ENV", required)
+        self.assertNotIn("CORALOGIX_DOMAIN", required)
+        self.assertIn("CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION", required)
+
     def test_upgrade_and_migration_gates_follow_selected_tests(self):
         required = selector.required_inputs("apikey", ["TestAccCoralogixResourceApiKeyGeneratedUpgrade"])
         self.assertIn("CORALOGIX_GENERATED_UPGRADE_ACC", required)

@@ -289,6 +289,12 @@ type accSynth struct {
 	// folds are the sides that the configs set in objects with a carrySiblings fold, by the path of
 	// the object (acceptance_fold.go).
 	folds map[string]*foldChoice
+	// distinct holds the distinct paths of the file. distinctScopes are the open scopes of the lists
+	// that the walk is in, by list path, and distinctSeen the paths that a config has set
+	// (acceptance_distinct.go).
+	distinct       *distinctPlan
+	distinctScopes map[string]*distinctScope
+	distinctSeen   map[string]bool
 }
 
 var quoted = regexp.MustCompile(`"([^"]*)"`)
@@ -299,6 +305,9 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 	typeName := res.CRUD.TypeName
 	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
 	s.noteFirstArms(res.Attributes)
+	if err := s.readDistinct(res); err != nil {
+		return nil, err
+	}
 	out := &acceptanceData{
 		Package:          res.Package,
 		VersionHeader:    version.Header,
@@ -355,6 +364,9 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		}
 	}
 	if err := s.checkFile(); err != nil {
+		return nil, err
+	}
+	if err := s.checkDistinctUsed(); err != nil {
 		return nil, err
 	}
 	if err := s.checkAllSet(res); err != nil {
@@ -1444,6 +1456,9 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
 		return v, checks, nil
 	}
+	if hcl, checks, ok, err := s.distinctValue(a, tfPath, key); ok || err != nil {
+		return hcl, checks, err
+	}
 	if p, ok := s.pins[key]; ok {
 		return s.pinnedValue(a, tfPath, key, mode, p)
 	}
@@ -1542,6 +1557,9 @@ func (s *accSynth) mapNestedValue(a *tfAttr, tfPath, key string, mode accMode) (
 func (s *accSynth) nestedCollection(a *tfAttr, tfPath, key string, mode accMode) (string, []accCheck, error) {
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
+	}
+	if end := s.openDistinct(key); end != nil {
+		defer end()
 	}
 	if s.sweeping {
 		return s.sweepElements(a, tfPath, key, mode)

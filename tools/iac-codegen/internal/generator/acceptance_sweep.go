@@ -628,7 +628,7 @@ func (s *accSynth) sweepElements(a *tfAttr, tfPath, key string, mode accMode) (s
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err
 	}
-	limit := min(maxSweepElements, sizeCap(a))
+	limit := min(maxSweepElements, sizeCap(a), s.distinctLimit(key))
 	if n, ok := s.file.MaxElements[key]; ok {
 		limit = min(limit, n)
 	}
