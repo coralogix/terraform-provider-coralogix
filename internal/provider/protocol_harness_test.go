@@ -19,14 +19,17 @@
 package provider
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"math/big"
 	"net/http"
 	"net/url"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
@@ -61,6 +64,12 @@ type grRequest struct {
 	Status int    `json:"status"`
 }
 
+// redirectTransport sends every request of the provider to the fake backend at target.
+//
+// It answers a validate-only request (AIP-163) itself, and the fake never sees it. A generated
+// resource sends one in its plan when the API has the flag, and does not read the response. A fake
+// that does not know the flag would store the dry run as a real write. Then a new validate_only
+// parameter in the API breaks the tests of every resource whose fake stores writes.
 type redirectTransport struct {
 	target *url.URL
 	next   http.RoundTripper
@@ -68,10 +77,57 @@ type redirectTransport struct {
 
 func (r redirectTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	req = req.Clone(req.Context())
+	dryRun, err := isValidateOnly(req)
+	if err != nil {
+		return nil, err
+	}
+	if dryRun {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Status:     "200 OK",
+			Proto:      "HTTP/1.1",
+			ProtoMajor: 1,
+			ProtoMinor: 1,
+			Header:     http.Header{},
+			Body:       http.NoBody,
+			Request:    req,
+		}, nil
+	}
 	req.URL.Scheme = r.target.Scheme
 	req.URL.Host = r.target.Host
 	req.Host = r.target.Host
 	return r.next.RoundTrip(req)
+}
+
+// isValidateOnly reports whether req is a validate-only request: the flag is in the query
+// (gRPC binding body: "<field>") or at the top level of the JSON body (gRPC binding body: "*").
+// It leaves the body readable.
+func isValidateOnly(req *http.Request) (bool, error) {
+	query := req.URL.Query()
+	for _, name := range []string{"validate_only", "validateOnly"} {
+		if strings.EqualFold(query.Get(name), "true") {
+			return true, nil
+		}
+	}
+	if req.Body == nil || req.Body == http.NoBody {
+		return false, nil
+	}
+	raw, err := io.ReadAll(req.Body)
+	if err != nil {
+		return false, err
+	}
+	_ = req.Body.Close()
+	req.Body = io.NopCloser(bytes.NewReader(raw))
+	var body map[string]json.RawMessage
+	if json.Unmarshal(raw, &body) != nil {
+		return false, nil
+	}
+	for _, name := range []string{"validateOnly", "validate_only"} {
+		if string(body[name]) == "true" {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 type requestLog interface {
