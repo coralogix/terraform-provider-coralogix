@@ -172,7 +172,7 @@ Read-Only:
 Read-Only:
 
 - `enabled` (Boolean) Whether this resolution code is available for selection. An omitted value is false.
-- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id.
+- `id` (String) Unique identifier of the custom resolution code. The server assigns it, and every read returns it. A code keeps its id while its label stays the same, ignoring case. A code with a changed label gets a new id.
 - `label` (String) Label of the custom resolution code.
 - `order` (Number) Display order within the custom codes list. Non-negative and unique within the list. An omitted value is 0, so two codes that omit it return 400.
 
