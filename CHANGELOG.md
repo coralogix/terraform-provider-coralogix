@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.35.0
+
 #### data-source/coralogix_case_settings
 - FEAT: Add `data.coralogix_case_settings`, generated from the API contract.
 
