@@ -8,6 +8,7 @@ import (
 )
 
 type ConnectorModel struct {
+	AllowDestinationOverrides          types.Bool            `tfsdk:"allow_destination_overrides"`
 	ConfigOverrides                    types.List            `tfsdk:"config_overrides"`
 	ConnectorConfig                    *ConnectorConfigModel `tfsdk:"connector_config"`
 	Description                        types.String          `tfsdk:"description"`

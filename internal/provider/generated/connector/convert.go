@@ -75,6 +75,7 @@ var createFields = []struct {
 	attr          string
 	serverDefault bool
 }{
+	{attr: "allow_destination_overrides", serverDefault: true},
 	{attr: "config_overrides", serverDefault: false},
 	{attr: "connector_config", serverDefault: false},
 	{attr: "description", serverDefault: false},
@@ -107,11 +108,11 @@ func expandCreate(ctx context.Context, m *ConnectorModel) (*connectors_service.C
 }
 
 // expandUpdate returns the Update request body with every Update field. A
-// null value is not sent, and the server clears it (a full replace).
-func expandUpdate(ctx context.Context, m *ConnectorModel) (*connectors_service.ReplaceConnectorRequest, diag.Diagnostics) {
+// null value is not sent. updateRequest returns the update mask separately.
+func expandUpdate(ctx context.Context, m *ConnectorModel) (*connectors_service.ConnectorUpdate, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	out := expandConnectorUpdate(ctx, path.Empty(), m, &diags)
-	return &connectors_service.ReplaceConnectorRequest{Connector: valueOf(out)}, diags
+	return out, diags
 }
 
 // flatten returns the Terraform model of the resource in an API response.
@@ -137,9 +138,10 @@ var oneOfArms = map[string]bool{}
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
-	"config_overrides": true,
-	"description":      true,
-	"id":               true,
+	"allow_destination_overrides": true,
+	"config_overrides":            true,
+	"description":                 true,
+	"id":                          true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
@@ -153,6 +155,12 @@ var requiredAttrs = map[string]bool{
 	"connector_config.fields.value":      true,
 	"name":                               true,
 	"type":                               true,
+}
+
+// omittedDefaults are the top-level attributes with a server default that a read can omit.
+// A read without one keeps a prior value that equals the default.
+var omittedDefaults = map[string]attr.Value{
+	"allow_destination_overrides": types.BoolValue(false),
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
@@ -175,7 +183,11 @@ func keepPriorEmpty(ctx context.Context, prior tfData, state *tfsdk.State) diag.
 		if diags.HasError() {
 			return diags
 		}
-		if kept := priorEmpty(ctx, name, v, p, &diags); !kept.Equal(v) {
+		kept := priorEmpty(ctx, name, v, p, &diags)
+		if d := omittedDefaults[name]; d != nil && v.IsNull() && p.Equal(d) {
+			kept = p
+		}
+		if !kept.Equal(v) {
 			diags.Append(state.SetAttribute(ctx, path.Root(name), kept)...)
 		}
 	}
@@ -388,6 +400,7 @@ func expandConnectorCreate(ctx context.Context, p path.Path, m *ConnectorModel, 
 		return nil
 	}
 	out := &connectors_service.Connector{}
+	out.AllowDestinationOverrides = expandBool(m.AllowDestinationOverrides)
 	if items := expandElements[EntityTypeConfigOverridesModel](ctx, p.AtName("config_overrides"), m.ConfigOverrides, diags); items != nil {
 		out.ConfigOverrides = make([]connectors_service.EntityTypeConfigOverrides, 0, len(items))
 		for i := range items {
@@ -527,11 +540,12 @@ func notificationCenterConnectorConfigFieldAttrTypes() map[string]attr.Type {
 	}
 }
 
-func expandConnectorUpdate(ctx context.Context, p path.Path, m *ConnectorModel, diags *diag.Diagnostics) *connectors_service.Connector {
+func expandConnectorUpdate(ctx context.Context, p path.Path, m *ConnectorModel, diags *diag.Diagnostics) *connectors_service.ConnectorUpdate {
 	if m == nil {
 		return nil
 	}
-	out := &connectors_service.Connector{}
+	out := &connectors_service.ConnectorUpdate{}
+	out.AllowDestinationOverrides = expandBool(m.AllowDestinationOverrides)
 	if items := expandElements[EntityTypeConfigOverridesModel](ctx, p.AtName("config_overrides"), m.ConfigOverrides, diags); items != nil {
 		out.ConfigOverrides = make([]connectors_service.EntityTypeConfigOverrides, 0, len(items))
 		for i := range items {
@@ -540,9 +554,7 @@ func expandConnectorUpdate(ctx context.Context, p path.Path, m *ConnectorModel, 
 	}
 	out.ConnectorConfig = expandConnectorConfig(ctx, p.AtName("connector_config"), m.ConnectorConfig, diags)
 	out.Description = expandString(m.Description)
-	out.Id = expandString(m.Id)
-	out.Name = valueOf(expandString(m.Name))
-	out.Type = valueOf(expandEnumMapped(p.AtName("type"), m.Type, notificationCenterConnectorTypeToAPI, diags))
+	out.Name = expandString(m.Name)
 	return out
 }
 
@@ -551,6 +563,11 @@ func flattenConnector(ctx context.Context, p path.Path, v *connectors_service.Co
 		return nil
 	}
 	out := &ConnectorModel{}
+	out.AllowDestinationOverrides = types.BoolPointerValue(v.AllowDestinationOverrides)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.AllowDestinationOverrides.IsNull() {
+		out.AllowDestinationOverrides = types.BoolValue(false)
+	}
 	out.ConfigOverrides = types.ListNull(types.ObjectType{AttrTypes: entityTypeConfigOverridesAttrTypes()})
 	if v.ConfigOverrides != nil {
 		items := make([]EntityTypeConfigOverridesModel, 0, len(v.ConfigOverrides))

@@ -32,6 +32,7 @@ data "coralogix_connector" "generic_https_example_data_by_name" {
 
 ### Read-Only
 
+- `allow_destination_overrides` (Boolean) Whether routers may override this connector's destination (for example a different Slack channel or email address). Defaults to false on create. On replace (PUT), leaving it out keeps the stored value. On update (PATCH), it changes only when `allowDestinationOverrides` is in `update_mask`, and omitting its value there sets false.
 - `config_overrides` (Attributes List) The config overrides. Removing this block keeps the value until another attribute changes. Set `config_overrides = []` to clear it. (see [below for nested schema](#nestedatt--config_overrides))
 - `config_overrides_templates_wo` (Map of String) Always null in a data source. Every template is in `config_overrides[].fields[].template`, also one that the resource sets with `config_overrides_templates_wo`. A secret template is returned there.
 - `config_overrides_templates_wo_versions` (Map of Number) Always null in a data source.

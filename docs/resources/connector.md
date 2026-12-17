@@ -334,6 +334,7 @@ resource "coralogix_connector" "incident_io_example" {
 
 ### Optional
 
+- `allow_destination_overrides` (Boolean) Whether routers may override this connector's destination (for example a different Slack channel or email address). Defaults to false on create. On replace (PUT), leaving it out keeps the stored value. On update (PATCH), it changes only when `allowDestinationOverrides` is in `update_mask`, and omitting its value there sets false.
 - `config_overrides` (Attributes List) The config overrides. Removing this block keeps the value until another attribute changes. Set `config_overrides = []` to clear it. (see [below for nested schema](#nestedatt--config_overrides))
 - `config_overrides_templates_wo` (Map of String) Templates of config overrides that hold a credential, keyed by `<entity_type>.<field_name>`, for example `alerts.body`. Use it when the template holds a credential. Terraform sends each template to the API and never writes it to state. Declare the entity type in `config_overrides` too, for example `{ entity_type = "alerts", fields = [] }`. A key here must not also appear in `config_overrides[].fields`. Each entry needs a matching entry in `config_overrides_templates_wo_versions`. Requires Terraform 1.11 or later.
 

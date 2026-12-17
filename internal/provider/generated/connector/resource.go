@@ -164,9 +164,8 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 	resp.Diagnostics.Append(r.setState(ctx, v, req.State, &resp.State)...)
 }
 
-// Update sends every Update field: a PUT replaces the resource. When no
-// Update field changed, it sends no request and reads the resource instead
-// (D14).
+// Update sends only the Update fields that changed. When none changed, it
+// sends no request and reads the resource instead (D14).
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	// The hook of a skipped field reads the prior value here: the plan holds only
 	// what the schema carries.
@@ -176,7 +175,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	body, diags := updateRequest(ctx, req.Config, req.Plan, req.State)
+	body, mask, diags := updateRequest(ctx, req.Config, req.Plan, req.State)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -192,7 +191,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if body == nil {
 		v, err = r.get(ctx, id)
 	} else {
-		v, err = r.update(ctx, body)
+		v, err = r.update(ctx, id, body, mask)
 	}
 	if cxsdk.IsNotFound(err) {
 		// The framework does not allow Update to remove the resource from state.
@@ -256,15 +255,15 @@ func (r *Resource) get(ctx context.Context, id string) (*connectors_service.Conn
 	return out.Connector, nil
 }
 
-func (r *Resource) update(ctx context.Context, body *connectors_service.ReplaceConnectorRequest) (*connectors_service.Connector, error) {
-	out, httpResp, err := r.client.ConnectorsServiceReplaceConnector(ctx).ReplaceConnectorRequest(*body).Execute()
+func (r *Resource) update(ctx context.Context, id string, body *connectors_service.ConnectorUpdate, mask string) (*connectors_service.Connector, error) {
+	out, httpResp, err := r.client.ConnectorsServiceUpdateConnector(ctx, id).ConnectorUpdate(*body).UpdateMask(mask).Execute()
 	if err != nil {
 		return nil, cxsdk.NewAPIError(httpResp, err)
 	}
 	if out == nil {
 		return nil, nil
 	}
-	return out.Connector, nil
+	return out, nil
 }
 
 func (r *Resource) delete(ctx context.Context, id string) error {
