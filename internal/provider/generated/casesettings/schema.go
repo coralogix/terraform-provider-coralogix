@@ -254,7 +254,7 @@ func Schema() schema.Schema {
 										},
 										"id": schema.StringAttribute{
 											Computed:            true,
-											MarkdownDescription: "Unique identifier of the custom resolution code. The server assigns it, and every read returns it. An update request keeps the id of a code when it sends that id.",
+											MarkdownDescription: "Unique identifier of the custom resolution code. The server assigns it, and every read returns it. A code keeps its id while its label stays the same, ignoring case. A code with a changed label gets a new id.",
 										},
 										"label": schema.StringAttribute{
 											Required: true,

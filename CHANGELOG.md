@@ -5,6 +5,7 @@
 
 #### resource/coralogix_case_settings
 - FEAT: Add `coralogix_case_settings`, generated from the API contract.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261217082321-4d4f35588dbb`.
 
 #### provider
 - CHORE: Pin Management SDK `v1.9.4-0.20261215162135-7246281228c0`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
