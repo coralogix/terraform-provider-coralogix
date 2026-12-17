@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.36.0
+
 #### data-source/coralogix_connector
 - FEAT: Add `allow_destination_overrides` from the API contract of Management SDK `v1.9.4-0.20261217111122-c143d7530eb6`.
 
