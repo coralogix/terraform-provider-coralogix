@@ -4,7 +4,10 @@
 package connector
 
 import (
+	"context"
+
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -18,6 +21,14 @@ import (
 func Schema() schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"allow_destination_overrides": schema.BoolAttribute{
+				Optional: true,
+				Computed: true,
+				PlanModifiers: []planmodifier.Bool{
+					serverDefaultModifier{value: types.BoolValue(false)},
+				},
+				MarkdownDescription: "Whether routers may override this connector's destination (for example a different Slack channel or email address). Defaults to false on create. On replace (PUT), leaving it out keeps the stored value. On update (PATCH), it changes only when `allowDestinationOverrides` is in `update_mask`, and omitting its value there sets false.",
+			},
 			"config_overrides": schema.ListNestedAttribute{
 				Optional: true,
 				Computed: true,
@@ -110,6 +121,9 @@ func Schema() schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.OneOf("email", "eventbridge", "generic_https", "incident_io", "microsoft_teams", "pagerduty", "pagerduty_incidents", "service_now", "slack", "unspecified", "zendesk"),
 				},
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 				MarkdownDescription: "Connector type. Valid values are: unspecified, slack, generic_https, pagerduty, pagerduty_incidents, email, service_now, microsoft_teams, eventbridge, incident_io. `incident_io` is a preview type.",
 			},
 			"config_overrides_templates_wo": schema.MapAttribute{
@@ -131,4 +145,40 @@ func Schema() schema.Schema {
 // ConfigValidators are the resource validators.
 func ConfigValidators() []resource.ConfigValidator {
 	return []resource.ConfigValidator{}
+}
+
+// serverDefaultModifier distinguishes removal from a steady server default.
+// It never inserts the default into configuration or an API request. When a
+// user removes a different value, it makes the plan unknown. Update then sends
+// the field in the update mask without a body value, and the API resets it.
+type serverDefaultModifier struct{ value attr.Value }
+
+func (m serverDefaultModifier) Description(context.Context) string {
+	return "Resets a removed value to the server default."
+}
+
+func (m serverDefaultModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func serverDefaultPlan(config, state, declared attr.Value) (unknown, preserve bool) {
+	if config.IsUnknown() || !config.IsNull() || state.IsNull() || state.IsUnknown() {
+		return false, false
+	}
+	if state.Equal(declared) {
+		return false, true
+	}
+	return true, false
+}
+
+func (m serverDefaultModifier) PlanModifyBool(_ context.Context, req planmodifier.BoolRequest, resp *planmodifier.BoolResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.BoolUnknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
 }
