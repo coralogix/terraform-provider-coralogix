@@ -175,12 +175,18 @@ func testAccAIEvaluationRetryOnCollision(t *testing.T, run func(testT *aiEvaluat
 		if testT.fatalMessage == "" {
 			return
 		}
-		if !strings.Contains(testT.fatalMessage, "Already Exists: An evaluation with these parameters already exists") {
+		if !isAIEvaluationCollision(testT.fatalMessage) {
 			t.Fatalf("AI evaluation acceptance test failed: %s", testT.fatalMessage)
 		}
 		t.Logf("AI evaluation slot collided on attempt %d; retrying with another application", attempt)
 	}
 	t.Fatalf("AI evaluation acceptance test collided %d times; no free application slot remained", maxAttempts)
+}
+
+// isAIEvaluationCollision reports whether message holds the API error for a taken evaluation slot.
+// Terraform wraps long diagnostic lines, so the words can be split by a line break and indentation.
+func isAIEvaluationCollision(message string) bool {
+	return strings.Contains(strings.Join(strings.Fields(message), " "), "Already Exists: An evaluation with these parameters already exists")
 }
 
 func aiEvaluationMigrationConfig(application aiEvaluationApplication, target, attributes string) string {
