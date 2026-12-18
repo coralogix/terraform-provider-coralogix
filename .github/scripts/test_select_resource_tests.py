@@ -97,11 +97,12 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual(selected, mapped)
 
     def test_ip_access_live_test_requires_its_extra_inputs(self):
-        required = selector.required_inputs("ipaccess", ["TestIpAccessGeneratedLiveAcceptance"])
-        self.assertIn("CORALOGIX_ENV", required)
-        self.assertNotIn("CORALOGIX_DOMAIN", required)
+        required = selector.required_inputs("ipaccess", [])
+        self.assertIn("CORALOGIX_DOMAIN", required)
+        self.assertNotIn("CORALOGIX_ENV", required)
         self.assertIn("TF_ACC_PROVIDER_NAMESPACE", required)
         self.assertIn("IP_ACCESS_GENERATED_LIVE_ALLOW_MUTATION", required)
+        self.assertEqual(selector.ROOT_TEST_INPUTS["TestIpAccessGeneratedLiveAcceptance"], ("CORALOGIX_ENV",))
 
     def test_case_settings_live_test_requires_its_mutation_acknowledgement(self):
         required = selector.required_inputs("casesettings", ["TestAccCoralogixResourceCaseSettingsGenerated"])
