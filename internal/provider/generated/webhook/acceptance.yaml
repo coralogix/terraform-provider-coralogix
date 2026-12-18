@@ -1,9 +1,13 @@
 resource: OutgoingWebhook
 # An `examples` knob of this resource can read TEST_TEAM_ID, the company ID of the CI key, for a
 # value that holds the company ID of the caller. The offline tests use a number in its place.
-env: [TEST_TEAM_ID]
+# The awsEventBridge arm uses the AWS role of the integration test (AWS_TEST_ROLE, a role ARN) and
+# its ExternalId secret. The offline tests need an ARN, because the config reads its parts.
+env: [TEST_TEAM_ID, AWS_TEST_ROLE, AWS_TEST_EXTERNAL_ID_SECRET]
 envOffline:
   TEST_TEAM_ID: "12345"
+  AWS_TEST_ROLE: "arn:aws:iam::123456789012:role/offline-role"
+  AWS_TEST_EXTERNAL_ID_SECRET: "offline-external-id-secret"
 
 # The main configs keep the custom webhook. The sweep creates a webhook of each other type that the
 # file does not skip, awsEventBridge too, which sorts first.
@@ -17,10 +21,13 @@ values:
   custom.payload: 'jsonencode({ message = "@{run}" })'
   # The API takes a Slack webhook on a slack.com host.
   slack.url: '"https://@{run}.slack.com/"'
-  # The bus and the role are fake. The API accepts them on create. The ARN must have the event
-  # bus ARN format, or the API answers 400.
-  event_bridge.event_bus_arn: '"arn:aws:events:us-east-1:123456789012:event-bus/default"'
-  event_bridge.role_name: '"coralogix-acc-test-role"'
+  # The API needs an ExternalId on create and assumes the role with it: a fake role
+  # answers 400 "The role ... refused the ExternalId". The role is arn:aws:iam::<bus account>:role/
+  # <roleName>, so the bus is the default bus of the role's account. The provider has no externalId
+  # attribute yet (the field is hidden), so roleName carries it as ROLE:SECRET@COMPANY_ID. The API
+  # returns roleName as sent, so the plan after apply stays empty. Probed on eu2, 2026-12-18.
+  event_bridge.event_bus_arn: 'format("arn:aws:events:eu-north-1:%s:event-bus/default", split(":", "@{env.AWS_TEST_ROLE}")[4])'
+  event_bridge.role_name: 'format("%s:@{env.AWS_TEST_EXTERNAL_ID_SECRET}@@{env.TEST_TEAM_ID}", regex("[^/]+$", "@{env.AWS_TEST_ROLE}"))'
 
 updatedValues:
   custom.url: '"https://example.com/webhook-updated"'
