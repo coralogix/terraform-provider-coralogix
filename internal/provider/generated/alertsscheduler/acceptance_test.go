@@ -400,6 +400,7 @@ func TestAccCoralogixResourceAlertsSchedulerGenerated(t *testing.T) {
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, variant1Config), Check: variant1Checks(run)},
 				{Config: config(run, variant2Config), Check: variant2Checks(run)},
+				{Config: config(run, variant3Config), Check: variant3Checks(run)},
 			}),
 		})
 	})
@@ -440,6 +441,7 @@ func TestConfigsValidateAlertsSchedulerGenerated(t *testing.T) {
 		"minimal":  offline.Replace(minimalConfig),
 		"variant1": offline.Replace(variant1Config),
 		"variant2": offline.Replace(variant2Config),
+		"variant3": offline.Replace(variant3Config),
 	})
 }
 
@@ -1217,5 +1219,68 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.operation", "mute"),
+	)
+}
+
+const variant3Config = `resource "coralogix_alerts_scheduler" "test" {
+  description = "@{run}-description"
+  enabled = true
+  filter = {
+    meta_labels = [
+      {
+        key = "key"
+        value = "value"
+      },
+    ]
+    what_expression = "source logs | filter true"
+  }
+  meta_labels = [
+    {
+      key = "key"
+      value = "value"
+    },
+  ]
+  name = "@{run}-scheduler"
+  schedule = {
+    recurring = {
+      dynamic = {
+        frequency = {
+          weekly = {
+            days = ["Wednesday", "Tuesday", "Thursday", "Sunday", "Saturday", "Monday", "Friday"]
+          }
+        }
+        repeat_every = 1
+        termination_date = "2031-01-01T00:00:00.000"
+        time_frame = {
+          duration = {
+            for_over = 1
+            frequency = "hours"
+          }
+          start_time = "2030-01-01T00:00:00.000"
+          time_zone = "UTC"
+        }
+      }
+    }
+    operation = "mute"
+  }
+}`
+
+// variant3Checks assert what the step sets: each attribute that the config states has its value.
+func variant3Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "filter.meta_labels.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "filter.what_expression", "source logs | filter true"),
+		resource.TestCheckResourceAttr(resourceAddress, "meta_labels.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-scheduler")),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.frequency.weekly.days.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.repeat_every", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.termination_date", "2031-01-01T00:00:00.000"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.for_over", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.duration.frequency", "hours"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.start_time", "2030-01-01T00:00:00.000"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.recurring.dynamic.time_frame.time_zone", "UTC"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.operation", "mute"),
 	)
 }

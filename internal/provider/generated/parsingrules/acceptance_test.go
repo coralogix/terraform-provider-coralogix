@@ -467,6 +467,7 @@ func TestAccCoralogixResourceParsingRulesGenerated(t *testing.T) {
 			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+				{Config: config(run, variant2Config), Check: variant2Checks(run)},
 			}),
 		})
 	})
@@ -506,6 +507,7 @@ func TestConfigsValidateParsingRulesGenerated(t *testing.T) {
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
 		"variant1": offline.Replace(variant1Config),
+		"variant2": offline.Replace(variant2Config),
 	})
 }
 
@@ -1049,5 +1051,58 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.keep_blocked_logs", "false"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.regular_expression", render(run, "@{run}-regular_expression")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "rule_subgroups.0.rules.0.block.block_all_matching_blocks", "true"),
+	)
+}
+
+const variant2Config = `resource "coralogix_parsing_rules" "test" {
+  creator = "@{run}-creator"
+  description = "@{run}-description"
+  active = false
+  hidden = true
+  name = "@{run}-name"
+  applications = ["@{run}-applications"]
+  severities = ["critical", "error", "warning", "info", "verbose"]
+  subsystems = ["@{run}-subsystems"]
+  rule_subgroups = [
+    {
+      active = true
+      rules = [
+        {
+          block = {
+            description = "@{run}-description"
+            active = true
+            name = "@{run}-name"
+            source_field = "text"
+            keep_blocked_logs = false
+            regular_expression = "@{run}-regular_expression"
+            block_all_matching_blocks = true
+          }
+        },
+      ]
+    },
+  ]
+}`
+
+// variant2Checks assert what the step sets: each attribute that the config states has its value.
+func variant2Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "creator", render(run, "@{run}-creator")),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "hidden", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystems.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.active", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.source_field", "text"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.keep_blocked_logs", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.regular_expression", render(run, "@{run}-regular_expression")),
+		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.rules.0.block.block_all_matching_blocks", "true"),
 	)
 }
