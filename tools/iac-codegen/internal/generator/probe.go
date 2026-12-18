@@ -150,9 +150,12 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 		inlined = validated.overrides.Inlined
 	}
 	armGroups := probeArmTargets(fieldGroups, probeInlinedTargets(validated.resource, inlined))
-	extras := &probeExtras{armEnums: probeArmEnums(validated.resource, validated.overrides)}
+	armGroups = probeAddTopArmGroup(armGroups, validated.resource, inlined)
+	extras := newProbeExtras(validated.resource, validated.overrides)
+	var uncovered []string
 	if slices.Contains(changes, ProbeOneOfArm) {
-		if _, _, _, err := probeOneOfCoverage(os.Stderr, data, validated, armGroups, extras); err != nil {
+		var err error
+		if _, _, uncovered, err = probeOneOfCoverage(os.Stderr, data, validated, armGroups, extras); err != nil {
 			return nil, err
 		}
 	}
@@ -172,37 +175,13 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 	tryChange := func(change string, groups [][]string) error {
 		slots <- struct{}{}
 		defer func() { <-slots }()
-		mutated, err := probeMutateWith(data, change, groups, extras)
-		if err != nil {
-			return err
-		}
-		path := filepath.Join(dir, change+".yaml")
-		if err := os.WriteFile(path, mutated, 0o600); err != nil {
-			return err
-		}
-		var untested []string
-		check := checkOptionsOf(options, path)
-		check.OnUntested = func(paths []string) { untested = paths }
-		if err := Check(check); err != nil {
-			return err
-		}
-		return probeUntested(untested)
+		return probeTryChange(options, dir, data, extras, change, groups)
 	}
 
 	results := make([]ProbeResult, len(changes))
 	var wg sync.WaitGroup
 	for i, change := range changes {
-		groups := fieldGroups
-		switch change {
-		case ProbeEnumValue:
-			groups = enums
-		case ProbeOneOfArm:
-			groups = armGroups
-		case ProbeRequestID:
-			groups = probeRequestIDTargets(validated.resource)
-		case ProbeServerFilled:
-			groups = probeServerFilledTargets(validated.resource)
-		}
+		groups := probeGroupsFor(change, validated.resource, fieldGroups, enums, armGroups)
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -210,7 +189,66 @@ func probeChanges(options ProbeOptions, changes []string) ([]ProbeResult, error)
 		}()
 	}
 	wg.Wait()
+	// A oneOf that the arm change cannot reach is a blind spot: a new arm of it would go unchecked.
+	// It fails the change, as a oneOf that the generator rejects does.
+	probeFailUncovered(changes, results, uncovered)
 	return results, nil
+}
+
+// probeFailUncovered fails the oneof-arm result when the arm change cannot reach some oneOf.
+func probeFailUncovered(changes []string, results []ProbeResult, uncovered []string) {
+	if len(uncovered) == 0 {
+		return
+	}
+	for i, change := range changes {
+		if change == ProbeOneOfArm {
+			results[i] = probeUncoveredResult(results[i], uncovered)
+		}
+	}
+}
+
+// probeTryChange writes the candidate with the change and runs the check on it.
+func probeTryChange(options ProbeOptions, dir string, data []byte, extras *probeExtras, change string, groups [][]string) error {
+	mutated, err := probeMutateWith(data, change, groups, extras)
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, change+".yaml")
+	if err := os.WriteFile(path, mutated, 0o600); err != nil {
+		return err
+	}
+	var untested []string
+	check := checkOptionsOf(options, path)
+	check.OnUntested = func(paths []string) { untested = paths }
+	if err := Check(check); err != nil {
+		return err
+	}
+	return probeUntested(untested)
+}
+
+// probeGroupsFor returns the groups that a change edits.
+func probeGroupsFor(change string, resource *model.Resource, fieldGroups, enums, armGroups [][]string) [][]string {
+	switch change {
+	case ProbeEnumValue:
+		return enums
+	case ProbeOneOfArm:
+		return armGroups
+	case ProbeRequestID:
+		return probeRequestIDTargets(resource)
+	case ProbeServerFilled:
+		return probeServerFilledTargets(resource)
+	}
+	return fieldGroups
+}
+
+// probeUncoveredResult makes the result of the oneof-arm change a failure that names the first oneOf
+// that the change skipped. A failure that the check found stays the first problem.
+func probeUncoveredResult(result ProbeResult, uncovered []string) ProbeResult {
+	if !result.Passed {
+		return result
+	}
+	unit, reason, _ := strings.Cut(uncovered[0], ": ")
+	return ProbeResult{Change: result.Change, Component: unit, Problem: "COVERAGE_GAP oneof-arm: the probe cannot add an arm to this oneOf (" + reason + ")"}
 }
 
 // probeChange tries one change on every group, and narrows a failure to one group.
@@ -282,6 +320,29 @@ func probeTopLevel(resource *model.Resource) ([]string, bool) {
 		names = append(names, component)
 	}
 	return names, true
+}
+
+// probeTopNames lists what holds the top-level oneOf of the resource: the response message, and the
+// request body of each write that it has. A request body that is no component (an inline schema) is
+// named "op:<operationId>": the oneof-arm change edits it with the response, as a real API change does.
+func probeTopNames(resource *model.Resource) []string {
+	names := []string{resource.Name}
+	for _, operation := range []model.Operation{resource.Create, resource.Update} {
+		if operation.Method == "" {
+			continue // the resource has no such write
+		}
+		name := operation.RequestComponent
+		if name == "" {
+			name = operation.Body
+		}
+		if name == "inline" && operation.OperationID != "" {
+			name = probeOpPrefix + operation.OperationID
+		}
+		if name != "" && name != "inline" && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names
 }
 
 func probeTargets(resource *model.Resource) (fieldGroups [][]string, enums [][]string) {
@@ -374,44 +435,68 @@ func probeMutateWith(data []byte, change string, groups [][]string, extras *prob
 		return yaml.Marshal(&root)
 	}
 	for index, group := range groups {
-		armEdited := false
+		var newArms []probeArm
 		for _, name := range group {
-			component := mapValue(schemas, name)
-			switch change {
-			case ProbeEnumValue:
-				probeAddEnumValue(component, index)
-			case ProbeObjectField:
-				probeAddObjectField(schemas, component, index)
-			case ProbeOneOfArm:
-				extras.markFound(name, component != nil)
-				if probeAddOneOfArm(schemas, component, index) {
-					armEdited = true
-					extras.markEdited(name)
-				}
-			case ProbeDefaultField:
-				probeAddFields(component, index, map[string]string{
-					"zzProbeDefaultBool":   "{type: boolean, default: true, x-coralogix-presence: true}",
-					"zzProbeDefaultString": "{type: string, default: zz-default, x-coralogix-presence: true}",
-				})
-			case ProbeCollectionField:
-				probeAddFields(component, index, map[string]string{
-					"zzProbeList": "{type: array, items: {type: string}}",
-					"zzProbeMap":  "{type: object, additionalProperties: {type: string}}",
-				})
-			case ProbeNestedOneOf:
-				probeAddNestedOneOf(schemas, component, index)
-			case ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeScalarList:
-				probeAddKindFields(schemas, component, index, change, name == group[0])
-			default:
-				probeAddField(component, change, fmt.Sprintf("zzProbe%d", index))
+			component := probeComponent(root.Content[0], schemas, name)
+			added := probeMutateMember(schemas, component, change, name, group, index, extras)
+			if len(added) != 0 {
+				newArms = probeMergeArms(newArms, added)
 			}
 		}
-		if armEdited {
-			extras.addArmValues(schemas, group, index)
+		if len(newArms) != 0 {
+			extras.addArmValues(schemas, group, newArms)
 		}
 	}
 	clearFlowStyle(&root)
 	return yaml.Marshal(&root)
+}
+
+// probeMutateMember applies the change to one member of a group. It returns the new oneOf arms that the
+// member got, which only the oneof-arm change has.
+func probeMutateMember(schemas, component *yaml.Node, change, name string, group []string, index int, extras *probeExtras) []probeArm {
+	switch change {
+	case ProbeEnumValue:
+		probeAddEnumValue(component, index)
+	case ProbeObjectField:
+		probeAddObjectField(schemas, component, index)
+	case ProbeOneOfArm:
+		extras.markFound(name, component != nil)
+		added := probeAddOneOfArm(schemas, component, index)
+		if len(added) != 0 {
+			extras.markEdited(name)
+		}
+		return added
+	case ProbeDefaultField:
+		probeAddFields(component, index, map[string]string{
+			"zzProbeDefaultBool":   "{type: boolean, default: true, x-coralogix-presence: true}",
+			"zzProbeDefaultString": "{type: string, default: zz-default, x-coralogix-presence: true}",
+		})
+	case ProbeCollectionField:
+		probeAddFields(component, index, map[string]string{
+			"zzProbeList": "{type: array, items: {type: string}}",
+			"zzProbeMap":  "{type: object, additionalProperties: {type: string}}",
+		})
+	case ProbeNestedOneOf:
+		probeAddNestedOneOf(schemas, component, index)
+	case ProbeEnumField, ProbeMessageList, ProbeNumberField, ProbeReadOnlyField, ProbeConstrainedField, ProbeScalarList:
+		probeAddKindFields(schemas, component, index, change, name == group[0])
+	default:
+		probeAddField(component, change, fmt.Sprintf("zzProbe%d", index))
+	}
+	return nil
+}
+
+// probeOpPrefix starts the name of a group member that is the inline request body of an operation:
+// "op:" and the operationId. The body is no component, so the name of the operation stands for it.
+const probeOpPrefix = "op:"
+
+// probeComponent returns the schema node of a group member: a component, or the inline request body
+// of an operation. It returns nil for a name that the contract does not have.
+func probeComponent(root, schemas *yaml.Node, name string) *yaml.Node {
+	if id, ok := strings.CutPrefix(name, probeOpPrefix); ok {
+		return probeCreateBody(root, schemas, id)
+	}
+	return mapValue(schemas, name)
 }
 
 // probeMutateWhole applies the changes that edit a group as a whole (the operations of the request id, the
@@ -550,30 +635,137 @@ func probeAddObjectField(schemas, component *yaml.Node, index int) {
 	properties.Content = append(properties.Content, probeScalar(fmt.Sprintf("zzProbeObject%d", index)), probeRef(probeNested(schemas, index)))
 }
 
-// probeAddOneOfArm adds an arm to the oneOf of the message. The oneOf is a list of arms that each
-// require one property, and, when the oneOf is optional, a last entry that allows none of them. A
-// message without such a list is left as it is. It reports whether it added the arm.
-func probeAddOneOfArm(schemas, component *yaml.Node, index int) bool {
-	properties, oneOf := mapValue(component, "properties"), mapValue(component, "oneOf")
-	if properties == nil || properties.Kind != yaml.MappingNode || oneOf == nil || oneOf.Kind != yaml.SequenceNode {
-		return false
+// probeArm is a new arm of a oneOf that the probe added, with the arms that the oneOf had before.
+type probeArm struct {
+	name     string
+	existing []string
+}
+
+// probeArmNameAt is the name of the new arm of the k-th oneOf of a message in the group at index. A
+// message with one oneOf has one arm name per group. A message with several oneOfs (an allOf of
+// oneOfs) has one more name for each other oneOf, so the names are unique in the message.
+func probeArmNameAt(index, k int) string {
+	if k == 0 {
+		return armName(index)
 	}
-	name := armName(index)
-	arm := func() *yaml.Node { return probeNode(fmt.Sprintf("{required: [%s], type: object}", name)) }
-	at := len(oneOf.Content)
-	for i, entry := range oneOf.Content {
-		if not := mapValue(entry, "not"); not != nil {
-			at = i
-			if anyOf := mapValue(not, "anyOf"); anyOf != nil && anyOf.Kind == yaml.SequenceNode {
-				anyOf.Content = append(anyOf.Content, arm())
+	return fmt.Sprintf("zzProbeArm%dOneOf%d", index, k)
+}
+
+// probeOneOfLists returns the oneOf lists of a message: its own oneOf, and the oneOf of each entry of
+// its allOf. The contract writes a message with two or more oneOfs as an allOf of oneOfs.
+func probeOneOfLists(component *yaml.Node) []*yaml.Node {
+	var lists []*yaml.Node
+	if oneOf := mapValue(component, "oneOf"); oneOf != nil && oneOf.Kind == yaml.SequenceNode {
+		lists = append(lists, oneOf)
+	}
+	if allOf := mapValue(component, "allOf"); allOf != nil && allOf.Kind == yaml.SequenceNode {
+		for _, entry := range allOf.Content {
+			if oneOf := mapValue(entry, "oneOf"); oneOf != nil && oneOf.Kind == yaml.SequenceNode {
+				lists = append(lists, oneOf)
 			}
 		}
 	}
-	entries := append([]*yaml.Node{}, oneOf.Content[:at]...)
-	entries = append(entries, arm())
-	oneOf.Content = append(entries, oneOf.Content[at:]...)
-	properties.Content = append(properties.Content, probeScalar(name), probeRef(probeNested(schemas, index)))
+	return lists
+}
+
+// probeMergeArms adds the arms of more to arms, one entry for each name.
+func probeMergeArms(arms, more []probeArm) []probeArm {
+	for _, arm := range more {
+		i := slices.IndexFunc(arms, func(a probeArm) bool { return a.name == arm.name })
+		if i < 0 {
+			arms = append(arms, arm)
+			continue
+		}
+		for _, existing := range arm.existing {
+			if !slices.Contains(arms[i].existing, existing) {
+				arms[i].existing = append(arms[i].existing, existing)
+			}
+		}
+	}
+	return arms
+}
+
+// probeNestedEmpty returns the name of a new message with no fields, added once for the group at index.
+// A oneOf whose arms all have no fields is a choice of a name (a refresh interval, a mode), and a new
+// arm of it has no fields either.
+func probeNestedEmpty(schemas *yaml.Node, index int) string {
+	name := fmt.Sprintf("ZzProbeEmpty%d", index)
+	if mapValue(schemas, name) == nil {
+		schemas.Content = append(schemas.Content, probeScalar(name), probeNode("{type: object, additionalProperties: false}"))
+	}
+	return name
+}
+
+// probeArmsAreFieldless reports whether the oneOf has arms, and every arm is a message with no fields.
+func probeArmsAreFieldless(schemas, properties *yaml.Node, arms []string) bool {
+	if len(arms) == 0 {
+		return false
+	}
+	for _, arm := range arms {
+		property := mapValue(properties, arm)
+		ref := mapValue(property, "$ref")
+		if ref == nil {
+			if allOf := mapValue(property, "allOf"); allOf != nil && allOf.Kind == yaml.SequenceNode && len(allOf.Content) == 1 {
+				ref = mapValue(allOf.Content[0], "$ref")
+			}
+		}
+		if ref == nil {
+			return false
+		}
+		message := mapValue(schemas, strings.TrimPrefix(ref.Value, "#/components/schemas/"))
+		if message == nil || mapValue(message, "type") == nil || mapValue(message, "type").Value != "object" {
+			return false
+		}
+		if fields := mapValue(message, "properties"); fields != nil && len(fields.Content) != 0 {
+			return false
+		}
+		if mapValue(message, "allOf") != nil || mapValue(message, "oneOf") != nil {
+			return false
+		}
+	}
 	return true
+}
+
+// probeAddOneOfArm adds an arm to each oneOf of the message. A oneOf is a list of arms that each
+// require one property, and, when the oneOf is optional, a last entry that allows none of them. A
+// message without such a list is left as it is. It returns the arms that it added.
+func probeAddOneOfArm(schemas, component *yaml.Node, index int) []probeArm {
+	properties := mapValue(component, "properties")
+	if properties == nil || properties.Kind != yaml.MappingNode {
+		return nil
+	}
+	var added []probeArm
+	for k, oneOf := range probeOneOfLists(component) {
+		name := probeArmNameAt(index, k)
+		arm := func() *yaml.Node { return probeNode(fmt.Sprintf("{required: [%s], type: object}", name)) }
+		at := len(oneOf.Content)
+		var existing []string
+		for i, entry := range oneOf.Content {
+			if required := mapValue(entry, "required"); required != nil && required.Kind == yaml.SequenceNode {
+				for _, item := range required.Content {
+					existing = append(existing, item.Value)
+				}
+			}
+			if not := mapValue(entry, "not"); not != nil {
+				at = i
+				if anyOf := mapValue(not, "anyOf"); anyOf != nil && anyOf.Kind == yaml.SequenceNode {
+					anyOf.Content = append(anyOf.Content, arm())
+				}
+			}
+		}
+		entries := append([]*yaml.Node{}, oneOf.Content[:at]...)
+		entries = append(entries, arm())
+		oneOf.Content = append(entries, oneOf.Content[at:]...)
+		var message string
+		if probeArmsAreFieldless(schemas, properties, existing) {
+			message = probeNestedEmpty(schemas, index)
+		} else {
+			message = probeNested(schemas, index)
+		}
+		properties.Content = append(properties.Content, probeScalar(name), probeRef(message))
+		added = append(added, probeArm{name: name, existing: existing})
+	}
+	return added
 }
 
 // probeUntested fails when a field that the probe added is one that no config of the acceptance test
