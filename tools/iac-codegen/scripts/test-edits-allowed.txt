@@ -335,3 +335,72 @@ internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_
 internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	plan := tfsdk.Plan{Schema: s, Raw: planRoot(t, typ, tc.plan...)}
 internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	Config: tfsdk.Config{Schema: s, Raw: planRoot(t, typ, tc.config...)},
 internal/provider/recording_rules/resource_coralogix_recording_rules_groups_set_plan_test.go	State:  tfsdk.State{Schema: s, Raw: planRoot(t, typ, tc.state...)},
+# The all-values step adds a step with every enum value of a list.
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+{Config: config(run, variant2Config), Check: variant2Checks(run)},
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+"variant2": offline.Replace(variant2Config),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+const variant2Config = `resource "coralogix_echo_thing" "test" {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+name = "@{run}-name"
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+quota = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+limit = 1
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+}
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+entries = { key = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+tags = ["@{run}-tags"]
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+enable = true
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+attrs = { key = "@{run}-attrs" }
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+levels = ["Medium", "High", "Low"]
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+detail = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+text = "@{run}-text"
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+ratio = 1.5
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+buckets = [1.5]
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+} }
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+labels = { key = "@{run}-labels" }
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+measures = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+min = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+samples = {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+count = 1
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+}`
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+// variant2Checks assert what the step sets: each attribute that the config states has its value.
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+func variant2Checks(run string) resource.TestCheckFunc {
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+return resource.ComposeAggregateTestCheckFunc(
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "quota.limit", "1"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.tags.#", "1"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.enable", "true"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.attrs.key", render(run, "@{run}-attrs")),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "3"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.text", render(run, "@{run}-text")),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.ratio", "1.5"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.#", "1"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.0", "1.5"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "labels.key", render(run, "@{run}-labels")),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "measures.min.enable", "true"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "measures.samples.enable", "true"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "measures.samples.count", "1"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+)
+# The new variant key re-aligns the offline map: gofmt pads the keys to the longest one.
+internal/provider/generated/alert/acceptance_test.go	"full":     offline.Replace(fullConfig),
+internal/provider/generated/alert/acceptance_test.go	"updated":  offline.Replace(updatedConfig),
+internal/provider/generated/alert/acceptance_test.go	"minimal":  offline.Replace(minimalConfig),
+internal/provider/generated/alert/acceptance_test.go	"defaults": offline.Replace(defaultsConfig),
+internal/provider/generated/alert/acceptance_test.go	"variant1": offline.Replace(variant1Config),
+internal/provider/generated/alert/acceptance_test.go	"variant2": offline.Replace(variant2Config),
+internal/provider/generated/alert/acceptance_test.go	"variant3": offline.Replace(variant3Config),
+internal/provider/generated/alert/acceptance_test.go	"variant4": offline.Replace(variant4Config),
+internal/provider/generated/alert/acceptance_test.go	"variant5": offline.Replace(variant5Config),
+internal/provider/generated/alert/acceptance_test.go	"variant6": offline.Replace(variant6Config),
+internal/provider/generated/alert/acceptance_test.go	"variant7": offline.Replace(variant7Config),
+internal/provider/generated/alert/acceptance_test.go	"variant8": offline.Replace(variant8Config),
+internal/provider/generated/alert/acceptance_test.go	"variant9": offline.Replace(variant9Config),
+internal/provider/generated/dashboard/acceptance_test.go	"full":     offline.Replace(fullConfig),
+internal/provider/generated/dashboard/acceptance_test.go	"updated":  offline.Replace(updatedConfig),
+internal/provider/generated/dashboard/acceptance_test.go	"minimal":  offline.Replace(minimalConfig),
+internal/provider/generated/dashboard/acceptance_test.go	"variant1": offline.Replace(variant1Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant2": offline.Replace(variant2Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant3": offline.Replace(variant3Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant4": offline.Replace(variant4Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant5": offline.Replace(variant5Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant6": offline.Replace(variant6Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant7": offline.Replace(variant7Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant8": offline.Replace(variant8Config),
+internal/provider/generated/dashboard/acceptance_test.go	"variant9": offline.Replace(variant9Config),

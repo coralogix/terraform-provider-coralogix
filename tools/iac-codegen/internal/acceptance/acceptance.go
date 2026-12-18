@@ -123,7 +123,9 @@ type File struct {
 	// the values-and-choices subtest puts in it. Use it for a list that the API limits without
 	// saying so in the contract (exactly one rule), or whose elements must differ in a value that the
 	// subtest cannot vary (each rule has its own priority). The subtest then covers the values of the
-	// elements in more copies of the resource.
+	// elements in more copies of the resource. It also caps the list of enum values that the
+	// all-values step sends for a list or set of plain enum values. 1 turns that step off for the
+	// list.
 	MaxElements map[string]int `yaml:"maxElements"`
 	// SkipChoices lists the arms of a oneOf that the values-and-choices subtest never sets. The key
 	// is the component of the object that holds the arms, and each choice is the API name of an arm.
