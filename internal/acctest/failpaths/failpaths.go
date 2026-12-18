@@ -319,6 +319,9 @@ func configsFromHCL(src, typeName string, references bool) ([]cty.Value, error) 
 func evalBlock(block *hclsyntax.Block, references bool) (cty.Value, error) {
 	ctx := &hcl.EvalContext{Functions: map[string]function.Function{
 		"jsonencode": stdlib.JSONEncodeFunc,
+		"format":     stdlib.FormatFunc,
+		"split":      stdlib.SplitFunc,
+		"regex":      stdlib.RegexFunc,
 		"tolist":     stdlib.MakeToFunc(cty.List(cty.DynamicPseudoType)),
 		"toset":      stdlib.MakeToFunc(cty.Set(cty.DynamicPseudoType)),
 		"tomap":      stdlib.MakeToFunc(cty.Map(cty.DynamicPseudoType)),
