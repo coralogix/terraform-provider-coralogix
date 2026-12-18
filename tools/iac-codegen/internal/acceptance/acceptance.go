@@ -295,6 +295,8 @@ func (f *File) checkDistinctValues() error {
 			switch {
 			case strings.TrimSpace(v) == "":
 				return fmt.Errorf("%s[%d] is empty. Fix: give a value, or remove the line", where, i)
+			case strings.Contains(v, "`"):
+				return fmt.Errorf("%s[%d] holds a backtick, which the config of the generated test cannot hold. Fix: use a value without a backtick", where, i)
 			case seen[v]:
 				return fmt.Errorf("%s: the value %q is listed twice. Fix: remove one line, because the items of a list must take different values", where, v)
 			}

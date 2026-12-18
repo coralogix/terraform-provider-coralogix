@@ -71,3 +71,29 @@ func TestDistinctPlainStringTakesTheGivenValues(t *testing.T) {
 		t.Errorf("no config puts two items in the list: %v", seen)
 	}
 }
+
+// A plain value that holds ${ or %{ is written as text, not as an HCL template.
+func TestDistinctPlainValueEscapesTemplates(t *testing.T) {
+	values := "    - \"${a}\"\n    - \"%{b}\"\n" + plainValues(10)
+	configs := distinctConfigs(t, distinctResource("first", "second"), "distinct:\n  - tags[].slot\n  - tags[].label\ndistinctValues:\n  tags[].label:\n"+values)
+	joined := strings.Join(configs, "\n")
+	if !strings.Contains(joined, `label = "$${a}"`) {
+		t.Errorf("no config escapes ${a}:\n%s", joined)
+	}
+	if strings.Contains(joined, `"${a}"`) {
+		t.Errorf("a config holds ${a} as a template:\n%s", joined)
+	}
+}
+
+func TestHclQuote(t *testing.T) {
+	for in, want := range map[string]string{
+		"100.64.0.0/14": `"100.64.0.0/14"`,
+		"${foo}":        `"$${foo}"`,
+		"%{if x}":       `"%%{if x}"`,
+		`say "hi"`:      `"say \"hi\""`,
+	} {
+		if got := hclQuote(in); got != want {
+			t.Errorf("hclQuote(%q) = %s, want %s", in, got, want)
+		}
+	}
+}

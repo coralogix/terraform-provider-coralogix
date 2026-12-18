@@ -304,7 +304,7 @@ func (s *accSynth) distinctValue(a *tfAttr, tfPath, key string) (hcl string, che
 			}
 		}
 		s.noteValue(a, key, chosen)
-		hcl = strconv.Quote(chosen)
+		hcl = hclQuote(chosen)
 	} else {
 		hcl = chosen
 	}
