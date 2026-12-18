@@ -1,5 +1,8 @@
 # Unreleased
 
+#### provider
+- CHORE: Pin Management SDK `v1.9.4-0.20261217113529-a42cd3d8f61e`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+
 # Release 3.36.0
 
 #### data-source/coralogix_connector
