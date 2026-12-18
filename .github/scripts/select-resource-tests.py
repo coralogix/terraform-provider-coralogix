@@ -50,7 +50,11 @@ MIGRATION_GATES = {
     "GlobalRouterMigration": "CORALOGIX_GLOBAL_ROUTER_MIGRATION_ACC",
     "UserMigration": "CORALOGIX_USER_MIGRATION_ACC",
 }
+# A test that needs an input that only some runs have. A run without it skips only that test.
+# TestIpAccessGeneratedLiveAcceptance upgrades from a released provider and accepts only a region
+# (CORALOGIX_ENV), so a run on a domain skips it and still runs the rest of the ip-access tests.
 ROOT_TEST_INPUTS = {
+    "TestIpAccessGeneratedLiveAcceptance": ("CORALOGIX_ENV",),
     "TestAccCoralogixResourceIntegrationWithSensitiveData": ("GCP_SERVICE_ACCOUNT_KEY",),
     "TestAccCoralogixResourceSlackConnector": (
         "SLACK_INTEGRATION_ID", "SLACK_INTEGRATION_CHANNEL", "SLACK_INTEGRATION_CHANNEL_UPDATED"),
@@ -156,8 +160,7 @@ def subtest_matches(pattern: str, parent: str, child: str) -> bool:
 
 def required_inputs(out: str, selected_names: list[str]) -> list[str]:
     acceptance = ROOT / "internal/provider/generated" / out / "acceptance.yaml"
-    values = ["CORALOGIX_API_KEY",
-              "CORALOGIX_ENV" if out in ("ipaccess", "casesettings") else "CORALOGIX_DOMAIN"]
+    values = ["CORALOGIX_API_KEY", "CORALOGIX_DOMAIN"]
     if acceptance.exists():
         match = re.search(r"^env:\s*\[([^]]*)\]", acceptance.read_text(), re.M)
         if match:

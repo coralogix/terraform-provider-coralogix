@@ -82,7 +82,7 @@ const fullConfig = `resource "coralogix_ip_access" "test" {
   ip_access = [
     {
       enabled = false
-      ip_range = "100.64.0.0/10"
+      ip_range = "100.64.0.0/14"
       name = "@{run}-name"
     },
   ]
@@ -93,7 +93,7 @@ const updatedConfig = `resource "coralogix_ip_access" "test" {
   ip_access = [
     {
       enabled = false
-      ip_range = "10.0.0.0/8"
+      ip_range = "100.64.0.0/14"
       name = "@{run}-name-updated"
     },
   ]
@@ -129,7 +129,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "ip_access.*", map[string]string{
 			"enabled":  "false",
-			"ip_range": "100.64.0.0/10",
+			"ip_range": "100.64.0.0/14",
 			"name":     render(run, "@{run}-name"),
 		}),
 	)
@@ -141,7 +141,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "ip_access.*", map[string]string{
 			"enabled":  "false",
-			"ip_range": "10.0.0.0/8",
+			"ip_range": "100.64.0.0/14",
 			"name":     render(run, "@{run}-name-updated"),
 		}),
 	)
