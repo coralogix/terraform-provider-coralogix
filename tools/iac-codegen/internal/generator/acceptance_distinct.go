@@ -23,6 +23,8 @@ type distinctPlan struct {
 type distinctField struct {
 	attr *tfAttr
 	list string
+	// plain holds the values of a plain string field, from distinctValues. It is nil for an enum or an integer.
+	plain []string
 }
 
 // distinctScope holds the values that the items of one list instance have taken, by field path.
@@ -41,7 +43,11 @@ func newDistinctPlan(res *tfResource, file *acceptance.File) (*distinctPlan, err
 		if slices.Contains(file.Skip, path) {
 			return nil, fmt.Errorf("%s is also in skip, which leaves it out of every config. Fix: remove one of the two lines", where)
 		}
-		have := len(distinctValueNames(field, nil))
+		plain, err := plainDistinctValues(field, file.DistinctValues[path], where)
+		if err != nil {
+			return nil, err
+		}
+		have := len(distinctFieldValues(distinctField{attr: field, plain: plain}, nil))
 		if have == 0 {
 			return nil, fmt.Errorf("%s: the field has no usable value. Fix: check its range, or remove the line", where)
 		}
@@ -49,9 +55,32 @@ func newDistinctPlan(res *tfResource, file *acceptance.File) (*distinctPlan, err
 			return nil, fmt.Errorf("%s: the list %s needs at least %d items, and the field has %d usable values. Fix: use a field with more values, or remove the line", where, list, need, have)
 		}
 		plan.lists[list] = append(plan.lists[list], path)
-		plan.fields[path] = distinctField{attr: field, list: list}
+		plan.fields[path] = distinctField{attr: field, list: list, plain: plain}
 	}
 	return plan, nil
+}
+
+// plainDistinctValues returns the distinctValues list of a field. A plain string needs a list with at
+// least as many values as a step puts items in a list. An enum or an integer takes none.
+func plainDistinctValues(field *tfAttr, values []string, where string) ([]string, error) {
+	if !plainStringField(field) {
+		if len(values) != 0 {
+			return nil, fmt.Errorf("%s: distinctValues also names it, but its values come from the schema. Fix: remove the distinctValues entry", where)
+		}
+		return nil, nil
+	}
+	if len(values) == 0 {
+		return nil, fmt.Errorf("%s: the field is a plain string, not an enum or an integer, so its values are not in the schema. Fix: add distinctValues with at least %d values for it", where, maxSweepElements)
+	}
+	if len(values) < maxSweepElements {
+		return nil, fmt.Errorf("%s: distinctValues has %d values. Fix: give at least %d, so that a list never runs out of values when an enum of the item gains values", where, len(values), maxSweepElements)
+	}
+	return values, nil
+}
+
+// plainStringField says that the field is a string with no enum.
+func plainStringField(a *tfAttr) bool {
+	return a.Kind == "String" && len(enumSpellings(a)) == 0
 }
 
 // resolveDistinct walks the path down the schema. It returns the field, the path of the list that
@@ -107,11 +136,11 @@ func checkDistinctSegment(a *tfAttr, isList, last bool) error {
 func checkDistinctField(field *tfAttr) error {
 	switch {
 	case slices.Contains([]string{"ListNested", "SetNested", "SingleNested", "MapNested"}, field.Kind):
-		return fmt.Errorf("names an object, not a field. Fix: name an enum or an integer field below it")
+		return fmt.Errorf("names an object, not a field. Fix: name a string, an enum, or an integer field below it")
 	case !field.Required && !field.Optional:
 		return fmt.Errorf("names a field that the server sets: a config cannot set it. Fix: name a field that a user can set")
 	case !distinctKind(field):
-		return fmt.Errorf("names a field that is not an enum or an integer. Fix: the key gives the items other values of an enum or an integer field only")
+		return fmt.Errorf("names a field that is not a string, an enum or an integer. Fix: the key gives the items other values of a string, an enum, or an integer field only")
 	}
 	return nil
 }
@@ -125,12 +154,10 @@ func attrByName(attrs []*tfAttr, name string) *tfAttr {
 	return nil
 }
 
-// distinctKind says that the field is a scalar enum or an integer.
+// distinctKind says that the field is a string, an enum, or an integer.
 func distinctKind(a *tfAttr) bool {
 	switch a.Kind {
-	case "String":
-		return len(enumSpellings(a)) != 0
-	case "Int64", "Int32":
+	case "String", "Int64", "Int32":
 		return true
 	}
 	return false
@@ -150,6 +177,16 @@ func minItems(a *tfAttr) int {
 		}
 	}
 	return least
+}
+
+// distinctFieldValues returns the values that the items of a list can take for a distinct field. For a
+// plain string they are the values of distinctValues, in the given order. Otherwise they come from
+// the schema.
+func distinctFieldValues(f distinctField, s *accSynth) []string {
+	if f.plain != nil {
+		return f.plain
+	}
+	return distinctValueNames(f.attr, s)
 }
 
 // distinctValueNames returns the values that the items of a list can take, in contract order. For an
@@ -216,7 +253,7 @@ func (s *accSynth) distinctLimit(list string) int {
 	limit := math.MaxInt
 	if s.distinct != nil {
 		for _, path := range s.distinct.lists[list] {
-			limit = min(limit, len(distinctValueNames(s.distinct.fields[path].attr, s)))
+			limit = min(limit, len(distinctFieldValues(s.distinct.fields[path], s)))
 		}
 	}
 	return limit
@@ -248,7 +285,7 @@ func (s *accSynth) distinctValue(a *tfAttr, tfPath, key string) (hcl string, che
 		scope.used[key] = used
 	}
 	var free []string
-	for _, v := range distinctValueNames(a, s) {
+	for _, v := range distinctFieldValues(field, s) {
 		if !used[v] {
 			free = append(free, v)
 		}
@@ -267,7 +304,7 @@ func (s *accSynth) distinctValue(a *tfAttr, tfPath, key string) (hcl string, che
 			}
 		}
 		s.noteValue(a, key, chosen)
-		hcl = strconv.Quote(chosen)
+		hcl = hclQuote(chosen)
 	} else {
 		hcl = chosen
 	}

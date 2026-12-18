@@ -59,6 +59,12 @@ type File struct {
 	// next number from its minimum (or 1). Use it when the API rejects two items with the same value,
 	// such as the order of the codes of a list. A path has the same form as in values, without **.
 	Distinct []string `yaml:"distinct"`
+	// DistinctValues maps the path of a distinct field that is a plain string (no enum) to the values
+	// that its items take, in this order. They are plain text, not HCL: the generator quotes them. A
+	// plain string path in distinct needs an entry. An enum or an integer path takes none, because
+	// the schema gives its values. Use it when the API rejects two items with the same string, such
+	// as ranges that overlap. The list needs at least as many values as a step puts items in a list.
+	DistinctValues map[string][]string `yaml:"distinctValues"`
 	// UpdatedValues maps the path of a field that values sets to the HCL expression of the updated
 	// config, for a value that the generator cannot change on its own, such as the object of a
 	// dynamic attribute. An immutable field keeps its value of the full config.
@@ -197,7 +203,7 @@ func (f *File) check() error {
 	if f.Resource == "" {
 		return errors.New("resource is required")
 	}
-	steps := []func() error{f.checkEnv, f.checkValues, f.checkDistinct, f.checkUpdatedValues, f.checkUpgradeValues, f.checkPaths, f.checkVersionAndText, f.checkUpgradeCases, f.checkSkipLists}
+	steps := []func() error{f.checkEnv, f.checkValues, f.checkDistinct, f.checkDistinctValues, f.checkUpdatedValues, f.checkUpgradeValues, f.checkPaths, f.checkVersionAndText, f.checkUpgradeCases, f.checkSkipLists}
 	for _, step := range steps {
 		if err := step(); err != nil {
 			return err
@@ -271,6 +277,30 @@ func (f *File) checkDistinct() error {
 			if _, ok := c.Values[path]; ok {
 				return fmt.Errorf("%s: upgradeCases.%s.values also sets it. Fix: remove one of the two lines", where, c.Name)
 			}
+		}
+	}
+	return nil
+}
+
+// checkDistinctValues checks the distinctValues entries: each path is in distinct, and each list holds
+// plain values that differ from each other.
+func (f *File) checkDistinctValues() error {
+	for _, path := range sortedKeys(f.DistinctValues) {
+		where := fmt.Sprintf("distinctValues.%s", path)
+		if !slices.Contains(f.Distinct, path) {
+			return fmt.Errorf("%s: the path is not in distinct. Fix: add it to distinct, or remove the entry", where)
+		}
+		seen := map[string]bool{}
+		for i, v := range f.DistinctValues[path] {
+			switch {
+			case strings.TrimSpace(v) == "":
+				return fmt.Errorf("%s[%d] is empty. Fix: give a value, or remove the line", where, i)
+			case strings.Contains(v, "`"):
+				return fmt.Errorf("%s[%d] holds a backtick, which the config of the generated test cannot hold. Fix: use a value without a backtick", where, i)
+			case seen[v]:
+				return fmt.Errorf("%s: the value %q is listed twice. Fix: remove one line, because the items of a list must take different values", where, v)
+			}
+			seen[v] = true
 		}
 	}
 	return nil

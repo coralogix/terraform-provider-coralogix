@@ -708,6 +708,9 @@ values:                         # an HCL expression for a field, instead of a ma
   rules[].targets[].connector_id: coralogix_connector.http.id
 distinct:                       # fields whose value must differ between the items of a list
   - rules[].priority
+  - rules[].range
+distinctValues:                 # the values of a plain string path of distinct, in order (at least 12)
+  rules[].range: ["100.64.0.0/14", "100.68.0.0/14"]  # shortened: a real list has 12 values or more
 updatedValues:                  # the expression of a values line in the updated config (a path that values sets)
   settings: '{ mode = "b" }'
 skip: [fallback]                # fields that no config sets (a deprecated field, for example)
@@ -729,12 +732,23 @@ An `@{env.NAME}` placeholder can also come from an `examples` knob, so that the 
 
 `firstChoices` maps the component of a oneOf group, as in `skipChoices`, to the API name of the arm that every config takes, unless a step of `values-and-choices` picks another one. It constrains only the group that holds the arm: another oneOf group of the same component keeps its first arm. Without it, a config takes the first arm that the file does not skip, in the order of the schema. Use it to keep the main arm of a released resource while the sweep reaches an arm that sorts before it: the webhook keeps `genericWebhook` (`custom`), and the sweep creates an `awsEventBridge` webhook too, where a `skip` line would hide that arm from every config. An entry that names no group or no arm, an arm in `skipChoices`, and an arm that `skip` or the resource leaves out are errors.
 
-`distinct` lists the paths of scalar fields below the items of a list or set. A path has the form of a `values` path, with no `**.`. The items of one list in a config take other values of each field. Use it when the API rejects two items with the same value, such as the order of the codes of a list: the line `- rules[].priority` gives the first item `priority = 1`, and the second `priority = 2`. Write the paths as a block list (`- path`): a `[]` inside a flow list (`[...]`) is not valid YAML.
+`distinct` lists the paths of string, enum, and integer fields below the items of a list or set. A path has the form of a `values` path, with no `**.`. The items of one list in a config take other values of each field. Use it when the API rejects two items with the same value, such as the order of the codes of a list: the line `- rules[].priority` gives the first item `priority = 1`, and the second `priority = 2`. Write the paths as a block list (`- path`): a `[]` inside a flow list (`[...]`) is not valid YAML.
 
 - An enum field: each item takes the next value in contract order. The zero value (`unspecified`) comes last. A value that `skipValues` or a `value_requires` knob leaves out is not used. A sweep step gives an item a value that no config has set yet, when one is left.
 - An integer field: each item takes the next number, from the minimum of its range validator (or 1 when there is none), up to its maximum.
+- A plain string field (no enum): the schema has no values, so `distinctValues` gives them. It maps the path to a list of plain strings, not HCL: the generator quotes them. Each item takes the next value in the order of the list. Use it when the API rejects two items with the same string, such as IP ranges that overlap. The list needs at least as many values as a sweep step puts in a list (12), so a list never runs out when the API adds enum values to the item. Use values that the API accepts together: ranges that do not overlap, for example.
+
+  ```yaml
+  distinct:
+    - ip_access[].ip_range
+  distinctValues:
+    ip_access[].ip_range:
+      - "100.64.0.0/14"
+      - "100.68.0.0/14"
+      # ... at least 12 values
+  ```
 - The key applies to every config of the test: full, updated, minimal, and each sweep step. A list has no more items than the field has values, so a new enum value of the field, or of any other field of the item, needs no line. A list that needs more items goes into more copies of the resource.
-- Each of these is an error that names the line and the fix: a path that names no attribute; a field that is not below a list or set; a field that is not an enum or an integer; a field below a map; a path that a `values` line (also a `**.` line), an `upgradeCases` line, or `skip` also names; a path that is listed twice; a path that no config sets; a list whose minimum size (`SizeAtLeast`) is above the number of values of the field.
+- Each of these is an error that names the line and the fix: a path that names no attribute; a field that is not below a list or set; a plain string field with no `distinctValues` entry; an enum or an integer field with one; a `distinctValues` path that is not in `distinct`; a `distinctValues` list that has an empty value, a value twice, a value with a backtick, or fewer than 12 values; a field that is not a string, an enum, or an integer; a field below a map; a path that a `values` line (also a `**.` line), an `upgradeCases` line, or `skip` also names; a path that is listed twice; a path that no config sets; a list whose minimum size (`SizeAtLeast`) is above the number of values of the field.
 
 `skipTests` maps exact live subtest names to non-empty reasons. For example, `skipTests: {full-lifecycle: the test tenant refuses this update}` writes `t.Skip("the test tenant refuses this update")` first in that subtest and keeps its body. Unlisted subtests and offline tests stay active. A name that matches no generated live subtest is an error, including an upgrade name without `upgradeFrom`, or a sweep name when no such sweep step is generated. Remove the entry and regenerate to enable the test again. Use this key for a known API issue; `skip`, `skipValues`, and `skipChoices` change the test configs instead.
 

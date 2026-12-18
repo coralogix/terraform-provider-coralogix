@@ -385,6 +385,13 @@ func (s *accSynth) exampleItemFor(a *tfAttr, mode accMode) (exampleItem, bool) {
 	return a.Example.base(), true
 }
 
+// hclQuote returns the HCL string literal of s. HCL starts a template at ${ and %{: doubling the $
+// or the % writes them as they are.
+func hclQuote(s string) string {
+	text := strconv.Quote(s)
+	return strings.ReplaceAll(strings.ReplaceAll(text, "${", "$${"), "%{", "%%{")
+}
+
 // exampleLiteral returns the HCL and the state text of an example value for a scalar kind.
 func exampleLiteral(kind string, v exampleValue) (hcl, state string, ok bool) {
 	switch kind {
@@ -392,10 +399,7 @@ func exampleLiteral(kind string, v exampleValue) (hcl, state string, ok bool) {
 		if v.Tag != "!!str" && v.Tag != "!!timestamp" {
 			return "", "", false
 		}
-		// HCL starts a template at ${ and %{: doubling the $ or the % writes them as they are.
-		text := strconv.Quote(v.Text)
-		text = strings.ReplaceAll(strings.ReplaceAll(text, "${", "$${"), "%{", "%%{")
-		return text, v.Text, true
+		return hclQuote(v.Text), v.Text, true
 	case "Bool":
 		if v.Text != "true" && v.Text != "false" {
 			return "", "", false
