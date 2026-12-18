@@ -36,8 +36,8 @@ resource "coralogix_integration" "example" {
     SubsystemName    = "aws-metrics-collector"
     MetricNamespaces = ["AWS/S3"]
     AwsRoleArn       = "arn:aws:iam::123456789012:role/example-role"
-    # The trust policy of the role must require this external ID.
-    # The part after "@" is your Coralogix company ID.
+    # Use the full external ID required by the IAM role's trust policy.
+    # Use at least 16 characters before @ and your Coralogix team's numeric company ID after it.
     ExternalId            = "<external-id-secret>@<coralogix-company-id>"
     IntegrationName       = "sdk-integration-setup"
     AwsRegions            = ["eu-north-1"]
@@ -56,7 +56,8 @@ resource "coralogix_integration" "aws-resource-catalog" {
   parameters = {
     IntegrationName = "aws-resource-catalog"
     AwsRoleArn      = "arn:aws:iam::123456789012:role/S3Access"
-    # The trust policy of the role must require this external ID.
+    # Use the full external ID required by the IAM role's trust policy.
+    # Use at least 16 characters before @ and your Coralogix team's numeric company ID after it.
     ExternalId = "<external-id-secret>@<coralogix-company-id>"
     AwsRegions = ["eu-north-1"]
     # Select at least one resource type to scan.
