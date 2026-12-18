@@ -160,8 +160,7 @@ def subtest_matches(pattern: str, parent: str, child: str) -> bool:
 
 def required_inputs(out: str, selected_names: list[str]) -> list[str]:
     acceptance = ROOT / "internal/provider/generated" / out / "acceptance.yaml"
-    values = ["CORALOGIX_API_KEY",
-              "CORALOGIX_ENV" if out == "casesettings" else "CORALOGIX_DOMAIN"]
+    values = ["CORALOGIX_API_KEY", "CORALOGIX_DOMAIN"]
     if acceptance.exists():
         match = re.search(r"^env:\s*\[([^]]*)\]", acceptance.read_text(), re.M)
         if match:

@@ -106,8 +106,8 @@ class SelectorTests(unittest.TestCase):
 
     def test_case_settings_live_test_requires_its_mutation_acknowledgement(self):
         required = selector.required_inputs("casesettings", ["TestAccCoralogixResourceCaseSettingsGenerated"])
-        self.assertIn("CORALOGIX_ENV", required)
-        self.assertNotIn("CORALOGIX_DOMAIN", required)
+        self.assertIn("CORALOGIX_DOMAIN", required)
+        self.assertNotIn("CORALOGIX_ENV", required)
         self.assertIn("CASE_SETTINGS_GENERATED_LIVE_ALLOW_MUTATION", required)
 
     def test_upgrade_and_migration_gates_follow_selected_tests(self):
