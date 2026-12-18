@@ -105,12 +105,15 @@ func extendTypeGroups(t *model.Type, file *overrides.File) {
 	}
 }
 
-// armHolder returns the group that holds two or more of the arms, or "".
+// armHolder returns the group that holds two or more of the arms, or "". A group holds an arm when
+// the arm is one of its fields, or a field of a group inside it: the released oneOf can keep one arm
+// in an inner group (`time_frame` holds one arm, and its group `relative` holds the other).
 func armHolder(line overrides.Type, arms []string) string {
 	for _, name := range slices.Sorted(maps.Keys(line.Groups)) {
 		held := 0
+		group := line.Groups[name]
 		for _, arm := range arms {
-			if slices.Contains(line.Groups[name].Fields, arm) {
+			if slices.Contains(group.Fields, arm) || group.InnerOf(arm) != "" {
 				held++
 			}
 		}
