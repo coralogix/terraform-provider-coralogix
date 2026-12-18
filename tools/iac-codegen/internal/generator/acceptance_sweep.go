@@ -226,8 +226,12 @@ func (s *accSynth) gain(a *tfAttr, key string) int {
 	return g + s.foldGain(a.Attributes, below)
 }
 
-// enumGain is 1 when the attribute holds enum values that no config has set, else 0.
+// enumGain is 1 when the attribute holds enum values that no config has set, else 0. In the
+// all-values steps it is also 1 for a list that no config has set with all its values.
 func (s *accSynth) enumGain(a *tfAttr, key string) int {
+	if s.allValuesLeft(a, key) {
+		return 1
+	}
 	if len(choices(a)) != 0 && (a.Kind == "String" || a.Kind == "List" || a.Kind == "Set") {
 		if _, ok := s.uncovered(a, key); ok {
 			return 1

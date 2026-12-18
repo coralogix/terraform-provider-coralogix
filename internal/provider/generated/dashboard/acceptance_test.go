@@ -3331,6 +3331,18 @@ func TestAccCoralogixResourceDashboardGenerated(t *testing.T) {
 			}),
 		})
 	})
+	t.Run("values-and-choices-10", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant10Config), Check: variant10Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsDashboardGenerated checks, without a tenant, what the resource does when the API
@@ -3363,18 +3375,19 @@ func TestConfigsValidateDashboardGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_dashboard",
 	}, map[string]string{
-		"full":     offline.Replace(fullConfig),
-		"updated":  offline.Replace(updatedConfig),
-		"minimal":  offline.Replace(minimalConfig),
-		"variant1": offline.Replace(variant1Config),
-		"variant2": offline.Replace(variant2Config),
-		"variant3": offline.Replace(variant3Config),
-		"variant4": offline.Replace(variant4Config),
-		"variant5": offline.Replace(variant5Config),
-		"variant6": offline.Replace(variant6Config),
-		"variant7": offline.Replace(variant7Config),
-		"variant8": offline.Replace(variant8Config),
-		"variant9": offline.Replace(variant9Config),
+		"full":      offline.Replace(fullConfig),
+		"updated":   offline.Replace(updatedConfig),
+		"minimal":   offline.Replace(minimalConfig),
+		"variant1":  offline.Replace(variant1Config),
+		"variant2":  offline.Replace(variant2Config),
+		"variant3":  offline.Replace(variant3Config),
+		"variant4":  offline.Replace(variant4Config),
+		"variant5":  offline.Replace(variant5Config),
+		"variant6":  offline.Replace(variant6Config),
+		"variant7":  offline.Replace(variant7Config),
+		"variant8":  offline.Replace(variant8Config),
+		"variant9":  offline.Replace(variant9Config),
+		"variant10": offline.Replace(variant10Config),
 	})
 }
 
@@ -46560,5 +46573,2745 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "is_locked", "false"),
+	)
+}
+
+const variant10Config = `resource "coralogix_dashboard" "test" {
+  time_frame = {
+    absolute = {
+      start = "2030-01-01T00:00:00Z"
+      end = "2030-01-01T00:00:00Z"
+    }
+  }
+  annotations = [
+    {
+      color = "blue"
+      description = "@{run}-description"
+      enabled = true
+      name = "@{run}-name"
+      scope = {
+        all_widgets = {}
+      }
+      source = {
+        event_recurrence = {
+          message_template = "@{run}-message_template"
+          recurrence = {
+            weekly = {
+              days_of_week = ["sunday", "saturday", "friday", "thursday", "wednesday", "tuesday", "monday"]
+            }
+          }
+          strategy = {
+            duration = {
+              duration = "60s"
+              start_time_hour = 1
+            }
+          }
+        }
+      }
+    },
+  ]
+  color_overrides = { key = {
+    preset = "SERIES_COLOR_RED_600"
+  } }
+  description = "@{run}-description"
+  auto_refresh = {
+    type = "off"
+  }
+  filters = [
+    {
+      collapsed = true
+      display_name = "@{run}-display_name"
+      enabled = true
+      scope = {
+        all_widgets = {}
+      }
+      source = {
+        logs = {
+          field = "@{run}-field"
+          observation_field = {
+            keypath = ["@{run}-keypath"]
+            scope = "label"
+          }
+          operator = {
+            type = "equals"
+            selection_type = "all"
+          }
+        }
+      }
+    },
+  ]
+  folder = {
+    id = coralogix_dashboards_folder.folder.id
+  }
+  layout = {
+    sections = [
+      {
+        options = {
+          collapsed = true
+          color = "blue"
+          description = "@{run}-description"
+          name = "@{run}-name"
+          repetitive_var = {
+            name = "@{run}-name"
+          }
+        }
+        rows = [
+          {
+            height = 1
+            widgets = [
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      gauge = {
+                        allow_abbreviation = true
+                        arc_display = {
+                          threshold_arc = true
+                          value_arc = true
+                        }
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        custom_unit = "@{run}-custom_unit"
+                        decimal_precision = 1
+                        display_series_name = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        legend_by = "groups"
+                        max = 2
+                        min = 1
+                        show_inner_arc = true
+                        show_min_max = true
+                        show_outer_arc = true
+                        threshold_type = "absolute"
+                        thresholds = [
+                          {
+                            color = "@{run}-color"
+                            from = 1.5
+                            label = "@{run}-label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        value_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      hexagon_bins = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        custom_unit = "@{run}-custom_unit-2"
+                        decimal_precision = 1
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        legend_by = "groups"
+                        max = 2
+                        min = 1
+                        threshold_type = "absolute"
+                        thresholds = [
+                          {
+                            color = "@{run}-color"
+                            from = 1.5
+                            label = "@{run}-label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-2"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-2"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      horizontal_bars = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-3"
+                        colors_by = "aggregation"
+                        custom_unit = "@{run}-custom_unit-3"
+                        decimal_precision = 1
+                        display_on_bar = true
+                        group_name_template = "@{run}-group_name_template-3"
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_bars_per_chart = 1
+                        max_slices_per_bar = 1
+                        scale_type = "linear"
+                        sort_by = "name"
+                        stack_name_template = "@{run}-stack_name_template-3"
+                        sub_category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        y_axis_max = 2
+                        y_axis_min = 1
+                        y_axis_view_by = "category"
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-3"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-3"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      horizontal_bars_multi = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-4"
+                        colors_by = "aggregation"
+                        custom_unit = "@{run}-custom_unit-4"
+                        decimal_precision = 1
+                        display_on_bar = true
+                        group_name_template = "@{run}-group_name_template-4"
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_bars_per_chart = 1
+                        query_field_settings = [
+                          {
+                            query_id = "@{run}-query_id"
+                            value_field = {
+                              keypath = ["@{run}-keypath"]
+                              scope = "label"
+                            }
+                          },
+                        ]
+                        scale_type = "linear"
+                        sort_order = {
+                          order_direction = "none"
+                          strategy = {
+                            category = true
+                            strategy_type = "@{run}-strategy_type-4"
+                          }
+                        }
+                        unit = "bits"
+                        y_axis_max = 2
+                        y_axis_min = 1
+                        y_axis_view_by = "category"
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-4"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-4"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      pie_chart = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-5"
+                        custom_unit = "@{run}-custom_unit-5"
+                        decimal_precision = 1
+                        group_name_template = "@{run}-group_name_template-5"
+                        hash_colors = true
+                        label_definition = {
+                          is_visible = true
+                          label_source = "inner"
+                          show_name = true
+                          show_percentage = true
+                          show_value = true
+                        }
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_slices_per_chart = 1
+                        max_slices_per_stack = 1
+                        min_slice_percentage = 1
+                        show_total = true
+                        stack_name_template = "@{run}-stack_name_template-5"
+                        sub_category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-5"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-5"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      stat = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        custom_unit = "@{run}-custom_unit-6"
+                        decimal_precision = 1
+                        display_series_name = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        legend_by = "groups"
+                        max = 2
+                        min = 1
+                        threshold_by = "background"
+                        threshold_type = "absolute"
+                        thresholds = [
+                          {
+                            color = "@{run}-color"
+                            from = 1.5
+                            label = "@{run}-label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        value_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-6"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-6"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      stat_card = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_label_mapping = {
+                          color_by = "background"
+                          range = {
+                            min_max = {
+                              auto = true
+                            }
+                            threshold_type = "absolute"
+                            thresholds = [
+                              {
+                                color = "@{run}-color"
+                                from = 1.5
+                                label = "@{run}-label"
+                              },
+                            ]
+                          }
+                        }
+                        custom_unit = "@{run}-custom_unit-7"
+                        decimal_precision = 1
+                        label = {
+                          mapped_values = true
+                          template_text = "@{run}-template_text-7"
+                          template_variables = [
+                            {
+                              mapped_values = true
+                            },
+                          ]
+                        }
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        legend_by = "groups"
+                        primary_value = {
+                          observation_field = {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          }
+                          template_text = "@{run}-template_text-7"
+                          template_variables = [
+                            {
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                            },
+                          ]
+                        }
+                        title = {
+                          mapped_values = true
+                          template_text = "@{run}-template_text-7"
+                          template_variables = [
+                            {
+                              mapped_values = true
+                            },
+                          ]
+                        }
+                        unit = "bits"
+                        value_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-7"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-7"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      time_series_bars = {
+                        allow_abbreviation = true
+                        bar_value_display = "both"
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-8"
+                        custom_unit = "@{run}-custom_unit-8"
+                        decimal_precision = 1
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_slices_per_bar = 1
+                        scale_type = "linear"
+                        series_name_template = "@{run}-series_name_template-8"
+                        sort_by = "name"
+                        temporal_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        tooltip = {
+                          show_all_series = true
+                          show_labels = true
+                        }
+                        unit = "bits"
+                        value_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        x_axis_time_format = "auto"
+                        y_axis_max = 2
+                        y_axis_min = 1
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-8"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-8"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      time_series_lines = {
+                        allow_abbreviation = true
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-9"
+                        connect_nulls = true
+                        custom_unit = "@{run}-custom_unit-9"
+                        decimal_precision = 1
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        scale_type = "linear"
+                        series_count_limit = 1
+                        series_name_template = "@{run}-series_name_template-9"
+                        stacked_line = "absolute"
+                        temporal_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        tooltip = {
+                          show_all_series = true
+                          show_labels = true
+                        }
+                        unit = "bits"
+                        use_data_time_range = true
+                        value_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        x_axis_time_format = "auto"
+                        y_axis_max = 2
+                        y_axis_min = 1
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-9"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-9"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      time_series_lines_multi = {
+                        connect_nulls = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        query_display_settings = [
+                          {
+                            allow_abbreviation = true
+                            category_fields = [
+                              {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              },
+                            ]
+                            color_overrides = { key = {
+                              preset = "SERIES_COLOR_RED_600"
+                            } }
+                            color_scheme = "@{run}-color_scheme"
+                            custom_unit = "@{run}-custom_unit"
+                            decimal_precision = 1
+                            hash_colors = true
+                            query_id = "@{run}-query_id"
+                            scale_type = "linear"
+                            series_count_limit = 1
+                            series_name_template = "@{run}-series_name_template"
+                            temporal_field = {
+                              keypath = ["@{run}-keypath"]
+                              scope = "label"
+                            }
+                            unit = "bits"
+                            value_fields = [
+                              {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              },
+                            ]
+                            y_axis_max = 2
+                            y_axis_min = 1
+                          },
+                        ]
+                        stacked_line = "absolute"
+                        tooltip = {
+                          show_all_series = true
+                          show_labels = true
+                        }
+                        use_data_time_range = true
+                        x_axis_time_format = "auto"
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-10"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-10"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      vertical_bars = {
+                        allow_abbreviation = true
+                        bar_value_display = "both"
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme-11"
+                        colors_by = "aggregation"
+                        custom_unit = "@{run}-custom_unit-11"
+                        decimal_precision = 1
+                        group_name_template = "@{run}-group_name_template-11"
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_bars_per_chart = 1
+                        max_slices_per_bar = 1
+                        scale_type = "linear"
+                        sort_by = "name"
+                        stack_name_template = "@{run}-stack_name_template-11"
+                        sub_category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        unit = "bits"
+                        value_field = {
+                          keypath = ["@{run}-keypath"]
+                          scope = "label"
+                        }
+                        y_axis_max = 2
+                        y_axis_min = 1
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description-11"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-11"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  bar_chart = {
+                    bar_value_display = "both"
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
+                    color_scheme = "blue"
+                    colors_by = "aggregation"
+                    custom_unit = "@{run}-custom_unit-12"
+                    data_mode_type = "archive"
+                    decimal = 1
+                    decimal_precision = true
+                    group_name_template = "@{run}-group_name_template-12"
+                    hash_colors = true
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    max_bars_per_chart = 1
+                    query = {
+                      data_prime = {
+                        query = "source logs | limit 1"
+                        filters = [
+                          {
+                            logs = {
+                              field = "@{run}-field"
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                              operator = {
+                                type = "equals"
+                                selection_type = "all"
+                              }
+                            }
+                          },
+                        ]
+                        group_names = ["@{run}-group_names"]
+                        stacked_group_name = "@{run}-stacked_group_name-12"
+                        time_frame = {
+                          absolute = {
+                            start = "2030-01-01T00:00:00Z"
+                            end = "2030-01-01T00:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                    scale_type = "linear"
+                    sort_by = "name"
+                    stack_definition = {
+                      max_slices_per_bar = 1
+                      stack_name_template = "@{run}-stack_name_template-12"
+                    }
+                    unit = "bits"
+                    xaxis = {
+                      time_buckets = {
+                        auto = {
+                          maximum_data_points = 1
+                          minimum_interval = "60s"
+                        }
+                        use_advanced_limit = true
+                      }
+                    }
+                    x_axis_time_format = "auto"
+                    y_axis_max = 2
+                    y_axis_min = 1
+                  }
+                }
+                description = "@{run}-description-12"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-12"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+            ]
+          },
+          {
+            height = 1
+            widgets = [
+              {
+                width = 1
+                definition = {
+                  dynamic = {
+                    interpretation = "categorical_analysis_horizontal_bars"
+                    query_definitions = [
+                      {
+                        id = "@{run}-id"
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            data_mode_type = "archive"
+                            query = "source logs | limit 1"
+                          }
+                        }
+                      },
+                    ]
+                    time_frame = {
+                      absolute = {
+                        start = "2030-01-01T00:00:00Z"
+                        end = "2030-01-01T00:00:00Z"
+                      }
+                    }
+                    visualization = {
+                      vertical_bars_multi = {
+                        allow_abbreviation = true
+                        bar_value_display = "both"
+                        category_fields = [
+                          {
+                            keypath = ["@{run}-keypath"]
+                            scope = "label"
+                          },
+                        ]
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "@{run}-color_scheme"
+                        colors_by = "aggregation"
+                        custom_unit = "@{run}-custom_unit"
+                        decimal_precision = 1
+                        group_name_template = "@{run}-group_name_template"
+                        hash_colors = true
+                        legend = {
+                          columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                          group_by_query = true
+                          is_visible = true
+                          placement = "auto"
+                        }
+                        max_bars_per_chart = 1
+                        query_field_settings = [
+                          {
+                            query_id = "@{run}-query_id"
+                            value_field = {
+                              keypath = ["@{run}-keypath"]
+                              scope = "label"
+                            }
+                          },
+                        ]
+                        scale_type = "linear"
+                        sort_order = {
+                          order_direction = "none"
+                          strategy = {
+                            category = true
+                            strategy_type = "@{run}-strategy_type"
+                          }
+                        }
+                        unit = "bits"
+                        y_axis_max = 2
+                        y_axis_min = 1
+                      }
+                    }
+                  }
+                }
+                description = "@{run}-description"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  gauge = {
+                    arc_display = {
+                      threshold_arc = true
+                      value_arc = true
+                    }
+                    custom_unit = "@{run}-custom_unit-2"
+                    data_mode_type = "archive"
+                    decimal = 1
+                    decimal_precision = true
+                    display_series_name = true
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    legend_by = "groups"
+                    max = 2
+                    min = 1
+                    query = {
+                      data_prime = {
+                        query = "source logs | limit 1"
+                        filters = [
+                          {
+                            logs = {
+                              field = "@{run}-field"
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                              operator = {
+                                type = "equals"
+                                selection_type = "all"
+                              }
+                            }
+                          },
+                        ]
+                        time_frame = {
+                          absolute = {
+                            start = "2030-01-01T00:00:00Z"
+                            end = "2030-01-01T00:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                    show_inner_arc = true
+                    show_min_max = true
+                    show_outer_arc = true
+                    threshold_by = "background"
+                    threshold_type = "absolute"
+                    thresholds = [
+                      {
+                        color = "@{run}-color"
+                        from = 1.5
+                        label = "@{run}-label"
+                      },
+                    ]
+                    unit = "bits"
+                  }
+                }
+                description = "@{run}-description-2"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-2"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  hexagon = {
+                    custom_unit = "@{run}-custom_unit-3"
+                    data_mode_type = "archive"
+                    decimal = 1
+                    decimal_precision = true
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    legend_by = "groups"
+                    max = 2
+                    min = 1
+                    query = {
+                      data_prime = {
+                        query = "source logs | limit 1"
+                        filters = [
+                          {
+                            logs = {
+                              field = "@{run}-field"
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                              operator = {
+                                type = "equals"
+                                selection_type = "all"
+                              }
+                            }
+                          },
+                        ]
+                        time_frame = {
+                          absolute = {
+                            start = "2030-01-01T00:00:00Z"
+                            end = "2030-01-01T00:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                    threshold_type = "absolute"
+                    thresholds = [
+                      {
+                        color = "@{run}-color"
+                        from = 1
+                        label = "@{run}-label"
+                      },
+                    ]
+                    unit = "bits"
+                  }
+                }
+                description = "@{run}-description-3"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-3"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  horizontal_bar_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
+                    color_scheme = "blue"
+                    colors_by = "aggregation"
+                    custom_unit = "@{run}-custom_unit-4"
+                    data_mode_type = "archive"
+                    decimal = 1
+                    decimal_precision = true
+                    display_on_bar = true
+                    group_name_template = "@{run}-group_name_template-4"
+                    hash_colors = true
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    max_bars_per_chart = 1
+                    query = {
+                      data_prime = {
+                        query = "source logs | limit 1"
+                        filters = [
+                          {
+                            logs = {
+                              field = "@{run}-field"
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                              operator = {
+                                type = "equals"
+                                selection_type = "all"
+                              }
+                            }
+                          },
+                        ]
+                        group_names = ["@{run}-group_names"]
+                        stacked_group_name = "@{run}-stacked_group_name-4"
+                        time_frame = {
+                          absolute = {
+                            start = "2030-01-01T00:00:00Z"
+                            end = "2030-01-01T00:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                    scale_type = "linear"
+                    sort_by = "name"
+                    stack_definition = {
+                      max_slices_per_bar = 1
+                      stack_name_template = "@{run}-stack_name_template-4"
+                    }
+                    unit = "bits"
+                    y_axis_max = 2
+                    y_axis_min = 1
+                    y_axis_view_by = "category"
+                  }
+                }
+                description = "@{run}-description-4"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-4"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  line_chart = {
+                    connect_nulls = true
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    query_definitions = [
+                      {
+                        color_overrides = { key = {
+                          preset = "SERIES_COLOR_RED_600"
+                        } }
+                        color_scheme = "blue"
+                        custom_unit = "@{run}-custom_unit"
+                        data_mode_type = "archive"
+                        decimal = 1
+                        decimal_precision = true
+                        hash_colors = true
+                        id = "@{run}-id"
+                        interval_resolution = {
+                          auto = {
+                            maximum_data_points = 1
+                            minimum_interval = "0s"
+                          }
+                          use_advanced_limit = true
+                        }
+                        is_visible = true
+                        name = "@{run}-name"
+                        query = {
+                          data_prime = {
+                            query = "source logs | limit 1"
+                            filters = [
+                              {
+                                logs = {
+                                  field = "@{run}-field"
+                                  observation_field = {
+                                    keypath = ["@{run}-keypath"]
+                                    scope = "label"
+                                  }
+                                  operator = {
+                                    type = "equals"
+                                    selection_type = "all"
+                                  }
+                                }
+                              },
+                            ]
+                            time_frame = {
+                              absolute = {
+                                start = "2030-01-01T00:00:00Z"
+                                end = "2030-01-01T00:00:00Z"
+                              }
+                            }
+                          }
+                        }
+                        resolution = {
+                          buckets_presented = 1
+                          interval = "seconds:60"
+                        }
+                        scale_type = "linear"
+                        series_count_limit = 1
+                        series_name_template = "@{run}-series_name_template"
+                        unit = "bits"
+                        y_axis_max = 2
+                        y_axis_min = 1
+                      },
+                    ]
+                    stacked_line = "absolute"
+                    tooltip = {
+                      show_labels = true
+                      type = "all"
+                    }
+                    use_data_time_range = true
+                    x_axis_time_format = "auto"
+                  }
+                }
+                description = "@{run}-description-5"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-5"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+              {
+                width = 1
+                definition = {
+                  pie_chart = {
+                    color_overrides = { key = {
+                      preset = "SERIES_COLOR_RED_600"
+                    } }
+                    color_scheme = "blue"
+                    custom_unit = "@{run}-custom_unit-6"
+                    data_mode_type = "archive"
+                    decimal = 1
+                    decimal_precision = true
+                    group_name_template = "@{run}-group_name_template-6"
+                    hash_colors = true
+                    label_definition = {
+                      is_visible = true
+                      label_source = "inner"
+                      show_name = true
+                      show_percentage = true
+                      show_value = true
+                    }
+                    legend = {
+                      columns = ["simple_value", "name", "last", "avg", "sum", "max", "min"]
+                      group_by_query = true
+                      is_visible = true
+                      placement = "auto"
+                    }
+                    max_slices_per_chart = 1
+                    min_slice_percentage = 1
+                    query = {
+                      data_prime = {
+                        query = "source logs | limit 1"
+                        filters = [
+                          {
+                            logs = {
+                              field = "@{run}-field"
+                              observation_field = {
+                                keypath = ["@{run}-keypath"]
+                                scope = "label"
+                              }
+                              operator = {
+                                type = "equals"
+                                selection_type = "all"
+                              }
+                            }
+                          },
+                        ]
+                        group_names = ["@{run}-group_names"]
+                        stacked_group_name = "@{run}-stacked_group_name-6"
+                        time_frame = {
+                          absolute = {
+                            start = "2030-01-01T00:00:00Z"
+                            end = "2030-01-01T00:00:00Z"
+                          }
+                        }
+                      }
+                    }
+                    show_legend = true
+                    show_total = true
+                    stack_definition = {
+                      max_slices_per_stack = 1
+                      stack_name_template = "@{run}-stack_name_template-6"
+                    }
+                    unit = "bytes"
+                  }
+                }
+                description = "@{run}-description-6"
+                highlighted = true
+                layout_columns = 6
+                title = "@{run}-title-6"
+                custom_actions = [
+                  {
+                    data_source = "dataprime"
+                    url = "@{run}-url"
+                    id = "@{run}-id"
+                    name = "@{run}-name"
+                    query_id = "@{run}-query_id"
+                    should_open_in_new_window = true
+                  },
+                ]
+              },
+            ]
+          },
+        ]
+      },
+    ]
+  }
+  name = "@{run}-name"
+  variables_v2 = [
+    {
+      description = "@{run}-description"
+      display_full_row = false
+      display_name = "@{run}-display_name"
+      display_type = "label_value"
+      name = "@{run}-name"
+      source = {
+        query = {
+          all_option = {
+            include_all = true
+            label = "@{run}-label"
+          }
+          dataprime_query = {
+            type = {
+              query_text = {
+                data_mode_type = "archive"
+                query = "source logs | limit 1"
+              }
+            }
+          }
+          refresh_strategy = "on_dashboard_load"
+          value_display_options = {
+            label_regex = "@{run}-label_regex"
+            value_regex = "@{run}-value_regex"
+          }
+          values_order_direction = "asc"
+        }
+      }
+      value = {
+        interval = {
+          label = "@{run}-label"
+          value = "@{run}-value"
+        }
+      }
+    },
+  ]
+  is_locked = false
+}`
+
+// variant10Checks assert what the step sets: each attribute that the config states has its value.
+func variant10Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.color", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.message_template", render(run, "@{run}-message_template")),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.0", "sunday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.1", "saturday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.2", "friday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.3", "thursday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.4", "wednesday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.5", "tuesday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.recurrence.weekly.days_of_week.6", "monday"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.strategy.duration.duration", "60s"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.event_recurrence.strategy.duration.start_time_hour", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "auto_refresh.type", "off"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.collapsed", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.display_name", render(run, "@{run}-display_name")),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "filters.0.source.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.options.collapsed", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.options.color", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.options.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.options.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.options.repetitive_var.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.height", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.#", "12"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.arc_display.threshold_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.arc_display.value_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.custom_unit", render(run, "@{run}-custom_unit")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.display_series_name", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.show_inner_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.show_min_max", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.show_outer_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.thresholds.0.color", render(run, "@{run}-color")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.thresholds.0.from", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.thresholds.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.gauge.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.title", render(run, "@{run}-title")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.custom_unit", render(run, "@{run}-custom_unit-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.thresholds.0.color", render(run, "@{run}-color")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.thresholds.0.from", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.thresholds.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.definition.dynamic.visualization.hexagon_bins.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.title", render(run, "@{run}-title-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.color_scheme", render(run, "@{run}-color_scheme-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.custom_unit", render(run, "@{run}-custom_unit-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.display_on_bar", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.group_name_template", render(run, "@{run}-group_name_template-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.max_slices_per_bar", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.sort_by", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.stack_name_template", render(run, "@{run}-stack_name_template-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.sub_category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.sub_category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.sub_category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.sub_category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.definition.dynamic.visualization.horizontal_bars.y_axis_view_by", "category"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.title", render(run, "@{run}-title-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.color_scheme", render(run, "@{run}-color_scheme-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.custom_unit", render(run, "@{run}-custom_unit-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.display_on_bar", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.group_name_template", render(run, "@{run}-group_name_template-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.query_field_settings.0.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.category", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.definition.dynamic.visualization.horizontal_bars_multi.y_axis_view_by", "category"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.title", render(run, "@{run}-title-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.color_scheme", render(run, "@{run}-color_scheme-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.custom_unit", render(run, "@{run}-custom_unit-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.group_name_template", render(run, "@{run}-group_name_template-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.label_definition.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.label_definition.label_source", "inner"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.label_definition.show_name", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.label_definition.show_percentage", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.label_definition.show_value", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.max_slices_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.max_slices_per_stack", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.min_slice_percentage", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.show_total", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.stack_name_template", render(run, "@{run}-stack_name_template-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.sub_category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.sub_category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.sub_category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.sub_category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.definition.dynamic.visualization.pie_chart.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.title", render(run, "@{run}-title-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.custom_unit", render(run, "@{run}-custom_unit-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.display_series_name", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.threshold_by", "background"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.thresholds.0.color", render(run, "@{run}-color")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.thresholds.0.from", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.thresholds.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.definition.dynamic.visualization.stat.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.title", render(run, "@{run}-title-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.color_by", "background"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.min_max.auto", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.thresholds.0.color", render(run, "@{run}-color")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.thresholds.0.from", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.color_label_mapping.range.thresholds.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.custom_unit", render(run, "@{run}-custom_unit-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.label.mapped_values", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.label.template_text", render(run, "@{run}-template_text-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.label.template_variables.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.label.template_variables.0.mapped_values", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.template_text", render(run, "@{run}-template_text-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.template_variables.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.template_variables.0.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.template_variables.0.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.primary_value.template_variables.0.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.title.mapped_values", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.title.template_text", render(run, "@{run}-template_text-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.title.template_variables.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.title.template_variables.0.mapped_values", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.definition.dynamic.visualization.stat_card.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.description", render(run, "@{run}-description-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.title", render(run, "@{run}-title-7")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.6.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.color_scheme", render(run, "@{run}-color_scheme-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.custom_unit", render(run, "@{run}-custom_unit-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.max_slices_per_bar", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.series_name_template", render(run, "@{run}-series_name_template-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.sort_by", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.temporal_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.temporal_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.temporal_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.tooltip.show_all_series", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.tooltip.show_labels", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.definition.dynamic.visualization.time_series_bars.x_axis_time_format", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.title", render(run, "@{run}-title-8")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.7.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.color_scheme", render(run, "@{run}-color_scheme-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.connect_nulls", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.custom_unit", render(run, "@{run}-custom_unit-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.series_count_limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.series_name_template", render(run, "@{run}-series_name_template-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.stacked_line", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.temporal_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.temporal_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.temporal_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.tooltip.show_all_series", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.tooltip.show_labels", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.use_data_time_range", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.definition.dynamic.visualization.time_series_lines.x_axis_time_format", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.title", render(run, "@{run}-title-9")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.8.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.connect_nulls", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.color_scheme", render(run, "@{run}-color_scheme")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.custom_unit", render(run, "@{run}-custom_unit")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.series_count_limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.series_name_template", render(run, "@{run}-series_name_template")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.temporal_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.temporal_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.temporal_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.value_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.value_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.value_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.query_display_settings.0.value_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.stacked_line", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.tooltip.show_all_series", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.tooltip.show_labels", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.use_data_time_range", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.definition.dynamic.visualization.time_series_lines_multi.x_axis_time_format", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.title", render(run, "@{run}-title-10")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.9.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.color_scheme", render(run, "@{run}-color_scheme-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.custom_unit", render(run, "@{run}-custom_unit-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.group_name_template", render(run, "@{run}-group_name_template-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.max_slices_per_bar", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.sort_by", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.stack_name_template", render(run, "@{run}-stack_name_template-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.sub_category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.sub_category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.sub_category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.sub_category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.definition.dynamic.visualization.vertical_bars.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.description", render(run, "@{run}-description-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.title", render(run, "@{run}-title-11")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.10.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.color_scheme", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.custom_unit", render(run, "@{run}-custom_unit-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.group_name_template", render(run, "@{run}-group_name_template-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.group_names.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.group_names.0", render(run, "@{run}-group_names")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.stacked_group_name", render(run, "@{run}-stacked_group_name-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.sort_by", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.stack_definition.max_slices_per_bar", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.stack_definition.stack_name_template", render(run, "@{run}-stack_name_template-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.xaxis.time_buckets.auto.maximum_data_points", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.xaxis.time_buckets.auto.minimum_interval", "60s"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.xaxis.time_buckets.use_advanced_limit", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.definition.bar_chart.x_axis_time_format", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.description", render(run, "@{run}-description-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.title", render(run, "@{run}-title-12")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.0.widgets.11.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.height", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.#", "6"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.interpretation", "categorical_analysis_horizontal_bars"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.query_definitions.0.query.data_prime.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.allow_abbreviation", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.bar_value_display", "both"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.category_fields.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.category_fields.0.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.color_scheme", render(run, "@{run}-color_scheme")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.custom_unit", render(run, "@{run}-custom_unit")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.decimal_precision", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.group_name_template", render(run, "@{run}-group_name_template")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.query_field_settings.0.value_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.sort_order.order_direction", "none"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.category", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.sort_order.strategy.strategy_type", render(run, "@{run}-strategy_type")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.definition.dynamic.visualization.vertical_bars_multi.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.title", render(run, "@{run}-title")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.0.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.arc_display.threshold_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.arc_display.value_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.custom_unit", render(run, "@{run}-custom_unit-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.decimal", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.display_series_name", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.show_inner_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.show_min_max", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.show_outer_arc", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.threshold_by", "background"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.thresholds.0.color", render(run, "@{run}-color")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.thresholds.0.from", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.thresholds.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.definition.gauge.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.description", render(run, "@{run}-description-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.title", render(run, "@{run}-title-2")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.1.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.custom_unit", render(run, "@{run}-custom_unit-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.decimal", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.legend_by", "groups"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.threshold_type", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.definition.hexagon.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.description", render(run, "@{run}-description-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.title", render(run, "@{run}-title-3")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.2.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.color_scheme", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.colors_by", "aggregation"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.custom_unit", render(run, "@{run}-custom_unit-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.decimal", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.display_on_bar", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.group_name_template", render(run, "@{run}-group_name_template-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.max_bars_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.group_names.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.group_names.0", render(run, "@{run}-group_names")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.stacked_group_name", render(run, "@{run}-stacked_group_name-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.sort_by", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.stack_definition.max_slices_per_bar", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.stack_definition.stack_name_template", render(run, "@{run}-stack_name_template-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.definition.horizontal_bar_chart.y_axis_view_by", "category"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.description", render(run, "@{run}-description-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.title", render(run, "@{run}-title-4")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.3.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.connect_nulls", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.color_scheme", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.custom_unit", render(run, "@{run}-custom_unit")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.decimal", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.interval_resolution.auto.maximum_data_points", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.interval_resolution.auto.minimum_interval", "0s"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.interval_resolution.use_advanced_limit", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.resolution.buckets_presented", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.resolution.interval", "seconds:60"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.scale_type", "linear"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.series_count_limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.series_name_template", render(run, "@{run}-series_name_template")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.query_definitions.0.unit", "bits"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.stacked_line", "absolute"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.tooltip.show_labels", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.tooltip.type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.use_data_time_range", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.definition.line_chart.x_axis_time_format", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.description", render(run, "@{run}-description-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.title", render(run, "@{run}-title-5")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.4.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.width", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.color_overrides.key.preset", "SERIES_COLOR_RED_600"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.color_scheme", "blue"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.custom_unit", render(run, "@{run}-custom_unit-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.decimal", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.decimal_precision", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.group_name_template", render(run, "@{run}-group_name_template-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.hash_colors", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.label_definition.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.label_definition.label_source", "inner"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.label_definition.show_name", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.label_definition.show_percentage", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.label_definition.show_value", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.#", "7"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.0", "simple_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.1", "name"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.2", "last"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.3", "avg"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.4", "sum"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.5", "max"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.columns.6", "min"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.group_by_query", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.is_visible", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.legend.placement", "auto"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.max_slices_per_chart", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.min_slice_percentage", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.field", render(run, "@{run}-field")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.observation_field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.observation_field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.observation_field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.operator.type", "equals"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.filters.0.logs.operator.selection_type", "all"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.group_names.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.group_names.0", render(run, "@{run}-group_names")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.stacked_group_name", render(run, "@{run}-stacked_group_name-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.time_frame.absolute.start", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.query.data_prime.time_frame.absolute.end", "2030-01-01T00:00:00Z"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.show_legend", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.show_total", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.stack_definition.max_slices_per_stack", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.stack_definition.stack_name_template", render(run, "@{run}-stack_name_template-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.definition.pie_chart.unit", "bytes"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.description", render(run, "@{run}-description-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.highlighted", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.title", render(run, "@{run}-title-6")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.data_source", "dataprime"),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.url", render(run, "@{run}-url")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.query_id", render(run, "@{run}-query_id")),
+		resource.TestCheckResourceAttr(resourceAddress, "layout.sections.0.rows.1.widgets.5.custom_actions.0.should_open_in_new_window", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_full_row", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_name", render(run, "@{run}-display_name")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.display_type", "label_value"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.all_option.include_all", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.all_option.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.dataprime_query.type.query_text.data_mode_type", "archive"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.dataprime_query.type.query_text.query", "source logs | limit 1"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.refresh_strategy", "on_dashboard_load"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.value_display_options.label_regex", render(run, "@{run}-label_regex")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.value_display_options.value_regex", render(run, "@{run}-value_regex")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.source.query.values_order_direction", "asc"),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "variables_v2.0.value.interval.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "is_locked", "false"),
 	)
 }

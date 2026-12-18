@@ -1008,6 +1008,18 @@ func TestAccCoralogixResourceCaseSettingsGenerated(t *testing.T) {
 			}),
 		})
 	})
+	t.Run("values-and-choices-3", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RequireDisposableCaseSettingsTeam(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant3Config), Check: variant3Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsCaseSettingsGenerated checks, without a tenant, what the resource does when the API
@@ -1046,6 +1058,7 @@ func TestConfigsValidateCaseSettingsGenerated(t *testing.T) {
 		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 		"variant2": offline.Replace(variant2Config),
+		"variant3": offline.Replace(variant3Config),
 	})
 }
 
@@ -1784,6 +1797,243 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.0.period", "36000s"),
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.0.to_priority", "CASE_PRIORITY_P1"),
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_updates_settings.allowed_updates.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.resolution_code_enforcement", "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.resolution_snooze_period", "600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.suppression_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.label.key", render(run, "@{run}-key")),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.label.value", render(run, "@{run}-value")),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "case-settings-@{run}")),
+	)
+}
+
+const variant3Config = `resource "coralogix_case_settings" "test" {
+  case_lifecycle = {
+    alert_suppression_strategy = "ALERT_SUPPRESSION_STRATEGY_IGNORE"
+    auto_close = {
+      post_resolution_period = "3600s"
+    }
+    auto_resolve = {
+      enabled = true
+      inactive_period = "3600s"
+    }
+    case_reactivation_settings = {
+      duration = "86400s"
+      enabled = true
+      mode = {
+        match_labels = {
+          labels = [
+            {
+              key = "@{run}-key"
+              values = ["@{run}-values"]
+            },
+          ]
+        }
+      }
+    }
+    kpi = {
+      thresholds = [
+        {
+          enabled = true
+          priority = "CASE_PRIORITY_P1"
+          threshold = "300s"
+          type = "KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+        },
+      ]
+    }
+    priority_escalation_settings = {
+      enabled = true
+      rules = [
+        {
+          from_priority = "CASE_PRIORITY_P2"
+          period = "36000s"
+          to_priority = "CASE_PRIORITY_P1"
+        },
+      ]
+    }
+    priority_updates_settings = {
+      allowed_updates = ["CASE_PRIORITY_UPDATE_SETTING_DEESCALATION", "CASE_PRIORITY_UPDATE_SETTING_ESCALATION"]
+    }
+    resolution_codes = {
+      custom_codes = [
+        {
+          enabled = true
+          label = "@{run}-label"
+          order = 1
+        },
+      ]
+      default_codes = [
+        {
+          enabled = true
+          kind = "SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE"
+          order = 0
+        },
+      ]
+      enforcement = "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL"
+    }
+    resolution_snooze_period = "600s"
+    suppression_period = "3600s"
+  }
+  case_linking_options = {
+    rules = [
+      {
+        enabled = true
+        match_labels = [
+          {
+            label_key = "@{run}-label_key"
+            values = ["@{run}-values"]
+          },
+        ]
+        mute_child_cases = true
+      },
+    ]
+  }
+  global_indicator_settings = {
+    enabled = true
+    filtering_conditions = [
+      {
+        enabled = true
+        entity_labels = {
+          all = {}
+        }
+        priorities = {
+          values = {
+            items = ["INDICATOR_PRIORITY_P5", "INDICATOR_PRIORITY_P4", "INDICATOR_PRIORITY_P3", "INDICATOR_PRIORITY_P2", "INDICATOR_PRIORITY_P1"]
+          }
+        }
+      },
+    ]
+  }
+  label_overrides = {
+    items = [
+      {
+        case_lifecycle = {
+          alert_suppression_strategy = "ALERT_SUPPRESSION_STRATEGY_IGNORE"
+          auto_close = {
+            post_resolution_period = "3600s"
+          }
+          auto_resolve = {
+            enabled = true
+            inactive_period = "3600s"
+          }
+          case_reactivation_settings = {
+            duration = "86400s"
+            enabled = true
+            mode = {
+              match_labels = {
+                labels = [
+                  {
+                    key = "@{run}-key"
+                    values = ["@{run}-values"]
+                  },
+                ]
+              }
+            }
+          }
+          kpi = {
+            thresholds = [
+              {
+                enabled = true
+                priority = "CASE_PRIORITY_P1"
+                threshold = "300s"
+                type = "KPI_TYPE_TIME_TO_ACKNOWLEDGE"
+              },
+            ]
+          }
+          priority_escalation_settings = {
+            enabled = true
+            rules = [
+              {
+                from_priority = "CASE_PRIORITY_P2"
+                period = "36000s"
+                to_priority = "CASE_PRIORITY_P1"
+              },
+            ]
+          }
+          priority_updates_settings = {
+            allowed_updates = ["CASE_PRIORITY_UPDATE_SETTING_DEESCALATION", "CASE_PRIORITY_UPDATE_SETTING_ESCALATION"]
+          }
+          resolution_code_enforcement = "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL"
+          resolution_snooze_period = "600s"
+          suppression_period = "3600s"
+        }
+        label = {
+          key = "@{run}-key"
+          value = "@{run}-value"
+        }
+      },
+    ]
+  }
+  name = "case-settings-@{run}"
+}`
+
+// variant3Checks assert what the step sets: each attribute that the config states has its value.
+func variant3Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.alert_suppression_strategy", "ALERT_SUPPRESSION_STRATEGY_IGNORE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.auto_close.post_resolution_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.auto_resolve.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.auto_resolve.inactive_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.duration", "86400s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.mode.match_labels.labels.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.key", render(run, "@{run}-key")),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.kpi.thresholds.0.priority", "CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.kpi.thresholds.0.type", "KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_escalation_settings.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_escalation_settings.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_escalation_settings.rules.0.from_priority", "CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_escalation_settings.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_escalation_settings.rules.0.to_priority", "CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.priority_updates_settings.allowed_updates.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.custom_codes.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.custom_codes.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.custom_codes.0.label", render(run, "@{run}-label")),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.custom_codes.0.order", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.default_codes.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.default_codes.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.default_codes.0.kind", "SYSTEM_RESOLUTION_CODE_KIND_FALSE_POSITIVE"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.default_codes.0.order", "0"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_codes.enforcement", "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.resolution_snooze_period", "600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_lifecycle.suppression_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.match_labels.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.match_labels.0.label_key", render(run, "@{run}-label_key")),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.match_labels.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.match_labels.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress, "case_linking_options.rules.0.mute_child_cases", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "global_indicator_settings.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "global_indicator_settings.filtering_conditions.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "global_indicator_settings.filtering_conditions.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "global_indicator_settings.filtering_conditions.0.priorities.values.items.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.alert_suppression_strategy", "ALERT_SUPPRESSION_STRATEGY_IGNORE"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.auto_close.post_resolution_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.auto_resolve.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.auto_resolve.inactive_period", "3600s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.duration", "86400s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.mode.match_labels.labels.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.key", render(run, "@{run}-key")),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.values.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.case_reactivation_settings.mode.match_labels.labels.0.values.0", render(run, "@{run}-values")),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.kpi.thresholds.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.kpi.thresholds.0.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.kpi.thresholds.0.priority", "CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.kpi.thresholds.0.threshold", "300s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.kpi.thresholds.0.type", "KPI_TYPE_TIME_TO_ACKNOWLEDGE"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.0.from_priority", "CASE_PRIORITY_P2"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.0.period", "36000s"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_escalation_settings.rules.0.to_priority", "CASE_PRIORITY_P1"),
+		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.priority_updates_settings.allowed_updates.#", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.resolution_code_enforcement", "RESOLUTION_CODE_ENFORCEMENT_OPTIONAL"),
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.resolution_snooze_period", "600s"),
 		resource.TestCheckResourceAttr(resourceAddress, "label_overrides.items.0.case_lifecycle.suppression_period", "3600s"),
