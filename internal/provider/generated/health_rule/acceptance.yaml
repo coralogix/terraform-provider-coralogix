@@ -1,0 +1,20 @@
+# What the generated acceptance test needs for coralogix_health_rule, besides the schema.
+resource: HealthRule
+
+# A rule links built-in policies by ID, and the ID of a built-in policy differs between accounts.
+# The data source finds the policy by its name, which is the same in every account.
+prerequisites: |
+  data "coralogix_health_policy" "cpu" {
+    name          = "Pod CPU utilization high"
+    resource_type = "k8s_cluster_name:k8s_deployment_name:k8s_namespace_name"
+  }
+
+values:
+  # The rule and its policies have the same resource type.
+  resource_type: data.coralogix_health_policy.cpu.resource_type
+  policies[].builtin_policy_id: data.coralogix_health_policy.cpu.id
+  # An override names the key of the policy's threshold. The policy's unit is a ratio from 0 to 1.
+  policies[].policy_customization.semantic_key: data.coralogix_health_policy.cpu.semantic_key
+  policies[].policy_customization.value: "0.9"
+  # The keys must be keys of the resource type.
+  case_group_by_keys: '["k8s_cluster_name", "k8s_namespace_name"]'
