@@ -89,58 +89,50 @@ func TestOnlyWithChoicesForgetsTheArmsOfADroppedElement(t *testing.T) {
 }
 
 // A gated field that conflicts with a sibling competes for the conflict only in a copy that takes a
-// listed arm: in another copy it must not hold back the sibling, and the sweep still sets both fields.
+// listed arm: in another copy it must not hold back the sibling. The sweep sets both fields, never in
+// the same copy, whatever the order of the fields and wherever the arms are.
 func TestOnlyWithChoicesGatesBeforeConflicts(t *testing.T) {
-	const group = "alpha,beta"
-	res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "gated", IDAttr: "id", Resource: "Gated"}, Attributes: []*tfAttr{
-		{Name: "name", Kind: "String", Required: true},
-		{Name: "early", Property: "early", Kind: "String", Optional: true, IaC: &model.IaCHints{ConflictsWith: []string{"late"}}},
-		{Name: "late", Property: "late", Kind: "String", Optional: true},
-		{Name: "alpha", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "alpha", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
-		{Name: "beta", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "beta", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
-	}}
-	configs := gatedConfigs(t, res, "onlyWithChoices:\n  early: [beta]\n")
-	checkGatedCopies(t, configs, "early = ", "beta = ")
-	if all := strings.Join(configs, "\n"); !strings.Contains(all, "late = ") {
-		t.Fatalf("no config sets late:\n%s", all)
-	}
-	for _, config := range configs {
-		for _, block := range copies("resource \"" + config) {
-			if strings.Contains(block, "early = ") && strings.Contains(block, "late = ") {
-				t.Errorf("a copy sets both sides of a conflict:\n%s", block)
+	for name, test := range map[string]struct{ gatedFirst, nestedArms bool }{
+		"gated field first":      {gatedFirst: true},
+		"ungated field first":    {},
+		"arms in another object": {gatedFirst: true, nestedArms: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			const group = "alpha,beta"
+			arms := []*tfAttr{
+				{Name: "alpha", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "alpha", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
+				{Name: "beta", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "beta", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
 			}
-		}
-	}
-	if _, err := buildAcceptance(res, "example.com/provider", parseAcceptance(t, "resource: R\nonlyWithChoices:\n  early: [beta]\n"), nil); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestOnlyWithChoicesGatesBeforeConflictsAcrossObjects(t *testing.T) {
-	const group = "alpha,beta"
-	res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "gated", IDAttr: "id", Resource: "Gated"}, Attributes: []*tfAttr{
-		{Name: "name", Kind: "String", Required: true},
-		{Name: "early", Property: "early", Kind: "String", Optional: true, IaC: &model.IaCHints{ConflictsWith: []string{"late"}}},
-		{Name: "late", Property: "late", Kind: "String", Optional: true},
-		{Name: "definition", Kind: "SingleNested", Required: true, Attributes: []*tfAttr{
-			{Name: "alpha", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "alpha", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
-			{Name: "beta", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Def", Property: "beta", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
-		}},
-	}}
-	configs := gatedConfigs(t, res, "onlyWithChoices:\n  early: [beta]\n")
-	checkGatedCopies(t, configs, "early = ", "beta = ")
-	if all := strings.Join(configs, "\n"); !strings.Contains(all, "late = ") {
-		t.Fatalf("no config sets late:\n%s", all)
-	}
-	for _, config := range configs {
-		for _, block := range copies("resource \"" + config) {
-			if strings.Contains(block, "early = ") && strings.Contains(block, "late = ") {
-				t.Errorf("a copy sets both sides of a conflict:\n%s", block)
+			gated := &tfAttr{Name: "early", Property: "early", Kind: "String", Optional: true}
+			other := &tfAttr{Name: "late", Property: "late", Kind: "String", Optional: true, IaC: &model.IaCHints{ConflictsWith: []string{"early"}}}
+			fields := []*tfAttr{other, gated}
+			if test.gatedFirst {
+				fields = []*tfAttr{gated, other}
 			}
-		}
-	}
-	if _, err := buildAcceptance(res, "example.com/provider", parseAcceptance(t, "resource: R\nonlyWithChoices:\n  early: [beta]\n"), nil); err != nil {
-		t.Fatal(err)
+			attrs := append([]*tfAttr{{Name: "name", Kind: "String", Required: true}}, fields...)
+			if test.nestedArms {
+				attrs = append(attrs, &tfAttr{Name: "definition", Kind: "SingleNested", Required: true, Attributes: arms})
+			} else {
+				attrs = append(attrs, arms...)
+			}
+			res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "gated", IDAttr: "id", Resource: "Gated"}, Attributes: attrs}
+			const file = "onlyWithChoices:\n  early: [beta]\n"
+			configs := gatedConfigs(t, res, file)
+			checkGatedCopies(t, configs, "early = ", "beta = ")
+			if all := strings.Join(configs, "\n"); !strings.Contains(all, "late = ") {
+				t.Fatalf("no config sets late:\n%s", all)
+			}
+			for _, config := range configs {
+				for _, block := range copies("resource \"" + config) {
+					if strings.Contains(block, "early = ") && strings.Contains(block, "late = ") {
+						t.Errorf("a copy sets both sides of a conflict:\n%s", block)
+					}
+				}
+			}
+			if _, err := buildAcceptance(res, "example.com/provider", parseAcceptance(t, "resource: R\n"+file), nil); err != nil {
+				t.Fatal(err)
+			}
+		})
 	}
 }
 

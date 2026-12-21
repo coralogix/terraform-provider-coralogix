@@ -18,11 +18,14 @@ func (s *accSynth) noteGated(attrs []*tfAttr) error {
 	s.gated = map[string]*tfAttr{}
 	arms := map[string]bool{}
 	var walk func(attrs []*tfAttr, key string)
+	s.gatedConflict = map[string]bool{}
 	walk = func(attrs []*tfAttr, key string) {
+		peers := conflictPeers(attrs)
 		for _, a := range attrs {
 			attrKey := joinPath(key, a.Name)
 			if _, ok := s.file.OnlyWithChoices[attrKey]; ok {
 				s.gated[attrKey] = a
+				s.gatedConflict[attrKey] = len(peers[a]) > 0
 			}
 			if a.OneOfGroup != "" {
 				arms[a.Name] = true
@@ -156,6 +159,9 @@ func (s *accSynth) gatedGain(arm *tfAttr) int {
 	for _, path := range sortedStringKeys(s.gated) {
 		if slices.Contains(s.file.OnlyWithChoices[path], arm.Name) {
 			g += s.gain(s.gated[path], path)
+			if s.gatedConflict[path] && !s.cov[conflictCoverKey(path)] {
+				g += conflictWeight // only a copy with a listed arm can set it as the winner of its conflict
+			}
 		}
 	}
 	return g

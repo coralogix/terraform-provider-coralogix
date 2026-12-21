@@ -307,6 +307,8 @@ type accSynth struct {
 	// the copy of the resource being made sets, by attribute name (acceptance_gated.go).
 	gated     map[string]*tfAttr
 	armsTaken map[string]bool
+	// gatedConflict names the gated attributes that a conflictsWith knob ties to a sibling.
+	gatedConflict map[string]bool
 }
 
 var quoted = regexp.MustCompile(`"([^"]*)"`)
