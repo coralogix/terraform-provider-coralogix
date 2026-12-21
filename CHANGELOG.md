@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_dashboard
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221114350-16c773d59fdd`.
+
 #### data-source/coralogix_ip_access
 - FEAT: Add `ip_access.scopes` from the API contract of Management SDK `v1.9.4-0.20261221104028-5d9251729b7e`.
 
