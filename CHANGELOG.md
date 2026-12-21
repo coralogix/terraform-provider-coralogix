@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.37.0
+
 #### resource/coralogix_saved_pathway
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
 
