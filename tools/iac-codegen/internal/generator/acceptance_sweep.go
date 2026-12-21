@@ -267,7 +267,7 @@ func (s *accSynth) armPicks(attrs []*tfAttr, key string, mode accMode, top bool)
 		if a.OneOfGroup == "" || a.Required || taken[a.OneOfGroup] || !s.include(a, attrKey, mode, top) || s.skippedArm(a) || refused(a) || !s.canMake(a, attrKey, mode) {
 			continue
 		}
-		g := s.gain(a, attrKey)
+		g := s.gain(a, attrKey) + s.gatedGain(a)
 		if !s.cov[s.armKey(a, attrKey)] {
 			g += sweepArmWeight
 		}

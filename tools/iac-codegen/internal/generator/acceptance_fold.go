@@ -113,5 +113,5 @@ func (s *accSynth) attrValue(a *tfAttr, tfPath, key string, mode accMode, need r
 // not when the file skips it, the released provider lacks it, it is extra, or it belongs to the twin
 // that the flag does not select.
 func (s *accSynth) forcedIn(a *tfAttr, key string, forced bool) bool {
-	return forced && !slices.Contains(s.file.Skip, key) && s.inRelease(key) && !a.Extra && !s.sideOff(a, key)
+	return forced && !slices.Contains(s.file.Skip, key) && s.inRelease(key) && !a.Extra && !s.offInCopy(a, key)
 }
