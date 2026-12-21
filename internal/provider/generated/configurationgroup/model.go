@@ -47,14 +47,6 @@ type RawConfigurationFamilyModel struct {
 	RemoteConfigurations types.List   `tfsdk:"remote_configurations"`
 }
 
-type CollectorRolloutModel struct {
-	EstimatedTotalAgents types.String `tfsdk:"estimated_total_agents"`
-	Failed               types.String `tfsdk:"failed"`
-	InProgress           types.String `tfsdk:"in_progress"`
-	Pending              types.String `tfsdk:"pending"`
-	Succeeded            types.String `tfsdk:"succeeded"`
-}
-
 type ConfigurationOverlaySourceModel struct {
 	OverlayId        types.String `tfsdk:"overlay_id"`
 	OverlayName      types.String `tfsdk:"overlay_name"`
@@ -85,7 +77,6 @@ type ConfigurationFamilyModel struct {
 	LastActivatedAt              types.String                    `tfsdk:"last_activated_at"`
 	Preset                       *PresetConfigurationFamilyModel `tfsdk:"preset"`
 	Raw                          *RawConfigurationFamilyModel    `tfsdk:"raw"`
-	Rollout                      types.Object                    `tfsdk:"rollout"`
 	Sources                      types.List                      `tfsdk:"sources"`
 	Upgrade                      *CollectorUpgradeModel          `tfsdk:"upgrade"`
 	Version                      types.String                    `tfsdk:"version"`

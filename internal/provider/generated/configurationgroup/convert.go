@@ -88,7 +88,6 @@ var serverAttrs = map[string]bool{
 	"family.raw.remote_configurations.hash":       true,
 	"family.raw.remote_configurations.id":         true,
 	"family.raw.remote_configurations.updated_at": true,
-	"family.rollout":                              true,
 	"family.sources":                              true,
 	"family.version":                              true,
 }
@@ -218,12 +217,6 @@ var computedAttrs = map[string]bool{
 	"family.raw.remote_configurations.hash":                         true,
 	"family.raw.remote_configurations.id":                           true,
 	"family.raw.remote_configurations.updated_at":                   true,
-	"family.rollout":                                                true,
-	"family.rollout.estimated_total_agents":                         true,
-	"family.rollout.failed":                                         true,
-	"family.rollout.in_progress":                                    true,
-	"family.rollout.pending":                                        true,
-	"family.rollout.succeeded":                                      true,
 	"family.sources":                                                true,
 	"family.sources.configuration_overlay":                          true,
 	"family.sources.configuration_overlay.overlay_id":               true,
@@ -718,12 +711,6 @@ func flattenConfigurationFamily(ctx context.Context, p path.Path, v *fleet_manag
 		priorRaw = prior.Raw
 	}
 	out.Raw = flattenRawConfigurationFamily(ctx, p.AtName("raw"), v.Raw, priorRaw, diags)
-	out.Rollout = types.ObjectNull(collectorRolloutAttrTypes())
-	if nested := flattenCollectorRollout(ctx, p.AtName("rollout"), v.Rollout, diags); nested != nil {
-		value, valueDiags := types.ObjectValueFrom(ctx, collectorRolloutAttrTypes(), *nested)
-		diags.Append(valueDiags...)
-		out.Rollout = value
-	}
 	out.Sources = types.ListNull(types.ObjectType{AttrTypes: configurationFamilySourceAttrTypes()})
 	if len(v.Sources) != 0 {
 		items := make([]ConfigurationFamilySourceModel, 0, len(v.Sources))
@@ -848,29 +835,6 @@ func flattenRawConfigurationFamily(ctx context.Context, p path.Path, v *fleet_ma
 		out.RemoteConfigurations = flattenList(ctx, types.ObjectType{AttrTypes: remoteConfigurationAttrTypes()}, items, diags)
 	}
 	return out
-}
-
-func flattenCollectorRollout(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.CollectorRollout, diags *diag.Diagnostics) *CollectorRolloutModel {
-	if v == nil {
-		return nil
-	}
-	out := &CollectorRolloutModel{}
-	out.EstimatedTotalAgents = types.StringPointerValue(v.EstimatedTotalAgents)
-	out.Failed = types.StringPointerValue(&v.Failed)
-	out.InProgress = types.StringPointerValue(&v.InProgress)
-	out.Pending = types.StringPointerValue(&v.Pending)
-	out.Succeeded = types.StringPointerValue(&v.Succeeded)
-	return out
-}
-
-func collectorRolloutAttrTypes() map[string]attr.Type {
-	return map[string]attr.Type{
-		"estimated_total_agents": types.StringType,
-		"failed":                 types.StringType,
-		"in_progress":            types.StringType,
-		"pending":                types.StringType,
-		"succeeded":              types.StringType,
-	}
 }
 
 func flattenConfigurationFamilySource(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.ConfigurationFamilySource, diags *diag.Diagnostics) *ConfigurationFamilySourceModel {
