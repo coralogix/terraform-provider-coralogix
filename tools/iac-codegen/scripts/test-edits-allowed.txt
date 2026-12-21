@@ -404,3 +404,86 @@ internal/provider/generated/dashboard/acceptance_test.go	"variant6": offline.Rep
 internal/provider/generated/dashboard/acceptance_test.go	"variant7": offline.Replace(variant7Config),
 internal/provider/generated/dashboard/acceptance_test.go	"variant8": offline.Replace(variant8Config),
 internal/provider/generated/dashboard/acceptance_test.go	"variant9": offline.Replace(variant9Config),
+# The plan-check-stores-nothing subtest: a resource whose Update takes validate_only gets an
+# acceptance subtest that checks that the plan check stores nothing. The validate-only goldens gain it.
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+"github.com/hashicorp/terraform-plugin-testing/plancheck"
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+// plan-check-stores-nothing checks that the plan check stores nothing. It applies the full config,
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+// then only plans the updated config: that plan sends the Update with validate_only=true. The last
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+// step plans the full config again. Its refresh reads the resource from the API, so the plan is
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+// not empty when the API stored the checked Update.
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+t.Run("plan-check-stores-nothing", func(t *testing.T) {
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+run := newRun()
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+resource.Test(t, resource.TestCase{
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+PreCheck:                 func() { preCheck(t) },
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+ProtoV6ProviderFactories: providerFactories,
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+ErrorCheck:               failreport.ErrorCheck(apiFields),
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+Steps: failreport.Steps(t, []resource.TestStep{
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+{Config: config(run, fullConfig), Check: fullChecks(run)},
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+{
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+Config:             config(run, updatedConfig),
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+PlanOnly:           true,
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+ExpectNonEmptyPlan: true,
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+// An update in place: a plan that replaces the resource sends no Update check.
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+ConfigPlanChecks: resource.ConfigPlanChecks{
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceAddress, plancheck.ResourceActionUpdate)},
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+{Config: config(run, fullConfig), PlanOnly: true},
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+}),
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+})
+tools/iac-codegen/internal/generator/testdata/golden/requestquerything/acceptance_test.go	+})
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+"github.com/hashicorp/terraform-plugin-testing/plancheck"
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+// plan-check-stores-nothing checks that the plan check stores nothing. It applies the full config,
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+// then only plans the updated config: that plan sends the Update with validate_only=true. The last
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+// step plans the full config again. Its refresh reads the resource from the API, so the plan is
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+// not empty when the API stored the checked Update.
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+t.Run("plan-check-stores-nothing", func(t *testing.T) {
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+run := newRun()
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+resource.Test(t, resource.TestCase{
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+PreCheck:                 func() { preCheck(t) },
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+ProtoV6ProviderFactories: providerFactories,
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+ErrorCheck:               failreport.ErrorCheck(apiFields),
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+Steps: failreport.Steps(t, []resource.TestStep{
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+{Config: config(run, fullConfig), Check: fullChecks(run)},
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+{
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+Config:             config(run, updatedConfig),
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+PlanOnly:           true,
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+ExpectNonEmptyPlan: true,
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+// An update in place: a plan that replaces the resource sends no Update check.
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+ConfigPlanChecks: resource.ConfigPlanChecks{
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceAddress, plancheck.ResourceActionUpdate)},
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+{Config: config(run, fullConfig), PlanOnly: true},
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+}),
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+})
+tools/iac-codegen/internal/generator/testdata/golden/validatebodything/acceptance_test.go	+})
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+"github.com/hashicorp/terraform-plugin-testing/plancheck"
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+// plan-check-stores-nothing checks that the plan check stores nothing. It applies the full config,
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+// then only plans the updated config: that plan sends the Update with validate_only=true. The last
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+// step plans the full config again. Its refresh reads the resource from the API, so the plan is
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+// not empty when the API stored the checked Update.
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+t.Run("plan-check-stores-nothing", func(t *testing.T) {
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+run := newRun()
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+resource.Test(t, resource.TestCase{
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+PreCheck:                 func() { preCheck(t) },
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+ProtoV6ProviderFactories: providerFactories,
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+ErrorCheck:               failreport.ErrorCheck(apiFields),
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+Steps: failreport.Steps(t, []resource.TestStep{
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+{Config: config(run, fullConfig), Check: fullChecks(run)},
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+{
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+Config:             config(run, updatedConfig),
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+PlanOnly:           true,
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+ExpectNonEmptyPlan: true,
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+// An update in place: a plan that replaces the resource sends no Update check.
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+ConfigPlanChecks: resource.ConfigPlanChecks{
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceAddress, plancheck.ResourceActionUpdate)},
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+},
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+{Config: config(run, fullConfig), PlanOnly: true},
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+}),
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+})
+tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+})
