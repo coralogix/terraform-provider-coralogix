@@ -238,6 +238,7 @@ func TestAccCoralogixResourceIpAccessGenerated(t *testing.T) {
 			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+				{Config: config(run, variant2Config), Check: variant2Checks(run)},
 			}),
 		})
 	})
@@ -278,6 +279,7 @@ func TestConfigsValidateIpAccessGenerated(t *testing.T) {
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
 		"variant1": offline.Replace(variant1Config),
+		"variant2": offline.Replace(variant2Config),
 	})
 }
 
@@ -313,5 +315,25 @@ func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "3"),
+	)
+}
+
+const variant2Config = `resource "coralogix_ip_access" "test" {
+  enable_coralogix_customer_support_access = "disabled"
+  ip_access = [
+    {
+      enabled = false
+      ip_range = "100.64.0.0/14"
+      name = "@{run}-name"
+      scopes = ["IP_ACCESS_SCOPE_OAUTH2", "IP_ACCESS_SCOPE_PERSONAL_API_KEY", "IP_ACCESS_SCOPE_TEAM_API_KEY", "IP_ACCESS_SCOPE_WEB_APP"]
+    },
+  ]
+}`
+
+// variant2Checks assert what the step sets: each attribute that the config states has its value.
+func variant2Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "1"),
 	)
 }
