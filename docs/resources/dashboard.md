@@ -1380,30 +1380,108 @@ resource "coralogix_dashboard" "dashboard_from_json_with_folder" {
 <a id="nestedatt--annotations"></a>
 ### Nested Schema for `annotations`
 
-Required:
-
-- `name` (String) Display name.
-- `source` (Attributes) Source. (see [below for nested schema](#nestedatt--annotations--source))
-
 Optional:
 
 - `color` (String) Annotation color. Valid values: ["blue" "cyan" "default" "green" "magenta" "orange" "purple" "red" "yellow"].
 - `description` (String) Human-readable description.
 - `enabled` (Boolean) Whether this resource is enabled.
 - `id` (String) Unique identifier.
+- `name` (String) Display name. Required with `source`. On an annotation with `reference`, it only labels the link when the referenced annotation cannot be found.
+- `reference` (Attributes) Reference to an annotation defined on another dashboard. An annotation has either `source` or `reference`: a request that sets both, or neither, is rejected. When set, the definition is resolved from the source; the id, the enabled flag and the widget scope are kept on this dashboard, and the name may be kept to label the link when the source cannot be resolved. (see [below for nested schema](#nestedatt--annotations--reference))
 - `scope` (Attributes) Widget scope. (see [below for nested schema](#nestedatt--annotations--scope))
+- `source` (Attributes) Source. (see [below for nested schema](#nestedatt--annotations--source))
+
+<a id="nestedatt--annotations--reference"></a>
+### Nested Schema for `annotations.reference`
+
+Required:
+
+- `annotation_id` (String) Annotation ID within the referenced dashboard.
+- `dashboard_id` (String) ID of the dashboard that defines the referenced annotation (21-char NanoIds). It must be another dashboard than the one that holds this reference; a reference to the same dashboard is rejected.
+
+
+<a id="nestedatt--annotations--scope"></a>
+### Nested Schema for `annotations.scope`
+
+Optional:
+
+- `all_widgets` (Attributes) Indicates that the annotation applies to all widgets in the dashboard. (see [below for nested schema](#nestedatt--annotations--scope--all_widgets))
+- `specific_widgets` (Attributes) Specific widgets. (see [below for nested schema](#nestedatt--annotations--scope--specific_widgets))
+
+<a id="nestedatt--annotations--scope--all_widgets"></a>
+### Nested Schema for `annotations.scope.all_widgets`
+
+
+<a id="nestedatt--annotations--scope--specific_widgets"></a>
+### Nested Schema for `annotations.scope.specific_widgets`
+
+Required:
+
+- `widget_ids` (List of String) The widget ids.
+
+
 
 <a id="nestedatt--annotations--source"></a>
 ### Nested Schema for `annotations.source`
 
 Optional:
 
+- `built_in` (Attributes) Built-in annotation, narrowed by its own service and environment filters, not by the dashboard's filters. It stores no query. (see [below for nested schema](#nestedatt--annotations--source--built_in))
 - `dataprime` (Attributes) Dataprime source. (see [below for nested schema](#nestedatt--annotations--source--dataprime))
 - `event_recurrence` (Attributes) Annotation source driven by recurring calendar events such as weekly deployments or maintenance windows. (see [below for nested schema](#nestedatt--annotations--source--event_recurrence))
 - `logs` (Attributes) Logs source. (see [below for nested schema](#nestedatt--annotations--source--logs))
 - `manual` (Attributes) Manual source. (see [below for nested schema](#nestedatt--annotations--source--manual))
 - `metrics` (Attributes) Annotation source backed by a PromQL metrics query with a configurable time strategy. (see [below for nested schema](#nestedatt--annotations--source--metrics))
 - `spans` (Attributes) Spans source. (see [below for nested schema](#nestedatt--annotations--source--spans))
+
+<a id="nestedatt--annotations--source--built_in"></a>
+### Nested Schema for `annotations.source.built_in`
+
+Required:
+
+- `type` (String) Built-in annotation type: `deployments` or `custom_events`.
+
+Optional:
+
+- `environments` (Attributes) Environment filter of this annotation. Unset means no environment filter. (see [below for nested schema](#nestedatt--annotations--source--built_in--environments))
+- `include_global_events` (Boolean) Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.
+- `match_mode` (String) How the `services` and `environments` filters narrow the events. `all`: no filtering, every event in the time range. `exact`: the event matches every field the annotation filters on. `partial`: the event matches at least one of them. `unspecified` behaves as `exact`.
+- `services` (Attributes) Service filter of this annotation. Unset means no service filter. (see [below for nested schema](#nestedatt--annotations--source--built_in--services))
+
+<a id="nestedatt--annotations--source--built_in--environments"></a>
+### Nested Schema for `annotations.source.built_in.environments`
+
+Optional:
+
+- `values` (Attributes) Show events whose field is one of these values. To filter nothing, leave the filter unset instead. (see [below for nested schema](#nestedatt--annotations--source--built_in--environments--values))
+- `variable_name` (String) Name of a dashboard variable, without the `$`, whose current selection is used as the values, so the annotation follows the dashboard. If the variable does not exist on the dashboard, is unset or has all values selected, no filter applies to this field and the dashboard reports the missing variable.
+
+<a id="nestedatt--annotations--source--built_in--environments--values"></a>
+### Nested Schema for `annotations.source.built_in.environments.values`
+
+Required:
+
+- `values` (Set of String) The values, at least one. Order and duplicates do not matter. Reads return the values as saved; they are never expanded to the values currently found in events.
+
+
+
+<a id="nestedatt--annotations--source--built_in--services"></a>
+### Nested Schema for `annotations.source.built_in.services`
+
+Optional:
+
+- `values` (Attributes) Show events whose field is one of these values. To filter nothing, leave the filter unset instead. (see [below for nested schema](#nestedatt--annotations--source--built_in--services--values))
+- `variable_name` (String) Name of a dashboard variable, without the `$`, whose current selection is used as the values, so the annotation follows the dashboard. If the variable does not exist on the dashboard, is unset or has all values selected, no filter applies to this field and the dashboard reports the missing variable.
+
+<a id="nestedatt--annotations--source--built_in--services--values"></a>
+### Nested Schema for `annotations.source.built_in.services.values`
+
+Required:
+
+- `values` (Set of String) The values, at least one. Order and duplicates do not matter. Reads return the values as saved; they are never expanded to the values currently found in events.
+
+
+
 
 <a id="nestedatt--annotations--source--dataprime"></a>
 ### Nested Schema for `annotations.source.dataprime`
@@ -1889,27 +1967,6 @@ Required:
 - `keypath` (List of String) The keypath.
 - `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
 
-
-
-
-<a id="nestedatt--annotations--scope"></a>
-### Nested Schema for `annotations.scope`
-
-Optional:
-
-- `all_widgets` (Attributes) Indicates that the annotation applies to all widgets in the dashboard. (see [below for nested schema](#nestedatt--annotations--scope--all_widgets))
-- `specific_widgets` (Attributes) Specific widgets. (see [below for nested schema](#nestedatt--annotations--scope--specific_widgets))
-
-<a id="nestedatt--annotations--scope--all_widgets"></a>
-### Nested Schema for `annotations.scope.all_widgets`
-
-
-<a id="nestedatt--annotations--scope--specific_widgets"></a>
-### Nested Schema for `annotations.scope.specific_widgets`
-
-Required:
-
-- `widget_ids` (List of String) The widget ids.
 
 
 

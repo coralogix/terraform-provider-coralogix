@@ -88,7 +88,7 @@ env:
   DASHBOARD_SHARD_DYNAMIC_BARS_TABLE_AND_GAUGE: &dashboard_shard_dynamic_bars_table_and_gauge '^TestAccCoralogixResourceDashboardDynamic(BarsWidgets|TableWidget|GaugeAndPieWidgets)$'
   DASHBOARD_SHARD_HASH_COLORS_AND_COLORS_BY: &dashboard_shard_hash_colors_and_colors_by '^TestAccCoralogixResourceDashboard(HashColors|ColorsBy)$'
   DASHBOARD_SHARD_PARITY_FIELDS: &dashboard_shard_parity_fields '^TestAccCoralogixResourceDashboard(LineChart|BarChart|Gauge|PieChart)ParityFields$'
-  DASHBOARD_SHARD_ACTIONS_SECTIONS_AND_ANNOTATIONS: &dashboard_shard_actions_sections_and_annotations '^TestAccCoralogixResourceDashboard(WidgetCustomActions|SectionOptionBranches|AccessPolicyAddedLater|MetricAnnotationOrientation|AnnotationScope|DataprimeAnnotation|EventRecurrenceAnnotation)$'
+  DASHBOARD_SHARD_ACTIONS_SECTIONS_AND_ANNOTATIONS: &dashboard_shard_actions_sections_and_annotations '^TestAccCoralogixResourceDashboard(WidgetCustomActions|SectionOptionBranches|AccessPolicyAddedLater|MetricAnnotationOrientation|AnnotationScope|AnnotationReference|DataprimeAnnotation|EventRecurrenceAnnotation)$'
   DASHBOARD_SHARD_VARIABLES_V2: &dashboard_shard_variables_v2 '^TestAccCoralogixResourceDashboardVariablesV2'
   # The generated dashboard test sends every widget kind and every enum value, in copies of the resource. The
   # API is slow to make a dashboard, so the test has a subtest for each step of the sweep, and each

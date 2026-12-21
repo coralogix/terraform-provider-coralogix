@@ -2,6 +2,7 @@
 
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221114350-16c773d59fdd`.
+- FEAT: Add `annotations.reference`, a link to an annotation of another dashboard, and `annotations.source.built_in`, the built-in deployments and custom events annotations. `annotations.name` is optional on an annotation with `reference`.
 
 #### data-source/coralogix_ip_access
 - FEAT: Add `ip_access.scopes` from the API contract of Management SDK `v1.9.4-0.20261221104028-5d9251729b7e`.

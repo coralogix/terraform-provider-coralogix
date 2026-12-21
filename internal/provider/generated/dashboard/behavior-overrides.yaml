@@ -45,6 +45,15 @@ enums:
   AnnotationColor:
     trimPrefix: ANNOTATION_COLOR_
     zeroNull: true
+  # The API rejects an unspecified built-in annotation type.
+  BuiltInAnnotationType:
+    trimPrefix: BUILT_IN_ANNOTATION_TYPE_
+    zero: unspecified
+    rejected: [BUILT_IN_ANNOTATION_TYPE_UNSPECIFIED]
+  # The API returns unspecified when the match mode is left out, and treats it as exact.
+  MatchMode:
+    trimPrefix: MATCH_MODE_
+    zero: unspecified
   widgets.BarValueDisplay:
     trimPrefix: BAR_VALUE_DISPLAY_
     zero: unspecified
@@ -1368,8 +1377,12 @@ types:
   TextboxDefaultNumericValue: {fields: {max: {terraformType: Float64}, min: {terraformType: Float64}, value: {terraformType: Float64, required: true}}}
   Annotation:
     fields:
-      name: {required: true}
-      source: {required: true, requireOne: true}
+      # A linked annotation takes its name from the annotation it references.
+      name: {markdownDescription: 'Display name. Required with `source`. On an annotation with `reference`, it only labels the link when the referenced annotation cannot be found.'}
+      source:
+        requireOne: true
+        validators:
+        - exactlyOneOf: [reference]
       enabled: {computed: true, default: true}
       id: {clientID: uuid}
       color:
@@ -1377,6 +1390,11 @@ types:
         - {enum: true}
       scope: {requireOne: true}
   Annotation.WidgetScope.SpecificWidgets: {fields: {widgetIds: {required: true}}}
+  BuiltInSource:
+    fields:
+      type: {markdownDescription: 'Built-in annotation type: `deployments` or `custom_events`.'}
+      matchMode: {markdownDescription: 'How the `services` and `environments` filters narrow the events. `all`: no filtering, every event in the time range. `exact`: the event matches every field the annotation filters on. `partial`: the event matches at least one of them. `unspecified` behaves as `exact`.'}
+      includeGlobalEvents: {markdownDescription: 'Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.'}
   BarChart.LogsQuery: {fields: {aggregation: {required: true}, filters: {validators: [{sizeAtLeast: 1}]}, timeFrame: {requireOne: true}}}
   BarChart.MetricsQuery:
     fields:
