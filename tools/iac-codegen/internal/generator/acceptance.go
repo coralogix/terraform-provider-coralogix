@@ -138,6 +138,11 @@ type acceptanceData struct {
 	Variants []*accStep
 	// SplitSteps: each variant is a subtest of its own, values-and-choices-N.
 	SplitSteps bool
+	// PlanCheckStoresNothing: the Update call takes validate_only, and the step from the full config
+	// to the updated config updates the resource in place. The plan-check-stores-nothing subtest
+	// then plans the updated config, which sends the validate-only Update, and checks that the API
+	// still holds the full config.
+	PlanCheckStoresNothing bool
 	// EndWithFull: the last subtest applies the full config once more at its end: values-and-choices,
 	// or minimal-lifecycle when there are no variants. The resource always exists, so it keeps the
 	// last applied state after the test.
@@ -348,13 +353,9 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		out.Full.Checks = append(out.Full.Checks, returned...)
 		out.Updated.Checks = append(out.Updated.Checks, returned...)
 	}
-	s.cov = full
-	variants, err := s.valuesAndChoices(res)
-	if err != nil {
+	if err := s.addSubtests(res, out, full, file.StepCopies); err != nil {
 		return nil, err
 	}
-	out.Variants = variants
-	out.SplitSteps = file.StepCopies > 0
 	out.EndWithFull = res.CRUD.AlwaysExists
 	out.Minimal.Absent = s.absent(res.Attributes, out.Minimal.Config)
 	defaults, kept := s.removedFromMinimal(res.Attributes, out.Full.Checks, out.Minimal.Config)
@@ -492,6 +493,9 @@ func returnedChecks(attrs []*tfAttr, idAttr string) []accCheck {
 // checkSkipTests rejects stale or mistyped names, including tests that this resource does not emit.
 func (d *acceptanceData) checkSkipTests() error {
 	names := map[string]bool{"full-lifecycle": true, "minimal-lifecycle": true}
+	if d.PlanCheckStoresNothing {
+		names["plan-check-stores-nothing"] = true
+	}
 	for _, v := range d.Variants {
 		name := "values-and-choices"
 		if d.SplitSteps {
@@ -778,6 +782,33 @@ const (
 	accPlanNoReplace = "[]plancheck.PlanCheck{expectNoReplace{}}"
 	accPlanUnknown   = "nil"
 )
+
+// addSubtests adds the steps of values-and-choices, which sweep from full, the paths that the full
+// config sets. It then decides the plan-check-stores-nothing subtest. That decision renders the
+// configs again, so it runs after the sweep and cannot change the sweep's values.
+func (s *accSynth) addSubtests(res *tfResource, out *acceptanceData, full map[string]bool, stepCopies int) error {
+	s.cov = full
+	variants, err := s.valuesAndChoices(res)
+	if err != nil {
+		return err
+	}
+	out.Variants = variants
+	out.SplitSteps = stepCopies > 0
+	out.PlanCheckStoresNothing, err = s.planCheckStoresNothing(res, out)
+	return err
+}
+
+// planCheckStoresNothing reports whether the acceptance test gets the plan-check-stores-nothing
+// subtest. The subtest needs a plan from the full config to the updated config that sends the
+// validate-only Update: the Update takes the flag, the configs differ, and no immutable value may
+// change, because a plan that replaces the resource sends no Update check.
+func (s *accSynth) planCheckStoresNothing(res *tfResource, out *acceptanceData) (bool, error) {
+	if res.CRUD.UpdateValidateOnly == "" || out.Full.Config == out.Updated.Config {
+		return false, nil
+	}
+	action, err := s.nextAction(res.Attributes, out.Full, out.Updated, accFull, accUpdated)
+	return action == accPlanNoReplace, err
+}
 
 // nextAction is the plan check of a step from one config to the next. It is exact only where the
 // action is sure: no-op for the same config, replace when an immutable value surely
