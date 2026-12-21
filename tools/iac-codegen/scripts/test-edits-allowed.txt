@@ -348,7 +348,7 @@ tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/accept
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+tags = ["@{run}-tags"]
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+enable = true
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+attrs = { key = "@{run}-attrs" }
-tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+levels = ["Medium", "High", "Low"]
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+levels = ["Medium", "High", "Low", "Unspecified"]
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+detail = {
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+text = "@{run}-text"
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+ratio = 1.5
@@ -368,7 +368,7 @@ tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/accept
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.tags.#", "1"),
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.enable", "true"),
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.attrs.key", render(run, "@{run}-attrs")),
-tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "3"),
+tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "4"),
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.text", render(run, "@{run}-text")),
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.ratio", "1.5"),
 tools/iac-codegen/internal/generator/testdata/golden/echothing-acceptance/acceptance_test.go	+resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.#", "1"),
