@@ -113,12 +113,14 @@ Optional:
 - `description` (String) Human-readable description.
 - `preset` (Attributes) Configuration template settings; present when the family has a chartName and observability features. (see [below for nested schema](#nestedatt--family--preset))
 - `raw` (Attributes) Inputs of a configuration family defined directly by its remote configurations; present when the family has no chartName. (see [below for nested schema](#nestedatt--family--raw))
+- `upgrade` (Attributes) Collector upgrade setting of this family; absent when the family does not upgrade agents. (see [below for nested schema](#nestedatt--family--upgrade))
 
 Read-Only:
 
 - `based_on_configuration_family_id` (String) Configuration family UUID v7 this family is based on.
 - `id` (String) Configuration family UUID v7.
 - `last_activated_at` (String) Time when this family was last activated.
+- `rollout` (Attributes) Upgrade progress of this family's agents. Returned only by Get configuration group, for a family with an upgrade. (see [below for nested schema](#nestedatt--family--rollout))
 - `sources` (Attributes List) Immutable inputs that produced this configuration family version. (see [below for nested schema](#nestedatt--family--sources))
 - `version` (String) Increasing family version within this group, returned as a string. The initial version is "1"; changed configuration content creates a new version.
 
@@ -203,6 +205,39 @@ Optional:
 - `attributes` (Map of String) Attributes of the stored selector. A remote configuration saved with an omitted or empty selector is returned without agentSelector, so the empty match-all selection is preserved; attributes are not expanded to the currently matched agents. Example: `{"cx.agent.type":"docker","host.name":"collector-host-01","service.version":"0.160.0"}`.
 
 
+
+
+<a id="nestedatt--family--upgrade"></a>
+### Nested Schema for `family.upgrade`
+
+Optional:
+
+- `batched` (Attributes) Offers the upgrade to a percentage of matching agents per batch. (see [below for nested schema](#nestedatt--family--upgrade--batched))
+- `simple` (Attributes) Offers the upgrade to every matching agent at once. (see [below for nested schema](#nestedatt--family--upgrade--simple))
+
+<a id="nestedatt--family--upgrade--batched"></a>
+### Nested Schema for `family.upgrade.batched`
+
+Required:
+
+- `step_percent` (Number) Percentage of matching agents admitted per batch.
+
+
+<a id="nestedatt--family--upgrade--simple"></a>
+### Nested Schema for `family.upgrade.simple`
+
+
+
+<a id="nestedatt--family--rollout"></a>
+### Nested Schema for `family.rollout`
+
+Read-Only:
+
+- `estimated_total_agents` (String) Estimated number of agents the upgrade targets. Absent while the estimate is not yet known.
+- `failed` (String) Agents whose install or configuration failed. A failed agent blocks the next batch.
+- `in_progress` (String) Agents offered the upgrade that are downloading or installing it, or have not applied the family's configuration yet.
+- `pending` (String) Agents waiting for a batch.
+- `succeeded` (String) Agents running the target version with the family's configuration applied.
 
 
 <a id="nestedatt--family--sources"></a>

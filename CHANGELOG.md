@@ -1,5 +1,17 @@
 # Unreleased
 
+#### data-source/coralogix_configuration_group
+- FEAT: Add `family.rollout`, `family.rollout.estimated_total_agents`, `family.rollout.failed`, `family.rollout.in_progress`, `family.rollout.pending`, `family.rollout.succeeded`, `family.upgrade`, `family.upgrade.batched`, `family.upgrade.batched.step_percent`, `family.upgrade.simple` from the API contract of Management SDK `v1.9.4-0.20261221060820-b0a9ecfba66a`.
+
+#### resource/coralogix_configuration_group
+- FEAT: Add `family.rollout`, `family.rollout.estimated_total_agents`, `family.rollout.failed`, `family.rollout.in_progress`, `family.rollout.pending`, `family.rollout.succeeded`, `family.upgrade`, `family.upgrade.batched`, `family.upgrade.batched.step_percent`, `family.upgrade.simple` from the API contract of Management SDK `v1.9.4-0.20261221060820-b0a9ecfba66a`.
+
+#### data-source/coralogix_case_settings
+- BREAKING: Change `global_indicator_settings.filtering_conditions.entity_labels.values.items` (Read-Only Attributes List to Read-Only Attributes Set), `global_indicator_settings.filtering_conditions.priorities.values.items` (Read-Only List of String to Read-Only Set of String) from the API contract of Management SDK `v1.9.4-0.20261221060820-b0a9ecfba66a`.
+
+#### resource/coralogix_case_settings
+- BREAKING: Change `global_indicator_settings.filtering_conditions.entity_labels.values.items` (Optional Attributes List to Optional Attributes Set), `global_indicator_settings.filtering_conditions.priorities.values.items` (Optional List of String to Optional Set of String) from the API contract of Management SDK `v1.9.4-0.20261221060820-b0a9ecfba66a`.
+
 # Release 3.36.0
 
 #### data-source/coralogix_connector

@@ -47,6 +47,14 @@ type RawConfigurationFamilyModel struct {
 	RemoteConfigurations types.List   `tfsdk:"remote_configurations"`
 }
 
+type CollectorRolloutModel struct {
+	EstimatedTotalAgents types.String `tfsdk:"estimated_total_agents"`
+	Failed               types.String `tfsdk:"failed"`
+	InProgress           types.String `tfsdk:"in_progress"`
+	Pending              types.String `tfsdk:"pending"`
+	Succeeded            types.String `tfsdk:"succeeded"`
+}
+
 type ConfigurationOverlaySourceModel struct {
 	OverlayId        types.String `tfsdk:"overlay_id"`
 	OverlayName      types.String `tfsdk:"overlay_name"`
@@ -57,6 +65,18 @@ type ConfigurationFamilySourceModel struct {
 	ConfigurationOverlay *ConfigurationOverlaySourceModel `tfsdk:"configuration_overlay"`
 }
 
+type BatchedCollectorRolloutModel struct {
+	StepPercent types.Int32 `tfsdk:"step_percent"`
+}
+
+type SimpleCollectorRolloutModel struct {
+}
+
+type CollectorUpgradeModel struct {
+	Batched *BatchedCollectorRolloutModel `tfsdk:"batched"`
+	Simple  *SimpleCollectorRolloutModel  `tfsdk:"simple"`
+}
+
 type ConfigurationFamilyModel struct {
 	Active                       types.Bool                      `tfsdk:"active"`
 	BasedOnConfigurationFamilyId types.String                    `tfsdk:"based_on_configuration_family_id"`
@@ -65,6 +85,8 @@ type ConfigurationFamilyModel struct {
 	LastActivatedAt              types.String                    `tfsdk:"last_activated_at"`
 	Preset                       *PresetConfigurationFamilyModel `tfsdk:"preset"`
 	Raw                          *RawConfigurationFamilyModel    `tfsdk:"raw"`
+	Rollout                      types.Object                    `tfsdk:"rollout"`
 	Sources                      types.List                      `tfsdk:"sources"`
+	Upgrade                      *CollectorUpgradeModel          `tfsdk:"upgrade"`
 	Version                      types.String                    `tfsdk:"version"`
 }

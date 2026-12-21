@@ -452,7 +452,7 @@ func Schema() schema.Schema {
 										"values": schema.SingleNestedAttribute{
 											Optional: true,
 											Attributes: map[string]schema.Attribute{
-												"items": schema.ListNestedAttribute{
+												"items": schema.SetNestedAttribute{
 													Optional: true,
 													NestedObject: schema.NestedAttributeObject{
 														Attributes: map[string]schema.Attribute{
@@ -472,7 +472,7 @@ func Schema() schema.Schema {
 															},
 														},
 													},
-													MarkdownDescription: "List of EntityLabels (Key/Value) to filter to. Passing empty list here means no alerts will be processed.",
+													MarkdownDescription: "List of EntityLabels (Key/Value) to filter to, as a set: duplicates are rejected, and the response returns the items sorted by key and then value. Passing empty list here means no alerts will be processed.",
 												},
 											},
 											MarkdownDescription: "An explicit list of entity label key-value pairs to include in the filter.",
@@ -494,13 +494,13 @@ func Schema() schema.Schema {
 										"values": schema.SingleNestedAttribute{
 											Optional: true,
 											Attributes: map[string]schema.Attribute{
-												"items": schema.ListAttribute{
+												"items": schema.SetAttribute{
 													Optional:    true,
 													ElementType: types.StringType,
-													Validators: []validator.List{
-														listvalidator.ValueStringsAre(stringvalidator.OneOf("INDICATOR_PRIORITY_P1", "INDICATOR_PRIORITY_P2", "INDICATOR_PRIORITY_P3", "INDICATOR_PRIORITY_P4", "INDICATOR_PRIORITY_P5")),
+													Validators: []validator.Set{
+														setvalidator.ValueStringsAre(stringvalidator.OneOf("INDICATOR_PRIORITY_P1", "INDICATOR_PRIORITY_P2", "INDICATOR_PRIORITY_P3", "INDICATOR_PRIORITY_P4", "INDICATOR_PRIORITY_P5")),
 													},
-													MarkdownDescription: "List of IndicatorPriorities to filter to. Passing empty list here means no alerts will be processed.",
+													MarkdownDescription: "List of IndicatorPriorities to filter to, as a set: duplicates are rejected, and the response returns the items in priority order. Passing empty list here means no alerts will be processed.",
 												},
 											},
 											MarkdownDescription: "Entity label filter.values.",

@@ -210,6 +210,32 @@ func Schema() schema.Schema {
 						},
 						MarkdownDescription: "Inputs of a configuration family defined directly by its remote configurations; present when the family has no chartName.",
 					},
+					"rollout": schema.SingleNestedAttribute{
+						Computed: true,
+						Attributes: map[string]schema.Attribute{
+							"estimated_total_agents": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Estimated number of agents the upgrade targets. Absent while the estimate is not yet known.",
+							},
+							"failed": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents whose install or configuration failed. A failed agent blocks the next batch.",
+							},
+							"in_progress": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents offered the upgrade that are downloading or installing it, or have not applied the family's configuration yet.",
+							},
+							"pending": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents waiting for a batch.",
+							},
+							"succeeded": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents running the target version with the family's configuration applied.",
+							},
+						},
+						MarkdownDescription: "Upgrade progress of this family's agents. Returned only by Get configuration group, for a family with an upgrade.",
+					},
 					"sources": schema.ListNestedAttribute{
 						Computed: true,
 						NestedObject: schema.NestedAttributeObject{
@@ -235,6 +261,30 @@ func Schema() schema.Schema {
 							},
 						},
 						MarkdownDescription: "Immutable inputs that produced this configuration family version.",
+					},
+					"upgrade": schema.SingleNestedAttribute{
+						Optional: true,
+						Validators: []validator.Object{
+							oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"batched", "simple"}, Required: true}}},
+						},
+						Attributes: map[string]schema.Attribute{
+							"batched": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"step_percent": schema.Int32Attribute{
+										Required:            true,
+										MarkdownDescription: "Percentage of matching agents admitted per batch.",
+									},
+								},
+								MarkdownDescription: "Offers the upgrade to a percentage of matching agents per batch.",
+							},
+							"simple": schema.SingleNestedAttribute{
+								Optional:            true,
+								Attributes:          map[string]schema.Attribute{},
+								MarkdownDescription: "Offers the upgrade to every matching agent at once.",
+							},
+						},
+						MarkdownDescription: "Collector upgrade setting of this family; absent when the family does not upgrade agents.",
 					},
 					"version": schema.StringAttribute{
 						Computed:            true,

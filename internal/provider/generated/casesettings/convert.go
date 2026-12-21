@@ -1155,7 +1155,7 @@ func expandEntityLabelFilterValues(ctx context.Context, p path.Path, m *EntityLa
 	if items := expandElements[V1KeyValueModel](ctx, p.AtName("items"), m.Items, diags); items != nil {
 		out.Items = make([]case_settings_service.V1KeyValue, 0, len(items))
 		for i := range items {
-			out.Items = append(out.Items, *expandV1KeyValue(ctx, p.AtName("items").AtListIndex(i), &items[i], diags))
+			out.Items = append(out.Items, *expandV1KeyValue(ctx, p.AtName("items"), &items[i], diags))
 		}
 	}
 	return out
@@ -1166,20 +1166,20 @@ func flattenEntityLabelFilterValues(ctx context.Context, p path.Path, v *case_se
 		return nil
 	}
 	out := &EntityLabelFilterValuesModel{}
-	out.Items = types.ListNull(types.ObjectType{AttrTypes: v1KeyValueAttrTypes()})
+	out.Items = types.SetNull(types.ObjectType{AttrTypes: v1KeyValueAttrTypes()})
 	if len(v.Items) != 0 {
 		items := make([]V1KeyValueModel, 0, len(v.Items))
 		for i := range v.Items {
-			items = append(items, *flattenV1KeyValue(ctx, p.AtName("items").AtListIndex(i), &v.Items[i], diags))
+			items = append(items, *flattenV1KeyValue(ctx, p.AtName("items"), &v.Items[i], diags))
 		}
-		out.Items = flattenList(ctx, types.ObjectType{AttrTypes: v1KeyValueAttrTypes()}, items, diags)
+		out.Items = flattenSet(ctx, types.ObjectType{AttrTypes: v1KeyValueAttrTypes()}, items, diags)
 	}
 	return out
 }
 
 func entityLabelFilterValuesAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"items": types.ListType{ElemType: types.ObjectType{AttrTypes: v1KeyValueAttrTypes()}},
+		"items": types.SetType{ElemType: types.ObjectType{AttrTypes: v1KeyValueAttrTypes()}},
 	}
 }
 
@@ -1246,7 +1246,7 @@ func expandIndicatorPriorityFilterValues(ctx context.Context, p path.Path, m *In
 		return nil
 	}
 	out := &case_settings_service.IndicatorPriorityFilterValues{}
-	out.Items = expandStrings[case_settings_service.IndicatorPriority](ctx, p.AtName("items"), m.Items, diags)
+	out.Items = expandStringsSet[case_settings_service.IndicatorPriority](ctx, p.AtName("items"), m.Items, diags)
 	return out
 }
 
@@ -1255,17 +1255,17 @@ func flattenIndicatorPriorityFilterValues(ctx context.Context, p path.Path, v *c
 		return nil
 	}
 	out := &IndicatorPriorityFilterValuesModel{}
-	out.Items = flattenEnumsList(ctx, p.AtName("items"), v.Items, "INDICATOR_PRIORITY_UNSPECIFIED", diags)
+	out.Items = flattenEnumsSet(ctx, p.AtName("items"), v.Items, "INDICATOR_PRIORITY_UNSPECIFIED", diags)
 	// The API returns an empty list for a list that the request did not send.
 	if len(v.Items) == 0 {
-		out.Items = types.ListNull(types.StringType)
+		out.Items = types.SetNull(types.StringType)
 	}
 	return out
 }
 
 func indicatorPriorityFilterValuesAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"items": types.ListType{ElemType: types.StringType},
+		"items": types.SetType{ElemType: types.StringType},
 	}
 }
 

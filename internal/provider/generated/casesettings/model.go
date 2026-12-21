@@ -128,7 +128,7 @@ type V1KeyValueModel struct {
 }
 
 type EntityLabelFilterValuesModel struct {
-	Items types.List `tfsdk:"items"`
+	Items types.Set `tfsdk:"items"`
 }
 
 type EntityLabelFilterModel struct {
@@ -137,7 +137,7 @@ type EntityLabelFilterModel struct {
 }
 
 type IndicatorPriorityFilterValuesModel struct {
-	Items types.List `tfsdk:"items"`
+	Items types.Set `tfsdk:"items"`
 }
 
 type IndicatorPriorityFilterModel struct {
