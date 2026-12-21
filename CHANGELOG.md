@@ -1,5 +1,11 @@
 # Unreleased
 
+#### data-source/coralogix_ip_access
+- FEAT: Add `ip_access.scopes` from the API contract of Management SDK `v1.9.4-0.20261221104028-5d9251729b7e`.
+
+#### resource/coralogix_ip_access
+- FEAT: Add `ip_access.scopes` from the API contract of Management SDK `v1.9.4-0.20261221104028-5d9251729b7e`.
+
 #### data-source/coralogix_configuration_group
 - FEAT: Add `family.upgrade`, `family.upgrade.batched`, `family.upgrade.batched.step_percent`, `family.upgrade.simple` from the API contract of Management SDK `v1.9.4-0.20261221060820-b0a9ecfba66a`.
 

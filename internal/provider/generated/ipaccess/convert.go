@@ -72,10 +72,10 @@ func expandCreate(ctx context.Context, m *CompanyIpAccessSettingsModel) (*ip_acc
 }
 
 // expandUpdate returns the Update request body with every Update field. A
-// null value is not sent, and the server clears it (a full replace).
-func expandUpdate(ctx context.Context, m *CompanyIpAccessSettingsModel) (*ip_access_service.ReplaceCompanyIPAccessSettingsRequest, diag.Diagnostics) {
+// null value is not sent. updateRequest returns the update mask separately.
+func expandUpdate(ctx context.Context, m *CompanyIpAccessSettingsModel) (*ip_access_service.CompanyIPAccessSettingsUpdate, diag.Diagnostics) {
 	var diags diag.Diagnostics
-	out := expandReplaceCompanyIPAccessSettingsRequest(ctx, path.Empty(), m, &diags)
+	out := expandCompanyIPAccessSettingsUpdate(ctx, path.Empty(), m, &diags)
 	return out, diags
 }
 
@@ -362,6 +362,7 @@ func expandIpAccess(ctx context.Context, p path.Path, m *IpAccessModel, diags *d
 	out.Enabled = expandBool(m.Enabled)
 	out.IpRange = expandString(m.IpRange)
 	out.Name = expandString(m.Name)
+	out.Scopes = expandStringsSet[ip_access_service.IpAccessScope](ctx, p.AtName("scopes"), m.Scopes, diags)
 	return out
 }
 
@@ -373,6 +374,11 @@ func flattenIpAccess(ctx context.Context, p path.Path, v *ip_access_service.IpAc
 	out.Enabled = types.BoolPointerValue(v.Enabled)
 	out.IpRange = types.StringPointerValue(v.IpRange)
 	out.Name = types.StringPointerValue(v.Name)
+	out.Scopes = flattenEnumsSet(ctx, p.AtName("scopes"), v.Scopes, "IP_ACCESS_SCOPE_UNSPECIFIED", diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Scopes) == 0 {
+		out.Scopes = types.SetNull(types.StringType)
+	}
 	return out
 }
 
@@ -381,14 +387,15 @@ func ipAccessAttrTypes() map[string]attr.Type {
 		"enabled":  types.BoolType,
 		"ip_range": types.StringType,
 		"name":     types.StringType,
+		"scopes":   types.SetType{ElemType: types.StringType},
 	}
 }
 
-func expandReplaceCompanyIPAccessSettingsRequest(ctx context.Context, p path.Path, m *CompanyIpAccessSettingsModel, diags *diag.Diagnostics) *ip_access_service.ReplaceCompanyIPAccessSettingsRequest {
+func expandCompanyIPAccessSettingsUpdate(ctx context.Context, p path.Path, m *CompanyIpAccessSettingsModel, diags *diag.Diagnostics) *ip_access_service.CompanyIPAccessSettingsUpdate {
 	if m == nil {
 		return nil
 	}
-	out := &ip_access_service.ReplaceCompanyIPAccessSettingsRequest{}
+	out := &ip_access_service.CompanyIPAccessSettingsUpdate{}
 	out.EnableCoralogixCustomerSupportAccess = expandEnumMapped(p.AtName("enable_coralogix_customer_support_access"), m.EnableCoralogixCustomerSupportAccess, coralogixCustomerSupportAccessToAPI, diags)
 	if items := expandElements[IpAccessModel](ctx, p.AtName("ip_access"), m.IpAccess, diags); items != nil {
 		out.IpAccess = make([]ip_access_service.IpAccess, 0, len(items))

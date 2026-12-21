@@ -51,3 +51,4 @@ Read-Only:
 - `enabled` (Boolean) Whether this IP access entry is enabled.
 - `ip_range` (String) The IP range in CIDR notation.
 - `name` (String) The name of the IP access entry.
+- `scopes` (Set of String) The credential types this entry is enforced against. A non-empty list means exactly the listed types, is stored and returned as the same types in any order, and does not pick up types added later. Empty or omitted means every credential type, including types added later, on create and on update, and reads return such an entry with an empty list, so a read-then-write round trip keeps it. On replace, empty or omitted leaves the stored types unchanged, matched by `ipRange`, so a read/replace round trip cannot alter them and changing an entry's `ipRange` resets them. `IP_ACCESS_SCOPE_UNSPECIFIED` is never returned and is rejected if sent.
