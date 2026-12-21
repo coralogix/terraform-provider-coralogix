@@ -39,13 +39,46 @@ func modifyAlertPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	// planRowsAsPermutations compares the rest of the plan with the state, so it runs after the steps
-	// above. The planned use_rows_as_permutations is an input of the planned group_by, so it runs first.
-	resp.Diagnostics.Append(planRowsAsPermutations(ctx, req, resp)...)
+	resp.Diagnostics.Append(planGroupBy(ctx, req, resp)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	resp.Diagnostics.Append(planGroupBy(ctx, req, resp)...)
+	resp.Diagnostics.Append(planEffectiveEvaluationPeriod(ctx, req, resp)...)
+}
+
+// effectivePeriodPaths are the read-only effective_evaluation_period_minutes of the DataPrime arms that
+// typeDefinition sets. The API sets them; the configuration never does.
+func effectivePeriodPaths(typeDefinition types.Object) []path.Path {
+	var paths []path.Path
+	for _, arm := range analyticsArms() {
+		if armIsSet(typeDefinition, arm) {
+			paths = append(paths, path.Root("type_definition").AtName(arm).AtName("effective_evaluation_period_minutes"))
+		}
+	}
+	return paths
+}
+
+// planEffectiveEvaluationPeriod keeps the state value of effective_evaluation_period_minutes when the alert
+// does not change. The framework plans it unknown for any difference, also one that a plan step undoes, so
+// without this an unchanged alert would plan an update forever.
+func planEffectiveEvaluationPeriod(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) diag.Diagnostics {
+	var typeDefinition types.Object
+	diags := resp.Plan.GetAttribute(ctx, path.Root("type_definition"), &typeDefinition)
+	paths := effectivePeriodPaths(typeDefinition)
+	if diags.HasError() || len(paths) == 0 {
+		return diags
+	}
+	unchanged, unchangedDiags := alertUnchanged(ctx, req, resp.Plan)
+	diags.Append(unchangedDiags...)
+	if diags.HasError() || !unchanged {
+		return diags
+	}
+	for _, p := range paths {
+		var state types.Int32
+		diags.Append(req.State.GetAttribute(ctx, p, &state)...)
+		diags.Append(resp.Plan.SetAttribute(ctx, p, state)...)
+	}
+	return diags
 }
 
 // armsWithConfiguredGroupBy are the arms of type_definition for which the API never fills in group_by: it is
@@ -55,13 +88,13 @@ func modifyAlertPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *
 // removing it from the configuration until it is listed.
 var armsWithConfiguredGroupBy = []string{
 	"logs_immediate", "logs_threshold", "logs_ratio_threshold", "logs_time_relative_threshold", "logs_anomaly",
-	"logs_unique_count", "analytics_result_count", "tracing_immediate",
+	"logs_unique_count", "dataprime_result_count", "tracing_immediate",
 }
 
 // planGroupBy plans group_by when the configuration leaves it out:
 //   - an alert type of armsWithConfiguredGroupBy: the configured value, null, so removing group_by from the
 //     configuration clears it;
-//   - any other type: the API may fill it in. It infers the keys from the query of a metric or analytics alert
+//   - any other type: the API may fill it in. It infers the keys from the query of a metric or DataPrime alert
 //     on every create and update that sends none, and returns keys for other types that the configuration
 //     does not have. The plan does not predict that. group_by is unknown when the alert changes, so the update
 //     sends none and takes what the API returns, and the state value when the alert does not change. An alert
@@ -99,37 +132,6 @@ func planGroupBy(ctx context.Context, req resource.ModifyPlanRequest, resp *reso
 	return diags
 }
 
-// rowsAsPermutationsPath is the use_rows_as_permutations of an analytics_threshold alert.
-var rowsAsPermutationsPath = path.Root("type_definition").AtName("analytics_threshold").AtName("use_rows_as_permutations")
-
-// planRowsAsPermutations plans the use_rows_as_permutations of an analytics_threshold alert when the
-// configuration leaves it out. The API derives it on every create and update that sends none (true when the
-// query has group-by keys), so it is unknown when the alert changes, and the state value when it does not.
-func planRowsAsPermutations(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) diag.Diagnostics {
-	var typeDefinition types.Object
-	diags := resp.Plan.GetAttribute(ctx, path.Root("type_definition"), &typeDefinition)
-	if diags.HasError() || !armIsSet(typeDefinition, "analytics_threshold") {
-		return diags
-	}
-	var config, state types.Bool
-	diags.Append(req.Config.GetAttribute(ctx, rowsAsPermutationsPath, &config)...)
-	if diags.HasError() || !config.IsNull() {
-		return diags
-	}
-	unchanged, unchangedDiags := alertUnchanged(ctx, req, resp.Plan)
-	diags.Append(unchangedDiags...)
-	if diags.HasError() {
-		return diags
-	}
-	planned := types.BoolUnknown()
-	if unchanged {
-		diags.Append(req.State.GetAttribute(ctx, rowsAsPermutationsPath, &state)...)
-		planned = state
-	}
-	diags.Append(resp.Plan.SetAttribute(ctx, rowsAsPermutationsPath, planned)...)
-	return diags
-}
-
 // alertUnchanged reports whether an existing alert does not change: the plan holds the state once the values
 // that the API infers on update, and the configuration leaves out, are taken from the state. The framework
 // plans an unconfigured computed value unknown also for a difference that a plan step undoes before the hook,
@@ -144,12 +146,7 @@ func alertUnchanged(ctx context.Context, req resource.ModifyPlanRequest, plan tf
 	if diags.HasError() {
 		return false, diags
 	}
-	// Setting an attribute below a null arm would create the arm, so use_rows_as_permutations is only taken
-	// from the state for the alert type that has it.
-	inferred := []path.Path{path.Root("group_by")}
-	if armIsSet(typeDefinition, "analytics_threshold") {
-		inferred = append([]path.Path{rowsAsPermutationsPath}, inferred...)
-	}
+	inferred := append([]path.Path{path.Root("group_by")}, effectivePeriodPaths(typeDefinition)...)
 	for _, p := range inferred {
 		var config, state attr.Value
 		diags.Append(req.Config.GetAttribute(ctx, p, &config)...)

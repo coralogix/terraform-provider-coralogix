@@ -153,9 +153,9 @@ func TestValidatePriorityDeprecation(t *testing.T) {
 		{"logs_threshold warns", "logs_threshold", true, true},
 		{"logs_ratio_threshold warns", "logs_ratio_threshold", true, true},
 		{"logs_time_relative_threshold warns", "logs_time_relative_threshold", true, true},
-		{"analytics_threshold warns", "analytics_threshold", true, true},
-		{"analytics_result_count with rules warns", "analytics_result_count", true, true},
-		{"analytics_result_count without rules does not warn", "analytics_result_count", true, false},
+		{"dataprime_threshold warns", "dataprime_threshold", true, true},
+		{"dataprime_result_count with rules warns", "dataprime_result_count", true, true},
+		{"dataprime_result_count without rules does not warn", "dataprime_result_count", true, false},
 		{"metric_anomaly does not warn", "metric_anomaly", true, false},
 		{"logs_immediate does not warn", "logs_immediate", true, false},
 		{"tracing_threshold does not warn", "tracing_threshold", true, false},
@@ -173,7 +173,7 @@ func TestValidatePriorityDeprecation(t *testing.T) {
 				typeDefinition := typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{tc.arm: nil})
 				if tc.wantWarn {
 					values := withOneRule(attributeType(typeDefinition.Type(), tc.arm))
-					if tc.arm == "analytics_result_count" {
+					if tc.arm == "dataprime_result_count" {
 						values["operator"] = stringValue("MORE_THAN") // required with rules
 					}
 					typeDefinition = typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{tc.arm: values})
@@ -273,9 +273,9 @@ func TestValidateGroupByFor(t *testing.T) {
 	}
 }
 
-func TestValidateAnalyticsNoDataPolicy(t *testing.T) {
+func TestValidateDataprimeNoDataPolicy(t *testing.T) {
 	ctx := context.Background()
-	policyType := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", "analytics_result_count", "no_data_policy")
+	policyType := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", "dataprime_result_count", "no_data_policy")
 	cases := []struct {
 		name      string
 		policy    tftypes.Value
@@ -320,7 +320,7 @@ func TestValidateNoDataPolicyUnspecifiedWarning(t *testing.T) {
 
 func TestValidateResultCountOperator(t *testing.T) {
 	ctx := context.Background()
-	arm := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", "analytics_result_count")
+	arm := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", "dataprime_result_count")
 	rules := attributeType(arm, "rules").(tftypes.List)
 	oneRule := tftypes.NewValue(rules, []tftypes.Value{nullObject(rules.ElementType, nil)})
 	for _, tc := range []struct {
@@ -335,7 +335,7 @@ func TestValidateResultCountOperator(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			config := alertConfig(ctx, map[string]tftypes.Value{
-				"type_definition": typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{"analytics_result_count": tc.values}),
+				"type_definition": typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{"dataprime_result_count": tc.values}),
 			})
 			if got := validateAlertConfig(ctx, config).HasError(); got != tc.wantErr {
 				t.Fatalf("error = %v, want %v", got, tc.wantErr)
@@ -348,7 +348,7 @@ func TestValidateResultCountOperator(t *testing.T) {
 // Go's \s. An expression it would change must not validate, or it reads back as other text.
 func TestResultCountExpressionRejectsTrimmedWhitespace(t *testing.T) {
 	ctx := context.Background()
-	arm := alert.Schema().Attributes["type_definition"].(schema.SingleNestedAttribute).Attributes["analytics_result_count"].(schema.SingleNestedAttribute)
+	arm := alert.Schema().Attributes["type_definition"].(schema.SingleNestedAttribute).Attributes["dataprime_result_count"].(schema.SingleNestedAttribute)
 	rules := arm.Attributes["rules"].(schema.ListNestedAttribute)
 	condition := rules.NestedObject.Attributes["condition"].(schema.SingleNestedAttribute)
 	expression := condition.Attributes["expression"].(schema.StringAttribute)
@@ -374,7 +374,7 @@ func TestResultCountExpressionRejectsTrimmedWhitespace(t *testing.T) {
 	}
 }
 
-func TestValidateAnalyticsRuleCount(t *testing.T) {
+func TestValidateDataprimeRuleCount(t *testing.T) {
 	ctx := context.Background()
 	for _, arm := range analyticsArms() {
 		rulesType := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", arm, "rules")
@@ -385,7 +385,7 @@ func TestValidateAnalyticsRuleCount(t *testing.T) {
 				rules[i] = rule
 			}
 			values := map[string]tftypes.Value{"rules": tftypes.NewValue(rulesType, rules)}
-			if arm == "analytics_result_count" {
+			if arm == "dataprime_result_count" {
 				values["operator"] = stringValue("MORE_THAN")
 			}
 			set := map[string]tftypes.Value{
@@ -395,57 +395,6 @@ func TestValidateAnalyticsRuleCount(t *testing.T) {
 			if diags.HasError() != wantError {
 				t.Errorf("%s, %d rules: errors = %v, want an error: %v", arm, count, errorSummaries(diags), wantError)
 			}
-		}
-	}
-}
-
-func TestValidateEvaluationPeriodLongerThanTimeframe(t *testing.T) {
-	ctx := context.Background()
-	number := func(n int) tftypes.Value { return tftypes.NewValue(tftypes.Number, n) }
-	unknown := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
-	null := tftypes.NewValue(tftypes.Number, nil)
-	tests := []struct {
-		name              string
-		period, timeframe tftypes.Value
-		wantWarn          bool
-	}{
-		{"longer warns", number(30), number(10), true},
-		{"equal does not warn", number(10), number(10), false},
-		{"shorter does not warn", number(5), number(10), false},
-		{"unknown period does not warn", unknown, number(10), false},
-		{"unknown timeframe does not warn", number(30), unknown, false},
-		{"null period does not warn", null, number(10), false},
-		{"null timeframe does not warn", number(30), null, false},
-	}
-	for _, arm := range analyticsArms() {
-		for _, tt := range tests {
-			t.Run(arm+" "+tt.name, func(t *testing.T) {
-				set := map[string]tftypes.Value{
-					"type_definition": typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{
-						arm: {"evaluation_period_minutes": tt.period, "timeframe_minutes": tt.timeframe},
-					}),
-				}
-				diags := validateAlertConfig(ctx, alertConfig(ctx, set))
-				if diags.HasError() {
-					t.Fatalf("errors = %v", errorSummaries(diags))
-				}
-				warnings := diags.Warnings()
-				if (len(warnings) == 1) != tt.wantWarn || len(warnings) > 1 {
-					t.Fatalf("warnings = %v, want a warning: %v", warnings, tt.wantWarn)
-				}
-				if !tt.wantWarn {
-					return
-				}
-				want := path.Root("type_definition").AtName(arm).AtName("evaluation_period_minutes")
-				withPath, ok := warnings[0].(diag.DiagnosticWithPath)
-				if !ok || !withPath.Path().Equal(want) {
-					t.Errorf("warning path = %v, want %v", warnings[0], want)
-				}
-				if got := warnings[0].Detail(); got != "evaluation_period_minutes (30) is longer than timeframe_minutes (10): "+
-					"data between evaluations is not covered by any evaluation, so events can be missed." {
-					t.Errorf("warning detail = %q", got)
-				}
-			})
 		}
 	}
 }
@@ -470,6 +419,69 @@ func TestValidateWebhookTargets(t *testing.T) {
 		diags := checkWebhookTargets(ctx, alertConfig(ctx, map[string]tftypes.Value{"notification_group": group}))
 		if diags.HasError() != tc.wantError {
 			t.Errorf("%s: errors = %v", name, errorSummaries(diags))
+		}
+	}
+}
+
+func TestValidateEvaluationPeriodLongerThanTimeframe(t *testing.T) {
+	ctx := context.Background()
+	number := func(n int) tftypes.Value { return tftypes.NewValue(tftypes.Number, n) }
+	unknown := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
+	null := tftypes.NewValue(tftypes.Number, nil)
+	root := alert.Schema().Type().TerraformType(ctx)
+	scheduleType := attributeType(root, "evaluation_schedule")
+	schedule := func(period tftypes.Value) tftypes.Value {
+		return nullObject(scheduleType, map[string]tftypes.Value{
+			"periodic": nullObject(attributeType(scheduleType, "periodic"), map[string]tftypes.Value{"evaluation_period_minutes": period}),
+		})
+	}
+	tests := []struct {
+		name              string
+		period, timeframe tftypes.Value
+		noSchedule        bool
+		wantWarn          bool
+	}{
+		{name: "longer warns", period: number(30), timeframe: number(10), wantWarn: true},
+		{name: "equal does not warn", period: number(10), timeframe: number(10)},
+		{name: "shorter does not warn", period: number(5), timeframe: number(10)},
+		{name: "unknown period does not warn", period: unknown, timeframe: number(10)},
+		{name: "unknown timeframe does not warn", period: number(30), timeframe: unknown},
+		{name: "null period does not warn", period: null, timeframe: number(10)},
+		{name: "null timeframe does not warn", period: number(30), timeframe: null},
+		{name: "no schedule does not warn", timeframe: number(10), noSchedule: true},
+	}
+	for _, arm := range analyticsArms() {
+		for _, tt := range tests {
+			t.Run(arm+" "+tt.name, func(t *testing.T) {
+				set := map[string]tftypes.Value{
+					"type_definition": typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{
+						arm: {"timeframe_minutes": tt.timeframe},
+					}),
+				}
+				if !tt.noSchedule {
+					set["evaluation_schedule"] = schedule(tt.period)
+				}
+				diags := validateAlertConfig(ctx, alertConfig(ctx, set))
+				if diags.HasError() {
+					t.Fatalf("errors = %v", errorSummaries(diags))
+				}
+				warnings := diags.Warnings()
+				if (len(warnings) == 1) != tt.wantWarn || len(warnings) > 1 {
+					t.Fatalf("warnings = %v, want a warning: %v", warnings, tt.wantWarn)
+				}
+				if !tt.wantWarn {
+					return
+				}
+				want := path.Root("evaluation_schedule").AtName("periodic").AtName("evaluation_period_minutes")
+				withPath, ok := warnings[0].(diag.DiagnosticWithPath)
+				if !ok || !withPath.Path().Equal(want) {
+					t.Errorf("warning path = %v, want %v", warnings[0], want)
+				}
+				if got := warnings[0].Detail(); got != "evaluation_period_minutes (30) is longer than timeframe_minutes (10): "+
+					"data between evaluations is not covered by any evaluation, so events can be missed." {
+					t.Errorf("warning detail = %q", got)
+				}
+			})
 		}
 	}
 }

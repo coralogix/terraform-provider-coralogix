@@ -27,14 +27,14 @@ import (
 )
 
 // Plan-time behavior — defaults, plan modifiers and unknown marking — never calls
-// the Coralogix API, so the analytics arms' "no perpetual diff on the minimal
+// the Coralogix API, so the DataPrime arms' "no perpetual diff on the minimal
 // config" claim can be asserted without credentials. The acceptance tests cover
 // the same ground end-to-end, but only run on a tenant with the `alerts-dataprime`
 // feature enabled, which makes this the coverage that always runs.
 
 // alertNotificationGroupDefault is what the schema's static default puts in state
 // for a config that omits notification_group. It is pre-existing behavior unrelated
-// to the analytics arms, but a post-apply state fixture has to carry it or the
+// to the DataPrime arms, but a post-apply state fixture has to carry it or the
 // plan comparison below trips over it instead of over the attribute under test.
 const alertNotificationGroupDefault = `{
 	"group_by_keys": null,
@@ -175,13 +175,13 @@ func proposedNewState(ctx context.Context, t *testing.T, prior, config tftypes.V
 	return proposed
 }
 
-// TestPlanAnalyticsMinimalConfigIsStable checks that a config with only the required
+// TestPlanDataprimeMinimalConfigIsStable checks that a config with only the required
 // fields set and every optional leaf unset re-plans with no diff against the state a
 // previous apply wrote. A plain Optional leaf that flattened an absent value to a
 // zero value, or a no_data_policy flattened to an object of null attributes, would
-// fail here. It also pins that an unchanged alert plans group_by and
-// use_rows_as_permutations as in the state (null) rather than unknown.
-func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
+// fail here. It also pins that an unchanged alert plans group_by as in
+// the state (null) rather than unknown.
+func TestPlanDataprimeMinimalConfigIsStable(t *testing.T) {
 	ctx := context.Background()
 	object := alertResourceObjectType(ctx, t)
 
@@ -190,15 +190,15 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 		config string
 	}{
 		{
-			name: "analytics_result_count",
+			name: "dataprime_result_count",
 			config: `{
 				"id": "an-alert-id",
-				"name": "analytics result count alert",
+				"name": "dataprime result count alert",
 				"enabled": true,
 				"priority": "P3",
 				"phantom_mode": false,
 				"type_definition": {
-					"analytics_result_count": {
+					"dataprime_result_count": {
 						"dataprime_query": {"query": "source logs | count"},
 						"no_data_policy": null,
 						"timeframe_minutes": 10,
@@ -208,24 +208,21 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 			}`,
 		},
 		{
-			name: "analytics_threshold",
+			name: "dataprime_threshold",
 			config: `{
 				"id": "an-alert-id",
-				"name": "analytics threshold alert",
+				"name": "dataprime threshold alert",
 				"enabled": true,
 				"priority": "P3",
 				"phantom_mode": false,
 				"type_definition": {
-					"analytics_threshold": {
+					"dataprime_threshold": {
 						"dataprime_query": {"query": "source logs | count into c"},
 						"rules": [
-							{"condition": {"threshold": 10}, "override": {"priority": "P4"}},
-							{"condition": {"threshold": 20}, "override": {"priority": "P3"}}
+							{"condition": {"threshold": 10, "operator": "MORE_THAN", "target_expression": "c"}, "override": {"priority": "P4"}},
+							{"condition": {"threshold": 20, "operator": "MORE_THAN", "target_expression": "c"}, "override": {"priority": "P3"}}
 						],
-						"operator": "MORE_THAN",
-						"target_column": "c",
 						"no_data_policy": null,
-						"use_rows_as_permutations": null,
 						"timeframe_minutes": 10,
 						"custom_evaluation_delay": null
 					}
@@ -240,7 +237,7 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 			// The prior state is the same config plus what a previous apply filled in.
 			// The default of a result count operator is in the state a previous apply wrote.
 			priorJSON := strings.Replace(tc.config, `"timeframe_minutes": 10,`, `"timeframe_minutes": 10, "operator": "MORE_THAN",`, 1)
-			if tc.name != "analytics_result_count" {
+			if tc.name != "dataprime_result_count" {
 				priorJSON = tc.config
 			}
 			prior := alertValueFromJSON(t, object, priorJSON, map[string]string{
@@ -256,24 +253,24 @@ func TestPlanAnalyticsMinimalConfigIsStable(t *testing.T) {
 	}
 }
 
-// TestPlanAnalyticsOptionalsCanBeCleared asserts the other half of the set/unset
-// contract: removing an optional analytics attribute from the configuration plans
+// TestPlanDataprimeOptionalsCanBeCleared asserts the other half of the set/unset
+// contract: removing an optional DataPrime attribute from the configuration plans
 // it back to null rather than silently preserving the prior value, which is what
 // Optional+Computed with UseStateForUnknown would do. The operator that a previous
 // apply stored keeps its value.
-func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
+func TestPlanDataprimeOptionalsCanBeCleared(t *testing.T) {
 	ctx := context.Background()
 	object := alertResourceObjectType(ctx, t)
 
 	prior := alertValueFromJSON(t, object, `{
 		"id": "an-alert-id",
-		"name": "analytics result count alert",
+		"name": "dataprime result count alert",
 		"enabled": true,
 		"priority": "P3",
 		"phantom_mode": false,
 		"deleted": false,
 		"type_definition": {
-			"analytics_result_count": {
+			"dataprime_result_count": {
 				"dataprime_query": {"query": "source logs | count"},
 				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
 				"timeframe_minutes": 10,
@@ -285,12 +282,12 @@ func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 
 	config := alertValueFromJSON(t, object, `{
 		"id": "an-alert-id",
-		"name": "analytics result count alert",
+		"name": "dataprime result count alert",
 		"enabled": true,
 		"priority": "P3",
 		"phantom_mode": false,
 		"type_definition": {
-			"analytics_result_count": {
+			"dataprime_result_count": {
 				"dataprime_query": {"query": "source logs | count"},
 				"no_data_policy": {"state": "ALERTING", "auto_retire_seconds": 3600},
 				"timeframe_minutes": 10,
@@ -307,7 +304,7 @@ func TestPlanAnalyticsOptionalsCanBeCleared(t *testing.T) {
 		"custom_evaluation_delay": tftypes.NewValue(tftypes.Number, nil),
 		"operator":                tftypes.NewValue(tftypes.String, "MORE_THAN"),
 	} {
-		got := alertNestedValue(t, planned, "type_definition", "analytics_result_count", attribute)
+		got := alertNestedValue(t, planned, "type_definition", "dataprime_result_count", attribute)
 		if !got.Equal(want) {
 			t.Errorf("%s was planned as %s, want %s", attribute, got.String(), want.String())
 		}

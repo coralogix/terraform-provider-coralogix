@@ -96,10 +96,10 @@ func TestNoDataPolicyArmsAreClassified(t *testing.T) {
 	}
 }
 
-// The derived list keeps the released analytics arms. It may gain new arms.
-func TestAnalyticsArmsKeepTheReleasedOnes(t *testing.T) {
+// The derived list keeps the DataPrime arms. It may gain new arms.
+func TestAnalyticsArmsKeepTheDataprimeOnes(t *testing.T) {
 	got := analyticsArms()
-	for _, released := range []string{"analytics_result_count", "analytics_threshold"} {
+	for _, released := range []string{"dataprime_result_count", "dataprime_threshold"} {
 		if !slices.Contains(got, released) {
 			t.Errorf("analyticsArms() = %v, want it to contain %q", got, released)
 		}
