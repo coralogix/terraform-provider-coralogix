@@ -1699,7 +1699,11 @@ Optional:
 - `custom_unit` (String) The custom unit.
 - `unit` (String) Type of unit in which to return query results.
 
-Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string.
+
+`UNIT_DATETIME_ISO` reads the value as milliseconds since the Unix epoch and renders an ISO 8601 date-time string.
+
+There is no `UNIT_NUMBER` here — it belongs to the gauge's own `Unit` enum, and sending it to any other widget is rejected as an invalid enum value. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 - `value` (Number) The value.
 
 
@@ -1713,7 +1717,11 @@ Optional:
 - `start_value` (Number) The start value.
 - `unit` (String) Type of unit in which to return query results.
 
-Set `UNIT_CUSTOM` to use the widget's `customUnit` string. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
+Set `UNIT_CUSTOM` to use the widget's `customUnit` string.
+
+`UNIT_DATETIME_ISO` reads the value as milliseconds since the Unix epoch and renders an ISO 8601 date-time string.
+
+There is no `UNIT_NUMBER` here — it belongs to the gauge's own `Unit` enum, and sending it to any other widget is rejected as an invalid enum value. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 
 
@@ -5476,9 +5484,9 @@ Optional:
 Required:
 
 - `query` (Attributes) A query object containing query definition (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--gauge--query))
-- `unit` (String) Unit of the value - one from a predefined list, or 'custom'. You must provide a concrete value. Omitting this field or setting `UNIT_UNSPECIFIED` produces an error.
+- `unit` (String) Value unit as defined in `Gauge.Unit`. 
 
-To set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "none" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
+Set `UNIT_CUSTOM` to append the gauge's `customUnit` string, or `UNIT_CUSTOM_PREFIX` to show it before the value. To set a plain number without specifying a unit, set `UNIT_NUMBER`. Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "none" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 Optional:
 
