@@ -223,3 +223,15 @@ func TestAllValuesStepLeavesOutAnUnmappedZeroValue(t *testing.T) {
 		t.Fatalf("want one step with c, b, a: %v", steps)
 	}
 }
+
+// A released resource without inferred validators can get a new enum list that has no enums line
+// and no validator. The step takes the contract values, as enumSpellings does.
+func TestAllValuesStepTakesTheContractValues(t *testing.T) {
+	a := enumList("List", nil)
+	a.ElemValidators = nil
+	a.ContractEnum = []string{"T_A", "T_B", "T_C"}
+	_, steps := allValuesStepsOf(t, allValuesResource(true, a), "")
+	if len(steps) != 1 || !strings.Contains(steps[0].Config, `tags = ["T_C", "T_B", "T_A"]`) {
+		t.Fatalf("want one step with T_C, T_B, T_A: %v", steps)
+	}
+}

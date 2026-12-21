@@ -28,6 +28,13 @@ func (s *accSynth) allValuesOf(a *tfAttr, key string) ([]enumOption, bool) {
 	}
 	all := choices(a)
 	if len(all) == 0 {
+		// No enums line and no validator: the contract values are the Terraform values, as in
+		// enumSpellings.
+		for _, v := range a.ContractEnum {
+			all = append(all, enumOption{API: v, TF: v})
+		}
+	}
+	if len(all) == 0 {
 		return nil, false
 	}
 	if _, _, fixed := s.fileValue(key); fixed {
