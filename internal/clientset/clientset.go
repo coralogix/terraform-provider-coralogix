@@ -306,6 +306,8 @@ func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
 
 	confBuilder := cxsdkOpenapi.NewConfigBuilder().
 		WithTerraformVersion(TF_PROVIDER_VERSION).
+		// alerts-api answers with the DataPrime alert type names, which this version has.
+		WithHeader("Grpc-Metadata-x-cx-alerts-schema", "dataprime").
 		WithAPIKey(apiKey)
 
 	_, found := cxsdkOpenapi.URLFromRegion(strings.ToLower(region))

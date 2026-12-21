@@ -283,29 +283,6 @@ func TestBeforeWriteWithoutScheduleSendsNone(t *testing.T) {
 	}
 }
 
-// The API derives use_rows_as_permutations from the DataPrime query, so neither Create nor Replace sends a
-// configured value.
-func TestBeforeWriteOmitsRowsAsPermutations(t *testing.T) {
-	ctx := context.Background()
-	properties := func() *alertapi.AlertDefProperties {
-		rows := true
-		return &alertapi.AlertDefProperties{AnalyticsThreshold: &alertapi.AnalyticsThresholdType{UseRowsAsPermutations: &rows}}
-	}
-	create := &alertapi.CreateAlertDefinitionRequest{AlertDefProperties: properties()}
-	update := &alertapi.ReplaceAlertDefinitionRequest{AlertDefProperties: properties()}
-	for name, body := range map[string]any{"create": create, "update": update} {
-		if diags := beforeWriteAlert(ctx, alertConfig(ctx, nil), alertPlan(ctx, nil), nil, body); diags.HasError() {
-			t.Fatalf("%s: beforeWriteAlert: %v", name, diags)
-		}
-	}
-	if got := create.AlertDefProperties.AnalyticsThreshold.UseRowsAsPermutations; got != nil {
-		t.Errorf("create sends use_rows_as_permutations %v, want none", *got)
-	}
-	if got := update.AlertDefProperties.AnalyticsThreshold.UseRowsAsPermutations; got != nil {
-		t.Errorf("update sends use_rows_as_permutations %v, want none", *got)
-	}
-}
-
 func TestBeforeWriteAccessPolicy(t *testing.T) {
 	ctx := context.Background()
 	config := func(policy string) tfsdk.Config {
@@ -366,7 +343,7 @@ func TestFillReleasedReads(t *testing.T) {
 	v := &alertapi.AlertDef{AlertDefProperties: &alertapi.AlertDefProperties{
 		LogsThreshold:             &alertapi.LogsThresholdType{LogsFilter: &alertapi.V3LogsFilter{SimpleFilter: &alertapi.LogsSimpleFilter{}}},
 		MetricThreshold:           &alertapi.MetricThresholdType{},
-		AnalyticsResultCount:      &alertapi.AnalyticsResultCountType{},
+		DataprimeResultCount:      &alertapi.DataprimeResultCountType{},
 		LogsRatioThreshold:        &alertapi.LogsRatioThresholdType{Numerator: &alertapi.V3LogsFilter{SimpleFilter: &alertapi.LogsSimpleFilter{}}},
 		LogsTimeRelativeThreshold: &alertapi.LogsTimeRelativeThresholdType{},
 	}}
@@ -391,8 +368,8 @@ func TestFillReleasedReads(t *testing.T) {
 	if p.LogsThreshold.NoDataPolicy == nil || p.MetricThreshold.NoDataPolicy == nil {
 		t.Error("a missing no-data policy of a logs or metric threshold alert does not read as an empty policy")
 	}
-	if p.AnalyticsResultCount.NoDataPolicy != nil {
-		t.Error("a missing no-data policy of an analytics alert must stay missing")
+	if p.DataprimeResultCount.NoDataPolicy != nil {
+		t.Error("a missing no-data policy of a DataPrime alert must stay missing")
 	}
 }
 
@@ -698,62 +675,6 @@ func TestAfterReadReadsAClearedDescriptionAsNull(t *testing.T) {
 			}
 			if got := descriptionOf(state); !got.Equal(tc.want) {
 				t.Errorf("description = %v, want %v", got, tc.want)
-			}
-		})
-	}
-}
-
-// The API derives use_rows_as_permutations from the DataPrime query, so a configured value that disagrees
-// reads back as the derived one. The state keeps the configured value, because the apply would fail with an
-// inconsistent result otherwise. An omitted value is unknown in the plan and takes the API value.
-func TestAfterReadKeepsConfiguredRowsAsPermutations(t *testing.T) {
-	ctx := context.Background()
-	boolValue := func(b bool) tftypes.Value { return tftypes.NewValue(tftypes.Bool, b) }
-	null := tftypes.NewValue(tftypes.Bool, nil)
-	unknown := tftypes.NewValue(tftypes.Bool, tftypes.UnknownValue)
-	analytics := func(rows tftypes.Value) tftypes.Value {
-		return typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{"analytics_threshold": {"use_rows_as_permutations": rows}})
-	}
-	logsImmediate := typeDefinitionOf(ctx, map[string]map[string]tftypes.Value{"logs_immediate": {}})
-	alertOf := func(td tftypes.Value) tftypes.Value {
-		return alertPlan(ctx, map[string]tftypes.Value{"type_definition": td}).Raw
-	}
-	stateOf := func(td tftypes.Value) tfsdk.State { return tfsdk.State{Schema: alert.Schema(), Raw: alertOf(td)} }
-	planOf := func(td tftypes.Value) tfsdk.Plan { return tfsdk.Plan{Schema: alert.Schema(), Raw: alertOf(td)} }
-	rows := func(t *testing.T, state tfsdk.State) tftypes.Value {
-		t.Helper()
-		got, _, err := tftypes.WalkAttributePath(state.Raw, tftypes.NewAttributePath().WithAttributeName("type_definition").
-			WithAttributeName("analytics_threshold").WithAttributeName("use_rows_as_permutations"))
-		if err != nil {
-			return null // no analytics_threshold arm
-		}
-		return got.(tftypes.Value)
-	}
-	cases := []struct {
-		name  string
-		api   tfsdk.State
-		prior any
-		want  tftypes.Value
-	}{
-		{"planned false, the API derived true", stateOf(analytics(boolValue(true))), planOf(analytics(boolValue(false))), boolValue(false)},
-		{"planned true, the API derived false", stateOf(analytics(boolValue(false))), planOf(analytics(boolValue(true))), boolValue(true)},
-		{"planned as the API returns it", stateOf(analytics(boolValue(true))), planOf(analytics(boolValue(true))), boolValue(true)},
-		{"omitted: unknown in the plan, the API value stays", stateOf(analytics(boolValue(true))), planOf(analytics(unknown)), boolValue(true)},
-		{"omitted and the API derived false", stateOf(analytics(boolValue(false))), planOf(analytics(unknown)), boolValue(false)},
-		{"a refresh keeps the prior state value", stateOf(analytics(boolValue(true))), stateOf(analytics(boolValue(false))), boolValue(false)},
-		{"a prior state without a value takes the API value", stateOf(analytics(boolValue(true))), stateOf(analytics(null)), boolValue(true)},
-		{"an import has no prior value", stateOf(analytics(boolValue(true))), tfsdk.State{Schema: alert.Schema(), Raw: tftypes.NewValue(alert.Schema().Type().TerraformType(ctx), nil)}, boolValue(true)},
-		{"a state upgrade has no prior", stateOf(analytics(boolValue(true))), nil, boolValue(true)},
-		{"another alert type keeps no arm", stateOf(logsImmediate), planOf(analytics(boolValue(false))), null},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			state := tc.api
-			if diags := afterReadAlert(ctx, &state, tc.prior); diags.HasError() {
-				t.Fatal(diags)
-			}
-			if got := rows(t, state); !got.Equal(tc.want) {
-				t.Errorf("use_rows_as_permutations = %s, want %s", got, tc.want)
 			}
 		})
 	}

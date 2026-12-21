@@ -104,7 +104,7 @@ func validateAlertConfig(ctx context.Context, config tfsdk.Config) diag.Diagnost
 	diags.Append(checkAnalyticsNoDataPolicy(typeDefinition)...)
 	diags.Append(checkAnalyticsRuleCount(ctx, config, typeDefinition)...)
 	diags.Append(checkResultCountOperator(typeDefinition)...)
-	diags.Append(warnEvaluationPeriodLongerThanTimeframe(typeDefinition)...)
+	diags.Append(warnEvaluationPeriodLongerThanTimeframe(ctx, config, typeDefinition)...)
 	diags.Append(checkWebhookTargets(ctx, config)...)
 	diags.Append(checkFlowAlertDefs(typeDefinition)...)
 	return diags
@@ -122,7 +122,7 @@ func armIsSet(typeDefinition types.Object, arm string) bool {
 // anyArmHasOverrideRules reports whether type_definition sets an arm whose rules have an override block
 // and sets those rules, so that the top level priority is deprecated for it. The schema states it: no table
 // is needed, and a new alert type with such rules is covered. Rules that are null or empty do not count:
-// an analytics_result_count alert without rules fires at the top level priority.
+// an dataprime_result_count alert without rules fires at the top level priority.
 func anyArmHasOverrideRules(ctx context.Context, typeDefinition types.Object) bool {
 	if typeDefinition.IsNull() || typeDefinition.IsUnknown() {
 		return false
@@ -347,45 +347,46 @@ func checkAnalyticsRuleCount(ctx context.Context, config tfsdk.Config, typeDefin
 	return diags
 }
 
-// checkResultCountOperator requires operator when an analytics_result_count alert sets rules, so the
+// checkResultCountOperator requires operator when an dataprime_result_count alert sets rules, so the
 // comparison is chosen rather than inherited from the MORE_THAN default that an alert without rules uses.
 func checkResultCountOperator(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
-	if !armIsSet(typeDefinition, "analytics_result_count") {
+	if !armIsSet(typeDefinition, "dataprime_result_count") {
 		return diags
 	}
-	attrs := typeDefinition.Attributes()["analytics_result_count"].(types.Object).Attributes()
+	attrs := typeDefinition.Attributes()["dataprime_result_count"].(types.Object).Attributes()
 	rules, ok := attrs["rules"].(types.List)
 	if !ok || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) == 0 {
 		return diags
 	}
 	if operator, ok := attrs["operator"].(types.String); ok && operator.IsNull() {
-		diags.AddAttributeError(path.Root("type_definition").AtName("analytics_result_count").AtName("operator"),
+		diags.AddAttributeError(path.Root("type_definition").AtName("dataprime_result_count").AtName("operator"),
 			"Missing operator", "operator is required when rules are set. Set MORE_THAN for the default comparison.")
 	}
 	return diags
 }
 
-// warnEvaluationPeriodLongerThanTimeframe warns when an analytics alert evaluates less often than its time
-// window covers. The API accepts it, but data between two evaluations is in no window. An omitted period
-// defaults to at most the timeframe on the server, so only two known values are compared.
-func warnEvaluationPeriodLongerThanTimeframe(typeDefinition types.Object) diag.Diagnostics {
+// warnEvaluationPeriodLongerThanTimeframe warns when a DataPrime alert evaluates less often than its time
+// window covers. The API accepts it, but data between two evaluations is in no window. The period is the
+// alert's evaluation_schedule; an omitted one defaults to at most the timeframe on the server, so only two
+// known values are compared.
+func warnEvaluationPeriodLongerThanTimeframe(ctx context.Context, config tfsdk.Config, typeDefinition types.Object) diag.Diagnostics {
+	periodPath := path.Root("evaluation_schedule").AtName("periodic").AtName("evaluation_period_minutes")
+	var period types.Int32
+	if diags := config.GetAttribute(ctx, periodPath, &period); diags.HasError() || period.IsNull() || period.IsUnknown() {
+		return nil
+	}
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
 		if !armIsSet(typeDefinition, arm) {
 			continue
 		}
-		attrs := typeDefinition.Attributes()[arm].(types.Object).Attributes()
-		period, ok := attrs["evaluation_period_minutes"].(types.Int32)
-		if !ok || period.IsNull() || period.IsUnknown() {
-			continue
-		}
-		timeframe, ok := attrs["timeframe_minutes"].(types.Int32)
+		timeframe, ok := typeDefinition.Attributes()[arm].(types.Object).Attributes()["timeframe_minutes"].(types.Int32)
 		if !ok || timeframe.IsNull() || timeframe.IsUnknown() || period.ValueInt32() <= timeframe.ValueInt32() {
 			continue
 		}
 		diags.AddAttributeWarning(
-			path.Root("type_definition").AtName(arm).AtName("evaluation_period_minutes"),
+			periodPath,
 			"Evaluation Period Longer Than Timeframe",
 			fmt.Sprintf("evaluation_period_minutes (%d) is longer than timeframe_minutes (%d): data between evaluations "+
 				"is not covered by any evaluation, so events can be missed.", period.ValueInt32(), timeframe.ValueInt32()),

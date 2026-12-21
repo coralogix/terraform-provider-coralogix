@@ -26,12 +26,13 @@ var updateFields = []struct {
 	serverDefault bool
 }{
 	{attr: "schedule", serverDefault: false},
-	{attr: "type_definition", serverDefault: false},
 	{attr: "case_settings", serverDefault: false},
 	{attr: "data_sources", serverDefault: false},
+	{attr: "type_definition", serverDefault: false},
 	{attr: "description", serverDefault: false},
 	{attr: "enabled", serverDefault: false},
 	{attr: "labels", serverDefault: false},
+	{attr: "evaluation_schedule", serverDefault: false},
 	{attr: "group_by", serverDefault: false},
 	{attr: "incidents_settings", serverDefault: false},
 	{attr: "name", serverDefault: false},

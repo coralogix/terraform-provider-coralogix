@@ -57,6 +57,13 @@ func (r *Resource) ConfigValidators(context.Context) []resource.ConfigValidator 
 	return ConfigValidators()
 }
 
+var _ resource.ResourceWithModifyPlan = (*Resource)(nil)
+
+// ModifyPlan checks the planned write with the API, unless the plan destroys the resource.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.validatePlan(ctx, req, resp)
+}
+
 func (r *Resource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	if req.ProviderData == nil {
 		return // The provider is not configured yet.

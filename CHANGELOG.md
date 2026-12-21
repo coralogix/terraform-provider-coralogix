@@ -1,5 +1,27 @@
 # Unreleased
 
+#### resource/coralogix_saved_pathway
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_saved_heatmap
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_saved_funnel
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_product_analytics_settings
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_alert
+- BREAKING: `type_definition.analytics_threshold` and `type_definition.analytics_result_count` (preview) are now `type_definition.dataprime_threshold` and `type_definition.dataprime_result_count`. Rename the blocks in your configuration. Existing alerts need no change in Coralogix: the next refresh reads them under the new names.
+- BREAKING: In `dataprime_threshold`, `operator` and `target_column` move into each rule as `rules[].condition.operator` and `rules[].condition.target_expression`, and `use_rows_as_permutations` is removed.
+- BREAKING: `evaluation_period_minutes` of both types moves to the new alert-level `evaluation_schedule.periodic.evaluation_period_minutes`.
+- FEAT: Add `evaluation_schedule`, and the read-only `effective_evaluation_period_minutes` of `dataprime_threshold` and `dataprime_result_count`.
+
+#### data-source/coralogix_alert
+- BREAKING: Same renames and moves as the resource.
+- FEAT: Add `evaluation_schedule` and `effective_evaluation_period_minutes`.
+
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221114350-16c773d59fdd`.
 

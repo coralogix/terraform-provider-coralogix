@@ -95,124 +95,93 @@ func TestWithStateAdvancedNotification(t *testing.T) {
 	}
 }
 
-// The API infers the group_by of an analytics_threshold alert from its DataPrime query on every create and
-// update that sends none, and derives use_rows_as_permutations from the keys, so both are planned unknown
-// when the alert changes and kept when it does not. A configured value is planned as configured.
-func TestPlanAnalyticsThresholdGroupBy(t *testing.T) {
+// The API infers the group_by of a dataprime_threshold alert from its DataPrime query on every create and
+// update that sends none, so it is planned unknown when the alert changes and kept when it does not. A
+// configured value is planned as configured.
+func TestPlanDataprimeThresholdGroupBy(t *testing.T) {
 	ctx := context.Background()
 	s := alert.Schema()
 	rootType := s.Type().TerraformType(ctx)
-	armType := attributeType(rootType, "type_definition", "analytics_threshold")
+	armType := attributeType(rootType, "type_definition", "dataprime_threshold")
 	queryType := attributeType(armType, "dataprime_query")
 	listType := tftypes.List{ElementType: tftypes.String}
 	unknownList := tftypes.NewValue(listType, tftypes.UnknownValue)
 	nullList := tftypes.NewValue(listType, nil)
 	keys := tftypes.NewValue(listType, []tftypes.Value{stringValue("app")})
-	unknownBool := tftypes.NewValue(tftypes.Bool, tftypes.UnknownValue)
-	nullBool := tftypes.NewValue(tftypes.Bool, nil)
-	boolValue := func(b bool) tftypes.Value { return tftypes.NewValue(tftypes.Bool, b) }
-	alertOf := func(name, query string, rows, groupBy tftypes.Value) tftypes.Value {
+	alertOf := func(name, query string, groupBy tftypes.Value) tftypes.Value {
 		arm := nullObject(armType, map[string]tftypes.Value{
-			"dataprime_query":          nullObject(queryType, map[string]tftypes.Value{"query": stringValue(query)}),
-			"use_rows_as_permutations": rows,
+			"dataprime_query": nullObject(queryType, map[string]tftypes.Value{"query": stringValue(query)}),
 		})
-		td := nullObject(attributeType(rootType, "type_definition"), map[string]tftypes.Value{"analytics_threshold": arm})
+		td := nullObject(attributeType(rootType, "type_definition"), map[string]tftypes.Value{"dataprime_threshold": arm})
 		return nullObject(rootType, map[string]tftypes.Value{"name": stringValue(name), "type_definition": td, "group_by": groupBy})
 	}
 	const grouped = "source logs | groupby $l.applicationname as app aggregate count() as cnt"
 	const other = "source logs | groupby $l.subsystemname as sub aggregate count() as cnt"
-	state := alertOf("a", grouped, boolValue(true), keys)
+	state := alertOf("a", grouped, keys)
 	cases := []struct {
 		name          string
 		config, state tftypes.Value
 		// plan is the plan of the framework: an unconfigured computed attribute of a changed alert is unknown.
-		plan                tftypes.Value
-		wantRows, wantGroup tftypes.Value
+		plan      tftypes.Value
+		wantGroup tftypes.Value
 	}{
 		{
 			name:   "new alert",
-			config: alertOf("a", grouped, nullBool, nullList), state: tftypes.NewValue(rootType, nil),
-			plan:     alertOf("a", grouped, unknownBool, unknownList),
-			wantRows: unknownBool, wantGroup: unknownList,
+			config: alertOf("a", grouped, nullList), state: tftypes.NewValue(rootType, nil),
+			plan:      alertOf("a", grouped, unknownList),
+			wantGroup: unknownList,
 		},
 		{
 			name:   "changed query",
-			config: alertOf("a", other, nullBool, nullList), state: state,
-			plan:     alertOf("a", other, unknownBool, unknownList),
-			wantRows: unknownBool, wantGroup: unknownList,
+			config: alertOf("a", other, nullList), state: state,
+			plan:      alertOf("a", other, unknownList),
+			wantGroup: unknownList,
 		},
 		{
 			name:   "a change of another attribute",
-			config: alertOf("b", grouped, nullBool, nullList), state: state,
-			plan:     alertOf("b", grouped, unknownBool, unknownList),
-			wantRows: unknownBool, wantGroup: unknownList,
+			config: alertOf("b", grouped, nullList), state: state,
+			plan:      alertOf("b", grouped, unknownList),
+			wantGroup: unknownList,
 		},
 		{
 			name:   "no change keeps the state",
-			config: alertOf("a", grouped, nullBool, nullList), state: state,
-			plan:     alertOf("a", grouped, boolValue(true), keys),
-			wantRows: boolValue(true), wantGroup: keys,
+			config: alertOf("a", grouped, nullList), state: state,
+			plan:      alertOf("a", grouped, keys),
+			wantGroup: keys,
 		},
 		{
 			// The framework plans unconfigured computed values unknown also for a difference that a plan
-			// step undoes before the hook, so an alert without a change can arrive with both unknown.
+			// step undoes before the hook, so an alert without a change can arrive with group_by unknown.
 			name:   "no change that the framework planned unknown keeps the state",
-			config: alertOf("a", grouped, nullBool, nullList), state: state,
-			plan:     alertOf("a", grouped, unknownBool, unknownList),
-			wantRows: boolValue(true), wantGroup: keys,
+			config: alertOf("a", grouped, nullList), state: state,
+			plan:      alertOf("a", grouped, unknownList),
+			wantGroup: keys,
 		},
 		{
 			name:   "configured group_by",
-			config: alertOf("a", other, nullBool, keys), state: state,
-			plan:     alertOf("a", other, unknownBool, keys),
-			wantRows: unknownBool, wantGroup: keys,
+			config: alertOf("a", other, keys), state: state,
+			plan:      alertOf("a", other, keys),
+			wantGroup: keys,
 		},
 		{
-			name:   "configured use_rows_as_permutations that changes",
-			config: alertOf("a", grouped, boolValue(false), nullList), state: state,
-			plan:     alertOf("a", grouped, boolValue(false), unknownList),
-			wantRows: boolValue(false), wantGroup: unknownList,
+			name:   "an update of an alert saved before the API read its query shape",
+			config: alertOf("b", grouped, nullList), state: alertOf("a", grouped, nullList),
+			plan:      alertOf("b", grouped, unknownList),
+			wantGroup: unknownList,
 		},
 		{
-			name:   "configured use_rows_as_permutations as in the state",
-			config: alertOf("a", grouped, boolValue(true), nullList), state: state,
-			plan:     alertOf("a", grouped, boolValue(true), unknownList),
-			wantRows: boolValue(true), wantGroup: keys,
+			name:   "no change of an alert saved before the API read its query shape",
+			config: alertOf("a", grouped, nullList), state: alertOf("a", grouped, nullList),
+			plan:      alertOf("a", grouped, unknownList),
+			wantGroup: nullList,
 		},
 		{
-			name:   "an update of an alert saved before the API derived use_rows_as_permutations",
-			config: alertOf("b", grouped, nullBool, nullList), state: alertOf("a", grouped, nullBool, nullList),
-			plan:     alertOf("b", grouped, unknownBool, unknownList),
-			wantRows: unknownBool, wantGroup: unknownList,
-		},
-		{
-			name:   "no change of an alert saved before the API derived use_rows_as_permutations",
-			config: alertOf("a", grouped, nullBool, nullList), state: alertOf("a", grouped, nullBool, nullList),
-			plan:     alertOf("a", grouped, nullBool, nullList),
-			wantRows: nullBool, wantGroup: nullList,
-		},
-		{
-			// The framework plans unconfigured computed values unknown also for a difference that a plan
-			// step undoes before the hook, so an alert without a change can arrive with both unknown.
-			name:   "no change of an alert without use_rows_as_permutations that the framework planned unknown",
-			config: alertOf("a", grouped, nullBool, nullList), state: alertOf("a", grouped, nullBool, nullList),
-			plan:     alertOf("a", grouped, unknownBool, unknownList),
-			wantRows: nullBool, wantGroup: nullList,
-		},
-		{
-			name:   "a changed group_by of an alert without use_rows_as_permutations",
-			config: alertOf("a", grouped, nullBool, keys), state: alertOf("a", grouped, nullBool, nullList),
-			plan:     alertOf("a", grouped, unknownBool, keys),
-			wantRows: unknownBool, wantGroup: keys,
-		},
-		{
-			name:   "use_rows_as_permutations from a variable",
-			config: alertOf("b", grouped, unknownBool, nullList), state: state,
-			plan:     alertOf("b", grouped, unknownBool, unknownList),
-			wantRows: unknownBool, wantGroup: unknownList,
+			name:   "a changed group_by of an alert saved before the API read its query shape",
+			config: alertOf("a", grouped, keys), state: alertOf("a", grouped, nullList),
+			plan:      alertOf("a", grouped, keys),
+			wantGroup: keys,
 		},
 	}
-	rowsPath := tftypes.NewAttributePath().WithAttributeName("type_definition").WithAttributeName("analytics_threshold").WithAttributeName("use_rows_as_permutations")
 	groupByPath := tftypes.NewAttributePath().WithAttributeName("group_by")
 	for _, tc := range cases {
 		req := resource.ModifyPlanRequest{
@@ -225,16 +194,91 @@ func TestPlanAnalyticsThresholdGroupBy(t *testing.T) {
 		if resp.Diagnostics.HasError() {
 			t.Fatalf("%s: %v", tc.name, resp.Diagnostics)
 		}
-		for _, check := range []struct {
-			p    *tftypes.AttributePath
-			want tftypes.Value
-		}{{rowsPath, tc.wantRows}, {groupByPath, tc.wantGroup}} {
-			got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, check.p)
-			if err != nil {
-				t.Fatalf("%s: %v", tc.name, err)
+		got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, groupByPath)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if !got.(tftypes.Value).Equal(tc.wantGroup) {
+			t.Errorf("%s: planned %s = %s, want %s", tc.name, groupByPath, got, tc.wantGroup)
+		}
+	}
+}
+
+// The API sets effective_evaluation_period_minutes on every read. The framework plans it unknown for any
+// difference, also one that a plan step undoes, so an alert without a change must keep the state value,
+// and group_by must not turn unknown because of it.
+func TestPlanEffectiveEvaluationPeriod(t *testing.T) {
+	ctx := context.Background()
+	s := alert.Schema()
+	rootType := s.Type().TerraformType(ctx)
+	listType := tftypes.List{ElementType: tftypes.String}
+	unknownList := tftypes.NewValue(listType, tftypes.UnknownValue)
+	keys := tftypes.NewValue(listType, []tftypes.Value{stringValue("app")})
+	unknownPeriod := tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)
+	ten := tftypes.NewValue(tftypes.Number, 10)
+	for _, arm := range []string{"dataprime_result_count", "dataprime_threshold"} {
+		armType := attributeType(rootType, "type_definition", arm)
+		queryType := attributeType(armType, "dataprime_query")
+		alertOf := func(name string, period, groupBy tftypes.Value) tftypes.Value {
+			a := nullObject(armType, map[string]tftypes.Value{
+				"dataprime_query":                     nullObject(queryType, map[string]tftypes.Value{"query": stringValue("source logs | count")}),
+				"effective_evaluation_period_minutes": period,
+			})
+			td := nullObject(attributeType(rootType, "type_definition"), map[string]tftypes.Value{arm: a})
+			return nullObject(rootType, map[string]tftypes.Value{"name": stringValue(name), "type_definition": td, "group_by": groupBy})
+		}
+		nullPeriod := tftypes.NewValue(tftypes.Number, nil)
+		// The API fills in the group_by of a dataprime_threshold alert. The group_by of a
+		// dataprime_result_count alert is what the configuration says, so the plan holds it.
+		groupBy, configGroupBy, plannedGroupBy := keys, tftypes.NewValue(listType, nil), unknownList
+		if arm == "dataprime_result_count" {
+			configGroupBy, plannedGroupBy = keys, keys
+		}
+		state := alertOf("a", ten, groupBy)
+		cases := []struct {
+			name             string
+			config, plan     tftypes.Value
+			wantPeriod, want tftypes.Value
+		}{
+			{
+				name:   "no change that the framework planned unknown keeps the state",
+				config: alertOf("a", nullPeriod, configGroupBy), plan: alertOf("a", unknownPeriod, plannedGroupBy),
+				wantPeriod: ten, want: groupBy,
+			},
+			{
+				name:   "a change of another attribute",
+				config: alertOf("b", nullPeriod, configGroupBy), plan: alertOf("b", unknownPeriod, plannedGroupBy),
+				wantPeriod: unknownPeriod,
+			},
+		}
+		for _, tc := range cases {
+			req := resource.ModifyPlanRequest{
+				Config: tfsdk.Config{Schema: s, Raw: tc.config},
+				State:  tfsdk.State{Schema: s, Raw: state},
+				Plan:   tfsdk.Plan{Schema: s, Raw: tc.plan},
 			}
-			if !got.(tftypes.Value).Equal(check.want) {
-				t.Errorf("%s: planned %s = %s, want %s", tc.name, check.p, got, check.want)
+			resp := &resource.ModifyPlanResponse{Plan: tfsdk.Plan{Schema: s, Raw: tc.plan}}
+			modifyAlertPlan(ctx, req, resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("%s %s: %v", arm, tc.name, resp.Diagnostics)
+			}
+			periodPath := tftypes.NewAttributePath().WithAttributeName("type_definition").WithAttributeName(arm).WithAttributeName("effective_evaluation_period_minutes")
+			got, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, periodPath)
+			if err != nil {
+				t.Fatalf("%s %s: %v", arm, tc.name, err)
+			}
+			if !got.(tftypes.Value).Equal(tc.wantPeriod) {
+				t.Errorf("%s %s: planned period = %s, want %s", arm, tc.name, got, tc.wantPeriod)
+			}
+			if tc.want.Type() == nil {
+				continue
+			}
+			gotGroupBy, _, err := tftypes.WalkAttributePath(resp.Plan.Raw, tftypes.NewAttributePath().WithAttributeName("group_by"))
+			if err != nil {
+				t.Fatalf("%s %s: %v", arm, tc.name, err)
+			}
+			if !gotGroupBy.(tftypes.Value).Equal(tc.want) {
+				t.Errorf("%s %s: planned group_by = %s, want %s", arm, tc.name, gotGroupBy, tc.want)
 			}
 		}
 	}

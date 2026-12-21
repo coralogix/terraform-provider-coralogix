@@ -46,9 +46,9 @@ api:
 unwrap: [LogsTimeWindow, LogsRatioTimeWindow, LogsNewValueTimeWindow, LogsUniqueValueTimeWindow, TracingTimeWindow, TracingFilter, FlowStagesGroups, Recipients]
 groups:
   type_definition:
-    fields: [logsImmediate, logsThreshold, logsAnomaly, logsRatioThreshold, logsNewValue, logsUniqueCount, logsTimeRelativeThreshold, metricThreshold, metricAnomaly, tracingImmediate, tracingThreshold, flow, sloThreshold, analyticsResultCount, analyticsThreshold]
+    fields: [logsImmediate, logsThreshold, logsAnomaly, logsRatioThreshold, logsNewValue, logsUniqueCount, logsTimeRelativeThreshold, metricThreshold, metricAnomaly, tracingImmediate, tracingThreshold, flow, sloThreshold, dataprimeResultCount, dataprimeThreshold]
     requireOne: true
-    markdownDescription: "Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, analytics_result_count (preview), analytics_threshold (preview)."
+    markdownDescription: "Alert type definition. Exactly one of the following must be specified: logs_immediate, logs_threshold, logs_anomaly, logs_ratio_threshold, logs_new_value, logs_unique_count, logs_time_relative_threshold, metric_threshold, metric_anomaly, tracing_immediate, tracing_threshold, flow, slo_threshold, dataprime_result_count (preview), dataprime_threshold (preview)."
   schedule:
     fields: [activeOn]
     optional: true
@@ -72,16 +72,21 @@ types:
       phantomMode: {computed: true, default: false, markdownDescription: "When `true`, the alert is evaluated but stays silent: it sends no notifications and opens no incident of its own. Use it for alerts that serve as building blocks of a flow alert, which then notifies and opens the incident. The Coralogix API rejects a phantom alert whose `notification_group` sets `group_by_keys`, `webhooks_settings`, `destinations` or `router`. Omit `notification_group` or leave it empty. Defaults to `false`."}
       deleted: {readOnly: true, useStateForUnknown: true}
       priority: {computed: true, useStateForUnknown: true, validators: [{enum: true}], markdownDescription: "Alert priority. Valid values: [\"P1\" \"P2\" \"P3\" \"P4\" \"P5\"]. This field will be removed in the future in favor of the 'override' property where possible."}
-      groupByKeys: {name: group_by, computed: true, markdownDescription: "Keys used to group and aggregate alert data. For `analytics_threshold`, the Coralogix API infers the keys from the group-by keys of the DataPrime query when `use_rows_as_permutations` is true: leave `group_by` out and every update of the alert plans the keys again. A configured `group_by` must match the inferred keys."}
+      groupByKeys: {name: group_by, computed: true, markdownDescription: "Keys used to group and aggregate alert data. For `dataprime_threshold`, the Coralogix API infers the keys from the group-by keys of the DataPrime query: leave `group_by` out and every update of the alert plans the keys again. A configured `group_by` must match the inferred keys."}
       entityLabels: {name: labels, validators: [{sizeAtLeast: 1}], markdownDescription: "Key-value labels on the alert definition. Use them to categorize the alert and to match Notification Center routers and alert-scheduler mute rules. Omit the attribute to clear all labels. An empty map is rejected."}
       dataSources: {readEmptyAs: "null", validators: [{sizeAtLeast: 1}], markdownDescription: "Data sources to associate the alert with. The referenced data space and dataset must already exist. Omit the attribute instead of setting an empty list."}
       incidentsSettings: {computed: true, useStateForUnknown: true}
       notificationGroup: {computed: true, default: {}}
       # The API type follows the arm that is set. The response type is ignored on read.
-      type: {requestValueBy: {logsImmediate: ALERT_DEF_TYPE_LOGS_IMMEDIATE_OR_UNSPECIFIED, logsThreshold: ALERT_DEF_TYPE_LOGS_THRESHOLD, logsAnomaly: ALERT_DEF_TYPE_LOGS_ANOMALY, logsRatioThreshold: ALERT_DEF_TYPE_LOGS_RATIO_THRESHOLD, logsNewValue: ALERT_DEF_TYPE_LOGS_NEW_VALUE, logsUniqueCount: ALERT_DEF_TYPE_LOGS_UNIQUE_COUNT, logsTimeRelativeThreshold: ALERT_DEF_TYPE_LOGS_TIME_RELATIVE_THRESHOLD, metricThreshold: ALERT_DEF_TYPE_METRIC_THRESHOLD, metricAnomaly: ALERT_DEF_TYPE_METRIC_ANOMALY, tracingImmediate: ALERT_DEF_TYPE_TRACING_IMMEDIATE, tracingThreshold: ALERT_DEF_TYPE_TRACING_THRESHOLD, flow: ALERT_DEF_TYPE_FLOW, sloThreshold: ALERT_DEF_TYPE_SLO_THRESHOLD, analyticsResultCount: ALERT_DEF_TYPE_ANALYTICS_RESULT_COUNT, analyticsThreshold: ALERT_DEF_TYPE_ANALYTICS_THRESHOLD}}
+      type: {requestValueBy: {logsImmediate: ALERT_DEF_TYPE_LOGS_IMMEDIATE_OR_UNSPECIFIED, logsThreshold: ALERT_DEF_TYPE_LOGS_THRESHOLD, logsAnomaly: ALERT_DEF_TYPE_LOGS_ANOMALY, logsRatioThreshold: ALERT_DEF_TYPE_LOGS_RATIO_THRESHOLD, logsNewValue: ALERT_DEF_TYPE_LOGS_NEW_VALUE, logsUniqueCount: ALERT_DEF_TYPE_LOGS_UNIQUE_COUNT, logsTimeRelativeThreshold: ALERT_DEF_TYPE_LOGS_TIME_RELATIVE_THRESHOLD, metricThreshold: ALERT_DEF_TYPE_METRIC_THRESHOLD, metricAnomaly: ALERT_DEF_TYPE_METRIC_ANOMALY, tracingImmediate: ALERT_DEF_TYPE_TRACING_IMMEDIATE, tracingThreshold: ALERT_DEF_TYPE_TRACING_THRESHOLD, flow: ALERT_DEF_TYPE_FLOW, sloThreshold: ALERT_DEF_TYPE_SLO_THRESHOLD, dataprimeResultCount: ALERT_DEF_TYPE_DATAPRIME_RESULT_COUNT, dataprimeThreshold: ALERT_DEF_TYPE_DATAPRIME_THRESHOLD}}
       sloThreshold: {requireOne: true}
-      analyticsThreshold: {markdownDescription: "Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`."}
-      analyticsResultCount: {markdownDescription: "Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns."}
+      dataprimeThreshold: {markdownDescription: "DataPrime threshold alert type definition (preview). Fires when the value of a rule's `target_expression` over the DataPrime query result compares to the rule's `threshold` as its `operator` says."}
+      dataprimeResultCount: {markdownDescription: "DataPrime result count alert type definition (preview). Counts the rows that the DataPrime query returns."}
+    # The Analytics names of the DataPrime alert types. alerts-api answers this provider with the DataPrime
+    # names (x-cx-alerts-schema: dataprime), so a response with an Analytics arm is an error.
+    unsupportedArms: [analyticsResultCount, analyticsThreshold]
+    unsupportedSummary: Unsupported alert type
+    unsupportedDetail: "The API returned an Analytics alert type. This provider version supports only the DataPrime alert types: use dataprime_result_count or dataprime_threshold."
     extraAttributes:
       access_policy:
         type: string
@@ -223,46 +228,37 @@ types:
   DataprimeAlertQuery:
     fields:
       query: {required: true, validators: [{lengthAtLeast: 1}, {lengthAtMost: 65535}], markdownDescription: "The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix."}
-  AnalyticsResultCountType:
+  DataprimeResultCountType:
     fields:
       dataprimeQuery: {required: true}
       evaluationDelayMs: {name: custom_evaluation_delay, validators: [{atLeast: 0}], markdownDescription: "Delay evaluation of the rules by n milliseconds. When omitted, the provider does not send a custom evaluation delay."}
       noDataPolicy: {computed: true, useStateForUnknown: true, markdownDescription: "How to treat, and what state to give, an alert with no data. Once set, the policy persists; the Coralogix API does not clear it when the block is removed."}
       timeframeMinutes: {required: true, validators: [{atLeast: 1}]}
-      operator: {computed: true, default: MORE_THAN, validators: [{enum: true}], markdownDescription: "The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. Required when `rules` is set. Without rules, leave it out: it defaults to `MORE_THAN`, the only operator an alert without rules accepts."}
+      operator: {computed: true, default: MORE_THAN, validators: [{enumExceptZero: true}], markdownDescription: "The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. Required when `rules` is set. Without rules, leave it out: it defaults to `MORE_THAN`, the only operator an alert without rules accepts."}
       rules: {validators: [{sizeAtLeast: 1}], markdownDescription: "The per-priority trigger rules, between 1 and 5. Each rule compares the number of result rows meeting its condition to its count threshold; when several rules hold, the highest priority wins. When omitted, the alert has one rule at its own `priority` with a count threshold of 0. This is an ordered list: the API preserves the submitted order."}
-  AnalyticsResultCountRule:
+  DataprimeResultCountRule:
     fields:
       override: {markdownDescription: "The priority the alert triggers at when the rule holds. `override = {}` uses the alert's top-level `priority`, or P5 when that is not set either."}
       condition: {required: true, markdownDescription: "Which result rows the rule counts and the count it is compared against. `condition = {}` counts every row against a count threshold of 0."}
-  AnalyticsResultCountRuleCondition:
+  DataprimeResultCountRuleCondition:
     fields:
       countThreshold: {validators: [{atLeast: 0}]}
       expression: {validators: [{regexMatches: {pattern: '^[^\s\v\p{Z}\x{85}\x{FEFF}](?:[\s\S]*[^\s\v\p{Z}\x{85}\x{FEFF}])?$', message: 'must not be empty or start or end with whitespace; leave it out to count every row'}}], markdownDescription: "A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted, every result row counts."}
-  AnalyticsThresholdType:
+  DataprimeThresholdType:
     fields:
       dataprimeQuery: {required: true}
       evaluationDelayMs: {name: custom_evaluation_delay, validators: [{atLeast: 0}], markdownDescription: "Delay evaluation of the rules by n milliseconds. When omitted, the provider does not send a custom evaluation delay."}
       noDataPolicy: {computed: true, useStateForUnknown: true, markdownDescription: "How to treat, and what state to give, an alert with no data. Once set, the policy persists; the Coralogix API does not clear it when the block is removed."}
-      operator: {required: true, validators: [{enum: true}]}
       rules: {required: true, validators: [{sizeAtLeast: 1}], markdownDescription: "The per-priority threshold rules, between 1 and 5. This is an ordered list: the API preserves and reads back the submitted order, and rules carry no server-side ID."}
-      targetColumn: {required: true, validators: [{lengthAtMost: 255}]}
       timeframeMinutes: {required: true, validators: [{atLeast: 1}]}
-      # The API derives the value from the query when the request leaves it out: true when the query has
-      # group-by keys. The plan hook (planRowsAsPermutations) plans it unknown on every update, and the read hook
-      # (keepConfiguredRowsAsPermutations) keeps a configured value that the API derives differently. The write hook
-      # (omitRowsAsPermutations) leaves it out of the request.
-      useRowsAsPermutations:
-        computed: true
-        deprecation: "The Coralogix API derives this value from the DataPrime query: true when the query groups its results (for example with groupby), false otherwise. Leave it out. The provider does not send a configured value: it keeps the value in state and ignores the value that the API returns."
-        markdownDescription: "Whether each result row is treated as a separate permutation. When omitted, the Coralogix API derives it from the DataPrime query: true when the query has group-by keys, and every update of the alert derives it again. A configured value is not sent to the API: it is kept in state and is not compared with the value that the API returns."
-  AnalyticsThresholdRule:
+  DataprimeThresholdRule:
     fields:
       condition: {required: true}
       override: {required: true}
-  AnalyticsThresholdRuleCondition:
+  DataprimeThresholdRuleCondition:
     fields:
       threshold: {required: true}
+      operator: {computed: true, default: MORE_THAN, validators: [{enumExceptZero: true}], markdownDescription: "The comparison operator of this rule: the value of `target_expression` compared to `threshold`. Defaults to `MORE_THAN`."}
   FlowType:
     fields:
       enforceSuppression: {computed: true, default: false}
@@ -676,6 +672,10 @@ enums:
       METRIC_ANOMALY_CONDITION_TYPE_LESS_THAN_USUAL: "LESS_THAN"
   LogsAnomalyConditionType:
     zero: MORE_THAN_USUAL
+  DataprimeThresholdOperator:
+    zero: UNSPECIFIED
+    names:
+      DATAPRIME_THRESHOLD_OPERATOR_LESS_THAN: "LESS_THAN"
   AnalyticsThresholdOperator:
     zero: MORE_THAN
     names:
