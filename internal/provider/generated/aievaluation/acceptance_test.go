@@ -538,6 +538,18 @@ func TestAccCoralogixResourceAiEvaluationGenerated(t *testing.T) {
 			}),
 		})
 	})
+	t.Run("values-and-choices-25", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RemoveLeftoverAiEvaluations(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant25Config), Check: variant25Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsAiEvaluationGenerated checks, without a tenant, what the resource does when the API
@@ -599,6 +611,7 @@ func TestConfigsValidateAiEvaluationGenerated(t *testing.T) {
 		"variant22": offline.Replace(variant22Config),
 		"variant23": offline.Replace(variant23Config),
 		"variant24": offline.Replace(variant24Config),
+		"variant25": offline.Replace(variant25Config),
 	})
 }
 
@@ -1168,6 +1181,31 @@ func variant24Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
 		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
+		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),
+		resource.TestCheckResourceAttr(resourceAddress, "threshold", "0"),
+	)
+}
+
+const variant25Config = `resource "coralogix_ai_evaluation" "test" {
+  application = "@{env.AI_EVALUATION_APPLICATION}"
+  config = {
+    pii = {
+      categories = ["IN_PASSPORT", "IN_VOTER", "IN_PAN", "IN_AADHAAR", "US_SSN", "IBAN_CODE", "CREDIT_CARD", "EMAIL_ADDRESS", "PHONE_NUMBER"]
+    }
+  }
+  is_enabled = true
+  subsystem = "@{env.AI_EVALUATION_SUBSYSTEM}"
+  target = "prompt"
+  threshold = 0
+}`
+
+// variant25Checks assert what the step sets: each attribute that the config states has its value.
+func variant25Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "application", render(run, "@{env.AI_EVALUATION_APPLICATION}")),
+		resource.TestCheckResourceAttr(resourceAddress, "config.pii.categories.#", "9"),
 		resource.TestCheckResourceAttr(resourceAddress, "is_enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "subsystem", render(run, "@{env.AI_EVALUATION_SUBSYSTEM}")),
 		resource.TestCheckResourceAttr(resourceAddress, "target", "prompt"),

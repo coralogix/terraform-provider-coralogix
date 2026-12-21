@@ -274,6 +274,7 @@ func TestAccCoralogixResourceEchoThingGenerated(t *testing.T) {
 			Steps: failreport.Steps(t, []resource.TestStep{
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+				{Config: config(run, variant2Config), Check: variant2Checks(run)},
 			}),
 		})
 	})
@@ -313,6 +314,7 @@ func TestConfigsValidateEchoThingGenerated(t *testing.T) {
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
 		"variant1": offline.Replace(variant1Config),
+		"variant2": offline.Replace(variant2Config),
 	})
 }
 
@@ -406,5 +408,53 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "measures.min.enable", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "measures.samples.enable", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "measures.samples.count", "1"),
+	)
+}
+
+const variant2Config = `resource "coralogix_echo_thing" "test" {
+  name = "@{run}-name"
+  quota = {
+    limit = 1
+  }
+  entries = { key = {
+    tags = ["@{run}-tags"]
+    enable = true
+    attrs = { key = "@{run}-attrs" }
+    levels = ["Medium", "High", "Low", "Unspecified"]
+    detail = {
+      text = "@{run}-text"
+      ratio = 1.5
+      buckets = [1.5]
+    }
+  } }
+  labels = { key = "@{run}-labels" }
+  measures = {
+    min = {
+      enable = true
+    }
+    samples = {
+      enable = true
+      count = 1
+    }
+  }
+}`
+
+// variant2Checks assert what the step sets: each attribute that the config states has its value.
+func variant2Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "quota.limit", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.tags.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.enable", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.attrs.key", render(run, "@{run}-attrs")),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "4"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.text", render(run, "@{run}-text")),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.ratio", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.0", "1.5"),
+		resource.TestCheckResourceAttr(resourceAddress, "labels.key", render(run, "@{run}-labels")),
+		resource.TestCheckResourceAttr(resourceAddress, "measures.min.enable", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "measures.samples.enable", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "measures.samples.count", "1"),
 	)
 }

@@ -259,6 +259,9 @@ type accSynth struct {
 	cov map[string]bool
 	// sweeping: the walk sets what cov does not have yet (acceptance_sweep.go).
 	sweeping bool
+	// allValues: the walk is in the all-values steps, which follow the sweep. It sets each list of
+	// enum values with all its values (acceptance_allvalues.go).
+	allValues bool
 	// perPath: cov records each enum value at each path of the schema, not once per enum. A new
 	// resource sets it. An existing resource keeps the enum coverage of its committed tests.
 	perPath bool
@@ -346,8 +349,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		out.Updated.Checks = append(out.Updated.Checks, returned...)
 	}
 	s.cov = full
-	variants, err := s.sweepSteps(res)
-	s.cov = nil
+	variants, err := s.valuesAndChoices(res)
 	if err != nil {
 		return nil, err
 	}
@@ -1876,6 +1878,9 @@ func (s *accSynth) collectionValue(a *tfAttr, tfPath, key string, mode accMode) 
 		if hcl, states, ok := s.exampleElements(a, elem, mode); ok {
 			return exampleCollection(a, tfPath, hcl, states)
 		}
+	}
+	if hcl, checks, ok := s.allValuesCollection(a, tfPath, key); ok {
+		return hcl, checks, nil
 	}
 	if err := checkOneElement(a); err != nil {
 		return "", nil, err

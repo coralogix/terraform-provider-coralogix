@@ -148,6 +148,12 @@ type tfAttr struct {
 	// an attribute without an enum validator is covered too. It is nil for an enum of a new
 	// resource, whose validator states the values.
 	EnumChoices []enumOption
+	// EnumZeroAPI is the exact zero value of the contract enum, such as
+	// DAY_OF_WEEK_MONDAY_OR_UNSPECIFIED, or "".
+	EnumZeroAPI string
+	// EnumZeroChoice is the zero value of the enum mapping when the enums line gives it a
+	// Terraform value (zero, without zeroNull). EnumChoices leaves it out. Nil otherwise.
+	EnumZeroChoice *enumOption
 	// OneOfGroup names the oneOf group of an arm: its arms, joined. "" when the attribute is no arm.
 	// The acceptance test sets one arm of each group.
 	OneOfGroup string
@@ -621,9 +627,12 @@ func applyOverrides(out *tfResource, file *overrides.File) error {
 		for _, a := range attrs {
 			a.UpSteps = steps
 			if enum, mapped := file.Enums[a.EnumSchema]; mapped && a.EnumSchema != "" && (a.ValueKind == "String" || a.ValueKind == "List" || a.ValueKind == "Set") {
-				a.EnumChoices = nil
+				a.EnumChoices, a.EnumZeroChoice = nil, nil
 				for _, v := range enum.Values {
 					a.EnumChoices = append(a.EnumChoices, enumOption{API: v, TF: enum.TFValue(v)})
+				}
+				if enum.Zero != "" && !enum.ZeroNull && a.EnumZeroAPI != "" {
+					a.EnumZeroChoice = &enumOption{API: a.EnumZeroAPI, TF: enum.Zero}
 				}
 			}
 			if file.Validators.Inferred != nil && !*file.Validators.Inferred {
@@ -1575,7 +1584,7 @@ func (b *tfBuilder) setType(a *tfAttr, p attrPath, t *model.Type, computed bool)
 		a.Uint64 = t.Kind == model.Integer && t.WireString && (t.Format == "uint64" || t.Format == "int64")
 		if t.Kind == model.Enum {
 			a.EnumSchema = enumKeyFor(b.file, a.Component, a.Property, t.Schema)
-			a.ContractEnum = slices.Clone(t.Values)
+			a.ContractEnum, a.EnumZeroAPI = slices.Clone(t.Values), t.EnumZero
 		}
 		if sentTime(t, computed) {
 			a.CustomType = rfc3339Type
@@ -1655,7 +1664,7 @@ func (b *tfBuilder) collection(a *tfAttr, p attrPath, t *model.Type) error {
 		a.Kind, a.ElementType, a.ElemValidators = kind, "types."+elem+"Type", vals
 		if t.Elem.Kind == model.Enum {
 			a.EnumSchema = t.Elem.Schema
-			a.ContractEnum = slices.Clone(t.Elem.Values)
+			a.ContractEnum, a.EnumZeroAPI = slices.Clone(t.Elem.Values), t.Elem.EnumZero
 		}
 		if isTime(t.Elem) {
 			a.ElementType, a.ElemValidators = rfc3339Type, append(vals, utcValidator)
