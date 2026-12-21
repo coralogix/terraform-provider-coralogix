@@ -193,3 +193,33 @@ func TestAllValuesStepSkipsAResourceWithoutEnumLists(t *testing.T) {
 		}
 	}
 }
+
+// enumListWithZero is an enum list of a released resource: the enums line names the values, and may
+// give the zero value of the enum a Terraform value.
+func enumListWithZero(zero *enumOption) *tfAttr {
+	a := enumList("List", nil, "a", "b", "c")
+	a.ElemValidators = nil
+	a.EnumChoices = []enumOption{{API: "T_A", TF: "a"}, {API: "T_B", TF: "b"}, {API: "T_C", TF: "c"}}
+	a.EnumZeroChoice = zero
+	return a
+}
+
+// The zero value of an enum comes first in the contract, so the all-values step sends it last.
+func TestAllValuesStepSendsTheZeroValue(t *testing.T) {
+	a := enumListWithZero(&enumOption{API: "T_UNSPECIFIED", TF: "z"})
+	_, steps := allValuesStepsOf(t, allValuesResource(true, a), "")
+	if len(steps) != 1 || !strings.Contains(steps[0].Config, `tags = ["c", "b", "a", "z"]`) {
+		t.Fatalf("want one step with c, b, a, z: %v", steps)
+	}
+	if got, ok := checkValue(steps[0], "tags.#"); !ok || got != "4" {
+		t.Errorf("tags.# = %q (found %v), want 4", got, ok)
+	}
+}
+
+// Without a zero value with a Terraform value (no zero line, or zeroNull), the step has no zero.
+func TestAllValuesStepLeavesOutAnUnmappedZeroValue(t *testing.T) {
+	_, steps := allValuesStepsOf(t, allValuesResource(true, enumListWithZero(nil)), "")
+	if len(steps) != 1 || !strings.Contains(steps[0].Config, `tags = ["c", "b", "a"]`) {
+		t.Fatalf("want one step with c, b, a: %v", steps)
+	}
+}

@@ -420,7 +420,7 @@ const variant2Config = `resource "coralogix_echo_thing" "test" {
     tags = ["@{run}-tags"]
     enable = true
     attrs = { key = "@{run}-attrs" }
-    levels = ["Medium", "High", "Low"]
+    levels = ["Medium", "High", "Low", "Unspecified"]
     detail = {
       text = "@{run}-text"
       ratio = 1.5
@@ -447,7 +447,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.tags.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.enable", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.attrs.key", render(run, "@{run}-attrs")),
-		resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "3"),
+		resource.TestCheckResourceAttr(resourceAddress, "entries.key.levels.#", "4"),
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.text", render(run, "@{run}-text")),
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.ratio", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress, "entries.key.detail.buckets.#", "1"),

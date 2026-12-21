@@ -2,6 +2,7 @@ package generator
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 )
 
@@ -31,6 +32,13 @@ func (s *accSynth) allValuesOf(a *tfAttr, key string) ([]enumOption, bool) {
 	}
 	if _, _, fixed := s.fileValue(key); fixed {
 		return nil, false
+	}
+	if z := a.EnumZeroChoice; z != nil {
+		// The zero value comes first in the contract, so the reverse loop sends it last.
+		if accepted := enumValues(a); (len(accepted) == 0 || slices.Contains(accepted, z.TF)) &&
+			!slices.ContainsFunc(all, func(o enumOption) bool { return o.TF == z.TF }) {
+			all = append([]enumOption{*z}, all...)
+		}
 	}
 	var values []enumOption
 	for i := len(all) - 1; i >= 0; i-- {

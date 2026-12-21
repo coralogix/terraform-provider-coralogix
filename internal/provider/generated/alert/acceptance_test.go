@@ -12076,7 +12076,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 const variant10Config = `resource "coralogix_alert" "test" {
   schedule = {
     active_on = {
-      days_of_week = ["Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday"]
+      days_of_week = ["Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday", "Monday"]
       end_time = "00:00"
       start_time = "00:00"
       time_zone = "Europe/Berlin"
@@ -12093,7 +12093,7 @@ const variant10Config = `resource "coralogix_alert" "test" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12117,7 +12117,7 @@ const variant10Config = `resource "coralogix_alert" "test" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12209,7 +12209,7 @@ resource "coralogix_alert" "test_2" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12295,7 +12295,7 @@ resource "coralogix_alert" "test_3" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12373,7 +12373,7 @@ resource "coralogix_alert" "test_4" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12460,7 +12460,7 @@ resource "coralogix_alert" "test_5" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12556,7 +12556,7 @@ resource "coralogix_alert" "test_6" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12646,7 +12646,7 @@ resource "coralogix_alert" "test_7" {
                 value = "@{run}-value"
               },
             ]
-            severities = ["Critical", "Error", "Warning", "Info", "Debug"]
+            severities = ["Critical", "Error", "Warning", "Info", "Debug", "Unspecified"]
             subsystem_name = [
               {
                 operation = "ENDS_WITH"
@@ -12716,12 +12716,12 @@ resource "coralogix_alert" "test_7" {
 // variant10Checks assert what the step sets: each attribute that the config states has its value.
 func variant10Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
-		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "6"),
+		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.days_of_week.#", "7"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.end_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress, "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.denominator_alias", render(run, "@{run}-denominator_alias")),
@@ -12729,7 +12729,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.notification_payload_filter.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator.simple_filter.lucene_query", render(run, "@{run}-lucene_query")),
 		resource.TestCheckResourceAttr(resourceAddress, "type_definition.logs_ratio_threshold.numerator_alias", render(run, "@{run}-numerator_alias")),
@@ -12761,7 +12761,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.percentage_of_deviation", "1.5"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-2")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "type_definition.logs_anomaly.notification_payload_filter.#", "1"),
@@ -12791,7 +12791,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "type_definition.logs_immediate.notification_payload_filter.#", "1"),
@@ -12820,7 +12820,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-4")),
 		resource.TestCheckResourceAttr(resourceAddress+"_4", "type_definition.logs_new_value.notification_payload_filter.#", "1"),
@@ -12851,7 +12851,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-5")),
 		resource.TestCheckResourceAttr(resourceAddress+"_5", "type_definition.logs_threshold.no_data_policy.auto_retire_seconds", "60"),
@@ -12885,7 +12885,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.custom_evaluation_delay", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.ignore_infinity", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-6")),
 		resource.TestCheckResourceAttr(resourceAddress+"_6", "type_definition.logs_time_relative_threshold.notification_payload_filter.#", "1"),
@@ -12915,7 +12915,7 @@ func variant10Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.start_time", "00:00"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "schedule.active_on.time_zone", "Europe/Berlin"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.application_name.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.label_filters.subsystem_name.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.logs_filter.simple_filter.lucene_query", render(run, "@{run}-lucene_query-7")),
 		resource.TestCheckResourceAttr(resourceAddress+"_7", "type_definition.logs_unique_count.notification_payload_filter.#", "1"),

@@ -1061,7 +1061,7 @@ const variant2Config = `resource "coralogix_parsing_rules" "test" {
   hidden = true
   name = "@{run}-name"
   applications = ["@{run}-applications"]
-  severities = ["critical", "error", "warning", "info", "verbose"]
+  severities = ["critical", "error", "warning", "info", "verbose", "debug"]
   subsystems = ["@{run}-subsystems"]
   rule_subgroups = [
     {
@@ -1092,7 +1092,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "hidden", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "applications.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "severities.#", "5"),
+		resource.TestCheckResourceAttr(resourceAddress, "severities.#", "6"),
 		resource.TestCheckResourceAttr(resourceAddress, "subsystems.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "rule_subgroups.0.active", "true"),
