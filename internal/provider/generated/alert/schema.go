@@ -92,11 +92,12 @@ func Schema() schema.Schema {
 			"type_definition": schema.SingleNestedAttribute{
 				Required: true,
 				Validators: []validator.Object{
-					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"analytics_result_count", "analytics_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
+					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"analytics_result_count", "analytics_threshold", "dataprime_result_count", "dataprime_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
 				},
 				Attributes: map[string]schema.Attribute{
 					"analytics_result_count": schema.SingleNestedAttribute{
-						Optional: true,
+						Optional:           true,
+						DeprecationMessage: "The Coralogix API deprecates this attribute. A future version may remove it.",
 						Attributes: map[string]schema.Attribute{
 							"dataprime_query": schema.SingleNestedAttribute{
 								Required: true,
@@ -217,7 +218,8 @@ func Schema() schema.Schema {
 						MarkdownDescription: "Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns.",
 					},
 					"analytics_threshold": schema.SingleNestedAttribute{
-						Optional: true,
+						Optional:           true,
+						DeprecationMessage: "The Coralogix API deprecates this attribute. A future version may remove it.",
 						Attributes: map[string]schema.Attribute{
 							"dataprime_query": schema.SingleNestedAttribute{
 								Required: true,
@@ -333,6 +335,207 @@ func Schema() schema.Schema {
 							},
 						},
 						MarkdownDescription: "Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`.",
+					},
+					"dataprime_result_count": schema.SingleNestedAttribute{
+						Optional: true,
+						Attributes: map[string]schema.Attribute{
+							"dataprime_query": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"query": schema.StringAttribute{
+										Required: true,
+										Validators: []validator.String{
+											stringvalidator.LengthAtLeast(1),
+											stringvalidator.LengthAtMost(65535),
+										},
+										MarkdownDescription: "The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix.",
+									},
+								},
+								MarkdownDescription: "The DataPrime query to evaluate",
+							},
+							"effective_evaluation_period_minutes": schema.Int32Attribute{
+								Computed:            true,
+								MarkdownDescription: "How often the alert is evaluated, in minutes: the evaluation period of `evaluationSchedule` when the alert has one, otherwise the default, min(10, timeframeMinutes). Not returned for an alert whose evaluation schedule has no fixed evaluation period. Read-only: set by the server, and a value sent by the client is ignored.",
+							},
+							"evaluation_delay_ms": schema.Int32Attribute{
+								Optional:            true,
+								MarkdownDescription: "The delay in milliseconds before evaluating the alert condition",
+							},
+							"no_data_policy": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"auto_retire_seconds": schema.Int64Attribute{
+										Optional:            true,
+										MarkdownDescription: "The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.",
+									},
+									"state": schema.StringAttribute{
+										Optional: true,
+										Computed: true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("ALERTING", "KEEP_LAST", "NO_DATA", "OK", "UNSPECIFIED"),
+										},
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "No-data policy state. Preferred values: [\"OK\" \"ALERTING\" \"KEEP_LAST\" \"NO_DATA\"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.",
+									},
+								},
+								MarkdownDescription: "Configuration for how to treat and what state to give to an alert with no data",
+							},
+							"operator": schema.StringAttribute{
+								Optional: true,
+								Computed: true,
+								PlanModifiers: []planmodifier.String{
+									serverDefaultModifier{value: types.StringValue("DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN")},
+								},
+								MarkdownDescription: "The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. When omitted, `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.",
+							},
+							"rules": schema.ListNestedAttribute{
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"condition": schema.SingleNestedAttribute{
+											Optional: true,
+											Attributes: map[string]schema.Attribute{
+												"count_threshold": schema.Int64Attribute{
+													Optional: true,
+													Computed: true,
+													PlanModifiers: []planmodifier.Int64{
+														serverDefaultModifier{value: types.Int64Value(0)},
+													},
+													MarkdownDescription: "The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.",
+												},
+												"expression": schema.StringAttribute{
+													Optional:            true,
+													MarkdownDescription: "A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted or empty, every result row counts.",
+												},
+											},
+											MarkdownDescription: "Which result rows the rule counts and the count it is compared against. When omitted, every result row counts and the count threshold is 0.",
+										},
+										"override": schema.SingleNestedAttribute{
+											Required: true,
+											Attributes: map[string]schema.Attribute{
+												"priority": schema.StringAttribute{
+													Optional: true,
+													Computed: true,
+													Validators: []validator.String{
+														stringvalidator.OneOf("P1", "P2", "P3", "P4", "P5"),
+													},
+													MarkdownDescription: "The priority of the alert definition Valid values: [\"P1\" \"P2\" \"P3\" \"P4\" \"P5\"].",
+												},
+											},
+											MarkdownDescription: "The priority the alert triggers at when the rule holds. A rule that sets no priority triggers at P5, the lowest.",
+										},
+									},
+								},
+								MarkdownDescription: "The per-priority trigger rules. Each rule compares the number of result rows meeting its condition to its count threshold. When several rules hold for the same result, the highest priority wins. When omitted or empty, the alert has one rule at its own priority with a count threshold of 0.",
+							},
+							"timeframe_minutes": schema.Int32Attribute{
+								Optional:            true,
+								MarkdownDescription: "The evaluation window duration in minutes",
+							},
+						},
+						MarkdownDescription: "Configuration for DataPrime result count alerts",
+					},
+					"dataprime_threshold": schema.SingleNestedAttribute{
+						Optional: true,
+						Attributes: map[string]schema.Attribute{
+							"dataprime_query": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"query": schema.StringAttribute{
+										Required: true,
+										Validators: []validator.String{
+											stringvalidator.LengthAtLeast(1),
+											stringvalidator.LengthAtMost(65535),
+										},
+										MarkdownDescription: "The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix.",
+									},
+								},
+								MarkdownDescription: "The DataPrime query to evaluate",
+							},
+							"effective_evaluation_period_minutes": schema.Int32Attribute{
+								Computed:            true,
+								MarkdownDescription: "How often the alert is evaluated, in minutes: the evaluation period of `evaluationSchedule` when the alert has one, otherwise the default, min(10, timeframeMinutes). Not returned for an alert whose evaluation schedule has no fixed evaluation period. Read-only: set by the server, and a value sent by the client is ignored.",
+							},
+							"evaluation_delay_ms": schema.Int32Attribute{
+								Optional:            true,
+								MarkdownDescription: "The delay in milliseconds before evaluating the alert condition",
+							},
+							"no_data_policy": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"auto_retire_seconds": schema.Int64Attribute{
+										Optional:            true,
+										MarkdownDescription: "The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.",
+									},
+									"state": schema.StringAttribute{
+										Optional: true,
+										Computed: true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("ALERTING", "KEEP_LAST", "NO_DATA", "OK", "UNSPECIFIED"),
+										},
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "No-data policy state. Preferred values: [\"OK\" \"ALERTING\" \"KEEP_LAST\" \"NO_DATA\"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.",
+									},
+								},
+								MarkdownDescription: "Configuration for how to treat and what state to give to an alert with no data",
+							},
+							"rules": schema.ListNestedAttribute{
+								Optional: true,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"condition": schema.SingleNestedAttribute{
+											Optional: true,
+											Attributes: map[string]schema.Attribute{
+												"operator": schema.StringAttribute{
+													Optional: true,
+													Computed: true,
+													PlanModifiers: []planmodifier.String{
+														serverDefaultModifier{value: types.StringValue("DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN")},
+													},
+													MarkdownDescription: "Specifies the comparison operator for this threshold condition. When omitted, `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.",
+												},
+												"target_expression": schema.StringAttribute{
+													Optional: true,
+													Validators: []validator.String{
+														stringvalidator.RegexMatches(regexp.MustCompile(`^.+$`), ""),
+													},
+													MarkdownDescription: "A DataPrime expression over the query result that returns the number to compare to the threshold, for example a result column name. Returned as it was set",
+												},
+												"threshold": schema.Float64Attribute{
+													Optional:            true,
+													MarkdownDescription: "The threshold value to compare against",
+												},
+											},
+											MarkdownDescription: "The condition for the threshold rule",
+										},
+										"override": schema.SingleNestedAttribute{
+											Optional: true,
+											Attributes: map[string]schema.Attribute{
+												"priority": schema.StringAttribute{
+													Optional: true,
+													Computed: true,
+													Validators: []validator.String{
+														stringvalidator.OneOf("P1", "P2", "P3", "P4", "P5"),
+													},
+													MarkdownDescription: "The priority of the alert definition Valid values: [\"P1\" \"P2\" \"P3\" \"P4\" \"P5\"].",
+												},
+											},
+											MarkdownDescription: "The override settings for the alert",
+										},
+									},
+								},
+								MarkdownDescription: "The per-priority threshold rules",
+							},
+							"timeframe_minutes": schema.Int32Attribute{
+								Optional:            true,
+								MarkdownDescription: "The evaluation window duration in minutes",
+							},
+						},
+						MarkdownDescription: "Configuration for DataPrime threshold alerts",
 					},
 					"flow": schema.SingleNestedAttribute{
 						Optional: true,
@@ -2454,6 +2657,22 @@ func Schema() schema.Schema {
 				},
 				MarkdownDescription: "Key-value labels on the alert definition. Use them to categorize the alert and to match Notification Center routers and alert-scheduler mute rules. Omit the attribute to clear all labels. An empty map is rejected.",
 			},
+			"evaluation_schedule": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"periodic": schema.SingleNestedAttribute{
+						Required: true,
+						Attributes: map[string]schema.Attribute{
+							"evaluation_period_minutes": schema.Int32Attribute{
+								Required:            true,
+								MarkdownDescription: "How often the alert is evaluated, in minutes. Required. May exceed the timeframe of the alert, in which case data between evaluations is not covered by any evaluation.",
+							},
+						},
+						MarkdownDescription: "Evaluate the alert at an evaluation period.",
+					},
+				},
+				MarkdownDescription: "When the alert is evaluated. When omitted, the alert is evaluated continuously, at the evaluation period of its type. Supported on the DataPrime alert types, and on the deprecated analytics ones, only: a request that sets it on another alert type is rejected. The schedule carries its own evaluation period: on an analytics alert type, a request that sets `evaluationPeriodMinutes` on the alert type together with this field is rejected. `effectiveEvaluationPeriodMinutes` of a DataPrime alert type returns the evaluation period in use. Independent of `activeOn`, which decides when the alert may notify and does not stop evaluation: an alert may set both. Replace is a full overwrite: omitting this field on replace removes the evaluation schedule. In read responses, this field is absent when the alert has no evaluation schedule.",
+			},
 			"group_by": schema.ListAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -2996,6 +3215,18 @@ func (m serverDefaultModifier) PlanModifyBool(_ context.Context, req planmodifie
 	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
 	if unknown {
 		resp.PlanValue = types.BoolUnknown()
+	} else if preserve {
+		resp.PlanValue = req.StateValue
+	}
+}
+
+func (m serverDefaultModifier) PlanModifyString(_ context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+	unknown, preserve := serverDefaultPlan(req.ConfigValue, req.StateValue, m.value)
+	if unknown {
+		resp.PlanValue = types.StringUnknown()
 	} else if preserve {
 		resp.PlanValue = req.StateValue
 	}

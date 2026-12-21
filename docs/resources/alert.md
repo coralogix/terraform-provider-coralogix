@@ -892,6 +892,7 @@ resource "coralogix_alert" "test" {
 - `data_sources` (Attributes List) Data sources to associate the alert with. The referenced data space and dataset must already exist. Omit the attribute instead of setting an empty list. (see [below for nested schema](#nestedatt--data_sources))
 - `description` (String) A detailed description of what the alert monitors and when it triggers
 - `enabled` (Boolean) Alert enabled status. True by default.
+- `evaluation_schedule` (Attributes) When the alert is evaluated. When omitted, the alert is evaluated continuously, at the evaluation period of its type. Supported on the DataPrime alert types, and on the deprecated analytics ones, only: a request that sets it on another alert type is rejected. The schedule carries its own evaluation period: on an analytics alert type, a request that sets `evaluationPeriodMinutes` on the alert type together with this field is rejected. `effectiveEvaluationPeriodMinutes` of a DataPrime alert type returns the evaluation period in use. Independent of `activeOn`, which decides when the alert may notify and does not stop evaluation: an alert may set both. Replace is a full overwrite: omitting this field on replace removes the evaluation schedule. In read responses, this field is absent when the alert has no evaluation schedule. (see [below for nested schema](#nestedatt--evaluation_schedule))
 - `group_by` (List of String) Keys used to group and aggregate alert data. For `analytics_threshold`, the Coralogix API infers the keys from the group-by keys of the DataPrime query when `use_rows_as_permutations` is true: leave `group_by` out and every update of the alert plans the keys again. A configured `group_by` must match the inferred keys.
 - `incidents_settings` (Attributes) Incident creation and management settings (see [below for nested schema](#nestedatt--incidents_settings))
 - `labels` (Map of String) Key-value labels on the alert definition. Use them to categorize the alert and to match Notification Center routers and alert-scheduler mute rules. Omit the attribute to clear all labels. An empty map is rejected.
@@ -911,8 +912,10 @@ resource "coralogix_alert" "test" {
 
 Optional:
 
-- `analytics_result_count` (Attributes) Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count))
-- `analytics_threshold` (Attributes) Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`. (see [below for nested schema](#nestedatt--type_definition--analytics_threshold))
+- `analytics_result_count` (Attributes, Deprecated) Analytics result count alert type definition (preview) — counts the rows that the DataPrime query returns. (see [below for nested schema](#nestedatt--type_definition--analytics_result_count))
+- `analytics_threshold` (Attributes, Deprecated) Analytics threshold alert type definition (preview) — fires when a numeric column in the DataPrime result violates a per-priority threshold. Per-row fan-out is expressed with `use_rows_as_permutations`. (see [below for nested schema](#nestedatt--type_definition--analytics_threshold))
+- `dataprime_result_count` (Attributes) Configuration for DataPrime result count alerts (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count))
+- `dataprime_threshold` (Attributes) Configuration for DataPrime threshold alerts (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold))
 - `flow` (Attributes) Configuration for flow-based alerts (see [below for nested schema](#nestedatt--type_definition--flow))
 - `logs_anomaly` (Attributes) Configuration for log-based anomaly detection alerts (see [below for nested schema](#nestedatt--type_definition--logs_anomaly))
 - `logs_immediate` (Attributes) Configuration for immediate log-based alerts (see [below for nested schema](#nestedatt--type_definition--logs_immediate))
@@ -1045,6 +1048,129 @@ Optional:
 
 - `auto_retire_seconds` (Number) The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.
 - `state` (String) No-data policy state. Preferred values: ["OK" "ALERTING" "KEEP_LAST" "NO_DATA"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.
+
+
+
+<a id="nestedatt--type_definition--dataprime_result_count"></a>
+### Nested Schema for `type_definition.dataprime_result_count`
+
+Optional:
+
+- `dataprime_query` (Attributes) The DataPrime query to evaluate (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count--dataprime_query))
+- `evaluation_delay_ms` (Number) The delay in milliseconds before evaluating the alert condition
+- `no_data_policy` (Attributes) Configuration for how to treat and what state to give to an alert with no data (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count--no_data_policy))
+- `operator` (String) The comparison operator applied to the row count of every rule. With grouping, rows are counted per group. When omitted, `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.
+- `rules` (Attributes List) The per-priority trigger rules. Each rule compares the number of result rows meeting its condition to its count threshold. When several rules hold for the same result, the highest priority wins. When omitted or empty, the alert has one rule at its own priority with a count threshold of 0. (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count--rules))
+- `timeframe_minutes` (Number) The evaluation window duration in minutes
+
+Read-Only:
+
+- `effective_evaluation_period_minutes` (Number) How often the alert is evaluated, in minutes: the evaluation period of `evaluationSchedule` when the alert has one, otherwise the default, min(10, timeframeMinutes). Not returned for an alert whose evaluation schedule has no fixed evaluation period. Read-only: set by the server, and a value sent by the client is ignored.
+
+<a id="nestedatt--type_definition--dataprime_result_count--dataprime_query"></a>
+### Nested Schema for `type_definition.dataprime_result_count.dataprime_query`
+
+Required:
+
+- `query` (String) The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix.
+
+
+<a id="nestedatt--type_definition--dataprime_result_count--no_data_policy"></a>
+### Nested Schema for `type_definition.dataprime_result_count.no_data_policy`
+
+Optional:
+
+- `auto_retire_seconds` (Number) The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.
+- `state` (String) No-data policy state. Preferred values: ["OK" "ALERTING" "KEEP_LAST" "NO_DATA"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.
+
+
+<a id="nestedatt--type_definition--dataprime_result_count--rules"></a>
+### Nested Schema for `type_definition.dataprime_result_count.rules`
+
+Required:
+
+- `override` (Attributes) The priority the alert triggers at when the rule holds. A rule that sets no priority triggers at P5, the lowest. (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count--rules--override))
+
+Optional:
+
+- `condition` (Attributes) Which result rows the rule counts and the count it is compared against. When omitted, every result row counts and the count threshold is 0. (see [below for nested schema](#nestedatt--type_definition--dataprime_result_count--rules--condition))
+
+<a id="nestedatt--type_definition--dataprime_result_count--rules--override"></a>
+### Nested Schema for `type_definition.dataprime_result_count.rules.override`
+
+Optional:
+
+- `priority` (String) The priority of the alert definition Valid values: ["P1" "P2" "P3" "P4" "P5"].
+
+
+<a id="nestedatt--type_definition--dataprime_result_count--rules--condition"></a>
+### Nested Schema for `type_definition.dataprime_result_count.rules.condition`
+
+Optional:
+
+- `count_threshold` (Number) The number of result rows meeting the rule that the alert's operator compares against. With the default operator the rule triggers when more rows than this meet it. When omitted, 0.
+- `expression` (String) A DataPrime boolean expression over the columns of the query result. Only rows it holds for are counted. When omitted or empty, every result row counts.
+
+
+
+
+<a id="nestedatt--type_definition--dataprime_threshold"></a>
+### Nested Schema for `type_definition.dataprime_threshold`
+
+Optional:
+
+- `dataprime_query` (Attributes) The DataPrime query to evaluate (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold--dataprime_query))
+- `evaluation_delay_ms` (Number) The delay in milliseconds before evaluating the alert condition
+- `no_data_policy` (Attributes) Configuration for how to treat and what state to give to an alert with no data (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold--no_data_policy))
+- `rules` (Attributes List) The per-priority threshold rules (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold--rules))
+- `timeframe_minutes` (Number) The evaluation window duration in minutes
+
+Read-Only:
+
+- `effective_evaluation_period_minutes` (Number) How often the alert is evaluated, in minutes: the evaluation period of `evaluationSchedule` when the alert has one, otherwise the default, min(10, timeframeMinutes). Not returned for an alert whose evaluation schedule has no fixed evaluation period. Read-only: set by the server, and a value sent by the client is ignored.
+
+<a id="nestedatt--type_definition--dataprime_threshold--dataprime_query"></a>
+### Nested Schema for `type_definition.dataprime_threshold.dataprime_query`
+
+Required:
+
+- `query` (String) The DataPrime query to evaluate. Unlike the Coralogix expression languages (DPXL), a DataPrime query takes no `<v1>` version prefix.
+
+
+<a id="nestedatt--type_definition--dataprime_threshold--no_data_policy"></a>
+### Nested Schema for `type_definition.dataprime_threshold.no_data_policy`
+
+Optional:
+
+- `auto_retire_seconds` (Number) The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.
+- `state` (String) No-data policy state. Preferred values: ["OK" "ALERTING" "KEEP_LAST" "NO_DATA"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.
+
+
+<a id="nestedatt--type_definition--dataprime_threshold--rules"></a>
+### Nested Schema for `type_definition.dataprime_threshold.rules`
+
+Optional:
+
+- `condition` (Attributes) The condition for the threshold rule (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold--rules--condition))
+- `override` (Attributes) The override settings for the alert (see [below for nested schema](#nestedatt--type_definition--dataprime_threshold--rules--override))
+
+<a id="nestedatt--type_definition--dataprime_threshold--rules--condition"></a>
+### Nested Schema for `type_definition.dataprime_threshold.rules.condition`
+
+Optional:
+
+- `operator` (String) Specifies the comparison operator for this threshold condition. When omitted, `DATAPRIME_THRESHOLD_OPERATOR_MORE_THAN`.
+- `target_expression` (String) A DataPrime expression over the query result that returns the number to compare to the threshold, for example a result column name. Returned as it was set
+- `threshold` (Number) The threshold value to compare against
+
+
+<a id="nestedatt--type_definition--dataprime_threshold--rules--override"></a>
+### Nested Schema for `type_definition.dataprime_threshold.rules.override`
+
+Optional:
+
+- `priority` (String) The priority of the alert definition Valid values: ["P1" "P2" "P3" "P4" "P5"].
+
 
 
 
@@ -2367,6 +2493,22 @@ Required:
 
 - `data_set` (String) File name of the dataset
 - `data_space` (String) Folder name of the datasource
+
+
+<a id="nestedatt--evaluation_schedule"></a>
+### Nested Schema for `evaluation_schedule`
+
+Required:
+
+- `periodic` (Attributes) Evaluate the alert at an evaluation period. (see [below for nested schema](#nestedatt--evaluation_schedule--periodic))
+
+<a id="nestedatt--evaluation_schedule--periodic"></a>
+### Nested Schema for `evaluation_schedule.periodic`
+
+Required:
+
+- `evaluation_period_minutes` (Number) How often the alert is evaluated, in minutes. Required. May exceed the timeframe of the alert, in which case data between evaluations is not covered by any evaluation.
+
 
 
 <a id="nestedatt--incidents_settings"></a>

@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 
 	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failpaths"
 	"github.com/coralogix/terraform-provider-coralogix/internal/acctest/failreport"
@@ -444,6 +445,32 @@ func TestAccCoralogixResourceSavedFunnelGenerated(t *testing.T) {
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
+			}),
+		})
+	})
+
+	// plan-check-stores-nothing checks that the plan check stores nothing. It applies the full config,
+	// then only plans the updated config: that plan sends the Update with validate_only=true. The last
+	// step plans the full config again. Its refresh reads the resource from the API, so the plan is
+	// not empty when the API stored the checked Update.
+	t.Run("plan-check-stores-nothing", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{
+					Config:             config(run, updatedConfig),
+					PlanOnly:           true,
+					ExpectNonEmptyPlan: true,
+					// An update in place: a plan that replaces the resource sends no Update check.
+					ConfigPlanChecks: resource.ConfigPlanChecks{
+						PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceAddress, plancheck.ResourceActionUpdate)},
+					},
+				},
+				{Config: config(run, fullConfig), PlanOnly: true},
 			}),
 		})
 	})
