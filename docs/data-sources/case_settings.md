@@ -250,7 +250,7 @@ Read-Only:
 
 Read-Only:
 
-- `items` (Attributes List) List of EntityLabels (Key/Value) to filter to. Passing empty list here means no alerts will be processed. (see [below for nested schema](#nestedatt--global_indicator_settings--filtering_conditions--entity_labels--values--items))
+- `items` (Attributes Set) List of EntityLabels (Key/Value) to filter to, as a set: duplicates are rejected, and the response returns the items sorted by key and then value. Passing empty list here means no alerts will be processed. (see [below for nested schema](#nestedatt--global_indicator_settings--filtering_conditions--entity_labels--values--items))
 
 <a id="nestedatt--global_indicator_settings--filtering_conditions--entity_labels--values--items"></a>
 ### Nested Schema for `global_indicator_settings.filtering_conditions.entity_labels.values.items`
@@ -280,7 +280,7 @@ Read-Only:
 
 Read-Only:
 
-- `items` (List of String) List of IndicatorPriorities to filter to. Passing empty list here means no alerts will be processed.
+- `items` (Set of String) List of IndicatorPriorities to filter to, as a set: duplicates are rejected, and the response returns the items in priority order. Passing empty list here means no alerts will be processed.
 
 
 

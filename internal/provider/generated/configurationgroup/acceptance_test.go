@@ -68,6 +68,10 @@ var apiFields = map[string]string{
 	"family.sources.configuration_overlay.overlay_id":            "ConfigurationOverlaySource.overlayId",
 	"family.sources.configuration_overlay.overlay_name":          "ConfigurationOverlaySource.overlayName",
 	"family.sources.configuration_overlay.overlay_version_id":    "ConfigurationOverlaySource.overlayVersionId",
+	"family.upgrade":                                             "ConfigurationFamily.upgrade",
+	"family.upgrade.batched":                                     "CollectorUpgrade.batched",
+	"family.upgrade.batched.step_percent":                        "BatchedCollectorRollout.stepPercent",
+	"family.upgrade.simple":                                      "CollectorUpgrade.simple",
 	"family.version":                                             "ConfigurationFamily.version",
 	"id":                                                         "ConfigurationGroup.id",
 	"name":                                                       "ConfigurationGroup.name",
@@ -151,6 +155,11 @@ const fullConfig = `resource "coralogix_configuration_group" "test" {
         resource_catalog            = false
       })
     }
+    upgrade = {
+      batched = {
+        step_percent = 25
+      }
+    }
   }
   name = "@{run}-name"
   priority_order = 1
@@ -191,6 +200,11 @@ const updatedConfig = `resource "coralogix_configuration_group" "test" {
         reduce_resources_attributes = true
         resource_catalog            = false
       })
+    }
+    upgrade = {
+      batched = {
+        step_percent = 50
+      }
     }
   }
   name = "@{run}-name-updated"
@@ -254,6 +268,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.chart_name", resourceAddress, "family.preset.chart_name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.chart_version", resourceAddress, "family.preset.chart_version"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.integration_version", resourceAddress, "family.preset.integration_version"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.upgrade.batched.step_percent", resourceAddress, "family.upgrade.batched.step_percent"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "name", resourceAddress, "name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "priority_order", resourceAddress, "priority_order"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "tags.#", resourceAddress, "tags.#"),
@@ -269,6 +284,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "family.upgrade.batched.step_percent", "25"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "priority_order", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
@@ -284,6 +300,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "family.upgrade.batched.step_percent", "50"),
 		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "priority_order", "2"),
 		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
@@ -360,6 +377,24 @@ func TestAccCoralogixResourceConfigurationGroupGenerated(t *testing.T) {
 			}),
 		})
 	})
+
+	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
+	// config, then one config for each step of the generator: a step sets the values and the arms
+	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
+	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
+	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
+	t.Run("values-and-choices", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsConfigurationGroupGenerated checks, without a tenant, what the resource does when the API
@@ -392,8 +427,72 @@ func TestConfigsValidateConfigurationGroupGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_configuration_group",
 	}, map[string]string{
-		"full":    offline.Replace(fullConfig),
-		"updated": offline.Replace(updatedConfig),
-		"minimal": offline.Replace(minimalConfig),
+		"full":     offline.Replace(fullConfig),
+		"updated":  offline.Replace(updatedConfig),
+		"minimal":  offline.Replace(minimalConfig),
+		"variant1": offline.Replace(variant1Config),
 	})
+}
+
+// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
+// that no config before it sets.
+
+const variant1Config = `resource "coralogix_configuration_group" "test" {
+  description = "@{run}-description"
+  family = {
+    active = false
+    description = "@{run}-description"
+    preset = {
+      chart_name = "chart_name_otel_integration"
+      chart_version = "0.0.353"
+      integration_version = "0.9.0"
+      metadata = { ClusterName = "@{run}", KubernetesRunningOn = "openshift", PrivateLinkEnabled = "false" }
+      observability_features = jsonencode({
+        apm = {
+          enabled      = true
+          ebpf         = false
+          profiling    = { enabled = false }
+          sampling     = {}
+          span_metrics = { enabled = true, histogram_buckets = [], transform_statements = [] }
+        }
+        coralogix_operator = false
+        fleet_management   = { enabled = false, remote_config = false }
+        kubernetes_events  = true
+        logs               = { enabled = false }
+        metrics = {
+          cluster          = false
+          collector        = false
+          host             = { enabled = false }
+          kubelet          = false
+          kubernetes_extra = { enabled = false, scrape_all = false }
+          statsd           = false
+          target_allocator = false
+        }
+        reduce_resources_attributes = true
+        resource_catalog            = false
+      })
+    }
+    upgrade = {
+      simple = {}
+    }
+  }
+  name = "@{run}-name"
+  priority_order = 1
+  tags = ["@{run}-tags"]
+}`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "family.active", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "family.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),
+		resource.TestCheckResourceAttr(resourceAddress, "name", render(run, "@{run}-name")),
+		resource.TestCheckResourceAttr(resourceAddress, "priority_order", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "tags.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "tags.0", render(run, "@{run}-tags")),
+	)
 }

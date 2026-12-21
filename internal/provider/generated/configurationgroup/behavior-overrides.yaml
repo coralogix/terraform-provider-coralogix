@@ -40,6 +40,7 @@ types:
       active:
         default: false
         computed: true
+      rollout: {skip: true}
   RawConfigurationFamily:
     fields:
       remoteConfigurations:

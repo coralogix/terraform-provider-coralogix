@@ -57,6 +57,18 @@ type ConfigurationFamilySourceModel struct {
 	ConfigurationOverlay *ConfigurationOverlaySourceModel `tfsdk:"configuration_overlay"`
 }
 
+type BatchedCollectorRolloutModel struct {
+	StepPercent types.Int32 `tfsdk:"step_percent"`
+}
+
+type SimpleCollectorRolloutModel struct {
+}
+
+type CollectorUpgradeModel struct {
+	Batched *BatchedCollectorRolloutModel `tfsdk:"batched"`
+	Simple  *SimpleCollectorRolloutModel  `tfsdk:"simple"`
+}
+
 type ConfigurationFamilyModel struct {
 	Active                       types.Bool                      `tfsdk:"active"`
 	BasedOnConfigurationFamilyId types.String                    `tfsdk:"based_on_configuration_family_id"`
@@ -66,5 +78,6 @@ type ConfigurationFamilyModel struct {
 	Preset                       *PresetConfigurationFamilyModel `tfsdk:"preset"`
 	Raw                          *RawConfigurationFamilyModel    `tfsdk:"raw"`
 	Sources                      types.List                      `tfsdk:"sources"`
+	Upgrade                      *CollectorUpgradeModel          `tfsdk:"upgrade"`
 	Version                      types.String                    `tfsdk:"version"`
 }

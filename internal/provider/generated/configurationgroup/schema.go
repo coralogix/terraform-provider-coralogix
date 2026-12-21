@@ -236,6 +236,30 @@ func Schema() schema.Schema {
 						},
 						MarkdownDescription: "Immutable inputs that produced this configuration family version.",
 					},
+					"upgrade": schema.SingleNestedAttribute{
+						Optional: true,
+						Validators: []validator.Object{
+							oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"batched", "simple"}, Required: true}}},
+						},
+						Attributes: map[string]schema.Attribute{
+							"batched": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"step_percent": schema.Int32Attribute{
+										Required:            true,
+										MarkdownDescription: "Percentage of matching agents admitted per batch.",
+									},
+								},
+								MarkdownDescription: "Offers the upgrade to a percentage of matching agents per batch.",
+							},
+							"simple": schema.SingleNestedAttribute{
+								Optional:            true,
+								Attributes:          map[string]schema.Attribute{},
+								MarkdownDescription: "Offers the upgrade to every matching agent at once.",
+							},
+						},
+						MarkdownDescription: "Collector upgrade setting of this family; absent when the family does not upgrade agents.",
+					},
 					"version": schema.StringAttribute{
 						Computed:            true,
 						MarkdownDescription: "Increasing family version within this group, returned as a string. The initial version is \"1\"; changed configuration content creates a new version.",

@@ -113,6 +113,7 @@ Optional:
 - `description` (String) Human-readable description.
 - `preset` (Attributes) Configuration template settings; present when the family has a chartName and observability features. (see [below for nested schema](#nestedatt--family--preset))
 - `raw` (Attributes) Inputs of a configuration family defined directly by its remote configurations; present when the family has no chartName. (see [below for nested schema](#nestedatt--family--raw))
+- `upgrade` (Attributes) Collector upgrade setting of this family; absent when the family does not upgrade agents. (see [below for nested schema](#nestedatt--family--upgrade))
 
 Read-Only:
 
@@ -202,6 +203,27 @@ Optional:
 
 - `attributes` (Map of String) Attributes of the stored selector. A remote configuration saved with an omitted or empty selector is returned without agentSelector, so the empty match-all selection is preserved; attributes are not expanded to the currently matched agents. Example: `{"cx.agent.type":"docker","host.name":"collector-host-01","service.version":"0.160.0"}`.
 
+
+
+
+<a id="nestedatt--family--upgrade"></a>
+### Nested Schema for `family.upgrade`
+
+Optional:
+
+- `batched` (Attributes) Offers the upgrade to a percentage of matching agents per batch. (see [below for nested schema](#nestedatt--family--upgrade--batched))
+- `simple` (Attributes) Offers the upgrade to every matching agent at once. (see [below for nested schema](#nestedatt--family--upgrade--simple))
+
+<a id="nestedatt--family--upgrade--batched"></a>
+### Nested Schema for `family.upgrade.batched`
+
+Required:
+
+- `step_percent` (Number) Percentage of matching agents admitted per batch.
+
+
+<a id="nestedatt--family--upgrade--simple"></a>
+### Nested Schema for `family.upgrade.simple`
 
 
 

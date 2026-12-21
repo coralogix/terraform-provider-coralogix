@@ -47,6 +47,7 @@ Read-Only:
 - `preset` (Attributes) Configuration template settings; present when the family has a chartName and observability features. (see [below for nested schema](#nestedatt--family--preset))
 - `raw` (Attributes) Inputs of a configuration family defined directly by its remote configurations; present when the family has no chartName. (see [below for nested schema](#nestedatt--family--raw))
 - `sources` (Attributes List) Immutable inputs that produced this configuration family version. (see [below for nested schema](#nestedatt--family--sources))
+- `upgrade` (Attributes) Collector upgrade setting of this family; absent when the family does not upgrade agents. (see [below for nested schema](#nestedatt--family--upgrade))
 - `version` (String) Increasing family version within this group, returned as a string. The initial version is "1"; changed configuration content creates a new version.
 
 <a id="nestedatt--family--preset"></a>
@@ -132,3 +133,24 @@ Read-Only:
 - `overlay_id` (String) Configuration overlay UUID v7.
 - `overlay_name` (String) Configuration overlay name at read time.
 - `overlay_version_id` (String) Configuration overlay version UUID v7.
+
+
+
+<a id="nestedatt--family--upgrade"></a>
+### Nested Schema for `family.upgrade`
+
+Read-Only:
+
+- `batched` (Attributes) Offers the upgrade to a percentage of matching agents per batch. (see [below for nested schema](#nestedatt--family--upgrade--batched))
+- `simple` (Attributes) Offers the upgrade to every matching agent at once. (see [below for nested schema](#nestedatt--family--upgrade--simple))
+
+<a id="nestedatt--family--upgrade--batched"></a>
+### Nested Schema for `family.upgrade.batched`
+
+Read-Only:
+
+- `step_percent` (Number) Percentage of matching agents admitted per batch.
+
+
+<a id="nestedatt--family--upgrade--simple"></a>
+### Nested Schema for `family.upgrade.simple`

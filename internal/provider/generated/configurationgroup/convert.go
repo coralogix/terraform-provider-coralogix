@@ -188,8 +188,10 @@ func flatten(ctx context.Context, v *fleet_manager_configuration_groups.Configur
 // out. An empty arm selects that arm, so it is not the same as a missing arm
 // (contract 2.8).
 var oneOfArms = map[string]bool{
-	"family.preset": true,
-	"family.raw":    true,
+	"family.preset":          true,
+	"family.raw":             true,
+	"family.upgrade.batched": true,
+	"family.upgrade.simple":  true,
 }
 
 // computedAttrs are the paths of the computed attributes, with list and map
@@ -233,7 +235,8 @@ var requiredAttrs = map[string]bool{
 	"family.preset.observability_features":               true,
 	"family.raw.remote_configurations":                   true,
 	"family.raw.remote_configurations.raw_configuration": true,
-	"name": true,
+	"family.upgrade.batched.step_percent":                true,
+	"name":                                               true,
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
@@ -486,6 +489,7 @@ func expandConfigurationFamilyCreate(ctx context.Context, p path.Path, m *Config
 	out.Description = expandString(m.Description)
 	out.Preset = expandPresetConfigurationFamilyCreate(ctx, p.AtName("preset"), m.Preset, diags)
 	out.Raw = expandRawConfigurationFamilyCreate(ctx, p.AtName("raw"), m.Raw, diags)
+	out.Upgrade = expandCollectorUpgrade(ctx, p.AtName("upgrade"), m.Upgrade, diags)
 	return out
 }
 
@@ -552,6 +556,48 @@ func sameAgentSelectorRequest(a, b *fleet_manager_configuration_groups.AgentSele
 	return maps.Equal(a.Attributes, b.Attributes)
 }
 
+func expandCollectorUpgrade(ctx context.Context, p path.Path, m *CollectorUpgradeModel, diags *diag.Diagnostics) *fleet_manager_configuration_groups.CollectorUpgrade {
+	if m == nil {
+		return nil
+	}
+	out := &fleet_manager_configuration_groups.CollectorUpgrade{}
+	out.Batched = expandBatchedCollectorRollout(ctx, p.AtName("batched"), m.Batched, diags)
+	if m.Simple != nil {
+		out.Simple = map[string]interface{}{}
+	}
+	return out
+}
+
+func flattenCollectorUpgrade(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.CollectorUpgrade, diags *diag.Diagnostics) *CollectorUpgradeModel {
+	if v == nil {
+		return nil
+	}
+	out := &CollectorUpgradeModel{}
+	out.Batched = flattenBatchedCollectorRollout(ctx, p.AtName("batched"), v.Batched, diags)
+	if v.Simple != nil {
+		out.Simple = &SimpleCollectorRolloutModel{}
+	}
+	return out
+}
+
+func expandBatchedCollectorRollout(ctx context.Context, p path.Path, m *BatchedCollectorRolloutModel, diags *diag.Diagnostics) *fleet_manager_configuration_groups.BatchedCollectorRollout {
+	if m == nil {
+		return nil
+	}
+	out := &fleet_manager_configuration_groups.BatchedCollectorRollout{}
+	out.StepPercent = valueOf(expandInt32(m.StepPercent))
+	return out
+}
+
+func flattenBatchedCollectorRollout(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.BatchedCollectorRollout, diags *diag.Diagnostics) *BatchedCollectorRolloutModel {
+	if v == nil {
+		return nil
+	}
+	out := &BatchedCollectorRolloutModel{}
+	out.StepPercent = types.Int32PointerValue(&v.StepPercent)
+	return out
+}
+
 func expandConfigurationGroupServiceUpdateConfigurationGroupRequest(ctx context.Context, p path.Path, m *ConfigurationGroupModel, diags *diag.Diagnostics) *fleet_manager_configuration_groups.ConfigurationGroupServiceUpdateConfigurationGroupRequest {
 	if m == nil {
 		return nil
@@ -574,6 +620,7 @@ func expandConfigurationFamilyUpdate(ctx context.Context, p path.Path, m *Config
 	out.Description = expandString(m.Description)
 	out.Preset = expandPresetConfigurationFamilyUpdate(ctx, p.AtName("preset"), m.Preset, diags)
 	out.Raw = expandRawConfigurationFamilyUpdate(ctx, p.AtName("raw"), m.Raw, diags)
+	out.Upgrade = expandCollectorUpgrade(ctx, p.AtName("upgrade"), m.Upgrade, diags)
 	return out
 }
 
@@ -672,6 +719,7 @@ func flattenConfigurationFamily(ctx context.Context, p path.Path, v *fleet_manag
 		}
 		out.Sources = flattenList(ctx, types.ObjectType{AttrTypes: configurationFamilySourceAttrTypes()}, items, diags)
 	}
+	out.Upgrade = flattenCollectorUpgrade(ctx, p.AtName("upgrade"), v.Upgrade, diags)
 	out.Version = types.StringPointerValue(&v.Version)
 	return out
 }

@@ -53,6 +53,12 @@ var maskFields = []*maskNode{
 			{attr: "metadata", api: "metadata", serverDefault: false},
 			{attr: "remote_configurations", api: "remoteConfigurations", serverDefault: false},
 		}},
+		{attr: "upgrade", api: "upgrade", serverDefault: false, oneOf: true, children: []*maskNode{
+			{attr: "batched", api: "batched", serverDefault: false, children: []*maskNode{
+				{attr: "step_percent", api: "stepPercent", serverDefault: false},
+			}},
+			{attr: "simple", api: "simple", serverDefault: false},
+		}},
 	}},
 	{attr: "name", api: "name", serverDefault: false},
 	{attr: "priority_order", api: "priorityOrder", serverDefault: false},
