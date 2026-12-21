@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -60,12 +61,40 @@ func copies(config string) []string {
 // A copy of the resource sets the schedule only when it takes a listed arm, in every config of the
 // sweep. The schedule is set in at least one copy, and each of its enum values is.
 func TestOnlyWithChoicesSetsTheFieldOnlyWithListedArms(t *testing.T) {
-	file, err := acceptance.Parse([]byte("resource: R\n" + gatedFile))
+	configs := gatedConfigs(t, gatedResource(), gatedFile)
+	checkGatedCopies(t, configs, "schedule = ", "beta = ", "gamma = ")
+	all := strings.Join(configs, "\n")
+	for _, value := range []string{"hourly", "daily", "weekly"} {
+		if !strings.Contains(all, `cadence = "`+value+`"`) {
+			t.Errorf("no config sets cadence %s", value)
+		}
+	}
+}
+
+// An element of a list that the sweep renders and then drops gives its arm back: a later attribute
+// of the same copy must not count the dropped arm as taken.
+func TestOnlyWithChoicesForgetsTheArmsOfADroppedElement(t *testing.T) {
+	const group = "beta,alpha"
+	res := &tfResource{Package: "p", CRUD: &crudData{TypeName: "gated", IDAttr: "id", Resource: "Gated"}, Attributes: []*tfAttr{
+		{Name: "name", Kind: "String", Required: true},
+		{Name: "items", Kind: "ListNested", Optional: true, Attributes: []*tfAttr{
+			{Name: "beta", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Item", Property: "beta", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
+			{Name: "alpha", Kind: "SingleNested", Optional: true, OneOfGroup: group, Component: "Item", Property: "alpha", Attributes: []*tfAttr{{Name: "limit", Kind: "Int64", Optional: true}}},
+		}},
+		{Name: "level", Kind: "String", Optional: true, EnumSchema: "Level", EnumChoices: []enumOption{{"LEVEL_LOW", "low"}, {"LEVEL_MID", "mid"}, {"LEVEL_HIGH", "high"}}},
+	}}
+	configs := gatedConfigs(t, res, "onlyWithChoices:\n  level: [beta]\n")
+	checkGatedCopies(t, configs, "level = ", "beta = ")
+}
+
+// gatedConfigs returns the full config and the config of every sweep step.
+func gatedConfigs(t *testing.T, res *tfResource, fileText string) []string {
+	t.Helper()
+	file, err := acceptance.Parse([]byte("resource: R\n" + fileText))
 	if err != nil {
 		t.Fatal(err)
 	}
 	s := &accSynth{file: file, idAttr: "id", known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPathArms: true, perPath: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
-	res := gatedResource()
 	s.noteFirstArms(res.Attributes)
 	if err := s.noteGated(res.Attributes); err != nil {
 		t.Fatal(err)
@@ -83,27 +112,28 @@ func TestOnlyWithChoicesSetsTheFieldOnlyWithListedArms(t *testing.T) {
 	for _, step := range steps {
 		configs = append(configs, step.Config)
 	}
-	withSchedule := 0
+	return configs
+}
+
+// checkGatedCopies fails when a copy of the resource sets the field without one of the arms, or when
+// no copy sets the field.
+func checkGatedCopies(t *testing.T, configs []string, field string, arms ...string) {
+	t.Helper()
+	withField := 0
 	for _, config := range configs {
 		for _, block := range copies("resource \"" + config) {
-			sets := strings.Contains(block, "schedule = ")
-			listed := strings.Contains(block, "beta = ") || strings.Contains(block, "gamma = ")
+			sets := strings.Contains(block, field)
+			listed := slices.ContainsFunc(arms, func(arm string) bool { return strings.Contains(block, arm) })
 			if sets && !listed {
-				t.Errorf("a copy sets the schedule without a listed arm:\n%s", block)
+				t.Errorf("a copy sets %q without a listed arm:\n%s", field, block)
 			}
 			if sets {
-				withSchedule++
+				withField++
 			}
 		}
 	}
-	if withSchedule == 0 {
-		t.Fatal("no copy sets the schedule")
-	}
-	all := strings.Join(configs, "\n")
-	for _, value := range []string{"hourly", "daily", "weekly"} {
-		if !strings.Contains(all, `cadence = "`+value+`"`) {
-			t.Errorf("no config sets cadence %s", value)
-		}
+	if withField == 0 {
+		t.Fatalf("no copy sets %q", field)
 	}
 }
 
