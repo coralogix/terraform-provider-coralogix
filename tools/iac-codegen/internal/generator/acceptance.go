@@ -303,6 +303,12 @@ type accSynth struct {
 	distinct       *distinctPlan
 	distinctScopes map[string]*distinctScope
 	distinctSeen   map[string]bool
+	// gated are the attributes that onlyWithChoices names, by path. armsTaken are the oneOf arms that
+	// the copy of the resource being made sets, by attribute name (acceptance_gated.go).
+	gated     map[string]*tfAttr
+	armsTaken map[string]bool
+	// gatedConflict names the gated attributes that a conflictsWith knob ties to a sibling.
+	gatedConflict map[string]bool
 }
 
 var quoted = regexp.MustCompile(`"([^"]*)"`)
@@ -312,8 +318,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
 	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
-	s.noteFirstArms(res.Attributes)
-	if err := s.readDistinct(res); err != nil {
+	if err := s.readChoiceRules(res); err != nil {
 		return nil, err
 	}
 	out := &acceptanceData{
@@ -1072,7 +1077,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	fold := s.chooseFold(attrs, key, mode)                        // the twin of a carrySiblings fold that this object sets
 	var arm *typedArmSet                                          // the arm of a typedArms object that the type names
 	selected := s.emittedAttrs(attrs, key, mode, top, nil, picks) // what the config sets, before conflicts and requires
-	losers := s.conflictLosers(attrs, key, mode, top, selected)
+	losers := s.conflictLosers(attrs, key, mode, top, s.beforeGated(attrs, key, selected))
 	if losers == nil {
 		losers = map[*tfAttr]bool{}
 	}
@@ -1086,7 +1091,10 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	}
 	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
 	emitted := map[string]bool{}
-	for _, a := range valueFirst(typedFirst(attrs)) {
+	s.startCopy(top)
+	settled := false
+	for _, a := range s.gatedLast(valueFirst(typedFirst(attrs)), key) {
+		s.settleGated(&settled, a, attrs, key, mode, top, selected, losers)
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
@@ -1111,6 +1119,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		lines = append(lines, a.Name+" = "+value)
 		checks = append(checks, c...)
 		emitted[a.Name] = true
+		s.noteArmTaken(a)
 		if s.trial == 0 && s.setPaths != nil {
 			s.setPaths[attrKey] = true
 		}
@@ -1206,7 +1215,7 @@ func (s *accSynth) requiredArms(attrs []*tfAttr, key string, mode accMode, top b
 // attribute of another arm of a typedArms object is left out, and one that the arm needs is kept
 // also in the minimal config, with the validators that run for the arm.
 func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode accMode, top bool) (*tfAttr, bool) {
-	if s.sideOff(a, attrKey) {
+	if s.offInCopy(a, attrKey) {
 		return a, false
 	}
 	force := false

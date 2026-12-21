@@ -137,6 +137,13 @@ type File struct {
 	// resource while the sweep still reaches an arm that comes before it: the webhook keeps
 	// genericWebhook (custom) and the sweep creates an awsEventBridge webhook too.
 	FirstChoices map[string]string `yaml:"firstChoices"`
+	// OnlyWithChoices maps the path of a field, as in skip and values, to the names of the oneOf arms
+	// (Terraform attribute names, anywhere in the resource) that allow it. A config sets the field only
+	// when the same copy of the resource takes one of the arms. Otherwise the copy leaves the field out,
+	// and its checks. Use it for a field that the API refuses next to some arms, when the field and
+	// the arms are not siblings, so that conflictsWith cannot name them. A list of the arms that allow
+	// the field, not of the arms that refuse it: a new arm never gets the field, so nothing needs an edit.
+	OnlyWithChoices map[string][]string `yaml:"onlyWithChoices"`
 }
 
 // SkipValues is the skipValues entry of one enum.
@@ -460,6 +467,26 @@ func (f *File) checkSkipLists() error {
 	for _, name := range sortedKeys(f.FirstChoices) {
 		if strings.TrimSpace(f.FirstChoices[name]) == "" {
 			return fmt.Errorf("firstChoices.%s is empty: name the API name of an arm", name)
+		}
+	}
+	return f.checkOnlyWithChoices()
+}
+
+// checkOnlyWithChoices checks the onlyWithChoices entries: a field path, and a list of arm names
+// with no empty name and no duplicate.
+func (f *File) checkOnlyWithChoices() error {
+	for _, path := range sortedKeys(f.OnlyWithChoices) {
+		if !fieldPath.MatchString(path) {
+			return fmt.Errorf("onlyWithChoices: %q is not a field path", path)
+		}
+		arms := f.OnlyWithChoices[path]
+		if len(arms) == 0 {
+			return fmt.Errorf("onlyWithChoices.%s is empty: list the oneOf arms that allow the field", path)
+		}
+		for i, name := range arms {
+			if strings.TrimSpace(name) == "" || slices.Contains(arms[:i], name) {
+				return fmt.Errorf("onlyWithChoices.%s names %q twice or empty", path, name)
+			}
 		}
 	}
 	return nil
