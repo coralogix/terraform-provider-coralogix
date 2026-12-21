@@ -34,6 +34,7 @@ var apiFields = map[string]string{
 	"ip_access.enabled":  "IpAccess.enabled",
 	"ip_access.ip_range": "IpAccess.ipRange",
 	"ip_access.name":     "IpAccess.name",
+	"ip_access.scopes":   "IpAccess.scopes",
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.
@@ -84,6 +85,7 @@ const fullConfig = `resource "coralogix_ip_access" "test" {
       enabled = false
       ip_range = "100.64.0.0/14"
       name = "@{run}-name"
+      scopes = ["IP_ACCESS_SCOPE_WEB_APP"]
     },
   ]
 }`
@@ -95,6 +97,7 @@ const updatedConfig = `resource "coralogix_ip_access" "test" {
       enabled = false
       ip_range = "100.64.0.0/14"
       name = "@{run}-name-updated"
+      scopes = ["IP_ACCESS_SCOPE_WEB_APP"]
     },
   ]
 }`
@@ -131,6 +134,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"enabled":  "false",
 			"ip_range": "100.64.0.0/14",
 			"name":     render(run, "@{run}-name"),
+			"scopes.#": "1",
 		}),
 	)
 }
@@ -143,6 +147,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 			"enabled":  "false",
 			"ip_range": "100.64.0.0/14",
 			"name":     render(run, "@{run}-name-updated"),
+			"scopes.#": "1",
 		}),
 	)
 }
@@ -218,6 +223,24 @@ func TestAccCoralogixResourceIpAccessGenerated(t *testing.T) {
 			}),
 		})
 	})
+
+	// values-and-choices sends every enum value and every oneOf arm to the API. It applies the full
+	// config, then one config for each step of the generator: a step sets the values and the arms
+	// that no earlier config sets, in the elements of its lists and in copies of the resource. After each apply, the framework plans again and fails when the
+	// plan is not empty, so a value that the API changes or drops fails the step. A value or an arm
+	// that the tenant refuses goes in skipValues or skipChoices of the acceptance file, with the reason.
+	t.Run("values-and-choices", func(t *testing.T) {
+		run := newRun()
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t); acctest.RequireDisposableIpAccessTeam(t, config(run, fullConfig)) },
+			ProtoV6ProviderFactories: providerFactories,
+			ErrorCheck:               failreport.ErrorCheck(apiFields),
+			Steps: failreport.Steps(t, []resource.TestStep{
+				{Config: config(run, fullConfig), Check: fullChecks(run)},
+				{Config: config(run, variant1Config), Check: variant1Checks(run)},
+			}),
+		})
+	})
 }
 
 // TestFailurePathsIpAccessGenerated checks, without a tenant, what the resource does when the API
@@ -251,8 +274,44 @@ func TestConfigsValidateIpAccessGenerated(t *testing.T) {
 		ProviderServer: func() (tfprotov6.ProviderServer, error) { return providerFactories["coralogix"]() },
 		TypeName:       "coralogix_ip_access",
 	}, map[string]string{
-		"full":    offline.Replace(fullConfig),
-		"updated": offline.Replace(updatedConfig),
-		"minimal": offline.Replace(minimalConfig),
+		"full":     offline.Replace(fullConfig),
+		"updated":  offline.Replace(updatedConfig),
+		"minimal":  offline.Replace(minimalConfig),
+		"variant1": offline.Replace(variant1Config),
 	})
+}
+
+// The configs of the values-and-choices subtest. A config sets the enum values and the oneOf arms
+// that no config before it sets.
+
+const variant1Config = `resource "coralogix_ip_access" "test" {
+  enable_coralogix_customer_support_access = "disabled"
+  ip_access = [
+    {
+      enabled = false
+      ip_range = "100.64.0.0/14"
+      name = "@{run}-name"
+      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+    },
+    {
+      enabled = false
+      ip_range = "100.68.0.0/14"
+      name = "@{run}-name-2"
+      scopes = ["IP_ACCESS_SCOPE_PERSONAL_API_KEY"]
+    },
+    {
+      enabled = false
+      ip_range = "100.72.0.0/14"
+      name = "@{run}-name-3"
+      scopes = ["IP_ACCESS_SCOPE_OAUTH2"]
+    },
+  ]
+}`
+
+// variant1Checks assert what the step sets: each attribute that the config states has its value.
+func variant1Checks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "3"),
+	)
 }

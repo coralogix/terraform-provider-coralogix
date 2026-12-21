@@ -17,4 +17,5 @@ type IpAccessModel struct {
 	Enabled types.Bool   `tfsdk:"enabled"`
 	IpRange types.String `tfsdk:"ip_range"`
 	Name    types.String `tfsdk:"name"`
+	Scopes  types.Set    `tfsdk:"scopes"`
 }

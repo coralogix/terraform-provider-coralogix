@@ -43,6 +43,9 @@ type Resource struct {
 // so a resource that is used without the overlay package does not silently skip them.
 type Hooks struct {
 	// BeforeWrite mutates the expanded request body before the API call.
+	// It also runs during the plan, on the body of the validate_only request (validate.go). A hook
+	// with a side effect, such as an API call that is not a read, skips it when PlanCheck(ctx) is
+	// true.
 	BeforeWrite func(context.Context, tfsdk.Config, tfsdk.Plan, *tfsdk.State, any) diag.Diagnostics
 	// AfterRead mutates state after flatten. prior is the plan after Create or
 	// Update, or the state before Read.
@@ -75,6 +78,13 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 
 func (r *Resource) ConfigValidators(context.Context) []resource.ConfigValidator {
 	return ConfigValidators()
+}
+
+var _ resource.ResourceWithModifyPlan = (*Resource)(nil)
+
+// ModifyPlan checks the planned write with the API, unless the plan destroys the resource.
+func (r *Resource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.validatePlan(ctx, req, resp)
 }
 
 func (r *Resource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
@@ -167,9 +177,8 @@ func (r *Resource) Read(ctx context.Context, req resource.ReadRequest, resp *res
 	resp.Diagnostics.Append(r.setState(ctx, v, req.State, &resp.State)...)
 }
 
-// Update sends every Update field: a PUT replaces the resource. When no
-// Update field changed, it sends no request and reads the resource instead
-// (D14).
+// Update sends only the Update fields that changed. When none changed, it
+// sends no request and reads the resource instead (D14).
 func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	// The hook of a skipped field reads the prior value here: the plan holds only
 	// what the schema carries.
@@ -179,7 +188,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	body, diags := updateRequest(ctx, req.Config, req.Plan, req.State)
+	body, mask, diags := updateRequest(ctx, req.Config, req.Plan, req.State)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -195,7 +204,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if body == nil {
 		v, err = r.get(ctx, id)
 	} else {
-		v, err = r.update(ctx, id, body)
+		v, err = r.update(ctx, id, body, mask)
 	}
 	if cxsdk.IsNotFound(err) {
 		// The framework does not allow Update to remove the resource from state.
@@ -275,15 +284,15 @@ func (r *Resource) getWithQueryID(ctx context.Context, id *string) (*ip_access_s
 	return out.Settings, nil
 }
 
-func (r *Resource) update(ctx context.Context, id string, body *ip_access_service.ReplaceCompanyIPAccessSettingsRequest) (*ip_access_service.CompanyIpAccessSettings, error) {
-	out, httpResp, err := r.client.IpAccessServiceReplaceCompanyIpAccessSettings(ctx).ReplaceCompanyIPAccessSettingsRequest(*body).Execute()
+func (r *Resource) update(ctx context.Context, id string, body *ip_access_service.CompanyIPAccessSettingsUpdate, mask string) (*ip_access_service.CompanyIpAccessSettings, error) {
+	out, httpResp, err := r.client.IpAccessServiceUpdateCompanyIpAccessSettings(ctx).CompanyIPAccessSettingsUpdate(*body).UpdateMask(mask).Execute()
 	if err != nil {
 		return nil, cxsdk.NewAPIError(httpResp, err)
 	}
 	if out == nil {
 		return nil, nil
 	}
-	return out.Settings, nil
+	return &out.Settings, nil
 }
 
 func (r *Resource) delete(ctx context.Context, id string) error {
