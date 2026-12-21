@@ -42,6 +42,7 @@ import (
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/globalrouter"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/ipaccess"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/viewfolder"
+	"github.com/coralogix/terraform-provider-coralogix/internal/provider/health_rules"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/integrations"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/logs"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/metrics"
@@ -445,6 +446,7 @@ func (p *coralogixProvider) DataSources(context.Context) []func() datasource.Dat
 		parsing_rules.NewParsingRulesDataSource,
 		enrichment_rules.NewDataEnrichmentDataSource,
 		fleet.NewFleetConfigurationGroupDataSource,
+		health_rules.NewHealthPolicyDataSource,
 	}, generated.DataSources()...)
 }
 

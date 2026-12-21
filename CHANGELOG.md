@@ -1,5 +1,8 @@
 # Unreleased
 
+#### data-source/coralogix_health_policy
+- FEAT: New data source. It reads a built-in infrastructure health policy by `name` and `resource_type`, and returns its `id`. The ID of a built-in policy differs between accounts, and its name does not.
+
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221114350-16c773d59fdd`.
 

@@ -39,6 +39,7 @@ import (
 
 	caseSettings "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/case_settings_service"
 	globalRouters "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/global_routers_service"
+	healthRules "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/infrastructure_health_rules_service"
 	integrations "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/integration_service"
 	ipaccess "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/ip_access_service"
 	ams "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/metrics_data_archive_service"
@@ -109,6 +110,7 @@ type ClientSet struct {
 	productAnalyticsPathways *productAnalyticsPathways.ProductAnalyticsPathwaysServiceAPIService
 	productAnalyticsSettings *productAnalyticsSettings.ProductAnalyticsSettingsServiceAPIService
 	caseSettings             *caseSettings.CaseSettingsServiceAPIService
+	healthRules              *healthRules.InfrastructureHealthRulesServiceAPIService
 }
 
 func (c *ClientSet) ParsingRuleGroups() *prgs.RuleGroupsServiceAPIService {
@@ -243,6 +245,10 @@ func (c *ClientSet) CaseSettings() *caseSettings.CaseSettingsServiceAPIService {
 	return c.caseSettings
 }
 
+func (c *ClientSet) HealthRules() *healthRules.InfrastructureHealthRulesServiceAPIService {
+	return c.healthRules
+}
+
 func (c *ClientSet) Scopes() *scopess.ScopesServiceAPIService {
 	return c.scopes
 }
@@ -372,5 +378,6 @@ func NewClientSet(region string, apiKey string, grpcTarget string) *ClientSet {
 		productAnalyticsPathways: cs.ProductAnalyticsPathways(),
 		productAnalyticsSettings: cs.ProductAnalyticsSettings(),
 		caseSettings:             cs.CaseSettings(),
+		healthRules:              cs.InfrastructureHealthRules(),
 	}
 }
