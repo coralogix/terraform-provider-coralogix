@@ -1075,7 +1075,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	fold := s.chooseFold(attrs, key, mode)                        // the twin of a carrySiblings fold that this object sets
 	var arm *typedArmSet                                          // the arm of a typedArms object that the type names
 	selected := s.emittedAttrs(attrs, key, mode, top, nil, picks) // what the config sets, before conflicts and requires
-	losers := s.conflictLosers(attrs, key, mode, top, selected)
+	losers := s.conflictLosers(attrs, key, mode, top, s.beforeGated(attrs, key, selected))
 	if losers == nil {
 		losers = map[*tfAttr]bool{}
 	}
@@ -1090,7 +1090,9 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
 	emitted := map[string]bool{}
 	s.startCopy(top)
+	settled := false
 	for _, a := range s.gatedLast(valueFirst(typedFirst(attrs)), key) {
+		s.settleGated(&settled, a, attrs, key, mode, top, selected, losers)
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
