@@ -376,7 +376,7 @@ func TestResultCountExpressionRejectsTrimmedWhitespace(t *testing.T) {
 
 func TestValidateDataprimeRuleCount(t *testing.T) {
 	ctx := context.Background()
-	for _, arm := range analyticsArms() {
+	for _, arm := range armsWithAttribute(t, analyticsArms(), "rules") {
 		rulesType := attributeType(alert.Schema().Type().TerraformType(ctx), "type_definition", arm, "rules")
 		rule := nullObject(rulesType.(tftypes.List).ElementType, nil)
 		for count, wantError := range map[int]bool{1: false, 5: false, 6: true} {
@@ -450,7 +450,7 @@ func TestValidateEvaluationPeriodLongerThanTimeframe(t *testing.T) {
 		{name: "null timeframe does not warn", period: number(30), timeframe: null},
 		{name: "no schedule does not warn", timeframe: number(10), noSchedule: true},
 	}
-	for _, arm := range analyticsArms() {
+	for _, arm := range armsWithAttribute(t, analyticsArms(), "timeframe_minutes") {
 		for _, tt := range tests {
 			t.Run(arm+" "+tt.name, func(t *testing.T) {
 				set := map[string]tftypes.Value{
