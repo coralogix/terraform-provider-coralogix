@@ -40,7 +40,7 @@ data "coralogix_ip_access" "ip_access" {}
 
 ### Read-Only
 
-- `enable_coralogix_customer_support_access` (String) The Coralogix customer support access setting.
+- `enable_coralogix_customer_support_access` (String) The Coralogix customer support access setting. Valid values: ["disabled" "enabled" "unspecified"].
 - `ip_access` (Attributes Set) The list of IP access entries. (see [below for nested schema](#nestedatt--ip_access))
 - `vpc_endpoint_access` (Attributes Set) The VPC endpoint entries, in any order. They are kept apart from `ipAccess`. (see [below for nested schema](#nestedatt--vpc_endpoint_access))
 

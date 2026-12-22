@@ -487,3 +487,36 @@ tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_te
 tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+}),
 tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+})
 tools/iac-codegen/internal/generator/testdata/golden/validatething/acceptance_test.go	+})
+# Every configurable enum lists its Terraform values in its description, with no key and no validator.
+tools/iac-codegen/internal/generator/description_suffix_test.go	// Without enumValuesInDescription, the suffix follows the contract text alone.
+tools/iac-codegen/internal/generator/description_suffix_test.go	if want := "The priority. Set it with care."; got["priority"] != want {
+tools/iac-codegen/internal/generator/enum_values_test.go	// With enumValuesInDescription, the description lists the Terraform values of the validator: the
+tools/iac-codegen/internal/generator/enum_values_test.go	// The list is the one of the validator. A resource that does not set the key keeps the
+tools/iac-codegen/internal/generator/enum_values_test.go	// descriptions of the contract, and so does one without an enum validator.
+tools/iac-codegen/internal/generator/enum_values_test.go	func TestEnumValuesInDescriptionIsOptIn(t *testing.T) {
+tools/iac-codegen/internal/generator/enum_values_test.go	off := enumValuesDescriptions(t, "", enumValuesLines)
+tools/iac-codegen/internal/generator/enum_values_test.go	for name, text := range off {
+tools/iac-codegen/internal/generator/enum_values_test.go	if strings.Contains(text, "Valid values: [") {
+tools/iac-codegen/internal/generator/enum_values_test.go	t.Errorf("description of %s = %q without the key, want no list", name, text)
+tools/iac-codegen/internal/generator/enum_values_test.go	// Without inferred validators, only a validator of a line gives a list.
+tools/iac-codegen/internal/generator/enum_values_test.go	none := enumValuesDescriptions(t, "enumValuesInDescription: true", strings.Replace(enumValuesLines, "inferred: true", "inferred: false", 1))
+tools/iac-codegen/internal/generator/enum_values_test.go	for _, name := range []string{"priority", "detail.mode", "modes", "levels", "bare", "stated", "name"} {
+tools/iac-codegen/internal/generator/enum_values_test.go	if strings.Contains(none[name], "Valid values") {
+tools/iac-codegen/internal/generator/enum_values_test.go	t.Errorf("description of %s = %q without an enum validator, want no list", name, none[name])
+tools/iac-codegen/internal/generator/enum_values_test.go	for _, name := range []string{"tier", "kind"} {
+tools/iac-codegen/internal/generator/enum_values_test.go	if !strings.Contains(none[name], "Valid values: [") {
+tools/iac-codegen/internal/generator/enum_values_test.go	t.Errorf("description of %s = %q, want the list of its enum line", name, none[name])
+tools/iac-codegen/internal/generator/testdata/golden/batchthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/customthing/schema.go	MarkdownDescription: "A readable enum so a rejected value stays on the read map.",
+tools/iac-codegen/internal/generator/testdata/golden/customthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/defaultthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/dropthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/echothing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/evalthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/groupsetthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/legacything/schema.go	MarkdownDescription: "The kind of the rule. Changing it replaces the rule.",
+tools/iac-codegen/internal/generator/testdata/golden/overwritething/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/readthing/schema.go	MarkdownDescription: "The kind of the rule.",
+tools/iac-codegen/internal/generator/testdata/golden/rootunsupported/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/suppressedthing/schema.go	MarkdownDescription: "",
+tools/iac-codegen/internal/generator/testdata/golden/wrapthing/schema.go	MarkdownDescription: "",

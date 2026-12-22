@@ -68,7 +68,7 @@ func Schema() schema.Schema {
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.UseStateForUnknown(),
 							},
-							MarkdownDescription: "The kind of the rule.",
+							MarkdownDescription: "The kind of the rule. Valid values: [\"alpha\" \"beta\" \"unspecified\"].",
 						},
 						"targets": schema.ListNestedAttribute{
 							Optional: true,

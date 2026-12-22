@@ -65,7 +65,7 @@ func Schema() schema.Schema {
 											Validators: []validator.String{
 												stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 											},
-											MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+											MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: [\"ends_with\" \"includes\" \"is\" \"starts_with\" \"unspecified\"].",
 										},
 										"values": schema.ListAttribute{
 											Required:    true,
@@ -481,7 +481,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 															},
-															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: [\"ends_with\" \"includes\" \"is\" \"starts_with\" \"unspecified\"].",
 														},
 														"values": schema.ListAttribute{
 															Required:    true,
@@ -612,7 +612,7 @@ func Schema() schema.Schema {
 															Validators: []validator.String{
 																stringvalidator.OneOf("ends_with", "includes", "is", "starts_with", "unspecified"),
 															},
-															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.",
+															MarkdownDescription: "How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: [\"ends_with\" \"includes\" \"is\" \"starts_with\" \"unspecified\"].",
 														},
 														"values": schema.ListAttribute{
 															Required:    true,
@@ -647,7 +647,7 @@ func Schema() schema.Schema {
 								Attributes: map[string]schema.Attribute{
 									"comparison_operator": schema.StringAttribute{
 										Required:            true,
-										MarkdownDescription: "How each window's value is compared to `threshold`. Required.",
+										MarkdownDescription: "How each window's value is compared to `threshold`. Required. Valid values: [\"greater_than\" \"greater_than_or_equals\" \"less_than\" \"less_than_or_equals\" \"unspecified\"].",
 									},
 									"query": schema.SingleNestedAttribute{
 										Required: true,
@@ -672,11 +672,11 @@ func Schema() schema.Schema {
 								PlanModifiers: []planmodifier.String{
 									serverDefaultModifier{value: types.StringValue("uncounted")},
 								},
-								MarkdownDescription: "How a window without data is counted.",
+								MarkdownDescription: "How a window without data is counted. Valid values: [\"bad\" \"good\" \"uncounted\"].",
 							},
 							"window": schema.StringAttribute{
 								Required:            true,
-								MarkdownDescription: "Size of each evaluated time window. Required.",
+								MarkdownDescription: "Size of each evaluated time window. Required. Valid values: [\"1_minute\" \"5_minutes\" \"unspecified\"].",
 							},
 						},
 						MarkdownDescription: "Count per time window: the SLI is the ratio of good windows to all windows over the SLO time frame.",

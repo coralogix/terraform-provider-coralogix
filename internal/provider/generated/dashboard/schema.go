@@ -2361,7 +2361,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Scale type - linear/logarithmic",
+																			MarkdownDescription: "Scale type - linear/logarithmic Valid values: [\"linear\" \"logarithmic\" \"unspecified\"].",
 																		},
 																		"sort_by": schema.StringAttribute{
 																			Optional: true,
@@ -7102,7 +7102,7 @@ func Schema() schema.Schema {
 																										},
 																										"order_direction": schema.StringAttribute{
 																											Required:            true,
-																											MarkdownDescription: "Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected.",
+																											MarkdownDescription: "Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected. Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
 																										},
 																									},
 																									MarkdownDescription: "Persisted single-column sort for the table.",
@@ -11221,7 +11221,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Scale type - linear/logarithmic",
+																			MarkdownDescription: "Scale type - linear/logarithmic Valid values: [\"linear\" \"logarithmic\" \"unspecified\"].",
 																		},
 																		"sort_by": schema.StringAttribute{
 																			Optional: true,
@@ -13423,7 +13423,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Unit of the value - one from a predefined list, or custom",
+																			MarkdownDescription: "Unit of the value - one from a predefined list, or custom Valid values: [\"bits\" \"bits_iec\" \"bits_iec_per_second\" \"bits_per_second\" \"bytes\" \"bytes_iec\" \"bytes_iec_per_second\" \"bytes_per_second\" \"custom\" \"custom_prefix\" \"datetime_iso\" \"days\" \"euro\" \"euro_cents\" \"events_per_minute\" \"events_per_second\" \"gbytes\" \"gibytes\" \"hertz\" \"hours\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"minutes\" \"nanoseconds\" \"operations_per_minute\" \"operations_per_second\" \"pbytes\" \"percent\" \"percent01\" \"percent100\" \"pibytes\" \"requests_per_minute\" \"requests_per_second\" \"seconds\" \"tbytes\" \"tibytes\" \"unspecified\" \"usd\" \"usd_cents\"].",
 																		},
 																	},
 																	MarkdownDescription: "Pie chart widget definition",

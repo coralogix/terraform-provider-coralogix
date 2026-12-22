@@ -77,10 +77,8 @@ type File struct {
 	// effect on a call that already reads back (a Create response that holds only the id, an
 	// Update response with no fields).
 	ReadAfterWrite bool `yaml:"readAfterWrite"`
-	// EnumValuesInDescription appends the accepted Terraform values of an enum attribute to its
-	// description: ` Valid values: ["A" "B"].`, as the released handwritten resources wrote them.
-	// The list is the one of the validator. A description that a field line states, or that
-	// already says "Valid values", stays as it is.
+	// EnumValuesInDescription has no effect. Every resource lists the Terraform values of an enum
+	// in its description. The key stays so that a file that has it still parses.
 	EnumValuesInDescription bool `yaml:"enumValuesInDescription"`
 	// Resource is the OpenAPI component of the resource. It must match the
 	// generator's --resource flag, so a file cannot be used for the wrong resource.
@@ -977,7 +975,7 @@ type Field struct {
 	MarkdownDescription *string `yaml:"markdownDescription"`
 	// DescriptionSuffix is Terraform-only text for the docs of the attribute. The generator
 	// appends it, after one space, to the description that the API contract gives the field (and
-	// to the list of valid values that enumValuesInDescription adds). Unlike description and
+	// to the list of valid values that an enum attribute gets). Unlike description and
 	// markdownDescription it does not replace the contract text, so a change of the contract
 	// shows in the docs. A field whose contract has no description cannot take it.
 	DescriptionSuffix *string `yaml:"descriptionSuffix"`

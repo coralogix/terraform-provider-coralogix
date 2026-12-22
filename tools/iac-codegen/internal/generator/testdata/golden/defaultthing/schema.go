@@ -56,7 +56,7 @@ func Schema() schema.Schema {
 					"severities": schema.ListAttribute{
 						Optional:            true,
 						ElementType:         types.StringType,
-						MarkdownDescription: "",
+						MarkdownDescription: "Valid values: [\"high\" \"low\"].",
 					},
 					"note": schema.StringAttribute{
 						Optional:            true,
@@ -74,7 +74,7 @@ func Schema() schema.Schema {
 						Optional:            true,
 						Computed:            true,
 						Default:             stringdefault.StaticString("never"),
-						MarkdownDescription: "",
+						MarkdownDescription: "Valid values: [\"days\" \"hours\" \"never\"].",
 					},
 					"enabled": schema.BoolAttribute{
 						Optional:            true,

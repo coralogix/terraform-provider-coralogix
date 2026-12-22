@@ -150,7 +150,7 @@ func Schema() schema.Schema {
 						Validators: []validator.String{
 							stringvalidator.OneOf("fast", "slow", "balanced"),
 						},
-						MarkdownDescription: "",
+						MarkdownDescription: "Valid values: [\"fast\" \"slow\" \"balanced\"].",
 					},
 				},
 				MarkdownDescription: "",

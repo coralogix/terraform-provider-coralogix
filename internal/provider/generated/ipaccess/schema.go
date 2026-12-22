@@ -28,7 +28,7 @@ func Schema() schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.OneOf("disabled", "enabled", "unspecified"),
 				},
-				MarkdownDescription: "The Coralogix customer support access setting.",
+				MarkdownDescription: "The Coralogix customer support access setting. Valid values: [\"disabled\" \"enabled\" \"unspecified\"].",
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
