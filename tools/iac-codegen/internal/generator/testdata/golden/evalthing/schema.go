@@ -47,7 +47,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				MarkdownDescription: "",
+				MarkdownDescription: "Valid values: [\"prompt\" \"response\"].",
 			},
 			"config": schema.SingleNestedAttribute{
 				Required: true,

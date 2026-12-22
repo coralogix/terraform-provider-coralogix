@@ -2361,7 +2361,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Scale type - linear/logarithmic",
+																			MarkdownDescription: "Scale type - linear/logarithmic Valid values: [\"linear\" \"logarithmic\" \"unspecified\"].",
 																		},
 																		"sort_by": schema.StringAttribute{
 																			Optional: true,
@@ -7076,6 +7076,37 @@ func Schema() schema.Schema {
 																						"settings": schema.SingleNestedAttribute{
 																							Optional: true,
 																							Attributes: map[string]schema.Attribute{
+																								"column_sort": schema.SingleNestedAttribute{
+																									Optional: true,
+																									Attributes: map[string]schema.Attribute{
+																										"field": schema.SingleNestedAttribute{
+																											Required: true,
+																											Attributes: map[string]schema.Attribute{
+																												"keypath": schema.ListAttribute{
+																													Required:    true,
+																													ElementType: types.StringType,
+																													Validators: []validator.List{
+																														listvalidator.SizeAtLeast(1),
+																													},
+																													MarkdownDescription: "The keypath.",
+																												},
+																												"scope": schema.StringAttribute{
+																													Required: true,
+																													Validators: []validator.String{
+																														stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																													},
+																													MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																												},
+																											},
+																											MarkdownDescription: "The sorted column, identified the same way as a table column's field: its keypath and dataset scope.",
+																										},
+																										"order_direction": schema.StringAttribute{
+																											Required:            true,
+																											MarkdownDescription: "Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected. Valid values: [\"asc\" \"desc\" \"none\" \"unspecified\"].",
+																										},
+																									},
+																									MarkdownDescription: "Persisted single-column sort for the table.",
+																								},
 																								"column_widths": schema.ListNestedAttribute{
 																									Optional: true,
 																									Validators: []validator.List{
@@ -11190,7 +11221,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Scale type - linear/logarithmic",
+																			MarkdownDescription: "Scale type - linear/logarithmic Valid values: [\"linear\" \"logarithmic\" \"unspecified\"].",
 																		},
 																		"sort_by": schema.StringAttribute{
 																			Optional: true,
@@ -13392,7 +13423,7 @@ func Schema() schema.Schema {
 																			Optional:            true,
 																			Computed:            true,
 																			Default:             stringdefault.StaticString("unspecified"),
-																			MarkdownDescription: "Unit of the value - one from a predefined list, or custom",
+																			MarkdownDescription: "Unit of the value - one from a predefined list, or custom Valid values: [\"bits\" \"bits_iec\" \"bits_iec_per_second\" \"bits_per_second\" \"bytes\" \"bytes_iec\" \"bytes_iec_per_second\" \"bytes_per_second\" \"custom\" \"custom_prefix\" \"datetime_iso\" \"days\" \"euro\" \"euro_cents\" \"events_per_minute\" \"events_per_second\" \"gbytes\" \"gibytes\" \"hertz\" \"hours\" \"kbytes\" \"kibytes\" \"mbytes\" \"mibytes\" \"microseconds\" \"milliseconds\" \"minutes\" \"nanoseconds\" \"operations_per_minute\" \"operations_per_second\" \"pbytes\" \"percent\" \"percent01\" \"percent100\" \"pibytes\" \"requests_per_minute\" \"requests_per_second\" \"seconds\" \"tbytes\" \"tibytes\" \"unspecified\" \"usd\" \"usd_cents\"].",
 																		},
 																	},
 																	MarkdownDescription: "Pie chart widget definition",

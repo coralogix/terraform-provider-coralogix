@@ -17,7 +17,6 @@ resource: AlertDef
 mode: existing
 markdownDescription: "Coralogix Alert. For more info check - https://coralogix.com/docs/getting-started-with-coralogix-alerts/."
 modifyPlan: true
-enumValuesInDescription: true
 afterFlatten: true
 getHooks: true
 # Create and Update return the alert but not its access policy, which only a Get with

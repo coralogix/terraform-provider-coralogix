@@ -57,6 +57,11 @@ type AlertDefCaseEnrichmentQueryModel struct {
 	Type  types.String `tfsdk:"type"`
 }
 
+type AlertDefCaseAutoResolveModel struct {
+	Enabled        types.Bool   `tfsdk:"enabled"`
+	InactivePeriod types.String `tfsdk:"inactive_period"`
+}
+
 type AlertDefCaseKpiThresholdModel struct {
 	Enabled   types.Bool   `tfsdk:"enabled"`
 	Priority  types.String `tfsdk:"priority"`
@@ -80,8 +85,11 @@ type AlertDefCasePriorityEscalationModel struct {
 }
 
 type AlertDefCaseSettingsOverridesModel struct {
-	Kpi                *AlertDefCaseKpisModel               `tfsdk:"kpi"`
-	PriorityEscalation *AlertDefCasePriorityEscalationModel `tfsdk:"priority_escalation"`
+	AutoResolve            *AlertDefCaseAutoResolveModel        `tfsdk:"auto_resolve"`
+	Kpi                    *AlertDefCaseKpisModel               `tfsdk:"kpi"`
+	PriorityEscalation     *AlertDefCasePriorityEscalationModel `tfsdk:"priority_escalation"`
+	ResolutionSnoozePeriod types.String                         `tfsdk:"resolution_snooze_period"`
+	SuppressionPeriod      types.String                         `tfsdk:"suppression_period"`
 }
 
 type AlertDefCaseSettingsModel struct {

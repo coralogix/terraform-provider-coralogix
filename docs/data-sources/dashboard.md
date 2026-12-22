@@ -827,7 +827,7 @@ Read-Only:
 - `legend` (Attributes) Widget's legend settings (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--legend))
 - `max_bars_per_chart` (Number) Maximum number of bars on a chart
 - `query` (Attributes) Query object (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--query))
-- `scale_type` (String) Scale type - linear/logarithmic
+- `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_definition` (Attributes) Configuration of stacked bars (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--bar_chart--stack_definition))
 - `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
@@ -3438,8 +3438,27 @@ Read-Only:
 
 Read-Only:
 
+- `column_sort` (Attributes) Persisted single-column sort for the table. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort))
 - `column_widths` (Attributes List) List of configured column widths (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_widths))
 - `row_style` (String) Type of row view style in the table Valid values: ["condensed" "json" "list" "one_line" "two_line" "unspecified"].
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`
+
+Read-Only:
+
+- `field` (Attributes) The sorted column, identified the same way as a table column's field: its keypath and dataset scope. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort--field))
+- `order_direction` (String) Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected. Valid values: ["asc" "desc" "none" "unspecified"].
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort--field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`
+
+Read-Only:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_widths"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_widths`
@@ -4812,7 +4831,7 @@ Read-Only:
 - `legend` (Attributes) Widget's legend settings (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--legend))
 - `max_bars_per_chart` (Number) Maximum number of bars on a chart
 - `query` (Attributes) Query object (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--query))
-- `scale_type` (String) Scale type - linear/logarithmic
+- `scale_type` (String) Scale type - linear/logarithmic Valid values: ["linear" "logarithmic" "unspecified"].
 - `sort_by` (String) Sort type, by name or by value Valid values: ["name" "unspecified" "value"].
 - `stack_definition` (Attributes) Configuration of stacked bars (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--horizontal_bar_chart--stack_definition))
 - `unit` (String) Unit of the query results - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
@@ -5837,7 +5856,7 @@ Read-Only:
 - `show_legend` (Boolean) Indicates whether to display the legend
 - `show_total` (Boolean) Whether to show the total amount as a title
 - `stack_definition` (Attributes) Configuration of stacked slices (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--pie_chart--stack_definition))
-- `unit` (String) Unit of the value - one from a predefined list, or custom
+- `unit` (String) Unit of the value - one from a predefined list, or custom Valid values: ["bits" "bits_iec" "bits_iec_per_second" "bits_per_second" "bytes" "bytes_iec" "bytes_iec_per_second" "bytes_per_second" "custom" "custom_prefix" "datetime_iso" "days" "euro" "euro_cents" "events_per_minute" "events_per_second" "gbytes" "gibytes" "hertz" "hours" "kbytes" "kibytes" "mbytes" "mibytes" "microseconds" "milliseconds" "minutes" "nanoseconds" "operations_per_minute" "operations_per_second" "pbytes" "percent" "percent01" "percent100" "pibytes" "requests_per_minute" "requests_per_second" "seconds" "tbytes" "tibytes" "unspecified" "usd" "usd_cents"].
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--pie_chart--color_overrides"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.pie_chart.color_overrides`

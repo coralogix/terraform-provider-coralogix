@@ -35,7 +35,7 @@ func Schema() schema.Schema {
 			},
 			"origin": schema.StringAttribute{
 				Optional:            true,
-				MarkdownDescription: "A readable enum so a rejected value stays on the read map.",
+				MarkdownDescription: "A readable enum so a rejected value stays on the read map. Valid values: [\"custom\" \"system\" \"unspecified\"].",
 			},
 			"notes": schema.ListNestedAttribute{
 				Optional: true,
@@ -53,7 +53,7 @@ func Schema() schema.Schema {
 				Optional:            true,
 				Computed:            true,
 				Default:             stringdefault.StaticString("AUTO"),
-				MarkdownDescription: "",
+				MarkdownDescription: "Valid values: [\"AUTO\" \"DISABLED\" \"ENABLED\"].",
 			},
 			"condition": schema.SingleNestedAttribute{
 				Optional: true,

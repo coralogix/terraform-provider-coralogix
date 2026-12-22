@@ -1049,14 +1049,20 @@ type TableRuleModel struct {
 	RuleScope   *RuleScopeModel `tfsdk:"rule_scope"`
 }
 
+type ColumnSortModel struct {
+	Field          *ObservationFieldModel `tfsdk:"field"`
+	OrderDirection types.String           `tfsdk:"order_direction"`
+}
+
 type ColumnWidthEntryModel struct {
 	ColumnName types.String `tfsdk:"column_name"`
 	Width      types.Int64  `tfsdk:"width"`
 }
 
 type TableSettingsModel struct {
-	ColumnWidths types.List   `tfsdk:"column_widths"`
-	RowStyle     types.String `tfsdk:"row_style"`
+	ColumnSort   *ColumnSortModel `tfsdk:"column_sort"`
+	ColumnWidths types.List       `tfsdk:"column_widths"`
+	RowStyle     types.String     `tfsdk:"row_style"`
 }
 
 type TableModel struct {

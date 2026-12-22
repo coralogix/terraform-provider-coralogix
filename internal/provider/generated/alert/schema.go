@@ -165,6 +165,23 @@ func Schema() schema.Schema {
 					"overrides": schema.SingleNestedAttribute{
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
+							"auto_resolve": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"enabled": schema.BoolAttribute{
+										Required:            true,
+										MarkdownDescription: "Enable or disable inactivity auto resolution for these cases. Required, also when false.",
+									},
+									"inactive_period": schema.StringAttribute{
+										Required: true,
+										Validators: []validator.String{
+											stringvalidator.RegexMatches(regexp.MustCompile(`^(0|[1-9][0-9]{0,5}|[1-6][0-9]{6}|7[0-6][0-9]{5}|77[0-6][0-9]{4}|777[0-5][0-9]{3}|7776000)s$`), ""),
+										},
+										MarkdownDescription: "Time without an update after which a case is resolved. Required, also when enabled is false. Whole number of seconds from 0s to 7776000s (90 days), both included, for example 3600s is 1 hour. With enabled true, 0s means that a case with no update is resolved the next time the inactivity resolver runs.",
+									},
+								},
+								MarkdownDescription: "Inactivity auto resolution of the cases that this alert creates: when enabled, a case with no update for inactivePeriod is resolved. This is not autoResolveMode, which resolves the case when the alert resolves. It has no effect on cases of an alert whose autoResolveMode is ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole. enabled set to false turns off inactivity auto resolution for these cases.",
+							},
 							"kpi": schema.SingleNestedAttribute{
 								Optional: true,
 								Attributes: map[string]schema.Attribute{
@@ -228,6 +245,20 @@ func Schema() schema.Schema {
 									},
 								},
 								MarkdownDescription: "Priority escalation settings for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. enabled set to false turns off escalation for these cases.",
+							},
+							"resolution_snooze_period": schema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^(0|[1-9][0-9]{0,10})s$`), ""),
+								},
+								MarkdownDescription: "Time after a case of this alert is resolved during which new triggers of the alert do not open a new case. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that there is no cooldown. Whole number of seconds, zero or more, for example 600s is 10 minutes.",
+							},
+							"suppression_period": schema.StringAttribute{
+								Optional: true,
+								Validators: []validator.String{
+									stringvalidator.RegexMatches(regexp.MustCompile(`^(0|[1-9][0-9]{0,10})s$`), ""),
+								},
+								MarkdownDescription: "Time that a new case of this alert waits before it becomes active. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that the case becomes active immediately. Whole number of seconds, zero or more, for example 300s is 5 minutes.",
 							},
 						},
 						MarkdownDescription: "Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides.",

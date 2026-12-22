@@ -146,7 +146,7 @@ func Schema() schema.Schema {
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.UseNonNullStateForUnknown(),
 							},
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"2_HOURS\" \"5_MINUTES\" \"unspecified\"].",
 						},
 						"size": schema.StringAttribute{
 							Optional: true,
@@ -154,7 +154,7 @@ func Schema() schema.Schema {
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.UseNonNullStateForUnknown(),
 							},
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"2_HOURS\" \"5_MINUTES\" \"unspecified\"].",
 						},
 						"panel_notes": schema.ListNestedAttribute{
 							Optional: true,

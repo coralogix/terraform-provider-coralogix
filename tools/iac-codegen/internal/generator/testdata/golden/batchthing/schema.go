@@ -70,7 +70,7 @@ func Schema() schema.Schema {
 							PlanModifiers: []planmodifier.String{
 								stringplanmodifier.UseStateForUnknown(),
 							},
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"alpha\" \"beta\" \"unspecified\"].",
 						},
 						"targets": schema.ListNestedAttribute{
 							Optional: true,
