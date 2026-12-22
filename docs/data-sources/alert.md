@@ -83,8 +83,20 @@ Read-Only:
 
 Read-Only:
 
+- `auto_resolve` (Attributes) Inactivity auto resolution of the cases that this alert creates: when enabled, a case with no update for inactivePeriod is resolved. This is not autoResolveMode, which resolves the case when the alert resolves. It has no effect on cases of an alert whose autoResolveMode is ALERT_DEF_CASE_AUTO_RESOLVE_MODE_DISABLED. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole. enabled set to false turns off inactivity auto resolution for these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--auto_resolve))
 - `kpi` (Attributes) KPI thresholds for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. An empty thresholds list turns off all KPI timers of these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--kpi))
 - `priority_escalation` (Attributes) Priority escalation settings for the cases that this alert creates. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it as a whole for these cases. enabled set to false turns off escalation for these cases. (see [below for nested schema](#nestedatt--case_settings--overrides--priority_escalation))
+- `resolution_snooze_period` (String) Time after a case of this alert is resolved during which new triggers of the alert do not open a new case. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that there is no cooldown. Whole number of seconds, zero or more, for example 600s is 10 minutes.
+- `suppression_period` (String) Time that a new case of this alert waits before it becomes active. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that the case becomes active immediately. Whole number of seconds, zero or more, for example 300s is 5 minutes.
+
+<a id="nestedatt--case_settings--overrides--auto_resolve"></a>
+### Nested Schema for `case_settings.overrides.auto_resolve`
+
+Read-Only:
+
+- `enabled` (Boolean) Enable or disable inactivity auto resolution for these cases. Required, also when false.
+- `inactive_period` (String) Time without an update after which a case is resolved. Required, also when enabled is false. Whole number of seconds from 0s to 7776000s (90 days), both included, for example 3600s is 1 hour. With enabled true, 0s means that a case with no update is resolved the next time the inactivity resolver runs.
+
 
 <a id="nestedatt--case_settings--overrides--kpi"></a>
 ### Nested Schema for `case_settings.overrides.kpi`

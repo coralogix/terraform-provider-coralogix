@@ -5027,8 +5027,27 @@ Optional:
 
 Optional:
 
+- `column_sort` (Attributes) Persisted single-column sort for the table. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort))
 - `column_widths` (Attributes List) List of configured column widths (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_widths))
 - `row_style` (String) Type of row view style in the table Valid values: ["condensed" "json" "list" "one_line" "two_line" "unspecified"].
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`
+
+Required:
+
+- `field` (Attributes) The sorted column, identified the same way as a table column's field: its keypath and dataset scope. (see [below for nested schema](#nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort--field))
+- `order_direction` (String) Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected.
+
+<a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_sort--field"></a>
+### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`
+
+Required:
+
+- `keypath` (List of String) The keypath.
+- `scope` (String) Dataset scope. Valid values: ["label" "metadata" "unspecified" "user_data"].
+
+
 
 <a id="nestedatt--layout--sections--rows--widgets--definition--dynamic--visualization--table--settings--column_widths"></a>
 ### Nested Schema for `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_widths`

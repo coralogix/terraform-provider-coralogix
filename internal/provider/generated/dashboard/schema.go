@@ -7076,6 +7076,37 @@ func Schema() schema.Schema {
 																						"settings": schema.SingleNestedAttribute{
 																							Optional: true,
 																							Attributes: map[string]schema.Attribute{
+																								"column_sort": schema.SingleNestedAttribute{
+																									Optional: true,
+																									Attributes: map[string]schema.Attribute{
+																										"field": schema.SingleNestedAttribute{
+																											Required: true,
+																											Attributes: map[string]schema.Attribute{
+																												"keypath": schema.ListAttribute{
+																													Required:    true,
+																													ElementType: types.StringType,
+																													Validators: []validator.List{
+																														listvalidator.SizeAtLeast(1),
+																													},
+																													MarkdownDescription: "The keypath.",
+																												},
+																												"scope": schema.StringAttribute{
+																													Required: true,
+																													Validators: []validator.String{
+																														stringvalidator.OneOf("label", "metadata", "unspecified", "user_data"),
+																													},
+																													MarkdownDescription: "Dataset scope. Valid values: [\"label\" \"metadata\" \"unspecified\" \"user_data\"].",
+																												},
+																											},
+																											MarkdownDescription: "The sorted column, identified the same way as a table column's field: its keypath and dataset scope.",
+																										},
+																										"order_direction": schema.StringAttribute{
+																											Required:            true,
+																											MarkdownDescription: "Sort direction: ORDER_DIRECTION_ASC or ORDER_DIRECTION_DESC. ORDER_DIRECTION_UNSPECIFIED and ORDER_DIRECTION_NONE are rejected.",
+																										},
+																									},
+																									MarkdownDescription: "Persisted single-column sort for the table.",
+																								},
 																								"column_widths": schema.ListNestedAttribute{
 																									Optional: true,
 																									Validators: []validator.List{

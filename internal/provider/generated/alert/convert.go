@@ -937,6 +937,8 @@ var requiredAttrs = map[string]bool{
 	"case_settings.destinations.connector_config_overrides.template":                                              true,
 	"case_settings.destinations.connector_id":                                                                     true,
 	"case_settings.enrichment_queries.query":                                                                      true,
+	"case_settings.overrides.auto_resolve.enabled":                                                                true,
+	"case_settings.overrides.auto_resolve.inactive_period":                                                        true,
 	"case_settings.overrides.kpi.thresholds.priority":                                                             true,
 	"case_settings.overrides.kpi.thresholds.threshold":                                                            true,
 	"case_settings.overrides.kpi.thresholds.type":                                                                 true,
@@ -1655,8 +1657,11 @@ func expandAlertDefCaseSettingsOverrides(ctx context.Context, p path.Path, m *Al
 		return nil
 	}
 	out := &alert_definitions_service.AlertDefCaseSettingsOverrides{}
+	out.AutoResolve = expandAlertDefCaseAutoResolve(ctx, p.AtName("auto_resolve"), m.AutoResolve, diags)
 	out.Kpi = expandAlertDefCaseKpis(ctx, p.AtName("kpi"), m.Kpi, diags)
 	out.PriorityEscalation = expandAlertDefCasePriorityEscalation(ctx, p.AtName("priority_escalation"), m.PriorityEscalation, diags)
+	out.ResolutionSnoozePeriod = expandString(m.ResolutionSnoozePeriod)
+	out.SuppressionPeriod = expandString(m.SuppressionPeriod)
 	return out
 }
 
@@ -1665,8 +1670,31 @@ func flattenAlertDefCaseSettingsOverrides(ctx context.Context, p path.Path, v *a
 		return nil
 	}
 	out := &AlertDefCaseSettingsOverridesModel{}
+	out.AutoResolve = flattenAlertDefCaseAutoResolve(ctx, p.AtName("auto_resolve"), v.AutoResolve, diags)
 	out.Kpi = flattenAlertDefCaseKpis(ctx, p.AtName("kpi"), v.Kpi, diags)
 	out.PriorityEscalation = flattenAlertDefCasePriorityEscalation(ctx, p.AtName("priority_escalation"), v.PriorityEscalation, diags)
+	out.ResolutionSnoozePeriod = types.StringPointerValue(v.ResolutionSnoozePeriod)
+	out.SuppressionPeriod = types.StringPointerValue(v.SuppressionPeriod)
+	return out
+}
+
+func expandAlertDefCaseAutoResolve(ctx context.Context, p path.Path, m *AlertDefCaseAutoResolveModel, diags *diag.Diagnostics) *alert_definitions_service.AlertDefCaseAutoResolve {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.AlertDefCaseAutoResolve{}
+	out.Enabled = valueOf(expandBool(m.Enabled))
+	out.InactivePeriod = valueOf(expandString(m.InactivePeriod))
+	return out
+}
+
+func flattenAlertDefCaseAutoResolve(ctx context.Context, p path.Path, v *alert_definitions_service.AlertDefCaseAutoResolve, diags *diag.Diagnostics) *AlertDefCaseAutoResolveModel {
+	if v == nil {
+		return nil
+	}
+	out := &AlertDefCaseAutoResolveModel{}
+	out.Enabled = types.BoolPointerValue(&v.Enabled)
+	out.InactivePeriod = types.StringPointerValue(&v.InactivePeriod)
 	return out
 }
 

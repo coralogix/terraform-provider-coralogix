@@ -1,5 +1,17 @@
 # Unreleased
 
+#### data-source/coralogix_dashboard
+- FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+
+#### resource/coralogix_dashboard
+- FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+
+#### data-source/coralogix_alert
+- FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+
+#### resource/coralogix_alert
+- FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+
 #### data-source/coralogix_ip_access
 - FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.
 

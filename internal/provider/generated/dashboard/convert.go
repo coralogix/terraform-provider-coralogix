@@ -2659,6 +2659,10 @@ var requiredAttrs = map[string]bool{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.stat_card.value_fields.scope":                                           true,
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.columns.field.scope":                                              true,
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.rules.rule_scope.field.scope":                                     true,
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field":                                       true,
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath":                               true,
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope":                                 true,
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction":                             true,
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.category_fields.keypath":                               true,
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.category_fields.scope":                                 true,
 	"layout.sections.rows.widgets.definition.dynamic.visualization.time_series_bars.temporal_field.keypath":                                true,
@@ -10017,6 +10021,7 @@ func expandTableSettings(ctx context.Context, p path.Path, m *TableSettingsModel
 		return nil
 	}
 	out := &dashboard_service.TableSettings{}
+	out.ColumnSort = expandColumnSort(ctx, p.AtName("column_sort"), m.ColumnSort, diags)
 	if items := expandElements[ColumnWidthEntryModel](ctx, p.AtName("column_widths"), m.ColumnWidths, diags); items != nil {
 		out.ColumnWidths = make([]dashboard_service.ColumnWidthEntry, 0, len(items))
 		for i := range items {
@@ -10032,6 +10037,7 @@ func flattenTableSettings(ctx context.Context, p path.Path, v *dashboard_service
 		return nil
 	}
 	out := &TableSettingsModel{}
+	out.ColumnSort = flattenColumnSort(ctx, p.AtName("column_sort"), v.ColumnSort, diags)
 	out.ColumnWidths = types.ListNull(types.ObjectType{AttrTypes: columnWidthEntryAttrTypes()})
 	if len(v.ColumnWidths) != 0 {
 		items := make([]ColumnWidthEntryModel, 0, len(v.ColumnWidths))
@@ -10046,8 +10052,36 @@ func flattenTableSettings(ctx context.Context, p path.Path, v *dashboard_service
 
 func tableSettingsAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"column_sort":   types.ObjectType{AttrTypes: columnSortAttrTypes()},
 		"column_widths": types.ListType{ElemType: types.ObjectType{AttrTypes: columnWidthEntryAttrTypes()}},
 		"row_style":     types.StringType,
+	}
+}
+
+func expandColumnSort(ctx context.Context, p path.Path, m *ColumnSortModel, diags *diag.Diagnostics) *dashboard_service.ColumnSort {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.ColumnSort{}
+	out.Field = valueOf(expandObservationField(ctx, p.AtName("field"), m.Field, diags))
+	out.OrderDirection = valueOf(expandEnumMapped(p.AtName("order_direction"), m.OrderDirection, orderDirectionToAPI, diags))
+	return out
+}
+
+func flattenColumnSort(ctx context.Context, p path.Path, v *dashboard_service.ColumnSort, diags *diag.Diagnostics) *ColumnSortModel {
+	if v == nil {
+		return nil
+	}
+	out := &ColumnSortModel{}
+	out.Field = flattenObservationField(ctx, p.AtName("field"), &v.Field, diags)
+	out.OrderDirection = flattenEnumMapped(p.AtName("order_direction"), &v.OrderDirection, orderDirectionFromAPI, diags)
+	return out
+}
+
+func columnSortAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"field":           types.ObjectType{AttrTypes: observationFieldAttrTypes()},
+		"order_direction": types.StringType,
 	}
 }
 
