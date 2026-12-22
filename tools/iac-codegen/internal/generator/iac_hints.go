@@ -508,6 +508,31 @@ func untestableValue(a *tfAttr, tf string) bool {
 	return e != nil && e.Untestable != ""
 }
 
+// noTestableValue says that no config can set the optional enum attribute (or the list or set of
+// enum values) at key: value_requires marks every value untestable, and the acceptance file states no
+// value. Every config leaves such an attribute out, so a new setting of the API needs no line in the
+// file. It is false for a required attribute, a oneOf arm, and an attribute that required_by_api or
+// the released provider of an upgrade test requires: no config is valid without them.
+func (s *accSynth) noTestableValue(a *tfAttr, key string) bool {
+	if a.Required || !a.Optional || a.OneOfGroup != "" || requiredByAPI(a) || s.released != nil && s.releasedRequired[key] {
+		return false
+	}
+	if a.Kind != "String" && a.Kind != "List" && a.Kind != "Set" {
+		return false
+	}
+	if _, _, fixed := s.fileValue(key); fixed {
+		return false
+	}
+	values := enumSpellings(a)
+	return len(values) != 0 && !slices.ContainsFunc(values, func(v string) bool { return !untestableValue(a, v) })
+}
+
+// testableAttrs returns the attributes of the object at key without those of noTestableValue: the
+// state checks of what a config leaves out do not name them.
+func (s *accSynth) testableAttrs(attrs []*tfAttr, key string) []*tfAttr {
+	return slices.DeleteFunc(slices.Clone(attrs), func(a *tfAttr) bool { return s.noTestableValue(a, joinPath(key, a.Name)) })
+}
+
 // valueFirst puts the attributes that have a value_requires knob first, after the type of a typedArms
 // object: the config needs their value before it can force the siblings that the value requires. An
 // attribute that another one of them requires goes after it, so a chain of enums (a requires b, b

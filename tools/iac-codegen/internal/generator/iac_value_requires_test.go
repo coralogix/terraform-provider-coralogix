@@ -249,6 +249,8 @@ func TestValueRequiresAllUntestableFails(t *testing.T) {
 		e := &res.Attributes[2].IaC.ValueRequires[i]
 		e.Requires, e.Untestable = nil, "needs a vault"
 	}
+	// Only a required attribute fails: an optional one is left out of every config.
+	res.Attributes[2].Optional, res.Attributes[2].Required = false, true
 	_, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
 	if err == nil || !strings.Contains(err.Error(), "every value of kind is untestable") {
 		t.Fatalf("err = %v, want one that says every value is untestable", err)

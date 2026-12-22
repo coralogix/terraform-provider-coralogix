@@ -354,7 +354,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		return nil, err
 	}
 	if !res.CRUD.Existing {
-		returned := returnedChecks(res.Attributes, res.CRUD.IDAttr)
+		returned := returnedChecks(s.testableAttrs(res.Attributes, ""), res.CRUD.IDAttr)
 		out.Full.Checks = append(out.Full.Checks, returned...)
 		out.Updated.Checks = append(out.Updated.Checks, returned...)
 	}
@@ -994,8 +994,8 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 		return s.includeExtra(a, key, mode)
 	}
 	switch {
-	case !a.Required && !a.Optional:
-		return false // the server sets it
+	case !a.Required && !a.Optional, s.noTestableValue(a, key):
+		return false // the server sets it, or no test can
 	case s.released != nil && s.releasedRequired[key]:
 		return true // the released provider requires it, even when this build does not
 	case top && a.Name == s.idAttr && !a.Required:
@@ -1030,7 +1030,7 @@ func (s *accSynth) holdsDefaultBelow(a *tfAttr, key string) bool {
 	}
 	for _, c := range a.Attributes {
 		childKey := joinPath(child, c.Name)
-		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm {
+		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm || s.noTestableValue(c, childKey) {
 			continue
 		}
 		if _, ok := serverDefaultOf(c); ok || (c.Required || c.Optional) && s.holdsDefaultBelow(c, childKey) {
@@ -1128,7 +1128,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 	}
 	if s.defaultChecks && !top {
-		checks = append(checks, nestedDefaultChecks(attrs, tfPath, emitted, arm)...)
+		checks = append(checks, nestedDefaultChecks(s.testableAttrs(attrs, key), tfPath, emitted, arm)...)
 	}
 	return strings.Join(lines, "\n"), checks, nil
 }
@@ -1194,7 +1194,7 @@ func (s *accSynth) noteAttr(a *tfAttr, attrKey string, top bool) {
 	s.known[attrKey] = true
 	s.settable[attrKey] = a.Required || a.Optional
 	s.required[attrKey] = a.Required
-	if s.excused != nil && (refused(a) || a.Extra || (top && a.Name == s.idAttr) || (a.OneOfGroup != "" && s.skippedArm(a))) {
+	if s.excused != nil && (s.noTestableValue(a, attrKey) || refused(a) || a.Extra || (top && a.Name == s.idAttr) || (a.OneOfGroup != "" && s.skippedArm(a))) {
 		s.excused[attrKey] = true // no config can set it, or the server makes it
 	}
 }
@@ -1347,7 +1347,7 @@ func setsAtTop(config, name string) bool {
 // does not set: the state must not have them.
 func (s *accSynth) absent(attrs []*tfAttr, minimal string) []string {
 	var out []string
-	for _, a := range attrs {
+	for _, a := range s.testableAttrs(attrs, "") {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 		if scalar && a.Optional && !a.Computed && !setsAtTop(minimal, a.Name) && !s.include(a, a.Name, accMinimal, true) {
 			out = append(out, a.Name)
@@ -1368,7 +1368,7 @@ func (s *accSynth) removed(attrs []*tfAttr, full []accCheck) (defaults, kept []a
 // removedFromMinimal is removed for a minimal config that is known. It skips an attribute that the
 // config sets, such as one that a requires knob forced in.
 func (s *accSynth) removedFromMinimal(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
-	for _, a := range attrs {
+	for _, a := range s.testableAttrs(attrs, "") {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 		if !scalar || !a.Optional || !a.Computed || setsAtTop(minimal, a.Name) || s.include(a, a.Name, accMinimal, true) {
 			continue
@@ -1497,6 +1497,10 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 	if v, line, ok := s.fileValue(key); ok {
 		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
 		return v, checks, nil
+	}
+	if s.noTestableValue(a, key) {
+		// include leaves the attribute out, so only a knob of another field can ask for its value.
+		return "", nil, fmt.Errorf("every value of %s is untestable (value_requires), and a requires knob puts it in a config. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
 	}
 	if hcl, checks, ok, err := s.distinctValue(a, tfPath, key); ok || err != nil {
 		return hcl, checks, err
