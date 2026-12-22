@@ -97,7 +97,7 @@ const fullConfig = `resource "coralogix_ip_access" "test" {
   vpc_endpoint_access = [
     {
       scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
-      enabled = true
+      enabled = false
       name = "@{run}-name"
       vpc_endpoint_id = "vpce-0a92c6e28c378469b"
     },
@@ -172,7 +172,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		}),
 		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
 		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "vpc_endpoint_access.*", map[string]string{
-			"enabled":         "true",
+			"enabled":         "false",
 			"name":            render(run, "@{run}-name"),
 			"scopes.#":        "1",
 			"vpc_endpoint_id": "vpce-0a92c6e28c378469b",
@@ -398,7 +398,7 @@ const variant1Config = `resource "coralogix_ip_access" "test" {
   vpc_endpoint_access = [
     {
       scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
-      enabled = true
+      enabled = false
       name = "@{run}-name"
       vpc_endpoint_id = "vpce-0a92c6e28c378469b"
     },
@@ -427,7 +427,7 @@ const variant2Config = `resource "coralogix_ip_access" "test" {
   vpc_endpoint_access = [
     {
       scopes = ["IP_ACCESS_SCOPE_OAUTH2", "IP_ACCESS_SCOPE_PERSONAL_API_KEY", "IP_ACCESS_SCOPE_TEAM_API_KEY"]
-      enabled = true
+      enabled = false
       name = "@{run}-name"
       vpc_endpoint_id = "vpce-0a92c6e28c378469b"
     },

@@ -21,6 +21,7 @@ leftovers: internal/acctest.RequireDisposableIpAccessTeam
 values:
   enable_coralogix_customer_support_access: '"disabled"'
   ip_access[].enabled: "false"
+  vpc_endpoint_access[].enabled: "false"
 
 distinct:
   - ip_access[].ip_range
