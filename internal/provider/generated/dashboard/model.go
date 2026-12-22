@@ -64,11 +64,11 @@ type EventFilterModel struct {
 }
 
 type BuiltInSourceModel struct {
-	Environments        *EventFilterModel `tfsdk:"environments"`
-	IncludeGlobalEvents types.Bool        `tfsdk:"include_global_events"`
-	MatchMode           types.String      `tfsdk:"match_mode"`
-	Services            *EventFilterModel `tfsdk:"services"`
-	Type                types.String      `tfsdk:"type"`
+	Environments                     *EventFilterModel `tfsdk:"environments"`
+	IncludeEventsWithoutServiceOrEnv types.Bool        `tfsdk:"include_events_without_service_or_env"`
+	MatchMode                        types.String      `tfsdk:"match_mode"`
+	Services                         *EventFilterModel `tfsdk:"services"`
+	Type                             types.String      `tfsdk:"type"`
 }
 
 type ObservationFieldModel struct {

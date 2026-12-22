@@ -100,7 +100,7 @@ Read-Only:
 Read-Only:
 
 - `environments` (Attributes) Environment filter of this annotation. Unset means no environment filter. (see [below for nested schema](#nestedatt--annotations--source--built_in--environments))
-- `include_global_events` (Boolean) Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.
+- `include_events_without_service_or_env` (Boolean) Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.
 - `match_mode` (String) How the `services` and `environments` filters narrow the events. `all`: no filtering, every event in the time range. `exact`: the event matches every field the annotation filters on. `partial`: the event matches at least one of them. `unspecified` behaves as `exact`.
 - `services` (Attributes) Service filter of this annotation. Unset means no service filter. (see [below for nested schema](#nestedatt--annotations--source--built_in--services))
 - `type` (String) Built-in annotation type: `deployments` or `custom_events`.

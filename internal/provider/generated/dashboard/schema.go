@@ -181,7 +181,7 @@ func Schema() schema.Schema {
 											},
 											MarkdownDescription: "Environment filter of this annotation. Unset means no environment filter.",
 										},
-										"include_global_events": schema.BoolAttribute{
+										"include_events_without_service_or_env": schema.BoolAttribute{
 											Optional:            true,
 											MarkdownDescription: "Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.",
 										},
