@@ -1,5 +1,8 @@
 # Unreleased
 
+#### provider
+- CHORE: Pin Management SDK `v1.9.4-0.20261222154641-d1c1dfe50862`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+
 #### data-source/coralogix_dashboard
 - FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
 - DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
