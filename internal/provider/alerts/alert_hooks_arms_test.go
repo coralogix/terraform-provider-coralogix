@@ -24,6 +24,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	alertapi "github.com/coralogix/coralogix-management-sdk/go/openapi/gen/alert_definitions_service"
 	"github.com/coralogix/terraform-provider-coralogix/internal/provider/generated/alert"
@@ -41,6 +42,24 @@ func schemaArms(t *testing.T) map[string]schema.Attribute {
 		t.Fatal("type_definition is not a SingleNestedAttribute")
 	}
 	return typeDefinition.Attributes
+}
+
+// armsWithAttribute returns the arms that have the attribute in the generated schema. A derived list of arms
+// promises only the attribute it was derived from, so a test of another attribute takes only these arms. It
+// fails when no arm is left, so the test cannot pass without testing anything.
+func armsWithAttribute(t *testing.T, arms []string, name string) []string {
+	t.Helper()
+	schemaArms := schemaArms(t)
+	var out []string
+	for _, arm := range arms {
+		if armHasAttribute(schemaArms[arm], name) {
+			out = append(out, arm)
+		}
+	}
+	if len(out) == 0 {
+		t.Fatalf("no arm of %v has %s", arms, name)
+	}
+	return out
 }
 
 func inAny(arm string, tables ...[]string) bool {
@@ -124,6 +143,73 @@ func TestDeriveAnalyticsArmsIncludesANewArm(t *testing.T) {
 	want := slices.Sorted(slices.Values(append(slices.Clone(baseline), "future_arm")))
 	if !slices.Equal(got, want) {
 		t.Errorf("deriveAnalyticsArms = %v, want %v", got, want)
+	}
+}
+
+// futureArm returns a type_definition that sets one arm, future_arm, which has a no_data_policy and the
+// other given attributes, but none that today's analytics arms share.
+func futureArm(extra map[string]attr.Value) types.Object {
+	policyAttrs := map[string]attr.Type{"state": types.StringType}
+	policy := types.ObjectValueMust(policyAttrs, map[string]attr.Value{"state": types.StringValue("OK")})
+	armAttrs := map[string]attr.Type{"no_data_policy": types.ObjectType{AttrTypes: policyAttrs}}
+	armValues := map[string]attr.Value{"no_data_policy": policy}
+	for name, value := range extra {
+		armAttrs[name] = value.Type(context.Background())
+		armValues[name] = value
+	}
+	arm := types.ObjectValueMust(armAttrs, armValues)
+	return types.ObjectValueMust(map[string]attr.Type{"future_arm": arm.Type(context.Background())},
+		map[string]attr.Value{"future_arm": arm})
+}
+
+// A derived list promises only the attribute it was derived from (no_data_policy). An arm that has nothing
+// else must pass every hook that loops over analyticsArms, and one that has rules is still checked.
+func TestAnalyticsArmConsumersSkipAnArmWithOnlyANoDataPolicy(t *testing.T) {
+	ctx := context.Background()
+	original := analyticsArms
+	analyticsArms = func() []string { return []string{"future_arm"} }
+	t.Cleanup(func() { analyticsArms = original })
+
+	scheduleType := attributeType(alert.Schema().Type().TerraformType(ctx), "evaluation_schedule")
+	periodic := nullObject(scheduleType, map[string]tftypes.Value{
+		"periodic": nullObject(attributeType(scheduleType, "periodic"), map[string]tftypes.Value{
+			"evaluation_period_minutes": tftypes.NewValue(tftypes.Number, 30),
+		}),
+	})
+	config := alertConfig(ctx, map[string]tftypes.Value{"evaluation_schedule": periodic})
+	typeDefinition := futureArm(nil)
+
+	if diags := checkAnalyticsNoDataPolicy(typeDefinition); diags.HasError() {
+		t.Errorf("checkAnalyticsNoDataPolicy errors = %v", errorSummaries(diags))
+	}
+	if diags := checkAnalyticsRuleCount(ctx, config, typeDefinition); diags.HasError() {
+		t.Errorf("checkAnalyticsRuleCount errors = %v", errorSummaries(diags))
+	}
+	if diags := warnEvaluationPeriodLongerThanTimeframe(ctx, config, typeDefinition); diags.HasError() || len(diags) != 0 {
+		t.Errorf("warnEvaluationPeriodLongerThanTimeframe diagnostics = %v", diags)
+	}
+	if paths := effectivePeriodPaths(typeDefinition); len(paths) != 0 {
+		t.Errorf("effectivePeriodPaths = %v, want none", paths)
+	}
+
+	rule := types.ObjectValueMust(map[string]attr.Type{}, map[string]attr.Value{})
+	rules := func(count int) attr.Value {
+		elements := make([]attr.Value, count)
+		for i := range elements {
+			elements[i] = rule
+		}
+		return types.ListValueMust(rule.Type(ctx), elements)
+	}
+	for count, wantError := range map[int]bool{5: false, 6: true} {
+		diags := checkAnalyticsRuleCount(ctx, config, futureArm(map[string]attr.Value{"rules": rules(count)}))
+		if diags.HasError() != wantError {
+			t.Errorf("%d rules: errors = %v, want an error: %v", count, errorSummaries(diags), wantError)
+		}
+	}
+
+	withPeriod := futureArm(map[string]attr.Value{"effective_evaluation_period_minutes": types.Int32Value(5)})
+	if paths := effectivePeriodPaths(withPeriod); len(paths) != 1 {
+		t.Errorf("effectivePeriodPaths of an arm with the attribute = %v, want one path", paths)
 	}
 }
 

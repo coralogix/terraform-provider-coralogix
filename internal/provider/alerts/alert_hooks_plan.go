@@ -47,11 +47,11 @@ func modifyAlertPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *
 }
 
 // effectivePeriodPaths are the read-only effective_evaluation_period_minutes of the DataPrime arms that
-// typeDefinition sets. The API sets them; the configuration never does.
+// typeDefinition sets, for an arm that has the attribute. The API sets them; the configuration never does.
 func effectivePeriodPaths(typeDefinition types.Object) []path.Path {
 	var paths []path.Path
 	for _, arm := range analyticsArms() {
-		if armIsSet(typeDefinition, arm) {
+		if _, ok := armAttribute(typeDefinition, arm, "effective_evaluation_period_minutes"); ok {
 			paths = append(paths, path.Root("type_definition").AtName(arm).AtName("effective_evaluation_period_minutes"))
 		}
 	}

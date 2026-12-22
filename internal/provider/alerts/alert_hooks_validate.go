@@ -49,7 +49,8 @@ var armsWithoutGroupBy = []string{"logs_immediate", "logs_new_value", "tracing_i
 // analyticsArms are the arms of type_definition that have a no_data_policy and are not in
 // noDataPolicyReadAsEmpty (alert_hooks_defaults.go). The API returns a missing no_data_policy of these arms as
 // null, so the policy must not be empty. The schema gives the list, so a new alert type with a no_data_policy
-// joins it with no edit.
+// joins it with no edit. The list promises only no_data_policy. A new arm can lack every other attribute that
+// today's arms share, so a consumer reads any other attribute through armAttribute.
 var analyticsArms = sync.OnceValue(func() []string {
 	typeDefinition, ok := alert.Schema().Attributes["type_definition"].(schema.SingleNestedAttribute)
 	if !ok {
@@ -117,6 +118,22 @@ func armIsSet(typeDefinition types.Object, arm string) bool {
 	}
 	value, ok := typeDefinition.Attributes()[arm].(types.Object)
 	return ok && !value.IsNull() && !value.IsUnknown()
+}
+
+// armAttribute returns the attribute name of the arm of type_definition. It returns false when the arm is not
+// set (as in armIsSet) or the arm has no such attribute. A list of arms derived from one attribute promises
+// only that attribute, so a consumer of the list reads every other attribute with this function and skips
+// the arm when it is missing. A path to a missing attribute fails validate or plan.
+func armAttribute(typeDefinition types.Object, arm, name string) (attr.Value, bool) {
+	if !armIsSet(typeDefinition, arm) {
+		return nil, false
+	}
+	object, ok := typeDefinition.Attributes()[arm].(types.Object)
+	if !ok {
+		return nil, false
+	}
+	value, found := object.Attributes()[name]
+	return value, found
 }
 
 // anyArmHasOverrideRules reports whether type_definition sets an arm whose rules have an override block
@@ -298,10 +315,8 @@ func warnNoDataPolicyUnspecified(typeDefinition types.Object) diag.Diagnostics {
 func checkAnalyticsNoDataPolicy(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
-			continue
-		}
-		policy, ok := typeDefinition.Attributes()[arm].(types.Object).Attributes()["no_data_policy"].(types.Object)
+		value, _ := armAttribute(typeDefinition, arm, "no_data_policy")
+		policy, ok := value.(types.Object)
 		if !ok || policy.IsNull() || policy.IsUnknown() || !allNull(policy.Attributes()) {
 			continue
 		}
@@ -330,15 +345,12 @@ const maxAnalyticsRules = 5
 func checkAnalyticsRuleCount(ctx context.Context, config tfsdk.Config, typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
+		value, _ := armAttribute(typeDefinition, arm, "rules")
+		rules, ok := value.(types.List)
+		if !ok || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) <= maxAnalyticsRules {
 			continue
 		}
 		rulesPath := path.Root("type_definition").AtName(arm).AtName("rules")
-		var rules types.List
-		diags.Append(config.GetAttribute(ctx, rulesPath, &rules)...)
-		if diags.HasError() || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) <= maxAnalyticsRules {
-			continue
-		}
 		request := validator.ListRequest{Config: config, ConfigValue: rules, Path: rulesPath, PathExpression: rulesPath.Expression()}
 		response := &validator.ListResponse{}
 		listvalidator.SizeBetween(1, maxAnalyticsRules).ValidateList(ctx, request, response)
@@ -378,10 +390,8 @@ func warnEvaluationPeriodLongerThanTimeframe(ctx context.Context, config tfsdk.C
 	}
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
-			continue
-		}
-		timeframe, ok := typeDefinition.Attributes()[arm].(types.Object).Attributes()["timeframe_minutes"].(types.Int32)
+		value, _ := armAttribute(typeDefinition, arm, "timeframe_minutes")
+		timeframe, ok := value.(types.Int32)
 		if !ok || timeframe.IsNull() || timeframe.IsUnknown() || period.ValueInt32() <= timeframe.ValueInt32() {
 			continue
 		}
