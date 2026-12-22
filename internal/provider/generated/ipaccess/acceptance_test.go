@@ -30,12 +30,17 @@ var sensitiveFields = []string{}
 // ErrorCheck shows the field in the line of a failure.
 var apiFields = map[string]string{
 	"enable_coralogix_customer_support_access": "CompanyIpAccessSettings.enableCoralogixCustomerSupportAccess",
-	"id":                 "CompanyIpAccessSettings.id",
-	"ip_access":          "CompanyIpAccessSettings.ipAccess",
-	"ip_access.enabled":  "IpAccess.enabled",
-	"ip_access.ip_range": "IpAccess.ipRange",
-	"ip_access.name":     "IpAccess.name",
-	"ip_access.scopes":   "IpAccess.scopes",
+	"id":                                  "CompanyIpAccessSettings.id",
+	"ip_access":                           "CompanyIpAccessSettings.ipAccess",
+	"ip_access.enabled":                   "IpAccess.enabled",
+	"ip_access.ip_range":                  "IpAccess.ipRange",
+	"ip_access.name":                      "IpAccess.name",
+	"ip_access.scopes":                    "IpAccess.scopes",
+	"vpc_endpoint_access":                 "CompanyIpAccessSettings.vpcEndpointAccess",
+	"vpc_endpoint_access.enabled":         "VpcEndpointAccess.enabled",
+	"vpc_endpoint_access.name":            "VpcEndpointAccess.name",
+	"vpc_endpoint_access.scopes":          "VpcEndpointAccess.scopes",
+	"vpc_endpoint_access.vpc_endpoint_id": "VpcEndpointAccess.vpcEndpointId",
 }
 
 // requiredEnv are the variables that the test config reads, besides the API key.
@@ -89,6 +94,14 @@ const fullConfig = `resource "coralogix_ip_access" "test" {
       scopes = ["IP_ACCESS_SCOPE_WEB_APP"]
     },
   ]
+  vpc_endpoint_access = [
+    {
+      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      enabled = false
+      name = "@{run}-name"
+      vpc_endpoint_id = "vpce-0a92c6e28c378469b"
+    },
+  ]
 }`
 
 const updatedConfig = `resource "coralogix_ip_access" "test" {
@@ -101,10 +114,29 @@ const updatedConfig = `resource "coralogix_ip_access" "test" {
       scopes = ["IP_ACCESS_SCOPE_WEB_APP"]
     },
   ]
+  vpc_endpoint_access = [
+    {
+      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      enabled = false
+      name = "@{run}-name-updated"
+      vpc_endpoint_id = "vpce-0b13d7f39d489570c"
+    },
+  ]
 }`
 
 const minimalConfig = `resource "coralogix_ip_access" "test" {
   enable_coralogix_customer_support_access = "disabled"
+}`
+
+// defaultsConfig is the minimal config plus each optional object that holds a nested server default.
+const defaultsConfig = `resource "coralogix_ip_access" "test" {
+  enable_coralogix_customer_support_access = "disabled"
+  vpc_endpoint_access = [
+    {
+      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      vpc_endpoint_id = "vpce-0a92c6e28c378469b"
+    },
+  ]
 }`
 
 func config(run, resourceBlock string) string {
@@ -124,6 +156,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "id", resourceAddress, "id"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "enable_coralogix_customer_support_access", resourceAddress, "enable_coralogix_customer_support_access"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "ip_access.#", resourceAddress, "ip_access.#"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "vpc_endpoint_access.#", resourceAddress, "vpc_endpoint_access.#"),
 	)
 }
 
@@ -136,6 +169,13 @@ func fullChecks(run string) resource.TestCheckFunc {
 			"ip_range": "100.64.0.0/14",
 			"name":     render(run, "@{run}-name"),
 			"scopes.#": "1",
+		}),
+		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "vpc_endpoint_access.*", map[string]string{
+			"enabled":         "false",
+			"name":            render(run, "@{run}-name"),
+			"scopes.#":        "1",
+			"vpc_endpoint_id": "vpce-0a92c6e28c378469b",
 		}),
 	)
 }
@@ -150,12 +190,32 @@ func updatedChecks(run string) resource.TestCheckFunc {
 			"name":     render(run, "@{run}-name-updated"),
 			"scopes.#": "1",
 		}),
+		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "vpc_endpoint_access.*", map[string]string{
+			"enabled":         "false",
+			"name":            render(run, "@{run}-name-updated"),
+			"scopes.#":        "1",
+			"vpc_endpoint_id": "vpce-0b13d7f39d489570c",
+		}),
 	)
 }
 
 func minimalChecks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
+	)
+}
+
+func defaultsChecks(run string) resource.TestCheckFunc {
+	return resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
+		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
+		resource.TestCheckTypeSetElemNestedAttrs(resourceAddress, "vpc_endpoint_access.*", map[string]string{
+			"enabled":         "false",
+			"name":            "",
+			"scopes.#":        "1",
+			"vpc_endpoint_id": "vpce-0a92c6e28c378469b",
+		}),
 	)
 }
 
@@ -218,6 +278,8 @@ func TestAccCoralogixResourceIpAccessGenerated(t *testing.T) {
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
 				importPlanStep,
+				// Sets each optional object that holds a nested server default, and checks the defaults.
+				{Config: config(run, defaultsConfig), Check: defaultsChecks(run)},
 				{Config: config(run, fullConfig), Check: fullChecks(run)},
 				{Config: config(run, minimalConfig), Check: minimalChecks(run)},
 				importStep,
@@ -308,6 +370,7 @@ func TestConfigsValidateIpAccessGenerated(t *testing.T) {
 		"full":     offline.Replace(fullConfig),
 		"updated":  offline.Replace(updatedConfig),
 		"minimal":  offline.Replace(minimalConfig),
+		"defaults": offline.Replace(defaultsConfig),
 		"variant1": offline.Replace(variant1Config),
 		"variant2": offline.Replace(variant2Config),
 	})
@@ -323,19 +386,21 @@ const variant1Config = `resource "coralogix_ip_access" "test" {
       enabled = false
       ip_range = "100.64.0.0/14"
       name = "@{run}-name"
-      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      scopes = ["IP_ACCESS_SCOPE_PERSONAL_API_KEY"]
     },
     {
       enabled = false
       ip_range = "100.68.0.0/14"
       name = "@{run}-name-2"
-      scopes = ["IP_ACCESS_SCOPE_PERSONAL_API_KEY"]
-    },
-    {
-      enabled = false
-      ip_range = "100.72.0.0/14"
-      name = "@{run}-name-3"
       scopes = ["IP_ACCESS_SCOPE_OAUTH2"]
+    },
+  ]
+  vpc_endpoint_access = [
+    {
+      scopes = ["IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      enabled = false
+      name = "@{run}-name"
+      vpc_endpoint_id = "vpce-0a92c6e28c378469b"
     },
   ]
 }`
@@ -344,7 +409,8 @@ const variant1Config = `resource "coralogix_ip_access" "test" {
 func variant1Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
-		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "3"),
+		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "2"),
+		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
 	)
 }
 
@@ -358,6 +424,14 @@ const variant2Config = `resource "coralogix_ip_access" "test" {
       scopes = ["IP_ACCESS_SCOPE_OAUTH2", "IP_ACCESS_SCOPE_PERSONAL_API_KEY", "IP_ACCESS_SCOPE_TEAM_API_KEY", "IP_ACCESS_SCOPE_WEB_APP"]
     },
   ]
+  vpc_endpoint_access = [
+    {
+      scopes = ["IP_ACCESS_SCOPE_OAUTH2", "IP_ACCESS_SCOPE_PERSONAL_API_KEY", "IP_ACCESS_SCOPE_TEAM_API_KEY"]
+      enabled = false
+      name = "@{run}-name"
+      vpc_endpoint_id = "vpce-0a92c6e28c378469b"
+    },
+  ]
 }`
 
 // variant2Checks assert what the step sets: each attribute that the config states has its value.
@@ -365,5 +439,6 @@ func variant2Checks(run string) resource.TestCheckFunc {
 	return resource.ComposeAggregateTestCheckFunc(
 		resource.TestCheckResourceAttr(resourceAddress, "enable_coralogix_customer_support_access", "disabled"),
 		resource.TestCheckResourceAttr(resourceAddress, "ip_access.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress, "vpc_endpoint_access.#", "1"),
 	)
 }
