@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 
 	"github.com/coralogix/coralogix-management-sdk/go/openapi/gen/ip_access_service"
 )
@@ -46,6 +47,7 @@ var createFields = []struct {
 }{
 	{attr: "enable_coralogix_customer_support_access", serverDefault: false},
 	{attr: "ip_access", serverDefault: false},
+	{attr: "vpc_endpoint_access", serverDefault: false},
 }
 
 func validateCreate(ctx context.Context, config, plan tfData) diag.Diagnostics {
@@ -59,9 +61,84 @@ func validateCreate(ctx context.Context, config, plan tfData) diag.Diagnostics {
 		if fieldDiags.HasError() {
 			continue
 		}
+		p = requestValue(ctx, field.attr, p, &diags)
 		validateRequestValue(path.Root(field.attr), c, p, field.serverDefault, &diags)
 	}
 	return diags
+}
+
+// serverAttrs are the paths of the computed attributes inside the values
+// that a request sends, with list and map steps left out. The server sets
+// them.
+var serverAttrs = map[string]bool{}
+
+// defaultAttrs are the nested attributes with a server default, by path. A
+// request does not send an unknown value of one, so the server stores the default.
+var defaultAttrs = map[string]attr.Value{
+	"vpc_endpoint_access.enabled": types.BoolValue(false),
+	"vpc_endpoint_access.name":    types.StringValue(""),
+}
+
+// requestValue returns v with a null value for each attribute that the server
+// sets. When the resource changes, Terraform plans these attributes as
+// unknown. A request does not send them, so a change check and an
+// unknown-value check must not see them.
+func requestValue(ctx context.Context, at string, v attr.Value, diags *diag.Diagnostics) attr.Value {
+	if v == nil || v.IsNull() || v.IsUnknown() {
+		return v
+	}
+	switch v := v.(type) {
+	case types.Object:
+		attrTypes := v.AttributeTypes(ctx)
+		out := make(map[string]attr.Value, len(attrTypes))
+		for name, child := range v.Attributes() {
+			if serverAttrs[at+"."+name] || defaultAttrs[at+"."+name] != nil && child.IsUnknown() {
+				out[name] = nullValue(ctx, attrTypes[name], diags)
+			} else {
+				out[name] = requestValue(ctx, at+"."+name, child, diags)
+			}
+		}
+		value, d := types.ObjectValue(attrTypes, out)
+		diags.Append(d...)
+		return value
+	case types.List:
+		elems := v.Elements()
+		out := make([]attr.Value, len(elems))
+		for i, child := range elems {
+			out[i] = requestValue(ctx, at, child, diags)
+		}
+		value, d := types.ListValue(v.ElementType(ctx), out)
+		diags.Append(d...)
+		return value
+	case types.Set:
+		elems := v.Elements()
+		out := make([]attr.Value, len(elems))
+		for i, child := range elems {
+			out[i] = requestValue(ctx, at, child, diags)
+		}
+		value, d := types.SetValue(v.ElementType(ctx), out)
+		diags.Append(d...)
+		return value
+	case types.Map:
+		elems := v.Elements()
+		out := make(map[string]attr.Value, len(elems))
+		for key, child := range elems {
+			out[key] = requestValue(ctx, at, child, diags)
+		}
+		value, d := types.MapValue(v.ElementType(ctx), out)
+		diags.Append(d...)
+		return value
+	}
+	return v
+}
+
+// nullValue returns the null value of type t.
+func nullValue(ctx context.Context, t attr.Type, diags *diag.Diagnostics) attr.Value {
+	value, err := t.ValueFromTerraform(ctx, tftypes.NewValue(t.TerraformType(ctx), nil))
+	if err != nil {
+		diags.AddError("Invalid value", err.Error())
+	}
+	return value
 }
 
 // expandCreate returns the Create request body. A null value is not sent.
@@ -100,15 +177,19 @@ var oneOfArms = map[string]bool{}
 // steps left out.
 var computedAttrs = map[string]bool{
 	"enable_coralogix_customer_support_access": true,
-	"id":             true,
-	"ip_access":      true,
-	"ip_access.name": true,
+	"id":                          true,
+	"ip_access":                   true,
+	"ip_access.name":              true,
+	"vpc_endpoint_access.enabled": true,
+	"vpc_endpoint_access.name":    true,
 }
 
 // requiredAttrs are the paths of the required attributes, in the form of computedAttrs.
 var requiredAttrs = map[string]bool{
-	"ip_access.enabled":  true,
-	"ip_access.ip_range": true,
+	"ip_access.enabled":                   true,
+	"ip_access.ip_range":                  true,
+	"vpc_endpoint_access.scopes":          true,
+	"vpc_endpoint_access.vpc_endpoint_id": true,
 }
 
 // keepPriorEmpty keeps the prior form of a value that is empty in both the
@@ -142,6 +223,10 @@ func keepPriorEmpty(ctx context.Context, prior tfData, state *tfsdk.State) diag.
 // returns v, with the same rule applied to the attributes of an object and to
 // the elements of a list or map.
 func priorEmpty(ctx context.Context, at string, v, p attr.Value, diags *diag.Diagnostics) attr.Value {
+	// A read can leave out a nested value that equals its declared server default.
+	if d := defaultAttrs[at]; d != nil && v.IsNull() && p != nil && p.Equal(d) {
+		return p
+	}
 	if keepAPIValue(at, v, p) {
 		return v
 	}
@@ -351,6 +436,12 @@ func expandCreateCompanyIPAccessSettingsRequest(ctx context.Context, p path.Path
 			out.IpAccess = append(out.IpAccess, *expandIpAccess(ctx, p.AtName("ip_access"), &items[i], diags))
 		}
 	}
+	if items := expandElements[VpcEndpointAccessModel](ctx, p.AtName("vpc_endpoint_access"), m.VpcEndpointAccess, diags); items != nil {
+		out.VpcEndpointAccess = make([]ip_access_service.VpcEndpointAccess, 0, len(items))
+		for i := range items {
+			out.VpcEndpointAccess = append(out.VpcEndpointAccess, *expandVpcEndpointAccess(ctx, p.AtName("vpc_endpoint_access"), &items[i], diags))
+		}
+	}
 	return out
 }
 
@@ -391,6 +482,51 @@ func ipAccessAttrTypes() map[string]attr.Type {
 	}
 }
 
+func expandVpcEndpointAccess(ctx context.Context, p path.Path, m *VpcEndpointAccessModel, diags *diag.Diagnostics) *ip_access_service.VpcEndpointAccess {
+	if m == nil {
+		return nil
+	}
+	out := &ip_access_service.VpcEndpointAccess{}
+	out.Enabled = expandBool(m.Enabled)
+	out.Name = expandString(m.Name)
+	out.Scopes = expandStringsSet[ip_access_service.IpAccessScope](ctx, p.AtName("scopes"), m.Scopes, diags)
+	out.VpcEndpointId = valueOf(expandString(m.VpcEndpointId))
+	return out
+}
+
+func flattenVpcEndpointAccess(ctx context.Context, p path.Path, v *ip_access_service.VpcEndpointAccess, diags *diag.Diagnostics) *VpcEndpointAccessModel {
+	if v == nil {
+		return nil
+	}
+	out := &VpcEndpointAccessModel{}
+	out.Enabled = types.BoolPointerValue(v.Enabled)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Enabled.IsNull() {
+		out.Enabled = types.BoolValue(false)
+	}
+	out.Name = types.StringPointerValue(v.Name)
+	// The server stores the default when a request leaves the value out, and a read can omit it.
+	if out.Name.IsNull() {
+		out.Name = types.StringValue("")
+	}
+	out.Scopes = flattenEnumsSet(ctx, p.AtName("scopes"), v.Scopes, "IP_ACCESS_SCOPE_UNSPECIFIED", diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Scopes) == 0 {
+		out.Scopes = types.SetNull(types.StringType)
+	}
+	out.VpcEndpointId = types.StringPointerValue(&v.VpcEndpointId)
+	return out
+}
+
+func vpcEndpointAccessAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"enabled":         types.BoolType,
+		"name":            types.StringType,
+		"scopes":          types.SetType{ElemType: types.StringType},
+		"vpc_endpoint_id": types.StringType,
+	}
+}
+
 func expandCompanyIPAccessSettingsUpdate(ctx context.Context, p path.Path, m *CompanyIpAccessSettingsModel, diags *diag.Diagnostics) *ip_access_service.CompanyIPAccessSettingsUpdate {
 	if m == nil {
 		return nil
@@ -401,6 +537,12 @@ func expandCompanyIPAccessSettingsUpdate(ctx context.Context, p path.Path, m *Co
 		out.IpAccess = make([]ip_access_service.IpAccess, 0, len(items))
 		for i := range items {
 			out.IpAccess = append(out.IpAccess, *expandIpAccess(ctx, p.AtName("ip_access"), &items[i], diags))
+		}
+	}
+	if items := expandElements[VpcEndpointAccessModel](ctx, p.AtName("vpc_endpoint_access"), m.VpcEndpointAccess, diags); items != nil {
+		out.VpcEndpointAccess = make([]ip_access_service.VpcEndpointAccess, 0, len(items))
+		for i := range items {
+			out.VpcEndpointAccess = append(out.VpcEndpointAccess, *expandVpcEndpointAccess(ctx, p.AtName("vpc_endpoint_access"), &items[i], diags))
 		}
 	}
 	return out
@@ -422,7 +564,25 @@ func flattenCompanyIpAccessSettings(ctx context.Context, p path.Path, v *ip_acce
 		}
 		out.IpAccess = flattenSet(ctx, types.ObjectType{AttrTypes: ipAccessAttrTypes()}, items, diags)
 	}
+	out.VpcEndpointAccess = types.SetNull(types.ObjectType{AttrTypes: vpcEndpointAccessAttrTypes()})
+	if v.VpcEndpointAccess != nil {
+		items := make([]VpcEndpointAccessModel, 0, len(v.VpcEndpointAccess))
+		for i := range v.VpcEndpointAccess {
+			items = append(items, *flattenVpcEndpointAccess(ctx, p.AtName("vpc_endpoint_access"), &v.VpcEndpointAccess[i], diags))
+		}
+		out.VpcEndpointAccess = flattenSet(ctx, types.ObjectType{AttrTypes: vpcEndpointAccessAttrTypes()}, items, diags)
+	}
 	return out
+}
+
+// valueOf returns the value of p, or the zero value for nil. It fills an SDK
+// field that is a value, not a pointer.
+func valueOf[T any](p *T) T {
+	var zero T
+	if p == nil {
+		return zero
+	}
+	return *p
 }
 
 // elements is a types.Set or a types.List.

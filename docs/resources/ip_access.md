@@ -43,6 +43,7 @@ resource "coralogix_ip_access" "ip_access" {
 
 - `enable_coralogix_customer_support_access` (String) The Coralogix customer support access setting.
 - `ip_access` (Attributes Set) The list of IP access entries. (see [below for nested schema](#nestedatt--ip_access))
+- `vpc_endpoint_access` (Attributes Set) The VPC endpoint entries, in any order. They are kept apart from `ipAccess`. (see [below for nested schema](#nestedatt--vpc_endpoint_access))
 
 ### Read-Only
 
@@ -60,3 +61,17 @@ Optional:
 
 - `name` (String) The name of the IP access entry.
 - `scopes` (Set of String) The credential types this entry is enforced against. A non-empty list means exactly the listed types, is stored and returned as the same types in any order, and does not pick up types added later. Empty or omitted means every credential type, including types added later, on create and on update, and reads return such an entry with an empty list, so a read-then-write round trip keeps it. On replace, empty or omitted leaves the stored types unchanged, matched by `ipRange`, so a read/replace round trip cannot alter them and changing an entry's `ipRange` resets them. `IP_ACCESS_SCOPE_UNSPECIFIED` is never returned and is rejected if sent.
+
+
+<a id="nestedatt--vpc_endpoint_access"></a>
+### Nested Schema for `vpc_endpoint_access`
+
+Required:
+
+- `scopes` (Set of String) The credential types this entry is enforced against, stored and returned as the same types in any order. Required and non-empty: browsers do not use PrivateLink, so `IP_ACCESS_SCOPE_WEB_APP` is rejected, and an entry cannot stand for every credential type. `IP_ACCESS_SCOPE_UNSPECIFIED` is rejected.
+- `vpc_endpoint_id` (String) The VPC endpoint id, in lowercase. Identifies the entry: a team lists each endpoint at most once, and an update matches entries by it.
+
+Optional:
+
+- `enabled` (Boolean) Whether this entry is enabled.
+- `name` (String) The name of the entry. Empty means no name.

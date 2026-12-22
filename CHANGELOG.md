@@ -1,5 +1,11 @@
 # Unreleased
 
+#### data-source/coralogix_ip_access
+- FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.
+
+#### resource/coralogix_ip_access
+- FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.
+
 # Release 3.37.0
 
 #### resource/coralogix_saved_pathway
