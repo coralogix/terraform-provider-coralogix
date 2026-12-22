@@ -29,7 +29,7 @@ func untestableEnum(name, kind string) *tfAttr {
 func untestableResource() *tfResource {
 	computed := untestableEnum("computed_mode", "String")
 	computed.Computed = true
-	computed.Default = `stringdefault.StaticString("open")`
+	computed.Default = `stringdefault.StaticString("")`
 	text := func(name string) *tfAttr { return &tfAttr{Name: name, Property: name, Kind: "String", Optional: true} }
 	object := func(name, kind string, children ...*tfAttr) *tfAttr {
 		return &tfAttr{Name: name, Property: name, Kind: kind, Optional: true, Attributes: children}
@@ -103,5 +103,35 @@ func TestUntestableOptionalEnumRequiredBySiblingFails(t *testing.T) {
 				t.Fatalf("err = %v, want one that says every value is untestable", err)
 			}
 		})
+	}
+}
+
+// Terraform sends the default of an attribute that a config leaves out, so the default must be
+// testable, also when another value of the attribute is. A line of the file still wins.
+func TestUntestableOptionalEnumWithADefaultFails(t *testing.T) {
+	static := untestableEnum("mode", "String")
+	static.Computed, static.Default = true, `stringdefault.StaticString("open")`
+	server := untestableEnum("mode", "String")
+	server.Computed, server.Modifiers = true, []string{`serverDefaultModifier{value: types.StringValue("open")}`}
+	other := untestableEnum("mode", "String")
+	other.Computed, other.Default = true, static.Default
+	other.IaC.ValueRequires = other.IaC.ValueRequires[1:] // strict is testable
+	for name, mode := range map[string]*tfAttr{"static": static, "server": server, "another value is testable": other} {
+		for key, attr := range map[string]*tfAttr{
+			"mode":          mode,
+			"settings.mode": {Name: "settings", Property: "settings", Kind: "SingleNested", Optional: true, Attributes: []*tfAttr{mode}},
+		} {
+			t.Run(name+" "+key, func(t *testing.T) {
+				res := exampleResource(&tfAttr{Name: "name", Kind: "String", Required: true}, attr)
+				_, err := buildAcceptance(res, "example.com/provider", &acceptance.File{Resource: "Thing"}, nil)
+				if err == nil || !strings.Contains(err.Error(), `the default "open" of `+key+" is untestable") {
+					t.Fatalf("err = %v, want one that names %s and its default", err, key)
+				}
+				file := &acceptance.File{Resource: "Thing", Values: map[string]string{key: `"open"`}}
+				if _, err := buildAcceptance(res, "example.com/provider", file, nil); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
 	}
 }

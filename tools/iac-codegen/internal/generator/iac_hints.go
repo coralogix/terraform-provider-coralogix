@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/acceptance"
 	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 )
 
@@ -525,6 +527,20 @@ func (s *accSynth) noTestableValue(a *tfAttr, key string) bool {
 	}
 	values := enumSpellings(a)
 	return len(values) != 0 && !slices.ContainsFunc(values, func(v string) bool { return !untestableValue(a, v) })
+}
+
+// untestableDefault refuses an optional attribute whose default is an untestable value: Terraform
+// sends it when a config leaves the attribute out, as the minimal config does, so the live tests would
+// send a value that the contract keeps out of them. A line of the acceptance file wins.
+func (s *accSynth) untestableDefault(a *tfAttr, key string) error {
+	value, ok := defaultState(a)
+	if !ok || !a.Optional || !untestableValue(a, value) || s.released != nil && s.releasedRequired[key] {
+		return nil
+	}
+	if _, _, fixed := s.fileValue(key); fixed {
+		return nil
+	}
+	return fmt.Errorf("the default %q of %s is untestable (value_requires), but Terraform sends it when a config leaves the attribute out. Remove untestable from the default value in the contract, or set the value in %s", value, key, acceptance.FileName)
 }
 
 // testableAttrs returns the attributes of the object at key without those of noTestableValue: the

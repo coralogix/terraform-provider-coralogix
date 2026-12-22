@@ -1097,6 +1097,9 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		s.settleGated(&settled, a, attrs, key, mode, top, selected, losers)
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
+		if err := s.untestableDefault(a, attrKey); err != nil {
+			return "", nil, err
+		}
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
 			// The released resource requires another arm of the group, so no config sets this one: the
 			// API takes one arm. A new arm of such a group is out of reach in the same way.
