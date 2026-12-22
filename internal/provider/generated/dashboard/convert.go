@@ -54,6 +54,36 @@ var annotationColorFromAPI = map[dashboard_service.AnnotationColor]string{
 	dashboard_service.AnnotationColor("ANNOTATION_COLOR_YELLOW"):  "yellow",
 }
 
+// matchModeToAPI maps the Terraform values of the enum to its API values.
+var matchModeToAPI = map[string]dashboard_service.MatchMode{
+	"unspecified": dashboard_service.MatchMode("MATCH_MODE_UNSPECIFIED"),
+	"all":         dashboard_service.MatchMode("MATCH_MODE_ALL"),
+	"exact":       dashboard_service.MatchMode("MATCH_MODE_EXACT"),
+	"partial":     dashboard_service.MatchMode("MATCH_MODE_PARTIAL"),
+}
+
+// matchModeFromAPI maps the API values of the enum to its Terraform values.
+var matchModeFromAPI = map[dashboard_service.MatchMode]string{
+	dashboard_service.MatchMode("MATCH_MODE_UNSPECIFIED"): "unspecified",
+	dashboard_service.MatchMode("MATCH_MODE_ALL"):         "all",
+	dashboard_service.MatchMode("MATCH_MODE_EXACT"):       "exact",
+	dashboard_service.MatchMode("MATCH_MODE_PARTIAL"):     "partial",
+}
+
+// builtInAnnotationTypeToAPI maps the Terraform values of the enum to its API values.
+var builtInAnnotationTypeToAPI = map[string]dashboard_service.BuiltInAnnotationType{
+	"unspecified":   dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_UNSPECIFIED"),
+	"deployments":   dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_DEPLOYMENTS"),
+	"custom_events": dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_CUSTOM_EVENTS"),
+}
+
+// builtInAnnotationTypeFromAPI maps the API values of the enum to its Terraform values.
+var builtInAnnotationTypeFromAPI = map[dashboard_service.BuiltInAnnotationType]string{
+	dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_UNSPECIFIED"):   "unspecified",
+	dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_DEPLOYMENTS"):   "deployments",
+	dashboard_service.BuiltInAnnotationType("BUILT_IN_ANNOTATION_TYPE_CUSTOM_EVENTS"): "custom_events",
+}
+
 // v1CommonDataModeTypeAnnotationToAPI maps the Terraform values of the enum to its API values.
 var v1CommonDataModeTypeAnnotationToAPI = map[string]dashboard_service.V1CommonDataModeType{
 	"unspecified": dashboard_service.V1CommonDataModeType("DATA_MODE_TYPE_HIGH_UNSPECIFIED"),
@@ -1290,6 +1320,11 @@ var oneOfArms = map[string]bool{
 	"time_frame.relative.duration":                                                                    true,
 	"annotations.scope.all_widgets":                                                                   true,
 	"annotations.scope.specific_widgets":                                                              true,
+	"annotations.source.built_in":                                                                     true,
+	"annotations.source.built_in.environments.values":                                                 true,
+	"annotations.source.built_in.environments.variable_name":                                          true,
+	"annotations.source.built_in.services.values":                                                     true,
+	"annotations.source.built_in.services.variable_name":                                              true,
 	"annotations.source.dataprime":                                                                    true,
 	"annotations.source.dataprime.strategy.duration":                                                  true,
 	"annotations.source.dataprime.strategy.instant":                                                   true,
@@ -2334,9 +2369,12 @@ var requiredAttrs = map[string]bool{
 	"time_frame.absolute.start":                                                    true,
 	"time_frame.absolute.end":                                                      true,
 	"time_frame.relative.duration":                                                 true,
-	"annotations.name":                                                             true,
+	"annotations.reference.annotation_id":                                          true,
+	"annotations.reference.dashboard_id":                                           true,
 	"annotations.scope.specific_widgets.widget_ids":                                true,
-	"annotations.source":                                                           true,
+	"annotations.source.built_in.environments.values.values":                       true,
+	"annotations.source.built_in.services.values.values":                           true,
+	"annotations.source.built_in.type":                                             true,
 	"annotations.source.dataprime.label_fields.keypath":                            true,
 	"annotations.source.dataprime.label_fields.scope":                              true,
 	"annotations.source.dataprime.query":                                           true,
@@ -3390,6 +3428,7 @@ func expandAnnotation(ctx context.Context, p path.Path, m *AnnotationModel, diag
 	out.Enabled = expandBool(m.Enabled)
 	out.Id = expandClientUUID(m.Id)
 	out.Name = expandString(m.Name)
+	out.Reference = expandAnnotationReference(ctx, p.AtName("reference"), m.Reference, diags)
 	out.Scope = expandAnnotationWidgetScope(ctx, p.AtName("scope"), m.Scope, diags)
 	out.Source = expandAnnotationSource(ctx, p.AtName("source"), m.Source, diags)
 	return out
@@ -3410,6 +3449,7 @@ func flattenAnnotation(ctx context.Context, p path.Path, v *dashboard_service.An
 	out.Enabled = types.BoolPointerValue(v.Enabled)
 	out.Id = types.StringPointerValue(v.Id)
 	out.Name = types.StringPointerValue(v.Name)
+	out.Reference = flattenAnnotationReference(ctx, p.AtName("reference"), v.Reference, diags)
 	out.Scope = flattenAnnotationWidgetScope(ctx, p.AtName("scope"), v.Scope, diags)
 	out.Source = flattenAnnotationSource(ctx, p.AtName("source"), v.Source, diags)
 	return out
@@ -3422,8 +3462,36 @@ func annotationAttrTypes() map[string]attr.Type {
 		"enabled":     types.BoolType,
 		"id":          types.StringType,
 		"name":        types.StringType,
+		"reference":   types.ObjectType{AttrTypes: annotationReferenceAttrTypes()},
 		"scope":       types.ObjectType{AttrTypes: annotationWidgetScopeAttrTypes()},
 		"source":      types.ObjectType{AttrTypes: annotationSourceAttrTypes()},
+	}
+}
+
+func expandAnnotationReference(ctx context.Context, p path.Path, m *AnnotationReferenceModel, diags *diag.Diagnostics) *dashboard_service.AnnotationReference {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.AnnotationReference{}
+	out.AnnotationId = valueOf(expandString(m.AnnotationId))
+	out.DashboardId = valueOf(expandString(m.DashboardId))
+	return out
+}
+
+func flattenAnnotationReference(ctx context.Context, p path.Path, v *dashboard_service.AnnotationReference, diags *diag.Diagnostics) *AnnotationReferenceModel {
+	if v == nil {
+		return nil
+	}
+	out := &AnnotationReferenceModel{}
+	out.AnnotationId = types.StringPointerValue(&v.AnnotationId)
+	out.DashboardId = types.StringPointerValue(&v.DashboardId)
+	return out
+}
+
+func annotationReferenceAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"annotation_id": types.StringType,
+		"dashboard_id":  types.StringType,
 	}
 }
 
@@ -3491,6 +3559,7 @@ func expandAnnotationSource(ctx context.Context, p path.Path, m *AnnotationSourc
 		return nil
 	}
 	out := &dashboard_service.AnnotationSource{}
+	out.BuiltIn = expandBuiltInSource(ctx, p.AtName("built_in"), m.BuiltIn, diags)
 	out.Dataprime = expandDataprimeSource(ctx, p.AtName("dataprime"), m.Dataprime, diags)
 	out.EventRecurrence = expandEventRecurrenceSource(ctx, p.AtName("event_recurrence"), m.EventRecurrence, diags)
 	out.Logs = expandLogsSource(ctx, p.AtName("logs"), m.Logs, diags)
@@ -3505,6 +3574,7 @@ func flattenAnnotationSource(ctx context.Context, p path.Path, v *dashboard_serv
 		return nil
 	}
 	out := &AnnotationSourceModel{}
+	out.BuiltIn = flattenBuiltInSource(ctx, p.AtName("built_in"), v.BuiltIn, diags)
 	out.Dataprime = flattenDataprimeSource(ctx, p.AtName("dataprime"), v.Dataprime, diags)
 	out.EventRecurrence = flattenEventRecurrenceSource(ctx, p.AtName("event_recurrence"), v.EventRecurrence, diags)
 	out.Logs = flattenLogsSource(ctx, p.AtName("logs"), v.Logs, diags)
@@ -3516,12 +3586,104 @@ func flattenAnnotationSource(ctx context.Context, p path.Path, v *dashboard_serv
 
 func annotationSourceAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"built_in":         types.ObjectType{AttrTypes: builtInSourceAttrTypes()},
 		"dataprime":        types.ObjectType{AttrTypes: dataprimeSourceAttrTypes()},
 		"event_recurrence": types.ObjectType{AttrTypes: eventRecurrenceSourceAttrTypes()},
 		"logs":             types.ObjectType{AttrTypes: logsSourceAttrTypes()},
 		"manual":           types.ObjectType{AttrTypes: manualSourceAttrTypes()},
 		"metrics":          types.ObjectType{AttrTypes: metricsSourceAttrTypes()},
 		"spans":            types.ObjectType{AttrTypes: spansSourceAttrTypes()},
+	}
+}
+
+func expandBuiltInSource(ctx context.Context, p path.Path, m *BuiltInSourceModel, diags *diag.Diagnostics) *dashboard_service.BuiltInSource {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.BuiltInSource{}
+	out.Environments = expandEventFilter(ctx, p.AtName("environments"), m.Environments, diags)
+	out.IncludeEventsWithoutServiceOrEnv = expandBool(m.IncludeEventsWithoutServiceOrEnv)
+	out.MatchMode = expandEnumMapped(p.AtName("match_mode"), m.MatchMode, matchModeToAPI, diags)
+	out.Services = expandEventFilter(ctx, p.AtName("services"), m.Services, diags)
+	out.Type = valueOf(expandEnumMapped(p.AtName("type"), m.Type, builtInAnnotationTypeToAPI, diags))
+	return out
+}
+
+func flattenBuiltInSource(ctx context.Context, p path.Path, v *dashboard_service.BuiltInSource, diags *diag.Diagnostics) *BuiltInSourceModel {
+	if v == nil {
+		return nil
+	}
+	out := &BuiltInSourceModel{}
+	out.Environments = flattenEventFilter(ctx, p.AtName("environments"), v.Environments, diags)
+	out.IncludeEventsWithoutServiceOrEnv = types.BoolPointerValue(v.IncludeEventsWithoutServiceOrEnv)
+	out.MatchMode = flattenEnumMapped(p.AtName("match_mode"), v.MatchMode, matchModeFromAPI, diags)
+	out.Services = flattenEventFilter(ctx, p.AtName("services"), v.Services, diags)
+	out.Type = flattenEnumMapped(p.AtName("type"), &v.Type, builtInAnnotationTypeFromAPI, diags)
+	return out
+}
+
+func builtInSourceAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"environments":                          types.ObjectType{AttrTypes: eventFilterAttrTypes()},
+		"include_events_without_service_or_env": types.BoolType,
+		"match_mode":                            types.StringType,
+		"services":                              types.ObjectType{AttrTypes: eventFilterAttrTypes()},
+		"type":                                  types.StringType,
+	}
+}
+
+func expandEventFilter(ctx context.Context, p path.Path, m *EventFilterModel, diags *diag.Diagnostics) *dashboard_service.EventFilter {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.EventFilter{}
+	out.Values = expandEventFilterValues(ctx, p.AtName("values"), m.Values, diags)
+	out.VariableName = expandString(m.VariableName)
+	return out
+}
+
+func flattenEventFilter(ctx context.Context, p path.Path, v *dashboard_service.EventFilter, diags *diag.Diagnostics) *EventFilterModel {
+	if v == nil {
+		return nil
+	}
+	out := &EventFilterModel{}
+	out.Values = flattenEventFilterValues(ctx, p.AtName("values"), v.Values, diags)
+	out.VariableName = types.StringPointerValue(v.VariableName)
+	return out
+}
+
+func eventFilterAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"values":        types.ObjectType{AttrTypes: eventFilterValuesAttrTypes()},
+		"variable_name": types.StringType,
+	}
+}
+
+func expandEventFilterValues(ctx context.Context, p path.Path, m *EventFilterValuesModel, diags *diag.Diagnostics) *dashboard_service.EventFilterValues {
+	if m == nil {
+		return nil
+	}
+	out := &dashboard_service.EventFilterValues{}
+	out.Values = expandStringsSet[string](ctx, p.AtName("values"), m.Values, diags)
+	return out
+}
+
+func flattenEventFilterValues(ctx context.Context, p path.Path, v *dashboard_service.EventFilterValues, diags *diag.Diagnostics) *EventFilterValuesModel {
+	if v == nil {
+		return nil
+	}
+	out := &EventFilterValuesModel{}
+	out.Values = flattenStringsSet(ctx, v.Values, diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Values) == 0 {
+		out.Values = types.SetNull(types.StringType)
+	}
+	return out
+}
+
+func eventFilterValuesAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"values": types.SetType{ElemType: types.StringType},
 	}
 }
 
