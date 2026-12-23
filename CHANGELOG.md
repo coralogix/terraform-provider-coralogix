@@ -1,5 +1,11 @@
 # Unreleased
 
+#### data-source/coralogix_configuration_group
+- FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
+#### resource/coralogix_configuration_group
+- FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
 #### provider
 - CHORE: Pin Management SDK `v1.9.4-0.20261222154641-d1c1dfe50862`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
 
@@ -10,12 +16,15 @@
 #### resource/coralogix_dashboard
 - FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
 - DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
 
 #### data-source/coralogix_alert
 - FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- FEAT: Add `type_definition.olly_watcher`, `type_definition.olly_watcher.environments`, `type_definition.olly_watcher.no_data_policy`, `type_definition.olly_watcher.no_data_policy.auto_retire_seconds`, `type_definition.olly_watcher.no_data_policy.state`, `type_definition.olly_watcher.services` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
 
 #### resource/coralogix_alert
 - FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- FEAT: Add `type_definition.olly_watcher`, `type_definition.olly_watcher.environments`, `type_definition.olly_watcher.no_data_policy`, `type_definition.olly_watcher.no_data_policy.auto_retire_seconds`, `type_definition.olly_watcher.no_data_policy.state`, `type_definition.olly_watcher.services` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
 
 #### data-source/coralogix_ip_access
 - FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.

@@ -8687,7 +8687,7 @@ Required:
 Optional:
 
 - `label_name` (Attributes) Label name. (see [below for nested schema](#nestedatt--variables_v2--source--query--metrics_query--type--label_name))
-- `label_value` (Attributes) Fetches distinct values of a metric label. labelName is required and must be non-empty; metricName selects the metric to read the label from. (see [below for nested schema](#nestedatt--variables_v2--source--query--metrics_query--type--label_value))
+- `label_value` (Attributes) Fetches distinct values of a metric label. labelName is required and must be non-empty. Set metricName to read the label from a single metric. (see [below for nested schema](#nestedatt--variables_v2--source--query--metrics_query--type--label_value))
 - `metric_name` (Attributes) Query.metrics query.type.metric name. (see [below for nested schema](#nestedatt--variables_v2--source--query--metrics_query--type--metric_name))
 - `promql_query` (Attributes) Variable query source that executes a PromQL query to populate variable values. (see [below for nested schema](#nestedatt--variables_v2--source--query--metrics_query--type--promql_query))
 

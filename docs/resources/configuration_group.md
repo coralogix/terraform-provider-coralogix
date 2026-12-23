@@ -117,6 +117,7 @@ Optional:
 
 Read-Only:
 
+- `agent_status_counts` (Attributes) Counts of agents by the last apply status they reported for this family. Returned while this family is active, by Get and by List except with the BASIC view; when it is absent, an older family can still be active. For a family with an upgrade, use rollout from Get: agents waiting for a batch are not counted here. (see [below for nested schema](#nestedatt--family--agent_status_counts))
 - `based_on_configuration_family_id` (String) Configuration family UUID v7 this family is based on.
 - `id` (String) Configuration family UUID v7.
 - `last_activated_at` (String) Time when this family was last activated.
@@ -225,6 +226,17 @@ Required:
 <a id="nestedatt--family--upgrade--simple"></a>
 ### Nested Schema for `family.upgrade.simple`
 
+
+
+<a id="nestedatt--family--agent_status_counts"></a>
+### Nested Schema for `family.agent_status_counts`
+
+Read-Only:
+
+- `applied` (String) Agents that reported that they applied the family's configuration.
+- `applying` (String) Agents that reported that they are applying the family's configuration. Agents that have not reported on it are not counted.
+- `failed` (String) Agents that reported that applying the family's configuration failed.
+- `unmanaged` (String) Agents that match the family but do not accept remote configuration.
 
 
 <a id="nestedatt--family--sources"></a>

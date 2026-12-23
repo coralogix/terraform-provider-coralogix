@@ -14227,7 +14227,7 @@ func Schema() schema.Schema {
 																	MarkdownDescription: "Query.metrics query.string or variable.",
 																},
 															},
-															MarkdownDescription: "Fetches distinct values of a metric label. labelName is required and must be non-empty; metricName selects the metric to read the label from.",
+															MarkdownDescription: "Fetches distinct values of a metric label. labelName is required and must be non-empty. Set metricName to read the label from a single metric.",
 														},
 														"metric_name": schema.SingleNestedAttribute{
 															Optional: true,

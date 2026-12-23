@@ -46,6 +46,28 @@ func Schema() schema.Schema {
 						Default:             booldefault.StaticBool(false),
 						MarkdownDescription: "Whether this family is eligible for delivery to matching agents. This is not confirmation that an agent has applied it.",
 					},
+					"agent_status_counts": schema.SingleNestedAttribute{
+						Computed: true,
+						Attributes: map[string]schema.Attribute{
+							"applied": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents that reported that they applied the family's configuration.",
+							},
+							"applying": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents that reported that they are applying the family's configuration. Agents that have not reported on it are not counted.",
+							},
+							"failed": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents that reported that applying the family's configuration failed.",
+							},
+							"unmanaged": schema.StringAttribute{
+								Computed:            true,
+								MarkdownDescription: "Agents that match the family but do not accept remote configuration.",
+							},
+						},
+						MarkdownDescription: "Counts of agents by the last apply status they reported for this family. Returned while this family is active, by Get and by List except with the BASIC view; when it is absent, an older family can still be active. For a family with an upgrade, use rollout from Get: agents waiting for a batch are not counted here.",
+					},
 					"based_on_configuration_family_id": schema.StringAttribute{
 						Computed:            true,
 						MarkdownDescription: "Configuration family UUID v7 this family is based on.",

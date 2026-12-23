@@ -261,7 +261,7 @@ func Schema() schema.Schema {
 								MarkdownDescription: "Time that a new case of this alert waits before it becomes active. When omitted, the value from the labels or the company case settings applies. When present, the value replaces it. 0s is valid and means that the case becomes active immediately. Whole number of seconds, zero or more, for example 300s is 5 minutes.",
 							},
 						},
-						MarkdownDescription: "Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides.",
+						MarkdownDescription: "Case settings that this alert sets for the cases that it creates. Each setting of a new case comes from these overrides first, then from the first label override whose label matches, then from the company case settings. When omitted, the label overrides and the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides.",
 					},
 				},
 				MarkdownDescription: "Case settings for the alert (preview): whether cases auto-resolve, a query that enriches the case, and where case notifications are sent. Case destinations are independent of `notification_group.destinations`; both are delivered. Removing this block clears the case settings.",
@@ -294,7 +294,7 @@ func Schema() schema.Schema {
 			"type_definition": schema.SingleNestedAttribute{
 				Required: true,
 				Validators: []validator.Object{
-					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"dataprime_result_count", "dataprime_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
+					oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"dataprime_result_count", "dataprime_threshold", "flow", "logs_anomaly", "logs_immediate", "logs_new_value", "logs_ratio_threshold", "logs_threshold", "logs_time_relative_threshold", "logs_unique_count", "metric_anomaly", "metric_threshold", "olly_watcher", "slo_threshold", "tracing_immediate", "tracing_threshold"}, Required: true}}},
 				},
 				Attributes: map[string]schema.Attribute{
 					"dataprime_result_count": schema.SingleNestedAttribute{
@@ -1978,6 +1978,43 @@ func Schema() schema.Schema {
 							},
 						},
 						MarkdownDescription: "Configuration for metric-based threshold alerts",
+					},
+					"olly_watcher": schema.SingleNestedAttribute{
+						Optional: true,
+						Attributes: map[string]schema.Attribute{
+							"environments": schema.SetAttribute{
+								Required:            true,
+								ElementType:         types.StringType,
+								MarkdownDescription: "The names of the environments in which to monitor the services. At least one environment is required. Olly monitors only the pairs where a chosen service runs in a chosen environment. The order has no meaning, and a repeated name counts once.",
+							},
+							"no_data_policy": schema.SingleNestedAttribute{
+								Optional: true,
+								Attributes: map[string]schema.Attribute{
+									"auto_retire_seconds": schema.Int64Attribute{
+										Optional:            true,
+										MarkdownDescription: "The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.",
+									},
+									"state": schema.StringAttribute{
+										Optional: true,
+										Computed: true,
+										Validators: []validator.String{
+											stringvalidator.OneOf("ALERTING", "KEEP_LAST", "NO_DATA", "OK", "UNSPECIFIED"),
+										},
+										PlanModifiers: []planmodifier.String{
+											stringplanmodifier.UseNonNullStateForUnknown(),
+										},
+										MarkdownDescription: "No-data policy state. Preferred values: [\"OK\" \"ALERTING\" \"KEEP_LAST\" \"NO_DATA\"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.",
+									},
+								},
+								MarkdownDescription: "What happens to a service and environment pair that Olly cannot check, for example because its telemetry stopped. A read returns this field only when the client set it.",
+							},
+							"services": schema.SetAttribute{
+								Required:            true,
+								ElementType:         types.StringType,
+								MarkdownDescription: "The names of the services to monitor. At least one service is required. The order has no meaning, and a repeated name counts once.",
+							},
+						},
+						MarkdownDescription: "Configuration for Olly watcher alerts",
 					},
 					"slo_threshold": schema.SingleNestedAttribute{
 						Optional: true,

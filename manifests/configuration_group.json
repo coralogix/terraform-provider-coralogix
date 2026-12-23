@@ -7,6 +7,7 @@
     {"path":"description","target":"description"},
     {"path":"family","target":"family","absent":"zero"},
     {"path":"family.active","target":"family.active","default":false},
+    {"path":"family.agentStatusCounts","omit":"computed"},
     {"path":"family.basedOnConfigurationFamilyId","omit":"computed"},
     {"path":"family.description","target":"family.description"},
     {"path":"family.id","omit":"computed"},

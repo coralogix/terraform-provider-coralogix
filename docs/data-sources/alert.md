@@ -47,7 +47,7 @@ Read-Only:
 - `auto_resolve_mode` (String) Controls whether the associated case is automatically resolved when the alert resolves. Defaults to enabled when unspecified. Valid values: ["disabled" "enabled"].
 - `destinations` (Attributes List) Notification Center destinations notified about the cases opened by this alert. The API accepts at most 100 destinations and rejects two destinations with the same `connector_id`, `preset_id` and `condition`. (see [below for nested schema](#nestedatt--case_settings--destinations))
 - `enrichment_queries` (Attributes List) Queries that enrich the cases opened by this alert. The API accepts at most one query. (see [below for nested schema](#nestedatt--case_settings--enrichment_queries))
-- `overrides` (Attributes) Case settings that this alert sets for the cases that it creates. When omitted, the value from the labels or the company case settings applies. Replace is a full overwrite: omitting overrides removes the overrides. (see [below for nested schema](#nestedatt--case_settings--overrides))
+- `overrides` (Attributes) Case settings that this alert sets for the cases that it creates. Each setting of a new case comes from these overrides first, then from the first label override whose label matches, then from the company case settings. When omitted, the label overrides and the company case settings apply. Replace is a full overwrite: omitting overrides removes the overrides. (see [below for nested schema](#nestedatt--case_settings--overrides))
 
 <a id="nestedatt--case_settings--destinations"></a>
 ### Nested Schema for `case_settings.destinations`
@@ -433,6 +433,7 @@ Read-Only:
 - `logs_unique_count` (Attributes) Configuration for alerts based on unique log value counts (see [below for nested schema](#nestedatt--type_definition--logs_unique_count))
 - `metric_anomaly` (Attributes) Configuration for metric-based anomaly detection alerts (see [below for nested schema](#nestedatt--type_definition--metric_anomaly))
 - `metric_threshold` (Attributes) Configuration for metric-based threshold alerts (see [below for nested schema](#nestedatt--type_definition--metric_threshold))
+- `olly_watcher` (Attributes) Configuration for Olly watcher alerts (see [below for nested schema](#nestedatt--type_definition--olly_watcher))
 - `slo_threshold` (Attributes) Configuration for SLO-based alerts (see [below for nested schema](#nestedatt--type_definition--slo_threshold))
 - `tracing_immediate` (Attributes) Configuration for immediate tracing-based alerts (see [below for nested schema](#nestedatt--type_definition--tracing_immediate))
 - `tracing_threshold` (Attributes) Configuration for tracing-based threshold alerts (see [below for nested schema](#nestedatt--type_definition--tracing_threshold))
@@ -1318,6 +1319,25 @@ Read-Only:
 
 - `auto_retire_timeframe` (String) The timeframe for auto-retiring the alert when undetected values are detected Valid values: ["10_MINUTES" "12_HOURS" "1_HOUR" "24_HOURS" "2_HOURS" "5_MINUTES" "6_HOURS" "NEVER"].
 - `trigger_undetected_values` (Boolean) Should trigger the alert when undetected values are detected
+
+
+
+<a id="nestedatt--type_definition--olly_watcher"></a>
+### Nested Schema for `type_definition.olly_watcher`
+
+Read-Only:
+
+- `environments` (Set of String) The names of the environments in which to monitor the services. At least one environment is required. Olly monitors only the pairs where a chosen service runs in a chosen environment. The order has no meaning, and a repeated name counts once.
+- `no_data_policy` (Attributes) What happens to a service and environment pair that Olly cannot check, for example because its telemetry stopped. A read returns this field only when the client set it. (see [below for nested schema](#nestedatt--type_definition--olly_watcher--no_data_policy))
+- `services` (Set of String) The names of the services to monitor. At least one service is required. The order has no meaning, and a repeated name counts once.
+
+<a id="nestedatt--type_definition--olly_watcher--no_data_policy"></a>
+### Nested Schema for `type_definition.olly_watcher.no_data_policy`
+
+Read-Only:
+
+- `auto_retire_seconds` (Number) The timeframe in seconds for auto retiring values that were detected as no-data. Accepts only multiples of 60 seconds. Only honored when `state` is one of `ALERTING`, `KEEP_LAST`, or `NO_DATA`.
+- `state` (String) No-data policy state. Preferred values: ["OK" "ALERTING" "KEEP_LAST" "NO_DATA"]. `UNSPECIFIED` is a deprecated protobuf sentinel (not a UI option); omit `no_data_policy` for the same legacy behavior. It remains accepted with a warning and will be rejected in a future provider release.
 
 
 
