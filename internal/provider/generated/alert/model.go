@@ -150,6 +150,7 @@ type AlertDefTypeDefinitionModel struct {
 	LogsUniqueCount           *LogsUniqueCountTypeModel           `tfsdk:"logs_unique_count"`
 	MetricAnomaly             *MetricAnomalyTypeModel             `tfsdk:"metric_anomaly"`
 	MetricThreshold           *MetricThresholdTypeModel           `tfsdk:"metric_threshold"`
+	OllyWatcher               *OllyWatcherTypeModel               `tfsdk:"olly_watcher"`
 	SloThreshold              *SloThresholdTypeModel              `tfsdk:"slo_threshold"`
 	TracingImmediate          *TracingImmediateTypeModel          `tfsdk:"tracing_immediate"`
 	TracingThreshold          *TracingThresholdTypeModel          `tfsdk:"tracing_threshold"`
@@ -448,6 +449,12 @@ type AlertDefNotificationGroupModel struct {
 	GroupByKeys  types.List               `tfsdk:"group_by_keys"`
 	Router       *NotificationRouterModel `tfsdk:"router"`
 	Webhooks     types.Set                `tfsdk:"webhooks_settings"`
+}
+
+type OllyWatcherTypeModel struct {
+	Environments types.Set          `tfsdk:"environments"`
+	NoDataPolicy *NoDataPolicyModel `tfsdk:"no_data_policy"`
+	Services     types.Set          `tfsdk:"services"`
 }
 
 type TimeDurationModel struct {

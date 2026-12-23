@@ -775,6 +775,7 @@ var oneOfArms = map[string]bool{
 	"type_definition.logs_new_value":                                          true,
 	"type_definition.logs_unique_count":                                       true,
 	"type_definition.slo_threshold":                                           true,
+	"type_definition.olly_watcher":                                            true,
 	"type_definition.dataprime_result_count":                                  true,
 	"type_definition.dataprime_threshold":                                     true,
 	"type_definition.metric_threshold.missing_values.min_non_null_values_pct": true,
@@ -884,6 +885,7 @@ var computedAttrs = map[string]bool{
 	"type_definition.metric_threshold.undetected_values_management":                                                   true,
 	"type_definition.metric_threshold.undetected_values_management.auto_retire_timeframe":                             true,
 	"type_definition.metric_threshold.undetected_values_management.trigger_undetected_values":                         true,
+	"type_definition.olly_watcher.no_data_policy.state":                                                               true,
 	"type_definition.slo_threshold.burn_rate.rules.override.priority":                                                 true,
 	"type_definition.slo_threshold.error_budget.rules.override.priority":                                              true,
 	"type_definition.tracing_immediate.tracing_filter.tracing_label_filters.application_name.operation":               true,
@@ -1036,6 +1038,8 @@ var requiredAttrs = map[string]bool{
 	"type_definition.metric_threshold.rules.condition.of_the_last":                                                true,
 	"type_definition.metric_threshold.rules.condition.threshold":                                                  true,
 	"type_definition.metric_threshold.rules.override":                                                             true,
+	"type_definition.olly_watcher.environments":                                                                   true,
+	"type_definition.olly_watcher.services":                                                                       true,
 	"type_definition.slo_threshold.burn_rate.dual.time_duration":                                                  true,
 	"type_definition.slo_threshold.burn_rate.dual.time_duration.duration":                                         true,
 	"type_definition.slo_threshold.burn_rate.dual.time_duration.unit":                                             true,
@@ -1430,6 +1434,9 @@ func expandCreateAlertDefinitionRequest(ctx context.Context, p path.Path, m *Ale
 		out.AlertDefProperties.Type = &fixed
 	case m.TypeDefinition != nil && m.TypeDefinition.MetricThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_METRIC_THRESHOLD")
+		out.AlertDefProperties.Type = &fixed
+	case m.TypeDefinition != nil && m.TypeDefinition.OllyWatcher != nil:
+		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_OLLY_WATCHER")
 		out.AlertDefProperties.Type = &fixed
 	case m.TypeDefinition != nil && m.TypeDefinition.SloThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_SLO_THRESHOLD")
@@ -2048,6 +2055,7 @@ func expandCreateAlertDefinitionRequestTypeDefinition(ctx context.Context, p pat
 	out.AlertDefProperties.LogsUniqueCount = expandLogsUniqueCountType(ctx, p.AtName("logs_unique_count"), m.LogsUniqueCount, diags)
 	out.AlertDefProperties.MetricAnomaly = expandMetricAnomalyType(ctx, p.AtName("metric_anomaly"), m.MetricAnomaly, diags)
 	out.AlertDefProperties.MetricThreshold = expandMetricThresholdType(ctx, p.AtName("metric_threshold"), m.MetricThreshold, diags)
+	out.AlertDefProperties.OllyWatcher = expandOllyWatcherType(ctx, p.AtName("olly_watcher"), m.OllyWatcher, diags)
 	out.AlertDefProperties.SloThreshold = expandSloThresholdType(ctx, p.AtName("slo_threshold"), m.SloThreshold, diags)
 	out.AlertDefProperties.TracingImmediate = expandTracingImmediateType(ctx, p.AtName("tracing_immediate"), m.TracingImmediate, diags)
 	out.AlertDefProperties.TracingThreshold = expandTracingThresholdType(ctx, p.AtName("tracing_threshold"), m.TracingThreshold, diags)
@@ -3947,6 +3955,36 @@ func alertDefWebhooksSettingsRetriggeringPeriodAttrTypes() map[string]attr.Type 
 	}
 }
 
+func expandOllyWatcherType(ctx context.Context, p path.Path, m *OllyWatcherTypeModel, diags *diag.Diagnostics) *alert_definitions_service.OllyWatcherType {
+	if m == nil {
+		return nil
+	}
+	out := &alert_definitions_service.OllyWatcherType{}
+	out.Environments = expandStringsSet[string](ctx, p.AtName("environments"), m.Environments, diags)
+	out.NoDataPolicy = expandNoDataPolicy(ctx, p.AtName("no_data_policy"), m.NoDataPolicy, diags)
+	out.Services = expandStringsSet[string](ctx, p.AtName("services"), m.Services, diags)
+	return out
+}
+
+func flattenOllyWatcherType(ctx context.Context, p path.Path, v *alert_definitions_service.OllyWatcherType, diags *diag.Diagnostics) *OllyWatcherTypeModel {
+	if v == nil {
+		return nil
+	}
+	out := &OllyWatcherTypeModel{}
+	out.Environments = flattenStringsSet(ctx, v.Environments, diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Environments) == 0 {
+		out.Environments = types.SetNull(types.StringType)
+	}
+	out.NoDataPolicy = flattenNoDataPolicy(ctx, p.AtName("no_data_policy"), v.NoDataPolicy, diags)
+	out.Services = flattenStringsSet(ctx, v.Services, diags)
+	// The API returns an empty list for a list that the request did not send.
+	if len(v.Services) == 0 {
+		out.Services = types.SetNull(types.StringType)
+	}
+	return out
+}
+
 func expandSloThresholdType(ctx context.Context, p path.Path, m *SloThresholdTypeModel, diags *diag.Diagnostics) *alert_definitions_service.SloThresholdType {
 	if m == nil {
 		return nil
@@ -4534,6 +4572,9 @@ func expandReplaceAlertDefinitionRequest(ctx context.Context, p path.Path, m *Al
 	case m.TypeDefinition != nil && m.TypeDefinition.MetricThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_METRIC_THRESHOLD")
 		out.AlertDefProperties.Type = &fixed
+	case m.TypeDefinition != nil && m.TypeDefinition.OllyWatcher != nil:
+		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_OLLY_WATCHER")
+		out.AlertDefProperties.Type = &fixed
 	case m.TypeDefinition != nil && m.TypeDefinition.SloThreshold != nil:
 		fixed := alert_definitions_service.AlertDefType("ALERT_DEF_TYPE_SLO_THRESHOLD")
 		out.AlertDefProperties.Type = &fixed
@@ -4572,6 +4613,7 @@ func expandReplaceAlertDefinitionRequestTypeDefinition(ctx context.Context, p pa
 	out.AlertDefProperties.LogsUniqueCount = expandLogsUniqueCountType(ctx, p.AtName("logs_unique_count"), m.LogsUniqueCount, diags)
 	out.AlertDefProperties.MetricAnomaly = expandMetricAnomalyType(ctx, p.AtName("metric_anomaly"), m.MetricAnomaly, diags)
 	out.AlertDefProperties.MetricThreshold = expandMetricThresholdType(ctx, p.AtName("metric_threshold"), m.MetricThreshold, diags)
+	out.AlertDefProperties.OllyWatcher = expandOllyWatcherType(ctx, p.AtName("olly_watcher"), m.OllyWatcher, diags)
 	out.AlertDefProperties.SloThreshold = expandSloThresholdType(ctx, p.AtName("slo_threshold"), m.SloThreshold, diags)
 	out.AlertDefProperties.TracingImmediate = expandTracingImmediateType(ctx, p.AtName("tracing_immediate"), m.TracingImmediate, diags)
 	out.AlertDefProperties.TracingThreshold = expandTracingThresholdType(ctx, p.AtName("tracing_threshold"), m.TracingThreshold, diags)
@@ -4670,6 +4712,7 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 	out.LogsUniqueCount = flattenLogsUniqueCountType(ctx, p.AtName("logs_unique_count"), v.AlertDefProperties.LogsUniqueCount, diags)
 	out.MetricAnomaly = flattenMetricAnomalyType(ctx, p.AtName("metric_anomaly"), v.AlertDefProperties.MetricAnomaly, diags)
 	out.MetricThreshold = flattenMetricThresholdType(ctx, p.AtName("metric_threshold"), v.AlertDefProperties.MetricThreshold, diags)
+	out.OllyWatcher = flattenOllyWatcherType(ctx, p.AtName("olly_watcher"), v.AlertDefProperties.OllyWatcher, diags)
 	out.SloThreshold = flattenSloThresholdType(ctx, p.AtName("slo_threshold"), v.AlertDefProperties.SloThreshold, diags)
 	out.TracingImmediate = flattenTracingImmediateType(ctx, p.AtName("tracing_immediate"), v.AlertDefProperties.TracingImmediate, diags)
 	out.TracingThreshold = flattenTracingThresholdType(ctx, p.AtName("tracing_threshold"), v.AlertDefProperties.TracingThreshold, diags)
@@ -4710,6 +4753,9 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 	if v.AlertDefProperties.MetricThreshold != nil {
 		arms++
 	}
+	if v.AlertDefProperties.OllyWatcher != nil {
+		arms++
+	}
 	if v.AlertDefProperties.SloThreshold != nil {
 		arms++
 	}
@@ -4720,7 +4766,7 @@ func flattenAlertDefTypeDefinition(ctx context.Context, p path.Path, v *alert_de
 		arms++
 	}
 	if arms != 1 {
-		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of dataprime_result_count, dataprime_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, slo_threshold, tracing_immediate, tracing_threshold; it must have exactly one.", arms))
+		diags.AddAttributeError(p, "Invalid response from server", fmt.Sprintf("The response has %d of dataprime_result_count, dataprime_threshold, flow, logs_anomaly, logs_immediate, logs_new_value, logs_ratio_threshold, logs_threshold, logs_time_relative_threshold, logs_unique_count, metric_anomaly, metric_threshold, olly_watcher, slo_threshold, tracing_immediate, tracing_threshold; it must have exactly one.", arms))
 	}
 	return out
 }

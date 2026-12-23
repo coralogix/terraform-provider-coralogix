@@ -79,6 +79,7 @@ func validateCreate(ctx context.Context, config, plan tfData) diag.Diagnostics {
 // that a request sends, with list and map steps left out. The server sets
 // them.
 var serverAttrs = map[string]bool{
+	"family.agent_status_counts":              true,
 	"family.based_on_configuration_family_id": true,
 	"family.id":                                   true,
 	"family.last_activated_at":                    true,
@@ -197,9 +198,14 @@ var oneOfArms = map[string]bool{
 // computedAttrs are the paths of the computed attributes, with list and map
 // steps left out.
 var computedAttrs = map[string]bool{
-	"archived":      true,
-	"family.active": true,
-	"family.based_on_configuration_family_id": true,
+	"archived":                                                      true,
+	"family.active":                                                 true,
+	"family.agent_status_counts":                                    true,
+	"family.agent_status_counts.applied":                            true,
+	"family.agent_status_counts.applying":                           true,
+	"family.agent_status_counts.failed":                             true,
+	"family.agent_status_counts.unmanaged":                          true,
+	"family.based_on_configuration_family_id":                       true,
 	"family.id":                                                     true,
 	"family.last_activated_at":                                      true,
 	"family.preset.collector_version":                               true,
@@ -697,6 +703,12 @@ func flattenConfigurationFamily(ctx context.Context, p path.Path, v *fleet_manag
 	}
 	out := &ConfigurationFamilyModel{}
 	out.Active = types.BoolPointerValue(&v.Active)
+	out.AgentStatusCounts = types.ObjectNull(configurationFamilyAgentStatusCountsAttrTypes())
+	if nested := flattenConfigurationFamilyAgentStatusCounts(ctx, p.AtName("agent_status_counts"), v.AgentStatusCounts, diags); nested != nil {
+		value, valueDiags := types.ObjectValueFrom(ctx, configurationFamilyAgentStatusCountsAttrTypes(), *nested)
+		diags.Append(valueDiags...)
+		out.AgentStatusCounts = value
+	}
 	out.BasedOnConfigurationFamilyId = types.StringPointerValue(v.BasedOnConfigurationFamilyId)
 	out.Description = types.StringPointerValue(v.Description)
 	out.Id = types.StringPointerValue(&v.Id)
@@ -722,6 +734,27 @@ func flattenConfigurationFamily(ctx context.Context, p path.Path, v *fleet_manag
 	out.Upgrade = flattenCollectorUpgrade(ctx, p.AtName("upgrade"), v.Upgrade, diags)
 	out.Version = types.StringPointerValue(&v.Version)
 	return out
+}
+
+func flattenConfigurationFamilyAgentStatusCounts(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.ConfigurationFamilyAgentStatusCounts, diags *diag.Diagnostics) *ConfigurationFamilyAgentStatusCountsModel {
+	if v == nil {
+		return nil
+	}
+	out := &ConfigurationFamilyAgentStatusCountsModel{}
+	out.Applied = types.StringPointerValue(&v.Applied)
+	out.Applying = types.StringPointerValue(&v.Applying)
+	out.Failed = types.StringPointerValue(&v.Failed)
+	out.Unmanaged = types.StringPointerValue(&v.Unmanaged)
+	return out
+}
+
+func configurationFamilyAgentStatusCountsAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"applied":   types.StringType,
+		"applying":  types.StringType,
+		"failed":    types.StringType,
+		"unmanaged": types.StringType,
+	}
 }
 
 func flattenPresetConfigurationFamily(ctx context.Context, p path.Path, v *fleet_manager_configuration_groups.PresetConfigurationFamily, prior *PresetConfigurationFamilyModel, diags *diag.Diagnostics) *PresetConfigurationFamilyModel {

@@ -17,6 +17,13 @@ type ConfigurationGroupModel struct {
 	Tags          types.List                `tfsdk:"tags"`
 }
 
+type ConfigurationFamilyAgentStatusCountsModel struct {
+	Applied   types.String `tfsdk:"applied"`
+	Applying  types.String `tfsdk:"applying"`
+	Failed    types.String `tfsdk:"failed"`
+	Unmanaged types.String `tfsdk:"unmanaged"`
+}
+
 type AgentSelectorResponseModel struct {
 	Attributes types.Map `tfsdk:"attributes"`
 }
@@ -71,6 +78,7 @@ type CollectorUpgradeModel struct {
 
 type ConfigurationFamilyModel struct {
 	Active                       types.Bool                      `tfsdk:"active"`
+	AgentStatusCounts            types.Object                    `tfsdk:"agent_status_counts"`
 	BasedOnConfigurationFamilyId types.String                    `tfsdk:"based_on_configuration_family_id"`
 	Description                  types.String                    `tfsdk:"description"`
 	Id                           types.String                    `tfsdk:"id"`
