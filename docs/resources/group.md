@@ -59,7 +59,7 @@ resource "coralogix_group" "example" {
 
 ### Required
 
-- `display_name` (String) Group display name.
+- `display_name` (String) Group display name. It cannot contain any of the characters `<` `>` `&` `"` `'` `` ` `` or a control character (U+0000 to U+001F, U+007F to U+009F). The rule applies when a group is created or renamed: a group whose name was set before the rule keeps that name until it is changed.
 - `role` (String)
 
 ### Optional
