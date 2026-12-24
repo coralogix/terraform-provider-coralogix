@@ -1,5 +1,8 @@
 # Unreleased
 
+#### resource/coralogix_group
+- DOCS: `display_name` now documents the characters the groups API rejects (`<`, `>`, `&`, `"`, `'`, `` ` `` and control characters U+0000 to U+001F, U+007F to U+009F), and that the rule applies only on create and rename.
+
 #### data-source/coralogix_configuration_group
 - FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
 

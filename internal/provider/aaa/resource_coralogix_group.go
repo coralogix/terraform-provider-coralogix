@@ -87,7 +87,7 @@ func (r *GroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 				},
-				MarkdownDescription: "Group display name.",
+				MarkdownDescription: "Group display name. It cannot contain any of the characters `<` `>` `&` `\"` `'` `` ` `` or a control character (U+0000 to U+001F, U+007F to U+009F). The rule applies when a group is created or renamed: a group whose name was set before the rule keeps that name until it is changed.",
 			},
 			"members": schema.SetAttribute{
 				Optional:    true,
