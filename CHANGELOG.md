@@ -1,7 +1,7 @@
 # Unreleased
 
 #### resource/coralogix_group
-- FEAT: A `display_name` that contains `<`, `>`, `&`, `"`, `'`, `` ` `` or a control character (U+0000 to U+001F, U+007F to U+009F) now fails at plan time with an error on `display_name` that names the character, instead of failing at apply when the API rejects it. The check runs on create and when the name changes. A group whose name was set before the API added this rule keeps planning cleanly while its name stays the same.
+- DOCS: `display_name` now documents the characters the groups API rejects (`<`, `>`, `&`, `"`, `'`, `` ` `` and control characters U+0000 to U+001F, U+007F to U+009F), and that the rule applies only on create and rename.
 
 #### data-source/coralogix_configuration_group
 - FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
