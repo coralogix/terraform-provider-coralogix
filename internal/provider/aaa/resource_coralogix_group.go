@@ -19,7 +19,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strconv"
+	"strings"
 	"time"
+	"unicode"
 
 	"github.com/cenkalti/backoff/v5"
 	"github.com/coralogix/terraform-provider-coralogix/internal/clientset"
@@ -41,6 +44,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
+
+var _ resource.ResourceWithModifyPlan = &GroupResource{}
 
 func NewGroupResource() resource.Resource {
 	return &GroupResource{}
@@ -87,7 +92,7 @@ func (r *GroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Validators: []validator.String{
 					stringvalidator.LengthAtLeast(1),
 				},
-				MarkdownDescription: "Group display name.",
+				MarkdownDescription: "Group display name. It cannot contain any of the characters `<` `>` `&` `\"` `'` `` ` `` or a control character (U+0000 to U+001F, U+007F to U+009F). The rule applies when a group is created or renamed: a group whose name was set before the rule keeps that name until it is changed.",
 			},
 			"members": schema.SetAttribute{
 				Optional:    true,
@@ -431,4 +436,64 @@ func extractGroupMembers(ctx context.Context, members types.Set) ([]clientset.SC
 		return nil, diags
 	}
 	return groupMembers, nil
+}
+
+// groupNameForbiddenCharacters are the printable characters the groups API rejects in a
+// display name. It rejects every control character (Unicode Cc) as well.
+const groupNameForbiddenCharacters = "<>&\"'`"
+
+const groupNameRule = "A group display name cannot contain any of the characters < > & \" ' ` " +
+	"or a control character (U+0000 to U+001F, U+007F to U+009F)."
+
+// forbiddenGroupNameRune returns the first character of name that the groups API rejects.
+func forbiddenGroupNameRune(name string) (rune, bool) {
+	for _, r := range name {
+		if unicode.IsControl(r) || strings.ContainsRune(groupNameForbiddenCharacters, r) {
+			return r, true
+		}
+	}
+	return 0, false
+}
+
+// groupDisplayNameError checks a planned display name against the character rule. The API
+// checks a name only when it changes, so a group created before the rule may keep its name:
+// an unchanged name passes. An unknown name is checked once Terraform resolves it.
+func groupDisplayNameError(planned, prior types.String) (summary, detail string, ok bool) {
+	if planned.IsNull() || planned.IsUnknown() || planned.Equal(prior) {
+		return "", "", false
+	}
+	r, found := forbiddenGroupNameRune(planned.ValueString())
+	if !found {
+		return "", "", false
+	}
+	character := strconv.Quote(string(r))
+	if unicode.IsControl(r) {
+		character = fmt.Sprintf("control character U+%04X", r)
+	}
+	return "Invalid Group Display Name",
+		fmt.Sprintf("The display name %q contains %s, which is not allowed. %s", planned.ValueString(), character, groupNameRule),
+		true
+}
+
+// ModifyPlan checks the display name here rather than in an attribute validator, because a
+// validator sees only the configuration and would fail every plan of a group that keeps a
+// name created before the rule.
+func (r *GroupResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	if req.Plan.Raw.IsNull() {
+		return
+	}
+
+	var planned types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("display_name"), &planned)...)
+	prior := types.StringNull()
+	if !req.State.Raw.IsNull() {
+		resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("display_name"), &prior)...)
+	}
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	if summary, detail, invalid := groupDisplayNameError(planned, prior); invalid {
+		resp.Diagnostics.AddAttributeError(path.Root("display_name"), summary, detail)
+	}
 }
