@@ -584,6 +584,10 @@ func flattenConfigSelectorResponse(ctx context.Context, p path.Path, v *config_t
 	}
 	out := &ConfigSelectorResponseModel{}
 	out.Attributes = flattenStringMap(ctx, v.Attributes, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.Attributes) == 0 {
+		out.Attributes = types.MapNull(types.StringType)
+	}
 	return out
 }
 
