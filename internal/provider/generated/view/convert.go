@@ -577,6 +577,10 @@ func flattenViewsV1Filter(ctx context.Context, p path.Path, v *views_service.Vie
 	out := &ViewsV1FilterModel{}
 	out.Name = types.StringPointerValue(&v.Name)
 	out.SelectedValues = flattenScalarMap(ctx, types.BoolType, v.SelectedValues, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.SelectedValues) == 0 {
+		out.SelectedValues = types.MapNull(types.BoolType)
+	}
 	return out
 }
 

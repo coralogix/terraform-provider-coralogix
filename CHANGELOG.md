@@ -4,10 +4,15 @@
 - DOCS: `display_name` now documents the characters the groups API rejects (`<`, `>`, `&`, `"`, `'`, `` ` `` and control characters U+0000 to U+001F, U+007F to U+009F), and that the rule applies only on create and rename.
 
 #### data-source/coralogix_configuration_group
+- FIX: A `metadata` map, or an `agent_selector.attributes` map, without items reads as null instead of `{}`, so an expression such as `length()` on it needs a null check.
 - FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
 
 #### resource/coralogix_configuration_group
+- FIX: Importing a group that has no `family.preset.metadata`, `family.raw.metadata`, or `agent_selector.attributes` no longer plans a change from `{}` to null.
 - FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
+#### resource/coralogix_view
+- FIX: Importing a view that has a filter without `selected_values` no longer plans a change from `{}` to null.
 
 #### provider
 - CHORE: Pin Management SDK `v1.9.4-0.20261222154641-d1c1dfe50862`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.

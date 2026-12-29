@@ -520,3 +520,8 @@ tools/iac-codegen/internal/generator/testdata/golden/readthing/schema.go	Markdow
 tools/iac-codegen/internal/generator/testdata/golden/rootunsupported/schema.go	MarkdownDescription: "",
 tools/iac-codegen/internal/generator/testdata/golden/suppressedthing/schema.go	MarkdownDescription: "",
 tools/iac-codegen/internal/generator/testdata/golden/wrapthing/schema.go	MarkdownDescription: "",
+# A map of strings below the root reads an empty response as null, as a list does.
+tools/iac-codegen/internal/generator/testdata/golden/configthing/convert.go	+// The API returns an empty map for a map that the request did not send.
+tools/iac-codegen/internal/generator/testdata/golden/configthing/convert.go	+if len(v.Attributes) == 0 {
+tools/iac-codegen/internal/generator/testdata/golden/configthing/convert.go	+out.Attributes = types.MapNull(types.StringType)
+tools/iac-codegen/internal/generator/testdata/golden/configthing/convert.go	+}

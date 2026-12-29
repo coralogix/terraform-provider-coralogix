@@ -767,6 +767,10 @@ func flattenPresetConfigurationFamily(ctx context.Context, p path.Path, v *fleet
 	out.CollectorVersion = types.StringPointerValue(&v.CollectorVersion)
 	out.IntegrationVersion = types.StringPointerValue(&v.IntegrationVersion)
 	out.Metadata = flattenStringMap(ctx, v.Metadata, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.Metadata) == 0 {
+		out.Metadata = types.MapNull(types.StringType)
+	}
 	out.ObservabilityFeatures = types.StringPointerValue(&v.ObservabilityFeatures)
 	if prior != nil {
 		out.ObservabilityFeatures = keepEquivalentText(prior.ObservabilityFeatures, out.ObservabilityFeatures, jsonEqual)
@@ -827,6 +831,10 @@ func flattenAgentSelectorResponse(ctx context.Context, p path.Path, v *fleet_man
 	}
 	out := &AgentSelectorResponseModel{}
 	out.Attributes = flattenStringMap(ctx, v.Attributes, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.Attributes) == 0 {
+		out.Attributes = types.MapNull(types.StringType)
+	}
 	return out
 }
 
@@ -843,6 +851,10 @@ func flattenRawConfigurationFamily(ctx context.Context, p path.Path, v *fleet_ma
 	out := &RawConfigurationFamilyModel{}
 	out.CollectorVersion = types.StringPointerValue(v.CollectorVersion)
 	out.Metadata = flattenStringMap(ctx, v.Metadata, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.Metadata) == 0 {
+		out.Metadata = types.MapNull(types.StringType)
+	}
 	out.RemoteConfigurations = types.ListNull(types.ObjectType{AttrTypes: remoteConfigurationAttrTypes()})
 	srcRemoteConfigurations := v.RemoteConfigurations
 	if prior != nil {
