@@ -303,6 +303,12 @@ type accSynth struct {
 	distinct       *distinctPlan
 	distinctScopes map[string]*distinctScope
 	distinctSeen   map[string]bool
+	// gated are the attributes that onlyWithChoices names, by path. armsTaken are the oneOf arms that
+	// the copy of the resource being made sets, by attribute name (acceptance_gated.go).
+	gated     map[string]*tfAttr
+	armsTaken map[string]bool
+	// gatedConflict names the gated attributes that a conflictsWith knob ties to a sibling.
+	gatedConflict map[string]bool
 }
 
 var quoted = regexp.MustCompile(`"([^"]*)"`)
@@ -312,8 +318,7 @@ var quoted = regexp.MustCompile(`"([^"]*)"`)
 func buildAcceptance(res *tfResource, providerModule string, file *acceptance.File, prior *acceptance.UpgradeAttributes) (*acceptanceData, error) {
 	typeName := res.CRUD.TypeName
 	s := &accSynth{file: file, skipped: res.Skipped, minimal: file.Minimal, idAttr: res.CRUD.IDAttr, known: map[string]bool{}, settable: map[string]bool{}, required: map[string]bool{}, used: map[string]bool{}, updated: map[string]bool{}, perPath: !res.CRUD.Existing, perPathArms: true, setPaths: map[string]bool{}, excused: map[string]bool{}}
-	s.noteFirstArms(res.Attributes)
-	if err := s.readDistinct(res); err != nil {
+	if err := s.readChoiceRules(res); err != nil {
 		return nil, err
 	}
 	out := &acceptanceData{
@@ -349,7 +354,7 @@ func buildAcceptance(res *tfResource, providerModule string, file *acceptance.Fi
 		return nil, err
 	}
 	if !res.CRUD.Existing {
-		returned := returnedChecks(res.Attributes, res.CRUD.IDAttr)
+		returned := returnedChecks(s.testableAttrs(res.Attributes, ""), res.CRUD.IDAttr)
 		out.Full.Checks = append(out.Full.Checks, returned...)
 		out.Updated.Checks = append(out.Updated.Checks, returned...)
 	}
@@ -989,8 +994,8 @@ func (s *accSynth) include(a *tfAttr, key string, mode accMode, top bool) bool {
 		return s.includeExtra(a, key, mode)
 	}
 	switch {
-	case !a.Required && !a.Optional:
-		return false // the server sets it
+	case !a.Required && !a.Optional, s.noTestableValue(a, key):
+		return false // the server sets it, or no test can
 	case s.released != nil && s.releasedRequired[key]:
 		return true // the released provider requires it, even when this build does not
 	case top && a.Name == s.idAttr && !a.Required:
@@ -1025,7 +1030,7 @@ func (s *accSynth) holdsDefaultBelow(a *tfAttr, key string) bool {
 	}
 	for _, c := range a.Attributes {
 		childKey := joinPath(child, c.Name)
-		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm {
+		if s.outOfConfig(childKey) || c.OneOfGroup != "" || c.TypedArm || s.noTestableValue(c, childKey) {
 			continue
 		}
 		if _, ok := serverDefaultOf(c); ok || (c.Required || c.Optional) && s.holdsDefaultBelow(c, childKey) {
@@ -1072,7 +1077,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	fold := s.chooseFold(attrs, key, mode)                        // the twin of a carrySiblings fold that this object sets
 	var arm *typedArmSet                                          // the arm of a typedArms object that the type names
 	selected := s.emittedAttrs(attrs, key, mode, top, nil, picks) // what the config sets, before conflicts and requires
-	losers := s.conflictLosers(attrs, key, mode, top, selected)
+	losers := s.conflictLosers(attrs, key, mode, top, s.beforeGated(attrs, key, selected))
 	if losers == nil {
 		losers = map[*tfAttr]bool{}
 	}
@@ -1086,9 +1091,15 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 	}
 	s.resolveByValue(attrs, key, mode, top, losers, picks, forced)
 	emitted := map[string]bool{}
-	for _, a := range valueFirst(typedFirst(attrs)) {
+	s.startCopy(top)
+	settled := false
+	for _, a := range s.gatedLast(valueFirst(typedFirst(attrs)), key) {
+		s.settleGated(&settled, a, attrs, key, mode, top, selected, losers)
 		attrKey := joinPath(key, a.Name)
 		s.noteAttr(a, attrKey, top)
+		if err := s.untestableDefault(a, attrKey); err != nil {
+			return "", nil, err
+		}
 		if !s.perPath && a.OneOfGroup != "" && !a.Required && requiredGroups[a.OneOfGroup] {
 			// The released resource requires another arm of the group, so no config sets this one: the
 			// API takes one arm. A new arm of such a group is out of reach in the same way.
@@ -1111,6 +1122,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		lines = append(lines, a.Name+" = "+value)
 		checks = append(checks, c...)
 		emitted[a.Name] = true
+		s.noteArmTaken(a)
 		if s.trial == 0 && s.setPaths != nil {
 			s.setPaths[attrKey] = true
 		}
@@ -1119,7 +1131,7 @@ func (s *accSynth) attrs(attrs []*tfAttr, tfPath, key string, mode accMode, top 
 		}
 	}
 	if s.defaultChecks && !top {
-		checks = append(checks, nestedDefaultChecks(attrs, tfPath, emitted, arm)...)
+		checks = append(checks, nestedDefaultChecks(s.testableAttrs(attrs, key), tfPath, emitted, arm)...)
 	}
 	return strings.Join(lines, "\n"), checks, nil
 }
@@ -1185,7 +1197,7 @@ func (s *accSynth) noteAttr(a *tfAttr, attrKey string, top bool) {
 	s.known[attrKey] = true
 	s.settable[attrKey] = a.Required || a.Optional
 	s.required[attrKey] = a.Required
-	if s.excused != nil && (refused(a) || a.Extra || (top && a.Name == s.idAttr) || (a.OneOfGroup != "" && s.skippedArm(a))) {
+	if s.excused != nil && (s.noTestableValue(a, attrKey) || refused(a) || a.Extra || (top && a.Name == s.idAttr) || (a.OneOfGroup != "" && s.skippedArm(a))) {
 		s.excused[attrKey] = true // no config can set it, or the server makes it
 	}
 }
@@ -1206,7 +1218,7 @@ func (s *accSynth) requiredArms(attrs []*tfAttr, key string, mode accMode, top b
 // attribute of another arm of a typedArms object is left out, and one that the arm needs is kept
 // also in the minimal config, with the validators that run for the arm.
 func (s *accSynth) included(a *tfAttr, attrKey string, arm *typedArmSet, mode accMode, top bool) (*tfAttr, bool) {
-	if s.sideOff(a, attrKey) {
+	if s.offInCopy(a, attrKey) {
 		return a, false
 	}
 	force := false
@@ -1338,7 +1350,7 @@ func setsAtTop(config, name string) bool {
 // does not set: the state must not have them.
 func (s *accSynth) absent(attrs []*tfAttr, minimal string) []string {
 	var out []string
-	for _, a := range attrs {
+	for _, a := range s.testableAttrs(attrs, "") {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 		if scalar && a.Optional && !a.Computed && !setsAtTop(minimal, a.Name) && !s.include(a, a.Name, accMinimal, true) {
 			out = append(out, a.Name)
@@ -1359,7 +1371,7 @@ func (s *accSynth) removed(attrs []*tfAttr, full []accCheck) (defaults, kept []a
 // removedFromMinimal is removed for a minimal config that is known. It skips an attribute that the
 // config sets, such as one that a requires knob forced in.
 func (s *accSynth) removedFromMinimal(attrs []*tfAttr, full []accCheck, minimal string) (defaults, kept []accCheck) {
-	for _, a := range attrs {
+	for _, a := range s.testableAttrs(attrs, "") {
 		scalar := slices.Contains([]string{"String", "Bool", "Int64", "Int32", "Float64", "Float32"}, a.Kind)
 		if !scalar || !a.Optional || !a.Computed || setsAtTop(minimal, a.Name) || s.include(a, a.Name, accMinimal, true) {
 			continue
@@ -1488,6 +1500,10 @@ func (s *accSynth) makeValue(a *tfAttr, tfPath, key string, mode accMode) (strin
 	if v, line, ok := s.fileValue(key); ok {
 		v, checks := s.valueOfFile(a, tfPath, key, v, line, mode)
 		return v, checks, nil
+	}
+	if s.noTestableValue(a, key) {
+		// include leaves the attribute out, so only a knob of another field can ask for its value.
+		return "", nil, fmt.Errorf("every value of %s is untestable (value_requires), and a requires knob puts it in a config. Set the value in %s, or give one value a requires entry", a.Name, acceptance.FileName)
 	}
 	if hcl, checks, ok, err := s.distinctValue(a, tfPath, key); ok || err != nil {
 		return hcl, checks, err

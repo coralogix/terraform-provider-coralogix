@@ -815,15 +815,15 @@ resource "coralogix_alert" "test" {
 # }
 
 
-# Analytics alerts are in preview.
+# DataPrime alerts are in preview.
 
 # resource "coralogix_alert" "test" {
-#   name        = "analytics_result_count alert example"
-#   description = "Example of analytics_result_count alert from terraform"
+#   name        = "dataprime_result_count alert example"
+#   description = "Example of dataprime_result_count alert from terraform"
 #   priority    = "P3"
 
 #   type_definition = {
-#     analytics_result_count = {
+#     dataprime_result_count = {
 #       dataprime_query = {
 #         query = "source logs | filter severity == 'error' | count"
 #       }
@@ -838,25 +838,32 @@ resource "coralogix_alert" "test" {
 # }
 
 # resource "coralogix_alert" "test" {
-#   name        = "analytics_threshold alert example"
-#   description = "Example of analytics_threshold alert from terraform"
+#   name        = "dataprime_threshold alert example"
+#   description = "Example of dataprime_threshold alert from terraform"
 
 #   type_definition = {
-#     analytics_threshold = {
+#     dataprime_threshold = {
 #       dataprime_query = {
 #         query = "source logs | filter severity == 'error' | count into error_count"
 #       }
 #       rules = [{
 #         condition = {
-#           threshold = 42.5
+#           threshold         = 42.5
+#           operator          = "LESS_THAN"
+#           target_expression = "error_count"
 #         }
 #         override = {
 #           priority = "P1"
 #         }
 #       }]
-#       operator          = "LESS_THAN"
-#       target_column     = "error_count"
 #       timeframe_minutes = 30
+#     }
+#   }
+#
+#   # Optional: evaluate every 10 minutes instead of continuously.
+#   evaluation_schedule = {
+#     periodic = {
+#       evaluation_period_minutes = 10
 #     }
 #   }
 # }

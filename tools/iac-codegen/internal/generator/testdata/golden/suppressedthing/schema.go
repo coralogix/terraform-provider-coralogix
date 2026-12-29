@@ -134,7 +134,7 @@ func Schema() schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.OneOf("active", "mute", "unspecified"),
 				},
-				MarkdownDescription: "",
+				MarkdownDescription: "Valid values: [\"active\" \"mute\" \"unspecified\"].",
 			},
 			"priority": schema.Int64Attribute{
 				Optional:            true,

@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"maps"
 	"strings"
 	"testing"
 
@@ -91,7 +92,7 @@ func enumValuesDescriptions(t *testing.T, key string, lines string) map[string]s
 	return out
 }
 
-// With enumValuesInDescription, the description lists the Terraform values of the validator: the
+// The description lists the Terraform values of the validator: the
 // zero value only when the validator accepts it, and the canonical spellings of a case-insensitive
 // enum.
 func TestEnumValuesInDescription(t *testing.T) {
@@ -119,25 +120,39 @@ func TestEnumValuesInDescription(t *testing.T) {
 	}
 }
 
-// The list is the one of the validator. A resource that does not set the key keeps the
-// descriptions of the contract, and so does one without an enum validator.
-func TestEnumValuesInDescriptionIsOptIn(t *testing.T) {
-	off := enumValuesDescriptions(t, "", enumValuesLines)
-	for name, text := range off {
-		if strings.Contains(text, "Valid values: [") {
-			t.Errorf("description of %s = %q without the key, want no list", name, text)
+// The list needs no key and no validator. An attribute without an enum validator accepts every value
+// of its enums line, so it lists them all. The API spelling in the contract text would be rejected.
+func TestEnumValuesInDescriptionIsAlwaysOn(t *testing.T) {
+	noValidators := strings.Replace(enumValuesLines, "inferred: true", "inferred: false", 1)
+	want := enumValuesDescriptions(t, "enumValuesInDescription: true", enumValuesLines)
+	for _, lines := range []string{enumValuesLines, noValidators} {
+		if got := enumValuesDescriptions(t, "", lines); !maps.Equal(got, want) {
+			t.Errorf("descriptions = %q, want %q", got, want)
 		}
 	}
-	// Without inferred validators, only a validator of a line gives a list.
-	none := enumValuesDescriptions(t, "enumValuesInDescription: true", strings.Replace(enumValuesLines, "inferred: true", "inferred: false", 1))
-	for _, name := range []string{"priority", "detail.mode", "modes", "levels", "bare", "stated", "name"} {
-		if strings.Contains(none[name], "Valid values") {
-			t.Errorf("description of %s = %q without an enum validator, want no list", name, none[name])
+}
+
+// A user cannot set a computed-only attribute, and an enum without an enums line has the API
+// spelling, so neither gets a list.
+func TestEnumValuesInDescriptionNeedsAConfigurableRenamedEnum(t *testing.T) {
+	lines, _, _ := strings.Cut(strings.Replace(enumValuesLines, "      kind: {validators: [{enum: true}]}\n", "", 1), "  Level:\n")
+	resource := enumValuesResource()
+	for _, f := range resource.Fields {
+		if f.Name == "kind" {
+			f.Behavior, f.Create = model.Computed, nil
 		}
 	}
-	for _, name := range []string{"tier", "kind"} {
-		if !strings.Contains(none[name], "Valid values: [") {
-			t.Errorf("description of %s = %q, want the list of its enum line", name, none[name])
+	data, err := buildTFResourceWith(resource, "thing", mustParse(t, lines))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, a := range data.Attributes {
+		got[a.Name] = a.Description
+	}
+	for name, text := range map[string]string{"kind": "The kind.", "levels": "The levels."} {
+		if got[name] != text {
+			t.Errorf("description of %s = %q, want %q", name, got[name], text)
 		}
 	}
 }

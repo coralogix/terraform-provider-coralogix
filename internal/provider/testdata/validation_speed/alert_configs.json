@@ -1,14 +1,14 @@
 [
  {
-  "name": "tfbaseline-analytics-validation",
+  "name": "tfbaseline-dataprime-validation",
   "type_definition": {
-   "analytics_result_count": {}
+   "dataprime_result_count": {}
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -19,10 +19,10 @@
  {
   "description": "full",
   "enabled": false,
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "priority": "P2",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "custom_evaluation_delay": 120000,
     "dataprime_query": {
      "query": "source logs | groupby $l.applicationName as app, $l.subsystemName as sub aggregate count() as c"
@@ -36,9 +36,9 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -47,9 +47,9 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -58,9 +58,9 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -69,9 +69,9 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -80,10 +80,10 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count-prio",
+  "name": "tfbaseline-dataprime-result-count-prio",
   "priority": "P1",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -92,9 +92,9 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-result-count",
+  "name": "tfbaseline-dataprime-result-count",
   "type_definition": {
-   "analytics_result_count": {
+   "dataprime_result_count": {
     "dataprime_query": {
      "query": "source logs | count"
     },
@@ -103,22 +103,23 @@
   }
  },
  {
-  "name": "tfbaseline-analytics-validation",
+  "name": "tfbaseline-dataprime-validation",
   "type_definition": {
-   "analytics_threshold": {}
+   "dataprime_threshold": {}
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -126,7 +127,6 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 20
    }
   }
@@ -137,10 +137,10 @@
   "group_by": [
    "app"
   ],
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "priority": "P2",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "custom_evaluation_delay": 120000,
     "dataprime_query": {
      "query": "source logs | groupby $l.applicationName as app, $l.subsystemName as sub aggregate count() as c"
@@ -149,10 +149,11 @@
      "auto_retire_seconds": 3600,
      "state": "ALERTING"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -160,22 +161,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 45
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -183,22 +184,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -206,22 +207,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -229,22 +230,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold-ops",
+  "name": "tfbaseline-dataprime-threshold-ops",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -252,22 +253,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -275,22 +276,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold-prio",
+  "name": "tfbaseline-dataprime-threshold-prio",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 1
       },
       "override": {
@@ -298,22 +299,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold",
+  "name": "tfbaseline-dataprime-threshold",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 5
       },
       "override": {
@@ -321,22 +322,22 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }
  },
  {
-  "name": "tfbaseline-analytics-threshold-rules",
+  "name": "tfbaseline-dataprime-threshold-rules",
   "type_definition": {
-   "analytics_threshold": {
+   "dataprime_threshold": {
     "dataprime_query": {
      "query": "source logs | count into c"
     },
-    "operator": "MORE_THAN",
     "rules": [
      {
       "condition": {
+       "operator": "MORE_THAN",
+       "target_expression": "c",
        "threshold": 1
       },
       "override": {
@@ -344,7 +345,6 @@
       }
      }
     ],
-    "target_column": "c",
     "timeframe_minutes": 10
    }
   }

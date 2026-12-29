@@ -11,6 +11,7 @@ type CompanyIpAccessSettingsModel struct {
 	EnableCoralogixCustomerSupportAccess types.String `tfsdk:"enable_coralogix_customer_support_access"`
 	Id                                   types.String `tfsdk:"id"`
 	IpAccess                             types.Set    `tfsdk:"ip_access"`
+	VpcEndpointAccess                    types.Set    `tfsdk:"vpc_endpoint_access"`
 }
 
 type IpAccessModel struct {
@@ -18,4 +19,11 @@ type IpAccessModel struct {
 	IpRange types.String `tfsdk:"ip_range"`
 	Name    types.String `tfsdk:"name"`
 	Scopes  types.Set    `tfsdk:"scopes"`
+}
+
+type VpcEndpointAccessModel struct {
+	Enabled       types.Bool   `tfsdk:"enabled"`
+	Name          types.String `tfsdk:"name"`
+	Scopes        types.Set    `tfsdk:"scopes"`
+	VpcEndpointId types.String `tfsdk:"vpc_endpoint_id"`
 }

@@ -1061,6 +1061,11 @@ var apiFields = map[string]string{
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.rules.rule_scope.field_type":                                        "RuleScope.fieldType",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.rules.rule_scope.regex":                                             "RuleScope.regex",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings":                                                           "Table.settings",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort":                                               "TableSettings.columnSort",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field":                                         "ColumnSort.field",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath":                                 "ObservationField.keypath",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope":                                   "ObservationField.scope",
+	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction":                               "ColumnSort.orderDirection",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_widths":                                             "TableSettings.columnWidths",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_widths.column_name":                                 "ColumnWidthEntry.columnName",
 	"layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_widths.width":                                       "ColumnWidthEntry.width",
@@ -5594,6 +5599,13 @@ resource "coralogix_dashboard" "test_3" {
                           },
                         ]
                         settings = {
+                          column_sort = {
+                            field = {
+                              keypath = ["@{run}-keypath"]
+                              scope = "label"
+                            }
+                            order_direction = "asc"
+                          }
                           column_widths = [
                             {
                               column_name = "@{run}-column_name"
@@ -6748,6 +6760,10 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.0.properties.2.definition.units.unit", "hertz"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.0.properties.2.id", render(run, "@{run}-id-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.0.rule_scope.field_type", "number"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.0.column_name", render(run, "@{run}-column_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.0.width", "1"),
@@ -7874,6 +7890,13 @@ resource "coralogix_dashboard" "test_2" {
                           },
                         ]
                         settings = {
+                          column_sort = {
+                            field = {
+                              keypath = ["@{run}-keypath"]
+                              scope = "label"
+                            }
+                            order_direction = "asc"
+                          }
                           column_widths = [
                             {
                               column_name = "@{run}-column_name"
@@ -9024,6 +9047,31 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.6.properties.0.definition.alignment", "center"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.6.properties.0.id", render(run, "@{run}-id")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.6.rule_scope.field_type", "array"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.description", render(run, "@{run}-description-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.id", render(run, "@{run}-id-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.name", render(run, "@{run}-name-8")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.properties.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.properties.0.definition.alignment", "center"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.properties.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.7.rule_scope.field_type", "regex"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.description", render(run, "@{run}-description-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.id", render(run, "@{run}-id-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.name", render(run, "@{run}-name-9")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.properties.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.properties.0.definition.alignment", "center"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.properties.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.8.rule_scope.field_type", "union"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.description", render(run, "@{run}-description-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.id", render(run, "@{run}-id-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.name", render(run, "@{run}-name-10")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.properties.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.properties.0.definition.alignment", "center"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.properties.0.id", render(run, "@{run}-id")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.rules.9.rule_scope.field_type", "enum"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.keypath.#", "1"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.keypath.0", render(run, "@{run}-keypath")),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.field.scope", "label"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_sort.order_direction", "asc"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.0.column_name", render(run, "@{run}-column_name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "layout.sections.0.rows.0.widgets.0.definition.dynamic.visualization.table.settings.column_widths.0.width", "1"),

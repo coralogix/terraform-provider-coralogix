@@ -53,6 +53,10 @@ type Hooks struct {
 	// BeforeFlatten mutates the API value before flatten, for a value that only an older
 	// record has, such as a deprecated field that a newer one replaces.
 	BeforeFlatten func(context.Context, *alert_definitions_service.AlertDef) diag.Diagnostics
+	// AllowUnsupported says that the resource is managed in a way that does not read the
+	// unsupported fields and arms (unsupportedArms), so flatten does not report them. It gets the
+	// plan after Create or Update, or the state before Read; a state upgrade gets the prior state.
+	AllowUnsupported func(context.Context, any) bool
 	// AfterFlatten projects API values into the Terraform model before it enters state.
 	AfterFlatten func(context.Context, *AlertDefModel, *alert_definitions_service.AlertDef) diag.Diagnostics
 	// Get replaces the Execute step of the Get call that Read, the data source, and every read
@@ -400,11 +404,31 @@ func (r *Resource) setStateKept(ctx context.Context, v *alert_definitions_servic
 			return diags
 		}
 	}
+	if r.hooks.AllowUnsupported != nil {
+		source := prior
+		if source == nil {
+			source = keptFrom
+		}
+		if source != nil && r.hooks.AllowUnsupported(ctx, source) {
+			ctx = withUnsupportedAllowed(ctx)
+		}
+	}
 	priorBefore := priorModel(ctx, prior)
 	if prior == nil && keptFrom != nil {
 		priorBefore = upgradePriorModel(ctx, keptFrom)
 	}
 	m, flattenDiags := flatten(ctx, v, priorBefore)
+	if m != nil && unsupportedAllowed(ctx) {
+		// The hook that allowed the unsupported values manages the resource another way and drops its
+		// typed attributes, so a value that the schema cannot show is no error here.
+		kept := flattenDiags[:0:0]
+		for _, d := range flattenDiags {
+			if d.Severity() != diag.SeverityError {
+				kept = append(kept, d)
+			}
+		}
+		flattenDiags = kept
+	}
 	diags.Append(flattenDiags...)
 	if diags.HasError() {
 		return diags

@@ -36,6 +36,7 @@ type maskNode struct {
 var maskFields = []*maskNode{
 	{attr: "enable_coralogix_customer_support_access", api: "enableCoralogixCustomerSupportAccess", serverDefault: false},
 	{attr: "ip_access", api: "ipAccess", serverDefault: false},
+	{attr: "vpc_endpoint_access", api: "vpcEndpointAccess", serverDefault: false},
 }
 
 // updateMask returns the paths of the values that differ in the plan and in
@@ -58,6 +59,7 @@ func updateMask(ctx context.Context, config, plan, state tfData) ([]string, diag
 		if fieldDiags.HasError() {
 			continue
 		}
+		p, s = requestValue(ctx, f.attr, p, &diags), requestValue(ctx, f.attr, s, &diags)
 		validateRequestValue(path.Root(f.attr), c, p, f.serverDefault, &diags)
 		mask = maskPaths(mask, "", f, p, s)
 	}

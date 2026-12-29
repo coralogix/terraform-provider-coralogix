@@ -23,15 +23,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 )
 
-// TestAccCoralogixResourceAlert_analytics_evaluation_period covers evaluation_period_minutes of the
-// analytics alert types: it stays null while the configuration omits it, takes a set value, goes
-// back to null when the line is removed (the API resets an omitted period to its default), and
+// TestAccCoralogixResourceAlert_dataprime_evaluation_period covers evaluation_schedule of the
+// DataPrime alert types: it stays null while the configuration omits it, takes a set value, goes
+// back to null when the block is removed (the API resets an omitted period to its default), and
 // accepts a timeframe below the default after the removal.
-func TestAccCoralogixResourceAlert_analytics_evaluation_period(t *testing.T) {
-	for _, arm := range []string{"analytics_result_count", "analytics_threshold"} {
+func TestAccCoralogixResourceAlert_dataprime_evaluation_period(t *testing.T) {
+	for _, arm := range []string{"dataprime_result_count", "dataprime_threshold"} {
 		t.Run(arm, func(t *testing.T) {
 			name := uuid.NewString()
-			attribute := fmt.Sprintf("type_definition.%s.evaluation_period_minutes", arm)
+			attribute := "evaluation_schedule.periodic.evaluation_period_minutes"
 			emptyPlan := resource.ConfigPlanChecks{PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()}}
 			resource.ParallelTest(t, resource.TestCase{
 				PreCheck:                 func() { testAccPreCheck(t) },
@@ -39,23 +39,23 @@ func TestAccCoralogixResourceAlert_analytics_evaluation_period(t *testing.T) {
 				CheckDestroy:             testAccCheckAlertDestroy(t),
 				Steps: []resource.TestStep{
 					{
-						Config:           testAccAnalyticsEvaluationPeriodConfig(name, arm, 20, nil),
+						Config:           testAccDataprimeEvaluationPeriodConfig(name, arm, 20, nil),
 						Check:            resource.TestCheckNoResourceAttr(alertResourceName, attribute),
 						ConfigPlanChecks: emptyPlan,
 					},
 					{
-						Config:           testAccAnalyticsEvaluationPeriodConfig(name, arm, 20, ptrInt(5)),
+						Config:           testAccDataprimeEvaluationPeriodConfig(name, arm, 20, ptrInt(5)),
 						Check:            resource.TestCheckResourceAttr(alertResourceName, attribute, "5"),
 						ConfigPlanChecks: emptyPlan,
 					},
 					{
-						Config:           testAccAnalyticsEvaluationPeriodConfig(name, arm, 1440, ptrInt(1440)),
+						Config:           testAccDataprimeEvaluationPeriodConfig(name, arm, 1440, ptrInt(1440)),
 						Check:            resource.TestCheckResourceAttr(alertResourceName, attribute, "1440"),
 						ConfigPlanChecks: emptyPlan,
 					},
 					{
 						// Removing the line resets the period, so a timeframe below the default is accepted.
-						Config: testAccAnalyticsEvaluationPeriodConfig(name, arm, 3, nil),
+						Config: testAccDataprimeEvaluationPeriodConfig(name, arm, 3, nil),
 						Check:  resource.TestCheckNoResourceAttr(alertResourceName, attribute),
 						ConfigPlanChecks: resource.ConfigPlanChecks{
 							PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(alertResourceName, plancheck.ResourceActionUpdate)},
@@ -75,43 +75,50 @@ func TestAccCoralogixResourceAlert_analytics_evaluation_period(t *testing.T) {
 
 func ptrInt(n int) *int { return &n }
 
-func testAccAnalyticsEvaluationPeriodConfig(name, arm string, timeframe int, period *int) string {
+func testAccDataprimeEvaluationPeriodConfig(name, arm string, timeframe int, period *int) string {
 	evaluation := ""
 	if period != nil {
-		evaluation = fmt.Sprintf("\n      evaluation_period_minutes = %d", *period)
+		evaluation = fmt.Sprintf(`
+  evaluation_schedule = {
+    periodic = {
+      evaluation_period_minutes = %d
+    }
+  }
+`, *period)
 	}
 	body := fmt.Sprintf(`
       dataprime_query = {
         query = "source logs | filter $m.severity == ERROR"
       }
-      timeframe_minutes = %d%s
-`, timeframe, evaluation)
-	if arm == "analytics_threshold" {
+      timeframe_minutes = %d
+`, timeframe)
+	if arm == "dataprime_threshold" {
 		body = fmt.Sprintf(`
       dataprime_query = {
         query = "source logs | create n from $d.x:number | filter n > 0"
       }
-      target_column     = "n"
-      operator          = "MORE_THAN"
-      timeframe_minutes = %d%s
+      timeframe_minutes = %d
       rules = [{
         condition = {
-          threshold = 5
+          threshold         = 5
+          operator          = "MORE_THAN"
+          target_expression = "n"
         }
         override = {
           priority = "P3"
         }
       }]
-`, timeframe, evaluation)
+`, timeframe)
 	}
 	return fmt.Sprintf(`resource "coralogix_alert" "test" {
   name         = "tf-acc-%s-%s"
   priority     = "P3"
   phantom_mode = true
 
+%s
   type_definition = {
     %s = {%s    }
   }
 }
-`, arm, name, arm, body)
+`, arm, name, evaluation, arm, body)
 }

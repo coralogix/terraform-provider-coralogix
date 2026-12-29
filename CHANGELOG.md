@@ -1,8 +1,82 @@
 # Unreleased
 
+#### resource/coralogix_group
+- DOCS: `display_name` now documents the characters the groups API rejects (`<`, `>`, `&`, `"`, `'`, `` ` `` and control characters U+0000 to U+001F, U+007F to U+009F), and that the rule applies only on create and rename.
+
+#### data-source/coralogix_configuration_group
+- FIX: A `metadata` map, or an `agent_selector.attributes` map, without items reads as null instead of `{}`, so an expression such as `length()` on it needs a null check.
+- FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+- FEAT: Add `family.preset.agent_selector_override` from the API contract of Management SDK `v1.9.4-0.20261227152234-1c5767c15f62`.
+
+#### resource/coralogix_configuration_group
+- FIX: Importing a group that has no `family.preset.metadata`, `family.raw.metadata`, or `agent_selector.attributes` no longer plans a change from `{}` to null.
+- FEAT: Add `family.agent_status_counts`, `family.agent_status_counts.applied`, `family.agent_status_counts.applying`, `family.agent_status_counts.failed`, `family.agent_status_counts.unmanaged` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+- FEAT: Add `family.preset.agent_selector_override` from the API contract of Management SDK `v1.9.4-0.20261227152234-1c5767c15f62`.
+
+#### resource/coralogix_view
+- FIX: Importing a view that has a filter without `selected_values` no longer plans a change from `{}` to null.
+
+#### provider
+- CHORE: Pin Management SDK `v1.9.4-0.20261222154641-d1c1dfe50862`. No generated resource changes. Handwritten resources that read API data with the SDK types, such as the `content_json` of `coralogix_dashboard`, use this version.
+
+#### data-source/coralogix_dashboard
+- FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+
+#### resource/coralogix_dashboard
+- FEAT: Add `annotations.reference`, a link to an annotation of another dashboard, and `annotations.source.built_in`, the built-in deployments and custom events annotations. `annotations.name` is optional on an annotation with `reference`.
+- FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
+#### data-source/coralogix_alert
+- FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- FEAT: Add `type_definition.olly_watcher`, `type_definition.olly_watcher.environments`, `type_definition.olly_watcher.no_data_policy`, `type_definition.olly_watcher.no_data_policy.auto_retire_seconds`, `type_definition.olly_watcher.no_data_policy.state`, `type_definition.olly_watcher.services` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
+#### resource/coralogix_alert
+- FEAT: Add `case_settings.overrides.auto_resolve`, `case_settings.overrides.auto_resolve.enabled`, `case_settings.overrides.auto_resolve.inactive_period`, `case_settings.overrides.resolution_snooze_period`, `case_settings.overrides.suppression_period` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
+- FEAT: Add `type_definition.olly_watcher`, `type_definition.olly_watcher.environments`, `type_definition.olly_watcher.no_data_policy`, `type_definition.olly_watcher.no_data_policy.auto_retire_seconds`, `type_definition.olly_watcher.no_data_policy.state`, `type_definition.olly_watcher.services` from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.
+
+#### data-source/coralogix_ip_access
+- FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+
+#### resource/coralogix_ip_access
+- FEAT: Add `vpc_endpoint_access`, `vpc_endpoint_access.enabled`, `vpc_endpoint_access.name`, `vpc_endpoint_access.scopes`, `vpc_endpoint_access.vpc_endpoint_id` from the API contract of Management SDK `v1.9.4-0.20261222124141-e4a347261351`.
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+
+#### data-source/coralogix_slo_v2
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+
+#### resource/coralogix_slo_v2
+- DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
+
+# Release 3.37.0
+
+#### resource/coralogix_saved_pathway
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_saved_heatmap
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_saved_funnel
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_product_analytics_settings
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221140235-d61c23b5136c`.
+
+#### resource/coralogix_alert
+- BREAKING: `type_definition.analytics_threshold` and `type_definition.analytics_result_count` (preview) are now `type_definition.dataprime_threshold` and `type_definition.dataprime_result_count`. Rename the blocks in your configuration. Existing alerts need no change in Coralogix: the next refresh reads them under the new names.
+- BREAKING: In `dataprime_threshold`, `operator` and `target_column` move into each rule as `rules[].condition.operator` and `rules[].condition.target_expression`, and `use_rows_as_permutations` is removed.
+- BREAKING: `evaluation_period_minutes` of both types moves to the new alert-level `evaluation_schedule.periodic.evaluation_period_minutes`.
+- FEAT: Add `evaluation_schedule`, and the read-only `effective_evaluation_period_minutes` of `dataprime_threshold` and `dataprime_result_count`.
+
+#### data-source/coralogix_alert
+- BREAKING: Same renames and moves as the resource.
+- FEAT: Add `evaluation_schedule` and `effective_evaluation_period_minutes`.
+
 #### resource/coralogix_dashboard
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261221114350-16c773d59fdd`.
-- FEAT: Add `annotations.reference`, a link to an annotation of another dashboard, and `annotations.source.built_in`, the built-in deployments and custom events annotations. `annotations.name` is optional on an annotation with `reference`.
 
 #### data-source/coralogix_ip_access
 - FEAT: Add `ip_access.scopes` from the API contract of Management SDK `v1.9.4-0.20261221104028-5d9251729b7e`.

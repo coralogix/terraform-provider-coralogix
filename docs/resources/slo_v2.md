@@ -340,7 +340,7 @@ Required:
 
 Optional:
 
-- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.
+- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: ["ends_with" "includes" "is" "starts_with" "unspecified"].
 
 
 <a id="nestedatt--sli--apm_sli--latency_config"></a>
@@ -469,7 +469,7 @@ Required:
 
 Optional:
 
-- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.
+- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: ["ends_with" "includes" "is" "starts_with" "unspecified"].
 
 
 
@@ -517,13 +517,13 @@ Required:
 
 Required:
 
-- `window` (String) Size of each evaluated time window. Required.
+- `window` (String) Size of each evaluated time window. Required. Valid values: ["1_minute" "5_minutes" "unspecified"].
 
 Optional:
 
 - `apm` (Attributes) Window value generated from APM span data for the selected services. (see [below for nested schema](#nestedatt--sli_definition--window_based--apm))
 - `custom` (Attributes) Custom metric query yielding the value of each window, and how it is compared to a threshold. (see [below for nested schema](#nestedatt--sli_definition--window_based--custom))
-- `missing_data_strategy` (String) How a window without data is counted.
+- `missing_data_strategy` (String) How a window without data is counted. Valid values: ["bad" "good" "uncounted"].
 
 <a id="nestedatt--sli_definition--window_based--apm"></a>
 ### Nested Schema for `sli_definition.window_based.apm`
@@ -559,7 +559,7 @@ Required:
 
 Optional:
 
-- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected.
+- `match_operator` (String) How literals on `key` are compared. Every item in a filter list must use the same mode: all implicit (legacy) or all explicit — mixing modes in one list is rejected. Implicit: omitted or `APM_FILTER_MATCH_OPERATOR_UNSPECIFIED` on every item — multiple items with the same `key` OR-merge literals with exact (IS) comparison; sending `UNSPECIFIED` is equivalent to omitting the field (neither is stored as explicit `IS`). Explicit: `APM_FILTER_MATCH_OPERATOR_IS`, `STARTS_WITH`, `ENDS_WITH`, or `INCLUDES` on every item — each item is a separate AND criterion; OR applies only among literals in that item (explicit `IS` differs from implicit when several items share a `key`). Items on different keys are AND-combined. Pattern operators use literal substring matching (not caller-supplied regex). Applies only when the item has at least one literal: non-empty `values`, or deprecated `value` when `values` is omitted or empty (non-empty `values` takes precedence over `value`); otherwise rejected. Valid values: ["ends_with" "includes" "is" "starts_with" "unspecified"].
 
 
 
@@ -602,7 +602,7 @@ Optional:
 
 Required:
 
-- `comparison_operator` (String) How each window's value is compared to `threshold`. Required.
+- `comparison_operator` (String) How each window's value is compared to `threshold`. Required. Valid values: ["greater_than" "greater_than_or_equals" "less_than" "less_than_or_equals" "unspecified"].
 - `query` (Attributes) Query yielding the value of each window. Required. (see [below for nested schema](#nestedatt--sli_definition--window_based--custom--query))
 - `threshold` (Number) Value each window is compared to, in the unit of the query's result. Required.
 

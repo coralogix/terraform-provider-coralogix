@@ -1473,6 +1473,35 @@ func (b *convBuilder) nestedEmptyReadsNull(cf *convField, component string) bool
 	return false
 }
 
+// applyNestedEmptyMap makes flatten read an empty map of scalars, a field f of component, as null, as
+// nestedEmptyReadsNull does for a list. The gateway writes a map without items as {}, also when no
+// request ever set it, and an import has no prior value that keeps the null of the configuration.
+//
+// Three maps keep the {} of the API. A map that only the API sets, or that a computed line gives to the
+// API when the configuration leaves it out, never plans a change from {}. A required map has no null in
+// the configuration, so {} is the only empty value that it can hold.
+func (b *convBuilder) applyNestedEmptyMap(cf *convField, component string, f *model.Field) {
+	switch cf.Conv {
+	case convStringMap, convScalarMap, convUint64Map:
+	default:
+		return
+	}
+	if component == b.resource.Name || cf.SendEmpty || b.sent.responseOnly(component, f) || b.resource.Policy.ComputedLine(component, f.Name) {
+		return
+	}
+	if request := b.requestField(component, f.Name); request != nil {
+		f = request // the field of a response type has no Create side
+	}
+	var line overrides.Field
+	if b.file != nil {
+		line = b.file.Types[component].Fields[f.Name]
+	}
+	if line.Required || nestedAttrs(f).Required && !line.SchemaOptional {
+		return
+	}
+	cf.ReadEmptyAsNull = true
+}
+
 // checkReadEmptyAs rejects readEmptyAs where the renderer has no such normalization. The flag
 // works for an object that is a pointer, and for a list or set of objects. Elsewhere it would
 // do nothing, and the released normalization that the line states would be missing.
@@ -3212,6 +3241,7 @@ func (b *convBuilder) injectReadOnly(obj *convObject, owner string, t *model.Typ
 		if err := b.nestedReadNullAsDefault(cf, f.Type, t.Model, f); err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
+		b.applyNestedEmptyMap(cf, t.Model, f)
 		cf.FlattenOnly = !fixed
 		obj.Fields = append(obj.Fields, cf)
 	}
@@ -4027,6 +4057,7 @@ func (b *convBuilder) addMissingFields(obj *convObject, sdkPath, component strin
 		if err := b.nestedReadNullAsDefault(cf, ftype, component, f); err != nil {
 			return fmt.Errorf("%s: %w", f.Name, err)
 		}
+		b.applyNestedEmptyMap(cf, component, f)
 		cf.TFName = name
 		cf.FlattenOnly = cf.Conv != "fixed" && responseOnly
 		if f.EchoesOnUpdate() {

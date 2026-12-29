@@ -34,10 +34,10 @@ func TestDescriptionSuffixFollowsTheContractText(t *testing.T) {
 	}
 }
 
-// Without enumValuesInDescription, the suffix follows the contract text alone.
+// Without the key, the suffix still follows the list of valid values.
 func TestDescriptionSuffixWithoutEnumValues(t *testing.T) {
 	got := enumValuesDescriptions(t, "", suffixedLines(t, "      priority: {descriptionSuffix: \"Set it with care.\"}\n"))
-	if want := "The priority. Set it with care."; got["priority"] != want {
+	if want := `The priority. Valid values: ["P1" "P5" "unspecified"]. Set it with care.`; got["priority"] != want {
 		t.Errorf("description of priority = %q, want %q", got["priority"], want)
 	}
 }

@@ -1676,38 +1676,38 @@ func TestAccCoralogixResourceAlert_sloBurnRate(t *testing.T) {
 	})
 }
 
-// testAccAnalyticsAlertsPreCheck gates the analytics alert tests. Every analytics
+// testAccDataprimeAlertsPreCheck gates the DataPrime alert tests. Every DataPrime
 // create is rejected with 412 Failed Precondition unless the tenant has the
 // `alerts-dataprime` feature enabled, so the tests skip rather than fail on a
 // tenant without it.
-func testAccAnalyticsAlertsPreCheck(t *testing.T) {
+func testAccDataprimeAlertsPreCheck(t *testing.T) {
 	t.Helper()
 	testAccPreCheck(t)
 	if os.Getenv("CORALOGIX_ALERTS_DATAPRIME_ENABLED") == "" {
-		t.Skip("set CORALOGIX_ALERTS_DATAPRIME_ENABLED to run the analytics alert acceptance tests; " +
+		t.Skip("set CORALOGIX_ALERTS_DATAPRIME_ENABLED to run the DataPrime alert acceptance tests; " +
 			"they require the alerts-dataprime feature on the target tenant")
 	}
 }
 
-func TestAccCoralogixResourceAlert_analytics_result_count(t *testing.T) {
+func TestAccCoralogixResourceAlert_dataprime_result_count(t *testing.T) {
 	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { testAccAnalyticsAlertsPreCheck(t) },
+		PreCheck:                 func() { testAccDataprimeAlertsPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			// Every optional leaf set, with the values the API evaluation probed.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCount(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCount(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "name", "analytics result count alert"),
+					resource.TestCheckResourceAttr(alertResourceName, "name", "dataprime result count alert"),
 					resource.TestCheckResourceAttr(alertResourceName, "priority", "P3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.dataprime_query.query", "source logs | filter severity == 'error' | count"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.dataprime_query.query", "source logs | filter severity == 'error' | count"),
 					// A result count alert is one series: the API rejects group-by keys for it.
 					resource.TestCheckNoResourceAttr(alertResourceName, "group_by"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.custom_evaluation_delay", "120000"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.timeframe_minutes", "45"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "3600"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.custom_evaluation_delay", "120000"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.timeframe_minutes", "45"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.state", "ALERTING"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.auto_retire_seconds", "3600"),
 				),
 			},
 			{
@@ -1718,17 +1718,17 @@ func TestAccCoralogixResourceAlert_analytics_result_count(t *testing.T) {
 			// clears them. no_data_policy is Optional+Computed and sticky — the API
 			// keeps it when the config drops it — so it persists from the create step.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.dataprime_query.query", "source logs | count"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.custom_evaluation_delay"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.timeframe_minutes", "10"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.state", "ALERTING"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.dataprime_query.query", "source logs | count"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.dataprime_result_count.custom_evaluation_delay"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.timeframe_minutes", "10"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.state", "ALERTING"),
 				),
 			},
 			// The minimal config must not drift on re-plan.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
@@ -1737,27 +1737,27 @@ func TestAccCoralogixResourceAlert_analytics_result_count(t *testing.T) {
 	})
 }
 
-// TestAccCoralogixResourceAlert_analytics_result_count_noDataPolicy covers the
+// TestAccCoralogixResourceAlert_dataprime_result_count_noDataPolicy covers the
 // Optional+Computed no_data_policy: a partial policy (auto_retire_seconds set, state
 // omitted) whose state the API materializes as UNSPECIFIED, and the fact that the
 // block is sticky — the API keeps it when the config drops it, so dropping it must
 // not fail apply nor drift.
-func TestAccCoralogixResourceAlert_analytics_result_count_noDataPolicy(t *testing.T) {
+func TestAccCoralogixResourceAlert_dataprime_result_count_noDataPolicy(t *testing.T) {
 	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { testAccAnalyticsAlertsPreCheck(t) },
+		PreCheck:                 func() { testAccDataprimeAlertsPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			// Partial policy: state omitted, materialized to UNSPECIFIED on read.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountPartialNoDataPolicy(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountPartialNoDataPolicy(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "3600"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.state", "UNSPECIFIED"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.auto_retire_seconds", "3600"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.state", "UNSPECIFIED"),
 				),
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountPartialNoDataPolicy(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountPartialNoDataPolicy(),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
@@ -1765,14 +1765,14 @@ func TestAccCoralogixResourceAlert_analytics_result_count_noDataPolicy(t *testin
 			// Dropping the block does not clear it (the API keeps it) and must not
 			// crash or drift — it persists.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.auto_retire_seconds", "3600"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.no_data_policy.state", "UNSPECIFIED"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.auto_retire_seconds", "3600"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.no_data_policy.state", "UNSPECIFIED"),
 				),
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
@@ -1781,40 +1781,40 @@ func TestAccCoralogixResourceAlert_analytics_result_count_noDataPolicy(t *testin
 	})
 }
 
-// TestAccCoralogixResourceAlert_analytics_result_count_rules covers the count threshold. Without rules, the
+// TestAccCoralogixResourceAlert_dataprime_result_count_rules covers the count threshold. Without rules, the
 // API reads back the operator MORE_THAN, which the computed operator keeps without a diff. Rules and an
 // operator round-trip in order, rules need an operator, and removing both resets the operator to MORE_THAN.
 // condition = {} counts every row.
-func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
+func TestAccCoralogixResourceAlert_dataprime_result_count_rules(t *testing.T) {
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck:                 func() { testAccPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.operator", "MORE_THAN"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.#"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.operator", "MORE_THAN"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.#"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountRules(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountRules(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.operator", "MORE_THAN_OR_EQUALS"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.#", "3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.0.override.priority", "P1"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.0.condition.count_threshold", "3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.0.condition.expression", "errors > 100"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.override.priority", "P3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.count_threshold", "10"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.1.condition.expression"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.override.priority", "P5"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.expression"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.operator", "MORE_THAN_OR_EQUALS"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.#", "3"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.0.override.priority", "P1"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.0.condition.count_threshold", "3"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.0.condition.expression", "errors > 100"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.1.override.priority", "P3"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.1.condition.count_threshold", "10"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.1.condition.expression"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.2.override.priority", "P5"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.2.condition.count_threshold", "0"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.2.condition.expression"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -1827,28 +1827,28 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 			},
 			// The API stores a count threshold of 0 as omitted; the configured 0 stays in state.
 			{
-				Config: strings.Replace(testAccCoralogixResourceAlertAnalyticsResultCountRules(), "condition = {}", "condition = { count_threshold = 0 }", 1),
-				Check:  resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.2.condition.count_threshold", "0"),
+				Config: strings.Replace(testAccCoralogixResourceAlertDataprimeResultCountRules(), "condition = {}", "condition = { count_threshold = 0 }", 1),
+				Check:  resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.2.condition.count_threshold", "0"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 			// Removing the 0 again changes nothing: 0 is the server default.
 			{
-				Config:   testAccCoralogixResourceAlertAnalyticsResultCountRules(),
+				Config:   testAccCoralogixResourceAlertDataprimeResultCountRules(),
 				PlanOnly: true,
 			},
 			// Rules need an operator: without one, a later update would reset it to MORE_THAN.
 			{
-				Config:      strings.Replace(testAccCoralogixResourceAlertAnalyticsResultCountRules(), `operator          = "MORE_THAN_OR_EQUALS"`, "", 1),
+				Config:      strings.Replace(testAccCoralogixResourceAlertDataprimeResultCountRules(), `operator          = "MORE_THAN_OR_EQUALS"`, "", 1),
 				ExpectError: regexp.MustCompile(`operator is required when rules are set`),
 			},
 			// Without rules, the omitted operator goes back to MORE_THAN.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config: testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_result_count.operator", "MORE_THAN"),
-					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.analytics_result_count.rules.#"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_result_count.operator", "MORE_THAN"),
+					resource.TestCheckNoResourceAttr(alertResourceName, "type_definition.dataprime_result_count.rules.#"),
 				),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
@@ -1858,22 +1858,24 @@ func TestAccCoralogixResourceAlert_analytics_result_count_rules(t *testing.T) {
 	})
 }
 
-// TestAccCoralogixResourceAlert_analytics_result_count_upgrade creates a result count alert with 3.26.1,
-// which had no rules or operator, and plans it with this build: the operator that the API now reads back
-// must not plan a change.
-func TestAccCoralogixResourceAlert_analytics_result_count_upgrade(t *testing.T) {
+// TestAccCoralogixResourceAlert_dataprime_result_count_upgrade creates a result count alert with 3.26.1,
+// which had no rules or operator and knew the type as analytics_result_count, and plans it with this
+// build. The refresh reads the type back as dataprime_result_count, with its operator, and the plan
+// must show no change.
+func TestAccCoralogixResourceAlert_dataprime_result_count_upgrade(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:     func() { testAccPreCheck(t) },
 		CheckDestroy: testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				// 3.26.1 knows the type under its former name.
+				Config: strings.ReplaceAll(testAccCoralogixResourceAlertDataprimeResultCountMinimal(), "dataprime_result_count", "analytics_result_count"),
 				ExternalProviders: map[string]resource.ExternalProvider{
 					"coralogix": {Source: alertUpgradeSource, VersionConstraint: "= 3.26.1"},
 				},
 			},
 			{
-				Config:                   testAccCoralogixResourceAlertAnalyticsResultCountMinimal(),
+				Config:                   testAccCoralogixResourceAlertDataprimeResultCountMinimal(),
 				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply:             []plancheck.PlanCheck{plancheck.ExpectResourceAction(alertResourceName, plancheck.ResourceActionNoop)},
@@ -1884,25 +1886,23 @@ func TestAccCoralogixResourceAlert_analytics_result_count_upgrade(t *testing.T) 
 	})
 }
 
-func TestAccCoralogixResourceAlert_analytics_threshold(t *testing.T) {
+func TestAccCoralogixResourceAlert_dataprime_threshold(t *testing.T) {
 	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { testAccAnalyticsAlertsPreCheck(t) },
+		PreCheck:                 func() { testAccDataprimeAlertsPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThreshold(),
+				Config: testAccCoralogixResourceAlertDataprimeThreshold(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "name", "analytics threshold alert"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.dataprime_query.query", "source logs | filter severity == 'error' | count into error_count"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.operator", "LESS_THAN"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.target_column", "error_count"),
-					// Not configured: the API derives false from the ungrouped query.
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.use_rows_as_permutations", "false"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.timeframe_minutes", "30"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.#", "1"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.0.condition.threshold", "42.5"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.0.override.priority", "P1"),
+					resource.TestCheckResourceAttr(alertResourceName, "name", "dataprime threshold alert"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.dataprime_query.query", "source logs | filter severity == 'error' | count into error_count"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.condition.operator", "LESS_THAN"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.condition.target_expression", "error_count"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.timeframe_minutes", "30"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.#", "1"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.condition.threshold", "42.5"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.override.priority", "P1"),
 				),
 			},
 			{
@@ -1912,16 +1912,16 @@ func TestAccCoralogixResourceAlert_analytics_threshold(t *testing.T) {
 			// rules are positional and read back in submission order, so they are
 			// asserted by index. This is what would fail if rules were a Set.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdOrderedRules(),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdOrderedRules(),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.#", "3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.0.condition.threshold", "10"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.0.override.priority", "P4"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.1.condition.threshold", "20"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.1.override.priority", "P3"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.2.condition.threshold", "30"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.rules.2.override.priority", "P2"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.timeframe_minutes", "10"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.#", "3"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.condition.threshold", "10"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.0.override.priority", "P4"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.1.condition.threshold", "20"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.1.override.priority", "P3"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.2.condition.threshold", "30"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.rules.2.override.priority", "P2"),
+					resource.TestCheckResourceAttr(alertResourceName, "type_definition.dataprime_threshold.timeframe_minutes", "10"),
 				),
 			},
 			// An empty rules list is rejected by the schema validator, matching the
@@ -1929,7 +1929,7 @@ func TestAccCoralogixResourceAlert_analytics_threshold(t *testing.T) {
 			// it is kept ahead of a valid final step — a trailing invalid config would
 			// make the framework's post-test destroy plan against it and fail.
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdEmptyRules(),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdEmptyRules(),
 				// \s+ (not a literal space) because Terraform wraps the diagnostic
 				// detail, so "at least 1" can arrive as "at\nleast 1".
 				ExpectError: regexp.MustCompile(`(?s)rules.*at\s+least\s+1`),
@@ -1937,11 +1937,11 @@ func TestAccCoralogixResourceAlert_analytics_threshold(t *testing.T) {
 			// More than five rules is rejected by the schema validator, matching the
 			// API's own `maxItems: 5` (a sixth rule is rejected 400 at apply otherwise).
 			{
-				Config:      testAccCoralogixResourceAlertAnalyticsThresholdSixRules(),
+				Config:      testAccCoralogixResourceAlertDataprimeThresholdSixRules(),
 				ExpectError: regexp.MustCompile(`(?s)rules.*at\s+most\s+5`),
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdOrderedRules(),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdOrderedRules(),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
@@ -1950,14 +1950,14 @@ func TestAccCoralogixResourceAlert_analytics_threshold(t *testing.T) {
 	})
 }
 
-func testAccCoralogixResourceAlertAnalyticsResultCount() string {
+func testAccCoralogixResourceAlertDataprimeResultCount() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics result count alert"
-  description = "Example of analytics result count alert from terraform"
+  name        = "dataprime result count alert"
+  description = "Example of dataprime result count alert from terraform"
   priority    = "P3"
 
   type_definition = {
-    analytics_result_count = {
+    dataprime_result_count = {
       dataprime_query = {
         query = "source logs | filter severity == 'error' | count"
       }
@@ -1973,14 +1973,14 @@ func testAccCoralogixResourceAlertAnalyticsResultCount() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsResultCountPartialNoDataPolicy() string {
+func testAccCoralogixResourceAlertDataprimeResultCountPartialNoDataPolicy() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics result count alert"
-  description = "Example of analytics result count alert from terraform"
+  name        = "dataprime result count alert"
+  description = "Example of dataprime result count alert from terraform"
   priority    = "P3"
 
   type_definition = {
-    analytics_result_count = {
+    dataprime_result_count = {
       dataprime_query = {
         query = "source logs | count"
       }
@@ -1994,14 +1994,14 @@ func testAccCoralogixResourceAlertAnalyticsResultCountPartialNoDataPolicy() stri
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsResultCountMinimal() string {
+func testAccCoralogixResourceAlertDataprimeResultCountMinimal() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics result count alert"
-  description = "Example of analytics result count alert from terraform"
+  name        = "dataprime result count alert"
+  description = "Example of dataprime result count alert from terraform"
   priority    = "P3"
 
   type_definition = {
-    analytics_result_count = {
+    dataprime_result_count = {
       dataprime_query = {
         query = "source logs | count"
       }
@@ -2012,14 +2012,14 @@ func testAccCoralogixResourceAlertAnalyticsResultCountMinimal() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsResultCountRules() string {
+func testAccCoralogixResourceAlertDataprimeResultCountRules() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics result count alert"
-  description = "Example of analytics result count alert from terraform"
+  name        = "dataprime result count alert"
+  description = "Example of dataprime result count alert from terraform"
   priority    = "P3"
 
   type_definition = {
-    analytics_result_count = {
+    dataprime_result_count = {
       dataprime_query = {
         query = "source logs | groupby $l.applicationName aggregate count() as errors"
       }
@@ -2045,26 +2045,26 @@ func testAccCoralogixResourceAlertAnalyticsResultCountRules() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsThreshold() string {
+func testAccCoralogixResourceAlertDataprimeThreshold() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics threshold alert"
-  description = "Example of analytics threshold alert from terraform"
+  name        = "dataprime threshold alert"
+  description = "Example of dataprime threshold alert from terraform"
 
   type_definition = {
-    analytics_threshold = {
+    dataprime_threshold = {
       dataprime_query = {
         query = "source logs | filter severity == 'error' | count into error_count"
       }
       rules = [{
         condition = {
-          threshold = 42.5
+          threshold         = 42.5
+          operator          = "LESS_THAN"
+          target_expression = "error_count"
         }
         override = {
           priority = "P1"
         }
       }]
-      operator          = "LESS_THAN"
-      target_column     = "error_count"
       timeframe_minutes = 30
     }
   }
@@ -2072,32 +2072,30 @@ func testAccCoralogixResourceAlertAnalyticsThreshold() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsThresholdOrderedRules() string {
+func testAccCoralogixResourceAlertDataprimeThresholdOrderedRules() string {
 	return `resource "coralogix_alert" "test" {
-  name        = "analytics threshold alert"
-  description = "Example of analytics threshold alert from terraform"
+  name        = "dataprime threshold alert"
+  description = "Example of dataprime threshold alert from terraform"
 
   type_definition = {
-    analytics_threshold = {
+    dataprime_threshold = {
       dataprime_query = {
         query = "source logs | filter severity == 'error' | count into error_count"
       }
       rules = [
         {
-          condition = { threshold = 10 }
+          condition = { operator = "MORE_THAN", target_expression = "error_count", threshold = 10 }
           override  = { priority = "P4" }
         },
         {
-          condition = { threshold = 20 }
+          condition = { operator = "MORE_THAN", target_expression = "error_count", threshold = 20 }
           override  = { priority = "P3" }
         },
         {
-          condition = { threshold = 30 }
+          condition = { operator = "MORE_THAN", target_expression = "error_count", threshold = 30 }
           override  = { priority = "P2" }
         },
       ]
-      operator          = "MORE_THAN"
-      target_column     = "error_count"
       timeframe_minutes = 10
     }
   }
@@ -2105,25 +2103,23 @@ func testAccCoralogixResourceAlertAnalyticsThresholdOrderedRules() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsThresholdSixRules() string {
+func testAccCoralogixResourceAlertDataprimeThresholdSixRules() string {
 	return `resource "coralogix_alert" "test" {
-  name = "analytics threshold alert"
+  name = "dataprime threshold alert"
 
   type_definition = {
-    analytics_threshold = {
+    dataprime_threshold = {
       dataprime_query = {
         query = "source logs | count into c"
       }
       rules = [
-        { condition = { threshold = 1 }, override = { priority = "P1" } },
-        { condition = { threshold = 2 }, override = { priority = "P2" } },
-        { condition = { threshold = 3 }, override = { priority = "P3" } },
-        { condition = { threshold = 4 }, override = { priority = "P4" } },
-        { condition = { threshold = 5 }, override = { priority = "P5" } },
-        { condition = { threshold = 6 }, override = { priority = "P1" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 1 }, override = { priority = "P1" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 2 }, override = { priority = "P2" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 3 }, override = { priority = "P3" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 4 }, override = { priority = "P4" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 5 }, override = { priority = "P5" } },
+        { condition = { operator = "MORE_THAN", target_expression = "c", threshold = 6 }, override = { priority = "P1" } },
       ]
-      operator          = "MORE_THAN"
-      target_column     = "c"
       timeframe_minutes = 10
     }
   }
@@ -2131,18 +2127,16 @@ func testAccCoralogixResourceAlertAnalyticsThresholdSixRules() string {
 `
 }
 
-func testAccCoralogixResourceAlertAnalyticsThresholdEmptyRules() string {
+func testAccCoralogixResourceAlertDataprimeThresholdEmptyRules() string {
 	return `resource "coralogix_alert" "test" {
-  name = "analytics threshold alert"
+  name = "dataprime threshold alert"
 
   type_definition = {
-    analytics_threshold = {
+    dataprime_threshold = {
       dataprime_query = {
         query = "source logs | count into c"
       }
       rules         = []
-      operator          = "MORE_THAN"
-      target_column     = "c"
       timeframe_minutes = 10
     }
   }
@@ -2150,49 +2144,43 @@ func testAccCoralogixResourceAlertAnalyticsThresholdEmptyRules() string {
 `
 }
 
-// The API infers the group_by of an analytics_threshold alert from the DataPrime query on every update and
-// derives use_rows_as_permutations from it, so a configuration that sets neither applies with the inferred
-// values, and plans them again on every update. The target tenant must run an alerts API that infers the keys.
-func TestAccCoralogixResourceAlert_analytics_threshold_inferred_group_by(t *testing.T) {
+// The API infers the group_by of an dataprime_threshold alert from the DataPrime query on every update, so a configuration
+// that sets none applies with the inferred keys, and plans them again on every update. The target tenant must run an alerts API that infers the keys.
+func TestAccCoralogixResourceAlert_dataprime_threshold_inferred_group_by(t *testing.T) {
 	groupBy := tfjsonpath.New("group_by")
-	rows := tfjsonpath.New("type_definition").AtMapKey("analytics_threshold").AtMapKey("use_rows_as_permutations")
 	const byApp = "source logs | groupby $l.applicationname as app aggregate count() as cnt"
 	const bySubsystem = "source logs | groupby $l.subsystemname as sub aggregate count() as cnt"
 	const ungrouped = "source logs | count into cnt"
 	resource.ParallelTest(t, resource.TestCase{
-		PreCheck:                 func() { testAccAnalyticsAlertsPreCheck(t) },
+		PreCheck:                 func() { testAccDataprimeAlertsPreCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckAlertDestroy(t),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdQuery("analytics threshold inferred keys", byApp),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdQuery("dataprime threshold inferred keys", byApp),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(alertResourceName, "group_by.#", "1"),
 					resource.TestCheckResourceAttr(alertResourceName, "group_by.0", "app"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.use_rows_as_permutations", "true"),
 				),
 			},
 			{
 				// An update that keeps the query infers the same keys again.
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdQuery("analytics threshold inferred keys renamed", byApp),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdQuery("dataprime threshold inferred keys renamed", byApp),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectUnknownValue(alertResourceName, groupBy),
-						plancheck.ExpectUnknownValue(alertResourceName, rows),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(alertResourceName, "group_by.#", "1"),
 					resource.TestCheckResourceAttr(alertResourceName, "group_by.0", "app"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.use_rows_as_permutations", "true"),
 				),
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdQuery("analytics threshold inferred keys renamed", bySubsystem),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdQuery("dataprime threshold inferred keys renamed", bySubsystem),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
 						plancheck.ExpectUnknownValue(alertResourceName, groupBy),
-						plancheck.ExpectUnknownValue(alertResourceName, rows),
 					},
 				},
 				Check: resource.ComposeAggregateTestCheckFunc(
@@ -2201,31 +2189,28 @@ func TestAccCoralogixResourceAlert_analytics_threshold_inferred_group_by(t *test
 				),
 			},
 			{
-				Config: testAccCoralogixResourceAlertAnalyticsThresholdQuery("analytics threshold inferred keys renamed", ungrouped),
+				Config: testAccCoralogixResourceAlertDataprimeThresholdQuery("dataprime threshold inferred keys renamed", ungrouped),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckNoResourceAttr(alertResourceName, "group_by"),
-					resource.TestCheckResourceAttr(alertResourceName, "type_definition.analytics_threshold.use_rows_as_permutations", "false"),
 				),
 			},
 		},
 	})
 }
 
-func testAccCoralogixResourceAlertAnalyticsThresholdQuery(name, query string) string {
+func testAccCoralogixResourceAlertDataprimeThresholdQuery(name, query string) string {
 	return fmt.Sprintf(`resource "coralogix_alert" "test" {
   name = %q
 
   type_definition = {
-    analytics_threshold = {
+    dataprime_threshold = {
       dataprime_query = {
         query = %q
       }
       rules = [{
-        condition = { threshold = 10 }
+        condition = { operator = "MORE_THAN", target_expression = "cnt", threshold = 10 }
         override  = { priority = "P3" }
       }]
-      operator          = "MORE_THAN"
-      target_column     = "cnt"
       timeframe_minutes = 10
     }
   }

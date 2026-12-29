@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -8,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/coralogix/coralogix-management-sdk/iac/model"
+	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/acceptance"
 	"github.com/coralogix/terraform-provider-coralogix/tools/iac-codegen/internal/overrides"
 )
 
@@ -506,6 +508,45 @@ func apiValue(a *tfAttr, tf string) string {
 func untestableValue(a *tfAttr, tf string) bool {
 	e := valueRequiresOf(a, apiValue(a, tf))
 	return e != nil && e.Untestable != ""
+}
+
+// noTestableValue says that no config can set the optional enum attribute (or the list or set of
+// enum values) at key: value_requires marks every value untestable, and the acceptance file states no
+// value. Every config leaves such an attribute out, so a new setting of the API needs no line in the
+// file. It is false for a required attribute, a oneOf arm, and an attribute that required_by_api or
+// the released provider of an upgrade test requires: no config is valid without them.
+func (s *accSynth) noTestableValue(a *tfAttr, key string) bool {
+	if a.Required || !a.Optional || a.OneOfGroup != "" || requiredByAPI(a) || s.released != nil && s.releasedRequired[key] {
+		return false
+	}
+	if a.Kind != "String" && a.Kind != "List" && a.Kind != "Set" {
+		return false
+	}
+	if _, _, fixed := s.fileValue(key); fixed {
+		return false
+	}
+	values := enumSpellings(a)
+	return len(values) != 0 && !slices.ContainsFunc(values, func(v string) bool { return !untestableValue(a, v) })
+}
+
+// untestableDefault refuses an optional attribute whose default is an untestable value: Terraform
+// sends it when a config leaves the attribute out, as the minimal config does, so the live tests would
+// send a value that the contract keeps out of them. A line of the acceptance file wins.
+func (s *accSynth) untestableDefault(a *tfAttr, key string) error {
+	value, ok := defaultState(a)
+	if !ok || !a.Optional || !untestableValue(a, value) || s.released != nil && s.releasedRequired[key] {
+		return nil
+	}
+	if _, _, fixed := s.fileValue(key); fixed {
+		return nil
+	}
+	return fmt.Errorf("the default %q of %s is untestable (value_requires), but Terraform sends it when a config leaves the attribute out. Remove untestable from the default value in the contract, or set the value in %s", value, key, acceptance.FileName)
+}
+
+// testableAttrs returns the attributes of the object at key without those of noTestableValue: the
+// state checks of what a config leaves out do not name them.
+func (s *accSynth) testableAttrs(attrs []*tfAttr, key string) []*tfAttr {
+	return slices.DeleteFunc(slices.Clone(attrs), func(a *tfAttr) bool { return s.noTestableValue(a, joinPath(key, a.Name)) })
 }
 
 // valueFirst puts the attributes that have a value_requires knob first, after the type of a typedArms

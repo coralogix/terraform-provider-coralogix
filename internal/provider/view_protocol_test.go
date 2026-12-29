@@ -301,3 +301,19 @@ func TestViewRejectsValuesThatTheServiceChanges(t *testing.T) {
 		t.Fatalf("requests = %v, want none", methods(got))
 	}
 }
+
+// The API returns {} for the selected_values of a filter that selects nothing. An import has no
+// prior state, and a configuration without selected_values plans no change on it. A configured {}
+// keeps its form.
+func TestViewImportOfAFilterWithoutSelectedValuesPlansNoChange(t *testing.T) {
+	h := newViewHarness(t)
+	id := h.views().seedLegacy("Filtered view")
+	h.views().views[id]["filters"] = map[string]any{"filters": []any{
+		map[string]any{"name": "severity", "selectedValues": map[string]any{}},
+	}}
+	filters := func(filter j) j { return j{"name": "Filtered view", "filters": j{"filters": []any{filter}}} }
+	requireNoOpImport(t, h, id, viewConfig(filters(j{"name": "severity"})))
+
+	h.Apply("create", h.null(), viewConfig(filters(j{"name": "severity", "selected_values": j{}})))
+	lastStep(t, h)
+}

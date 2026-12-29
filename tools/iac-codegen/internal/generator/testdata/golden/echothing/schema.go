@@ -90,7 +90,7 @@ func Schema() schema.Schema {
 							Validators: []validator.Set{
 								setvalidator.ValueStringsAre(stringvalidator.OneOf("High", "Low", "Medium", "Unspecified")),
 							},
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"High\" \"Low\" \"Medium\" \"Unspecified\"].",
 						},
 						"detail": schema.SingleNestedAttribute{
 							Optional: true,

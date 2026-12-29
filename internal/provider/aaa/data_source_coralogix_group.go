@@ -86,6 +86,7 @@ func (d *GroupDataSource) Schema(ctx context.Context, _ datasource.SchemaRequest
 	if nameAttr, ok := resp.Schema.Attributes["display_name"].(schema.StringAttribute); ok {
 		nameAttr.Required = false
 		nameAttr.Optional = true
+		nameAttr.MarkdownDescription = "Group display name."
 		resp.Schema.Attributes["display_name"] = nameAttr
 	}
 

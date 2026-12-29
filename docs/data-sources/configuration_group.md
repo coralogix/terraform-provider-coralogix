@@ -40,6 +40,7 @@ data "coralogix_configuration_group" "example" {
 Read-Only:
 
 - `active` (Boolean) Whether this family is eligible for delivery to matching agents. This is not confirmation that an agent has applied it.
+- `agent_status_counts` (Attributes) Counts of agents by the last apply status they reported for this family. Returned while this family is active, by Get and by List except with the BASIC view; when it is absent, an older family can still be active. For a family with an upgrade, use rollout from Get: agents waiting for a batch are not counted here. (see [below for nested schema](#nestedatt--family--agent_status_counts))
 - `based_on_configuration_family_id` (String) Configuration family UUID v7 this family is based on.
 - `description` (String) Human-readable description.
 - `id` (String) Configuration family UUID v7.
@@ -50,11 +51,23 @@ Read-Only:
 - `upgrade` (Attributes) Collector upgrade setting of this family; absent when the family does not upgrade agents. (see [below for nested schema](#nestedatt--family--upgrade))
 - `version` (String) Increasing family version within this group, returned as a string. The initial version is "1"; changed configuration content creates a new version.
 
+<a id="nestedatt--family--agent_status_counts"></a>
+### Nested Schema for `family.agent_status_counts`
+
+Read-Only:
+
+- `applied` (String) Agents that reported that they applied the family's configuration.
+- `applying` (String) Agents that reported that they are applying the family's configuration. Agents that have not reported on it are not counted.
+- `failed` (String) Agents that reported that applying the family's configuration failed.
+- `unmanaged` (String) Agents that match the family but do not accept remote configuration.
+
+
 <a id="nestedatt--family--preset"></a>
 ### Nested Schema for `family.preset`
 
 Read-Only:
 
+- `agent_selector_override` (Map of String) Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{"cx.cluster.name":"production-eu2"}`.
 - `chart_name` (String) Configuration template type: `chart_name_otel_integration` for Kubernetes, `chart_name_otel_ecs_ec2` for ECS on EC2, or `chart_name_otel_linux_standalone`, `chart_name_otel_windows_standalone`, or `chart_name_otel_macos_standalone` for hosts.
 - `chart_version` (String) Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected.
 - `collector_version` (String) OTel Collector semantic version Coralogix derived from chartVersion, without a leading v prefix.

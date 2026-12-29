@@ -140,7 +140,7 @@ type tfAttr struct {
 	GroupValidators []string
 	// EnumValueSets are the values that an enum validator accepts, by the Go expression of the
 	// validator, recorded where the validator is built. The description of an attribute lists
-	// them (enumValuesInDescription), so the list is never read back from the text of a validator.
+	// them, so the list is never read back from the text of a validator.
 	// A validator that is no longer in Validators contributes nothing.
 	EnumValueSets map[string][]string
 	// EnumChoices are the values of the enum mapping that a user can set, in the order of the
@@ -705,7 +705,7 @@ func applyOverrides(out *tfResource, file *overrides.File) error {
 	// modifiers back on a computed-only copy of a component. Configuration is
 	// always null there, so those checks never run.
 	stripComputedConfig(out.Attributes)
-	addEnumValues(out.Attributes, file.EnumValuesInDescription)
+	addEnumValues(out.Attributes, file)
 	applyDescriptionSuffixes(out.Attributes)
 	return applyConfigChecks(out, file)
 }
@@ -745,26 +745,41 @@ func applyDescriptionSuffix(a *tfAttr, l overrides.Field) error {
 	return nil
 }
 
-// addEnumValues appends the accepted values of the enum validator of an attribute to its
-// description, in every attribute below attrs. The values are the ones that were recorded when the
-// validator was built (EnumValueSets), so the list and the check cannot disagree: they are the
-// Terraform spellings of the enums line, and the zero value only when the validator accepts it. A description that a field line states, one
-// that already has "Valid values", and an attribute without an enum validator stay as they are.
-// Without enumValuesInDescription (enabled false) it changes nothing.
-func addEnumValues(attrs []*tfAttr, enabled bool) {
-	if !enabled {
-		return
-	}
+// addEnumValues appends the accepted Terraform values of an enum to the description of each
+// attribute below attrs that a user configures. The contract describes the API values, and the enums
+// line gives them other Terraform spellings, so the contract text alone names values that the
+// provider rejects. A description that a field line states, one that already has "Valid values",
+// and a computed-only attribute stay as they are.
+func addEnumValues(attrs []*tfAttr, file *overrides.File) {
 	for _, a := range attrs {
-		if values, ok := enumValidatorValues(a); ok && !a.VerbatimDescription && !strings.Contains(a.Description, "Valid values") {
+		if values := configurableEnumValues(a, file); len(values) != 0 && !a.VerbatimDescription && !strings.Contains(a.Description, "Valid values") {
 			list := fmt.Sprintf("Valid values: %q.", values)
 			if a.Description != "" {
 				list = " " + list
 			}
 			a.Description += list
 		}
-		addEnumValues(a.Attributes, true)
+		addEnumValues(a.Attributes, file)
 	}
+}
+
+// configurableEnumValues returns the values that a configuration of the attribute may hold. They
+// are the values of its enum validators. An attribute without one accepts what its conversion map
+// accepts, which is every value of the enums line. An enum without a line has the API spelling, so
+// it has no values here.
+func configurableEnumValues(a *tfAttr, file *overrides.File) []string {
+	if computedOnly(a) {
+		return nil
+	}
+	if len(a.EnumValueSets) != 0 {
+		values, _ := enumValidatorValues(a)
+		return values
+	}
+	enum, ok := file.Enums[a.EnumSchema]
+	if a.EnumSchema == "" || !ok {
+		return nil
+	}
+	return enumTFValues(enum, false)
 }
 
 // enumValidatorValues returns the values of the enum validators of an attribute of an enum (or a
@@ -1219,14 +1234,7 @@ func enumChoice(a *tfAttr, file *overrides.File, exceptZero bool) (string, []str
 	if a.EnumSchema == "" || !ok || a.ValueKind != "String" && !collection {
 		return "", nil, errors.New("the enum validator needs a field of an enum type, or a list or set of one, that has a line under enums")
 	}
-	var values []string
-	if enum.Zero != "" && !exceptZero {
-		values = append(values, enum.Zero)
-	}
-	for _, v := range enum.Values {
-		values = append(values, enum.TFValue(v))
-	}
-	slices.Sort(values)
+	values := enumTFValues(enum, exceptZero)
 	quoted := make([]string, 0, len(values))
 	for _, v := range values {
 		quoted = append(quoted, strconv.Quote(v))
@@ -1235,6 +1243,20 @@ func enumChoice(a *tfAttr, file *overrides.File, exceptZero bool) (string, []str
 		return "stringvalidator.OneOfCaseInsensitive(" + strings.Join(quoted, ", ") + ")", values, nil
 	}
 	return "stringvalidator.OneOf(" + strings.Join(quoted, ", ") + ")", values, nil
+}
+
+// enumTFValues returns the Terraform values of an enums line, sorted: the zero value, unless
+// exceptZero leaves it out, and each accepted value.
+func enumTFValues(enum overrides.Enum, exceptZero bool) []string {
+	var values []string
+	if enum.Zero != "" && !exceptZero {
+		values = append(values, enum.Zero)
+	}
+	for _, v := range enum.Values {
+		values = append(values, enum.TFValue(v))
+	}
+	slices.Sort(values)
+	return values
 }
 
 // markComputed makes a server-owned attribute and every nested attribute

@@ -49,7 +49,8 @@ var armsWithoutGroupBy = []string{"logs_immediate", "logs_new_value", "tracing_i
 // analyticsArms are the arms of type_definition that have a no_data_policy and are not in
 // noDataPolicyReadAsEmpty (alert_hooks_defaults.go). The API returns a missing no_data_policy of these arms as
 // null, so the policy must not be empty. The schema gives the list, so a new alert type with a no_data_policy
-// joins it with no edit.
+// joins it with no edit. The list promises only no_data_policy. A new arm can lack every other attribute that
+// today's arms share, so a consumer reads any other attribute through armAttribute.
 var analyticsArms = sync.OnceValue(func() []string {
 	typeDefinition, ok := alert.Schema().Attributes["type_definition"].(schema.SingleNestedAttribute)
 	if !ok {
@@ -104,7 +105,7 @@ func validateAlertConfig(ctx context.Context, config tfsdk.Config) diag.Diagnost
 	diags.Append(checkAnalyticsNoDataPolicy(typeDefinition)...)
 	diags.Append(checkAnalyticsRuleCount(ctx, config, typeDefinition)...)
 	diags.Append(checkResultCountOperator(typeDefinition)...)
-	diags.Append(warnEvaluationPeriodLongerThanTimeframe(typeDefinition)...)
+	diags.Append(warnEvaluationPeriodLongerThanTimeframe(ctx, config, typeDefinition)...)
 	diags.Append(checkWebhookTargets(ctx, config)...)
 	diags.Append(checkFlowAlertDefs(typeDefinition)...)
 	return diags
@@ -119,10 +120,26 @@ func armIsSet(typeDefinition types.Object, arm string) bool {
 	return ok && !value.IsNull() && !value.IsUnknown()
 }
 
+// armAttribute returns the attribute name of the arm of type_definition. It returns false when the arm is not
+// set (as in armIsSet) or the arm has no such attribute. A list of arms derived from one attribute promises
+// only that attribute, so a consumer of the list reads every other attribute with this function and skips
+// the arm when it is missing. A path to a missing attribute fails validate or plan.
+func armAttribute(typeDefinition types.Object, arm, name string) (attr.Value, bool) {
+	if !armIsSet(typeDefinition, arm) {
+		return nil, false
+	}
+	object, ok := typeDefinition.Attributes()[arm].(types.Object)
+	if !ok {
+		return nil, false
+	}
+	value, found := object.Attributes()[name]
+	return value, found
+}
+
 // anyArmHasOverrideRules reports whether type_definition sets an arm whose rules have an override block
 // and sets those rules, so that the top level priority is deprecated for it. The schema states it: no table
 // is needed, and a new alert type with such rules is covered. Rules that are null or empty do not count:
-// an analytics_result_count alert without rules fires at the top level priority.
+// an dataprime_result_count alert without rules fires at the top level priority.
 func anyArmHasOverrideRules(ctx context.Context, typeDefinition types.Object) bool {
 	if typeDefinition.IsNull() || typeDefinition.IsUnknown() {
 		return false
@@ -298,10 +315,8 @@ func warnNoDataPolicyUnspecified(typeDefinition types.Object) diag.Diagnostics {
 func checkAnalyticsNoDataPolicy(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
-			continue
-		}
-		policy, ok := typeDefinition.Attributes()[arm].(types.Object).Attributes()["no_data_policy"].(types.Object)
+		value, _ := armAttribute(typeDefinition, arm, "no_data_policy")
+		policy, ok := value.(types.Object)
 		if !ok || policy.IsNull() || policy.IsUnknown() || !allNull(policy.Attributes()) {
 			continue
 		}
@@ -330,15 +345,12 @@ const maxAnalyticsRules = 5
 func checkAnalyticsRuleCount(ctx context.Context, config tfsdk.Config, typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
+		value, _ := armAttribute(typeDefinition, arm, "rules")
+		rules, ok := value.(types.List)
+		if !ok || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) <= maxAnalyticsRules {
 			continue
 		}
 		rulesPath := path.Root("type_definition").AtName(arm).AtName("rules")
-		var rules types.List
-		diags.Append(config.GetAttribute(ctx, rulesPath, &rules)...)
-		if diags.HasError() || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) <= maxAnalyticsRules {
-			continue
-		}
 		request := validator.ListRequest{Config: config, ConfigValue: rules, Path: rulesPath, PathExpression: rulesPath.Expression()}
 		response := &validator.ListResponse{}
 		listvalidator.SizeBetween(1, maxAnalyticsRules).ValidateList(ctx, request, response)
@@ -347,45 +359,44 @@ func checkAnalyticsRuleCount(ctx context.Context, config tfsdk.Config, typeDefin
 	return diags
 }
 
-// checkResultCountOperator requires operator when an analytics_result_count alert sets rules, so the
+// checkResultCountOperator requires operator when an dataprime_result_count alert sets rules, so the
 // comparison is chosen rather than inherited from the MORE_THAN default that an alert without rules uses.
 func checkResultCountOperator(typeDefinition types.Object) diag.Diagnostics {
 	var diags diag.Diagnostics
-	if !armIsSet(typeDefinition, "analytics_result_count") {
+	if !armIsSet(typeDefinition, "dataprime_result_count") {
 		return diags
 	}
-	attrs := typeDefinition.Attributes()["analytics_result_count"].(types.Object).Attributes()
+	attrs := typeDefinition.Attributes()["dataprime_result_count"].(types.Object).Attributes()
 	rules, ok := attrs["rules"].(types.List)
 	if !ok || rules.IsNull() || rules.IsUnknown() || len(rules.Elements()) == 0 {
 		return diags
 	}
 	if operator, ok := attrs["operator"].(types.String); ok && operator.IsNull() {
-		diags.AddAttributeError(path.Root("type_definition").AtName("analytics_result_count").AtName("operator"),
+		diags.AddAttributeError(path.Root("type_definition").AtName("dataprime_result_count").AtName("operator"),
 			"Missing operator", "operator is required when rules are set. Set MORE_THAN for the default comparison.")
 	}
 	return diags
 }
 
-// warnEvaluationPeriodLongerThanTimeframe warns when an analytics alert evaluates less often than its time
-// window covers. The API accepts it, but data between two evaluations is in no window. An omitted period
-// defaults to at most the timeframe on the server, so only two known values are compared.
-func warnEvaluationPeriodLongerThanTimeframe(typeDefinition types.Object) diag.Diagnostics {
+// warnEvaluationPeriodLongerThanTimeframe warns when a DataPrime alert evaluates less often than its time
+// window covers. The API accepts it, but data between two evaluations is in no window. The period is the
+// alert's evaluation_schedule; an omitted one defaults to at most the timeframe on the server, so only two
+// known values are compared.
+func warnEvaluationPeriodLongerThanTimeframe(ctx context.Context, config tfsdk.Config, typeDefinition types.Object) diag.Diagnostics {
+	periodPath := path.Root("evaluation_schedule").AtName("periodic").AtName("evaluation_period_minutes")
+	var period types.Int32
+	if diags := config.GetAttribute(ctx, periodPath, &period); diags.HasError() || period.IsNull() || period.IsUnknown() {
+		return nil
+	}
 	var diags diag.Diagnostics
 	for _, arm := range analyticsArms() {
-		if !armIsSet(typeDefinition, arm) {
-			continue
-		}
-		attrs := typeDefinition.Attributes()[arm].(types.Object).Attributes()
-		period, ok := attrs["evaluation_period_minutes"].(types.Int32)
-		if !ok || period.IsNull() || period.IsUnknown() {
-			continue
-		}
-		timeframe, ok := attrs["timeframe_minutes"].(types.Int32)
+		value, _ := armAttribute(typeDefinition, arm, "timeframe_minutes")
+		timeframe, ok := value.(types.Int32)
 		if !ok || timeframe.IsNull() || timeframe.IsUnknown() || period.ValueInt32() <= timeframe.ValueInt32() {
 			continue
 		}
 		diags.AddAttributeWarning(
-			path.Root("type_definition").AtName(arm).AtName("evaluation_period_minutes"),
+			periodPath,
 			"Evaluation Period Longer Than Timeframe",
 			fmt.Sprintf("evaluation_period_minutes (%d) is longer than timeframe_minutes (%d): data between evaluations "+
 				"is not covered by any evaluation, so events can be missed.", period.ValueInt32(), timeframe.ValueInt32()),

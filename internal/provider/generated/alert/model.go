@@ -9,13 +9,14 @@ import (
 
 type AlertDefModel struct {
 	Schedule                *AlertDefScheduleModel       `tfsdk:"schedule"`
-	TypeDefinition          *AlertDefTypeDefinitionModel `tfsdk:"type_definition"`
 	CaseSettings            *AlertDefCaseSettingsModel   `tfsdk:"case_settings"`
 	DataSources             types.List                   `tfsdk:"data_sources"`
+	TypeDefinition          *AlertDefTypeDefinitionModel `tfsdk:"type_definition"`
 	Deleted                 types.Bool                   `tfsdk:"deleted"`
 	Description             types.String                 `tfsdk:"description"`
 	Enabled                 types.Bool                   `tfsdk:"enabled"`
 	EntityLabels            types.Map                    `tfsdk:"labels"`
+	EvaluationSchedule      *EvaluationScheduleModel     `tfsdk:"evaluation_schedule"`
 	GroupByKeys             types.List                   `tfsdk:"group_by"`
 	IncidentsSettings       types.Object                 `tfsdk:"incidents_settings"`
 	Name                    types.String                 `tfsdk:"name"`
@@ -39,78 +40,6 @@ type AlertDefScheduleModel struct {
 	ActiveOn *ActivityScheduleModel `tfsdk:"active_on"`
 }
 
-type DataprimeAlertQueryModel struct {
-	Query types.String `tfsdk:"query"`
-}
-
-type NoDataPolicyModel struct {
-	AutoRetireSeconds types.Int64  `tfsdk:"auto_retire_seconds"`
-	State             types.String `tfsdk:"state"`
-}
-
-type AnalyticsResultCountRuleConditionModel struct {
-	CountThreshold types.Int64  `tfsdk:"count_threshold"`
-	Expression     types.String `tfsdk:"expression"`
-}
-
-type AlertDefOverrideModel struct {
-	Priority types.String `tfsdk:"priority"`
-}
-
-type AnalyticsResultCountRuleModel struct {
-	Condition *AnalyticsResultCountRuleConditionModel `tfsdk:"condition"`
-	Override  *AlertDefOverrideModel                  `tfsdk:"override"`
-}
-
-type AnalyticsResultCountTypeModel struct {
-	DataprimeQuery          *DataprimeAlertQueryModel `tfsdk:"dataprime_query"`
-	EvaluationDelayMs       types.Int32               `tfsdk:"custom_evaluation_delay"`
-	EvaluationPeriodMinutes types.Int32               `tfsdk:"evaluation_period_minutes"`
-	NoDataPolicy            types.Object              `tfsdk:"no_data_policy"`
-	Operator                types.String              `tfsdk:"operator"`
-	Rules                   types.List                `tfsdk:"rules"`
-	TimeframeMinutes        types.Int32               `tfsdk:"timeframe_minutes"`
-}
-
-type AlertDefTypeDefinitionModel struct {
-	AnalyticsResultCount      *AnalyticsResultCountTypeModel      `tfsdk:"analytics_result_count"`
-	AnalyticsThreshold        *AnalyticsThresholdTypeModel        `tfsdk:"analytics_threshold"`
-	Flow                      *FlowTypeModel                      `tfsdk:"flow"`
-	LogsAnomaly               *LogsAnomalyTypeModel               `tfsdk:"logs_anomaly"`
-	LogsImmediate             *LogsImmediateTypeModel             `tfsdk:"logs_immediate"`
-	LogsNewValue              *LogsNewValueTypeModel              `tfsdk:"logs_new_value"`
-	LogsRatioThreshold        *LogsRatioThresholdTypeModel        `tfsdk:"logs_ratio_threshold"`
-	LogsThreshold             *LogsThresholdTypeModel             `tfsdk:"logs_threshold"`
-	LogsTimeRelativeThreshold *LogsTimeRelativeThresholdTypeModel `tfsdk:"logs_time_relative_threshold"`
-	LogsUniqueCount           *LogsUniqueCountTypeModel           `tfsdk:"logs_unique_count"`
-	MetricAnomaly             *MetricAnomalyTypeModel             `tfsdk:"metric_anomaly"`
-	MetricThreshold           *MetricThresholdTypeModel           `tfsdk:"metric_threshold"`
-	SloThreshold              *SloThresholdTypeModel              `tfsdk:"slo_threshold"`
-	TracingImmediate          *TracingImmediateTypeModel          `tfsdk:"tracing_immediate"`
-	TracingThreshold          *TracingThresholdTypeModel          `tfsdk:"tracing_threshold"`
-}
-
-type AnalyticsThresholdRuleConditionModel struct {
-	Threshold types.Float64 `tfsdk:"threshold"`
-}
-
-type AnalyticsThresholdRuleModel struct {
-	Condition *AnalyticsThresholdRuleConditionModel `tfsdk:"condition"`
-	Override  *AlertDefOverrideModel                `tfsdk:"override"`
-}
-
-type AnalyticsThresholdTypeModel struct {
-	DataprimeQuery          *DataprimeAlertQueryModel `tfsdk:"dataprime_query"`
-	EvaluationDelayMs       types.Int32               `tfsdk:"custom_evaluation_delay"`
-	EvaluationPeriodMinutes types.Int32               `tfsdk:"evaluation_period_minutes"`
-	NoDataPolicy            types.Object              `tfsdk:"no_data_policy"`
-	Operator                types.String              `tfsdk:"operator"`
-	Rules                   types.List                `tfsdk:"rules"`
-	TargetColumn            types.String              `tfsdk:"target_column"`
-	TimeframeMinutes        types.Int32               `tfsdk:"timeframe_minutes"`
-	UseRowsAsPermutations   types.Bool                `tfsdk:"use_rows_as_permutations"`
-}
-
 type V3ConnectorConfigFieldModel struct {
 	FieldName types.String `tfsdk:"field_name"`
 	Template  types.String `tfsdk:"template"`
@@ -126,6 +55,11 @@ type AlertDefCaseDestinationModel struct {
 type AlertDefCaseEnrichmentQueryModel struct {
 	Query types.String `tfsdk:"query"`
 	Type  types.String `tfsdk:"type"`
+}
+
+type AlertDefCaseAutoResolveModel struct {
+	Enabled        types.Bool   `tfsdk:"enabled"`
+	InactivePeriod types.String `tfsdk:"inactive_period"`
 }
 
 type AlertDefCaseKpiThresholdModel struct {
@@ -151,8 +85,11 @@ type AlertDefCasePriorityEscalationModel struct {
 }
 
 type AlertDefCaseSettingsOverridesModel struct {
-	Kpi                *AlertDefCaseKpisModel               `tfsdk:"kpi"`
-	PriorityEscalation *AlertDefCasePriorityEscalationModel `tfsdk:"priority_escalation"`
+	AutoResolve            *AlertDefCaseAutoResolveModel        `tfsdk:"auto_resolve"`
+	Kpi                    *AlertDefCaseKpisModel               `tfsdk:"kpi"`
+	PriorityEscalation     *AlertDefCasePriorityEscalationModel `tfsdk:"priority_escalation"`
+	ResolutionSnoozePeriod types.String                         `tfsdk:"resolution_snooze_period"`
+	SuppressionPeriod      types.String                         `tfsdk:"suppression_period"`
 }
 
 type AlertDefCaseSettingsModel struct {
@@ -165,6 +102,86 @@ type AlertDefCaseSettingsModel struct {
 type AlertDefDataSourceModel struct {
 	DataSet   types.String `tfsdk:"data_set"`
 	DataSpace types.String `tfsdk:"data_space"`
+}
+
+type DataprimeAlertQueryModel struct {
+	Query types.String `tfsdk:"query"`
+}
+
+type NoDataPolicyModel struct {
+	AutoRetireSeconds types.Int64  `tfsdk:"auto_retire_seconds"`
+	State             types.String `tfsdk:"state"`
+}
+
+type DataprimeResultCountRuleConditionModel struct {
+	CountThreshold types.Int64  `tfsdk:"count_threshold"`
+	Expression     types.String `tfsdk:"expression"`
+}
+
+type AlertDefOverrideModel struct {
+	Priority types.String `tfsdk:"priority"`
+}
+
+type DataprimeResultCountRuleModel struct {
+	Condition *DataprimeResultCountRuleConditionModel `tfsdk:"condition"`
+	Override  *AlertDefOverrideModel                  `tfsdk:"override"`
+}
+
+type DataprimeResultCountTypeModel struct {
+	DataprimeQuery                   *DataprimeAlertQueryModel `tfsdk:"dataprime_query"`
+	EffectiveEvaluationPeriodMinutes types.Int32               `tfsdk:"effective_evaluation_period_minutes"`
+	EvaluationDelayMs                types.Int32               `tfsdk:"custom_evaluation_delay"`
+	NoDataPolicy                     types.Object              `tfsdk:"no_data_policy"`
+	Operator                         types.String              `tfsdk:"operator"`
+	Rules                            types.List                `tfsdk:"rules"`
+	TimeframeMinutes                 types.Int32               `tfsdk:"timeframe_minutes"`
+}
+
+type AlertDefTypeDefinitionModel struct {
+	DataprimeResultCount      *DataprimeResultCountTypeModel      `tfsdk:"dataprime_result_count"`
+	DataprimeThreshold        *DataprimeThresholdTypeModel        `tfsdk:"dataprime_threshold"`
+	Flow                      *FlowTypeModel                      `tfsdk:"flow"`
+	LogsAnomaly               *LogsAnomalyTypeModel               `tfsdk:"logs_anomaly"`
+	LogsImmediate             *LogsImmediateTypeModel             `tfsdk:"logs_immediate"`
+	LogsNewValue              *LogsNewValueTypeModel              `tfsdk:"logs_new_value"`
+	LogsRatioThreshold        *LogsRatioThresholdTypeModel        `tfsdk:"logs_ratio_threshold"`
+	LogsThreshold             *LogsThresholdTypeModel             `tfsdk:"logs_threshold"`
+	LogsTimeRelativeThreshold *LogsTimeRelativeThresholdTypeModel `tfsdk:"logs_time_relative_threshold"`
+	LogsUniqueCount           *LogsUniqueCountTypeModel           `tfsdk:"logs_unique_count"`
+	MetricAnomaly             *MetricAnomalyTypeModel             `tfsdk:"metric_anomaly"`
+	MetricThreshold           *MetricThresholdTypeModel           `tfsdk:"metric_threshold"`
+	OllyWatcher               *OllyWatcherTypeModel               `tfsdk:"olly_watcher"`
+	SloThreshold              *SloThresholdTypeModel              `tfsdk:"slo_threshold"`
+	TracingImmediate          *TracingImmediateTypeModel          `tfsdk:"tracing_immediate"`
+	TracingThreshold          *TracingThresholdTypeModel          `tfsdk:"tracing_threshold"`
+}
+
+type DataprimeThresholdRuleConditionModel struct {
+	Operator         types.String  `tfsdk:"operator"`
+	TargetExpression types.String  `tfsdk:"target_expression"`
+	Threshold        types.Float64 `tfsdk:"threshold"`
+}
+
+type DataprimeThresholdRuleModel struct {
+	Condition *DataprimeThresholdRuleConditionModel `tfsdk:"condition"`
+	Override  *AlertDefOverrideModel                `tfsdk:"override"`
+}
+
+type DataprimeThresholdTypeModel struct {
+	DataprimeQuery                   *DataprimeAlertQueryModel `tfsdk:"dataprime_query"`
+	EffectiveEvaluationPeriodMinutes types.Int32               `tfsdk:"effective_evaluation_period_minutes"`
+	EvaluationDelayMs                types.Int32               `tfsdk:"custom_evaluation_delay"`
+	NoDataPolicy                     types.Object              `tfsdk:"no_data_policy"`
+	Rules                            types.List                `tfsdk:"rules"`
+	TimeframeMinutes                 types.Int32               `tfsdk:"timeframe_minutes"`
+}
+
+type PeriodicScheduleModel struct {
+	EvaluationPeriodMinutes types.Int32 `tfsdk:"evaluation_period_minutes"`
+}
+
+type EvaluationScheduleModel struct {
+	Periodic *PeriodicScheduleModel `tfsdk:"periodic"`
 }
 
 type FlowStagesGroupsAlertDefsModel struct {
@@ -432,6 +449,12 @@ type AlertDefNotificationGroupModel struct {
 	GroupByKeys  types.List               `tfsdk:"group_by_keys"`
 	Router       *NotificationRouterModel `tfsdk:"router"`
 	Webhooks     types.Set                `tfsdk:"webhooks_settings"`
+}
+
+type OllyWatcherTypeModel struct {
+	Environments types.Set          `tfsdk:"environments"`
+	NoDataPolicy *NoDataPolicyModel `tfsdk:"no_data_policy"`
+	Services     types.Set          `tfsdk:"services"`
 }
 
 type TimeDurationModel struct {

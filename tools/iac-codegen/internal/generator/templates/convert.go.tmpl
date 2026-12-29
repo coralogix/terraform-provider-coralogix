@@ -3076,6 +3076,12 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	out.{{.Model}} = flattenNamedInts{{.Collection}}(ctx, {{$p}}, {{.Src}}, map[{{.SDKType}}]string{ {{- range .ValueNames}}{{.Number}}: {{printf "%q" .Name}}, {{end -}} }, diags)
 {{- else if eq .Conv "scalarmap"}}
 	out.{{.Model}} = flattenScalarMap(ctx, {{.ElemType}}, {{if eq .SDKType "float32"}}widenFloat32Map({{.Src}}){{else}}{{.Src}}{{end}}, diags)
+	{{- if .ReadEmptyAsNull}}
+	// The API returns an empty map for a map that the request did not send.
+	if len({{.Src}}) == 0 {
+		out.{{.Model}} = types.MapNull({{.ElemType}})
+	}
+	{{- end}}
 {{- else if eq .Conv "uint64"}}
 	out.{{.Model}} = flattenUint64({{$p}}, {{$v}}, diags)
 	{{- template "readZeroAsNull" .}}
@@ -3259,8 +3265,20 @@ func flattenScalarMap[T any](ctx context.Context, elem attr.Type, v map[string]T
 	{{- else}}
 	out.{{.Model}} = flattenStringMap(ctx, {{.Src}}, diags)
 	{{- end}}
+	{{- if .ReadEmptyAsNull}}
+	// The API returns an empty map for a map that the request did not send.
+	if len({{.Src}}) == 0 {
+		out.{{.Model}} = types.MapNull(types.StringType)
+	}
+	{{- end}}
 {{- else if eq .Conv "uint64map"}}
 	out.{{.Model}} = flattenUint64Map(ctx, {{$p}}, {{.Src}}, diags)
+	{{- if .ReadEmptyAsNull}}
+	// The API returns an empty map for a map that the request did not send.
+	if len({{.Src}}) == 0 {
+		out.{{.Model}} = types.MapNull(types.Int64Type)
+	}
+	{{- end}}
 {{- else if eq .Conv "objectmap"}}
 	out.{{.Model}} = types.MapNull(types.ObjectType{AttrTypes: {{.Object.AttrTypesFunc}}()})
 	{{- if .ReadEmptyAsNull}}

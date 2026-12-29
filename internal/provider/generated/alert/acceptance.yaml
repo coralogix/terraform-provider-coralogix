@@ -1,8 +1,8 @@
 # What the generated acceptance test needs for coralogix_alert, besides the schema.
 #
-# The test makes one alert of the analytics_result_count type: the generator sets the first arm of a
-# oneOf group in the alphabetical order of the attributes. The test tenant has the analytics preview
-# enabled. Its minimal config leaves out count_threshold, so the test checks the declared default 0.
+# The test makes one alert of the dataprime_result_count type: the generator sets the first arm of a
+# oneOf group in the alphabetical order of the attributes. The test tenant has the DataPrime alert
+# types enabled. Its minimal config leaves out count_threshold, so the test checks the declared default 0.
 # Flow needs other alerts, and the other types, the notification center destinations, and the schedule need objects of the tenant
 # (connectors, presets, data sets, SLOs) or an alert of another type: the handwritten acceptance
 # tests cover them.
@@ -14,10 +14,6 @@ values:
   type_definition.logs_anomaly.rules[].condition.minimum_threshold: "2"
 
 skip:
-  # The upgrade test makes the first arm with provider 3.24.0, which cannot apply this one: it does
-  # not expect the group_by and use_rows_as_permutations values that the API derives from the query.
-  # skipTests would drop the upgrade tests instead; the handwritten acceptance tests cover this arm.
-  - type_definition.analytics_threshold
   # An alert that refers to other alerts.
   - type_definition.flow
   # The labels of an alert are limited per tenant, and a tenant at the limit refuses the alert.
@@ -60,6 +56,14 @@ maxElements:
   type_definition.metric_anomaly.rules: 1
   type_definition.metric_threshold.rules: 1
   type_definition.tracing_threshold.rules: 1
+
+# The API refuses two rules of a DataPrime threshold alert with the same priority.
+distinct:
+  - type_definition.dataprime_threshold.rules[].override.priority
+
+# The API takes an evaluation schedule only on the DataPrime alert types.
+onlyWithChoices:
+  evaluation_schedule: [dataprime_result_count, dataprime_threshold]
 
 # The SLO alert needs an SLO of the tenant (the API answers 500 "Failed Getting SLO definition").
 skipChoices:

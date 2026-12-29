@@ -1,7 +1,6 @@
 resource: Dashboard
 mode: existing
 markdownDescription: "Coralogix Custom Dashboard. For more info please review - https://coralogix.com/docs/user-guides/custom-dashboards/introduction/."
-enumValuesInDescription: true
 typeName: dashboard
 readEmptyAs: "null"
 schema:

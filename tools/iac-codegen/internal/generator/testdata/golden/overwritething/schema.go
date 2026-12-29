@@ -63,7 +63,7 @@ func Schema() schema.Schema {
 						},
 						"priority": schema.StringAttribute{
 							Optional:            true,
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"high\" \"low\"].",
 						},
 						"names": schema.SetAttribute{
 							Optional:    true,

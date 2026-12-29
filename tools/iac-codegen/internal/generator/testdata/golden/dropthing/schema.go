@@ -35,7 +35,7 @@ func Schema() schema.Schema {
 						},
 						"mode": schema.StringAttribute{
 							Optional:            true,
-							MarkdownDescription: "",
+							MarkdownDescription: "Valid values: [\"fast\" \"slow\" \"unspecified\"].",
 						},
 					},
 				},

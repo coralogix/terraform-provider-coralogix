@@ -267,7 +267,7 @@ func (s *accSynth) armPicks(attrs []*tfAttr, key string, mode accMode, top bool)
 		if a.OneOfGroup == "" || a.Required || taken[a.OneOfGroup] || !s.include(a, attrKey, mode, top) || s.skippedArm(a) || refused(a) || !s.canMake(a, attrKey, mode) {
 			continue
 		}
-		g := s.gain(a, attrKey)
+		g := s.gain(a, attrKey) + s.gatedGain(a)
 		if !s.cov[s.armKey(a, attrKey)] {
 			g += sweepArmWeight
 		}
@@ -643,7 +643,7 @@ func (s *accSynth) sweepElements(a *tfAttr, tfPath, key string, mode accMode) (s
 	for n := 0; n < limit; n++ {
 		s.element = n
 		before := len(s.cov)
-		snapshot, extra := maps.Clone(s.cov), s.extra
+		snapshot, arms, extra := maps.Clone(s.cov), maps.Clone(s.armsTaken), s.extra
 		path := tfPath + "." + strconv.Itoa(n)
 		if a.Kind == "SetNested" {
 			path = tfPath + ".*" // the position of a set element is not known: the check finds it by its values
@@ -654,9 +654,10 @@ func (s *accSynth) sweepElements(a *tfAttr, tfPath, key string, mode accMode) (s
 		}
 		if n > 0 && (len(s.cov) == before || s.extra >= maxStepElements) {
 			// This element sets nothing new, or the step has enough elements. Its HCL is dropped, so
-			// what it marked as set (also in the lists below it) goes back: a later step sets it.
+			// what it marked as set (also in the lists below it) goes back: a later step sets it. So do
+			// the arms that it took, which onlyWithChoices reads.
 			restoreCoverage(s.cov, snapshot)
-			s.extra = extra
+			s.armsTaken, s.extra = arms, extra
 			break
 		}
 		if n > 0 {
