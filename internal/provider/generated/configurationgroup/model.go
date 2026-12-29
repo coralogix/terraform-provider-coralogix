@@ -39,6 +39,7 @@ type RemoteConfigurationModel struct {
 }
 
 type PresetConfigurationFamilyModel struct {
+	AgentSelectorOverride types.Map    `tfsdk:"agent_selector_override"`
 	ChartName             types.String `tfsdk:"chart_name"`
 	ChartVersion          types.String `tfsdk:"chart_version"`
 	CollectorVersion      types.String `tfsdk:"collector_version"`

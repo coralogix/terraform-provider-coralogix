@@ -504,6 +504,7 @@ func expandPresetConfigurationFamilyCreate(ctx context.Context, p path.Path, m *
 		return nil
 	}
 	out := &fleet_manager_configuration_groups.PresetConfigurationFamilyCreate{}
+	out.AgentSelectorOverride = expandStringMap[string](ctx, p.AtName("agent_selector_override"), m.AgentSelectorOverride, diags)
 	out.ChartName = valueOf(expandEnumMapped(p.AtName("chart_name"), m.ChartName, chartNameToAPI, diags))
 	out.ChartVersion = valueOf(expandString(m.ChartVersion))
 	out.IntegrationVersion = expandString(m.IntegrationVersion)
@@ -635,6 +636,7 @@ func expandPresetConfigurationFamilyUpdate(ctx context.Context, p path.Path, m *
 		return nil
 	}
 	out := &fleet_manager_configuration_groups.PresetConfigurationFamilyUpdate{}
+	out.AgentSelectorOverride = expandStringMap[string](ctx, p.AtName("agent_selector_override"), m.AgentSelectorOverride, diags)
 	out.ChartName = expandEnumMapped(p.AtName("chart_name"), m.ChartName, chartNameToAPI, diags)
 	out.ChartVersion = expandString(m.ChartVersion)
 	out.IntegrationVersion = expandString(m.IntegrationVersion)
@@ -762,6 +764,11 @@ func flattenPresetConfigurationFamily(ctx context.Context, p path.Path, v *fleet
 		return nil
 	}
 	out := &PresetConfigurationFamilyModel{}
+	out.AgentSelectorOverride = flattenStringMap(ctx, v.AgentSelectorOverride, diags)
+	// The API returns an empty map for a map that the request did not send.
+	if len(v.AgentSelectorOverride) == 0 {
+		out.AgentSelectorOverride = types.MapNull(types.StringType)
+	}
 	out.ChartName = flattenEnumMapped(p.AtName("chart_name"), &v.ChartName, chartNameFromAPI, diags)
 	out.ChartVersion = types.StringPointerValue(&v.ChartVersion)
 	out.CollectorVersion = types.StringPointerValue(&v.CollectorVersion)

@@ -135,6 +135,7 @@ Required:
 
 Optional:
 
+- `agent_selector_override` (Map of String) Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{"cx.cluster.name":"production-eu2"}`.
 - `integration_version` (String) Version of the observability features format used for this configuration family.
 - `metadata` (Map of String) Environment setup values for the configuration template, such as ClusterName, KubernetesRunningOn, ApplicationName, or SubsystemName. Example: `{"ClusterName":"production-eu2"}`.
 
