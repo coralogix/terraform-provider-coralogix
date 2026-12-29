@@ -87,6 +87,11 @@ func Schema() schema.Schema {
 					"preset": schema.SingleNestedAttribute{
 						Optional: true,
 						Attributes: map[string]schema.Attribute{
+							"agent_selector_override": schema.MapAttribute{
+								Optional:            true,
+								ElementType:         types.StringType,
+								MarkdownDescription: "Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{\"cx.cluster.name\":\"production-eu2\"}`.",
+							},
 							"chart_name": schema.StringAttribute{
 								Required: true,
 								Validators: []validator.String{

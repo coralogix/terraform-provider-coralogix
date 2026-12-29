@@ -41,6 +41,7 @@ var apiFields = map[string]string{
 	"family.id":                                          "ConfigurationFamily.id",
 	"family.last_activated_at":                           "ConfigurationFamily.lastActivatedAt",
 	"family.preset":                                      "ConfigurationFamily.preset",
+	"family.preset.agent_selector_override":              "PresetConfigurationFamily.agentSelectorOverride",
 	"family.preset.chart_name":                           "PresetConfigurationFamily.chartName",
 	"family.preset.chart_version":                        "PresetConfigurationFamily.chartVersion",
 	"family.preset.collector_version":                    "PresetConfigurationFamily.collectorVersion",
@@ -131,6 +132,7 @@ const fullConfig = `resource "coralogix_configuration_group" "test" {
     active = false
     description = "@{run}-description"
     preset = {
+      agent_selector_override = { key = "@{run}-agent_selector_override" }
       chart_name = "chart_name_otel_integration"
       chart_version = "0.0.353"
       integration_version = "0.9.0"
@@ -177,6 +179,7 @@ const updatedConfig = `resource "coralogix_configuration_group" "test" {
     active = false
     description = "@{run}-description-updated"
     preset = {
+      agent_selector_override = { key = "@{run}-agent_selector_override-updated" }
       chart_name = "chart_name_otel_integration"
       chart_version = "0.0.353"
       integration_version = "0.9.0"
@@ -270,6 +273,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "description", resourceAddress, "description"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.active", resourceAddress, "family.active"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.description", resourceAddress, "family.description"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.agent_selector_override.key", resourceAddress, "family.preset.agent_selector_override.key"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.chart_name", resourceAddress, "family.preset.chart_name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.chart_version", resourceAddress, "family.preset.chart_version"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "family.preset.integration_version", resourceAddress, "family.preset.integration_version"),
@@ -286,6 +290,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.active", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.agent_selector_override.key", render(run, "@{run}-agent_selector_override")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),
@@ -302,6 +307,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.active", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.description", render(run, "@{run}-description-updated")),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.agent_selector_override.key", render(run, "@{run}-agent_selector_override-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),
@@ -448,6 +454,7 @@ const variant1Config = `resource "coralogix_configuration_group" "test" {
     active = false
     description = "@{run}-description"
     preset = {
+      agent_selector_override = { key = "@{run}-agent_selector_override" }
       chart_name = "chart_name_otel_integration"
       chart_version = "0.0.353"
       integration_version = "0.9.0"
@@ -492,6 +499,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "description", render(run, "@{run}-description")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.active", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.description", render(run, "@{run}-description")),
+		resource.TestCheckResourceAttr(resourceAddress, "family.preset.agent_selector_override.key", render(run, "@{run}-agent_selector_override")),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_name", "chart_name_otel_integration"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.chart_version", "0.0.353"),
 		resource.TestCheckResourceAttr(resourceAddress, "family.preset.integration_version", "0.9.0"),

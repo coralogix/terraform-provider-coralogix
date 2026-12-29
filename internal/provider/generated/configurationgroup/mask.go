@@ -42,6 +42,7 @@ var maskFields = []*maskNode{
 		{attr: "active", api: "active", serverDefault: false},
 		{attr: "description", api: "description", serverDefault: false},
 		{attr: "preset", api: "preset", serverDefault: false, children: []*maskNode{
+			{attr: "agent_selector_override", api: "agentSelectorOverride", serverDefault: false},
 			{attr: "chart_name", api: "chartName", serverDefault: false},
 			{attr: "chart_version", api: "chartVersion", serverDefault: false},
 			{attr: "integration_version", api: "integrationVersion", serverDefault: false},

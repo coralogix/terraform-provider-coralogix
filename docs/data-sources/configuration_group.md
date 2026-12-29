@@ -67,6 +67,7 @@ Read-Only:
 
 Read-Only:
 
+- `agent_selector_override` (Map of String) Agent attributes that replace the generated agent selector on every remote configuration of this preset. Can be empty even when an override set outside this API is in use; remoteConfigurations[].agentSelector always shows the selector in use, and a configuration without it matches all agents. Example: `{"cx.cluster.name":"production-eu2"}`.
 - `chart_name` (String) Configuration template type: `chart_name_otel_integration` for Kubernetes, `chart_name_otel_ecs_ec2` for ECS on EC2, or `chart_name_otel_linux_standalone`, `chart_name_otel_windows_standalone`, or `chart_name_otel_macos_standalone` for hosts.
 - `chart_version` (String) Configuration template version. It determines the OTel Collector version, the generated collector configuration, and which integrationVersion values are supported. Unsupported versions are rejected.
 - `collector_version` (String) OTel Collector semantic version Coralogix derived from chartVersion, without a leading v prefix.
