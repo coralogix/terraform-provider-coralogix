@@ -46,7 +46,7 @@ var apiFields = map[string]string{
 	"annotations.source.built_in.environments.values":                              "EventFilter.values",
 	"annotations.source.built_in.environments.values.values":                       "EventFilter.Values.values",
 	"annotations.source.built_in.environments.variable_name":                       "EventFilter.variableName",
-	"annotations.source.built_in.include_events_without_service_or_env":            "BuiltInSource.includeEventsWithoutServiceOrEnv",
+	"annotations.source.built_in.include_global_events":                            "BuiltInSource.includeGlobalEvents",
 	"annotations.source.built_in.match_mode":                                       "BuiltInSource.matchMode",
 	"annotations.source.built_in.services":                                         "BuiltInSource.services",
 	"annotations.source.built_in.services.values":                                  "EventFilter.values",
@@ -2240,7 +2240,7 @@ const fullConfig = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -2458,7 +2458,7 @@ const updatedConfig = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values-updated"]
             }
           }
-          include_events_without_service_or_env = false
+          include_global_events = false
           match_mode = "all"
           services = {
             values = {
@@ -2766,7 +2766,7 @@ func dataSourceChecks() resource.TestCheckFunc {
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.enabled", resourceAddress, "annotations.0.enabled"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.name", resourceAddress, "annotations.0.name"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.environments.values.values.#", resourceAddress, "annotations.0.source.built_in.environments.values.values.#"),
-		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env"),
+		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.include_global_events", resourceAddress, "annotations.0.source.built_in.include_global_events"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.match_mode", resourceAddress, "annotations.0.source.built_in.match_mode"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.services.values.values.#", resourceAddress, "annotations.0.source.built_in.services.values.values.#"),
 		resource.TestCheckResourceAttrPair(dataSourceAddress, "annotations.0.source.built_in.type", resourceAddress, "annotations.0.source.built_in.type"),
@@ -2871,7 +2871,7 @@ func fullChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -2976,7 +2976,7 @@ func updatedChecks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name-updated")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "false"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "false"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -3570,7 +3570,7 @@ const variant1Config = `resource "coralogix_dashboard" "test" {
           environments = {
             variable_name = "@{run}-variable_name-7"
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "exact"
           services = {
             variable_name = "@{run}-variable_name-7"
@@ -5839,7 +5839,7 @@ func variant1Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.name", render(run, "@{run}-name-7")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.environments.variable_name", render(run, "@{run}-variable_name-7")),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.match_mode", "exact"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.services.variable_name", render(run, "@{run}-variable_name-7")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.6.source.built_in.type", "custom_events"),
@@ -7495,7 +7495,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "partial"
           services = {
             values = {
@@ -7981,7 +7981,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -8889,7 +8889,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.name", render(run, "@{run}-name-3")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.match_mode", "partial"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.2.source.built_in.type", "deployments"),
@@ -9105,7 +9105,7 @@ func variant2Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -9427,7 +9427,7 @@ const variant3Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -10543,7 +10543,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -11679,7 +11679,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -12353,7 +12353,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -12934,7 +12934,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -13543,7 +13543,7 @@ func variant3Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -13918,7 +13918,7 @@ const variant4Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -14295,7 +14295,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -14800,7 +14800,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -15735,7 +15735,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -15929,7 +15929,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -16183,7 +16183,7 @@ func variant4Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -16721,7 +16721,7 @@ const variant5Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -17834,7 +17834,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -19041,7 +19041,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -20121,7 +20121,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -20743,7 +20743,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -21395,7 +21395,7 @@ func variant5Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -22007,7 +22007,7 @@ const variant6Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -23065,7 +23065,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -24134,7 +24134,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -25543,7 +25543,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -26133,7 +26133,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -26718,7 +26718,7 @@ func variant6Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -27526,7 +27526,7 @@ const variant7Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -29399,7 +29399,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -30695,7 +30695,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -31904,7 +31904,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -32921,7 +32921,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -33657,7 +33657,7 @@ func variant7Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -34315,7 +34315,7 @@ const variant8Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -35379,7 +35379,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -36517,7 +36517,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -37656,7 +37656,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -38230,7 +38230,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -38845,7 +38845,7 @@ func variant8Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),
@@ -39487,7 +39487,7 @@ const variant9Config = `resource "coralogix_dashboard" "test" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -40991,7 +40991,7 @@ resource "coralogix_dashboard" "test_2" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -42200,7 +42200,7 @@ resource "coralogix_dashboard" "test_3" {
               values = ["@{run}-values"]
             }
           }
-          include_events_without_service_or_env = true
+          include_global_events = true
           match_mode = "all"
           services = {
             values = {
@@ -43932,7 +43932,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress, "annotations.0.source.built_in.type", "deployments"),
@@ -44805,7 +44805,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_2", "annotations.0.source.built_in.type", "deployments"),
@@ -45441,7 +45441,7 @@ func variant9Checks(run string) resource.TestCheckFunc {
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.enabled", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.name", render(run, "@{run}-name")),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.environments.values.values.#", "1"),
-		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_events_without_service_or_env", "true"),
+		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.include_global_events", "true"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.match_mode", "all"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.services.values.values.#", "1"),
 		resource.TestCheckResourceAttr(resourceAddress+"_3", "annotations.0.source.built_in.type", "deployments"),

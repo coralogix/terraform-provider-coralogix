@@ -3606,7 +3606,7 @@ func expandBuiltInSource(ctx context.Context, p path.Path, m *BuiltInSourceModel
 	}
 	out := &dashboard_service.BuiltInSource{}
 	out.Environments = expandEventFilter(ctx, p.AtName("environments"), m.Environments, diags)
-	out.IncludeEventsWithoutServiceOrEnv = expandBool(m.IncludeEventsWithoutServiceOrEnv)
+	out.IncludeGlobalEvents = expandBool(m.IncludeGlobalEvents)
 	out.MatchMode = expandEnumMapped(p.AtName("match_mode"), m.MatchMode, matchModeToAPI, diags)
 	out.Services = expandEventFilter(ctx, p.AtName("services"), m.Services, diags)
 	out.Type = valueOf(expandEnumMapped(p.AtName("type"), m.Type, builtInAnnotationTypeToAPI, diags))
@@ -3619,7 +3619,7 @@ func flattenBuiltInSource(ctx context.Context, p path.Path, v *dashboard_service
 	}
 	out := &BuiltInSourceModel{}
 	out.Environments = flattenEventFilter(ctx, p.AtName("environments"), v.Environments, diags)
-	out.IncludeEventsWithoutServiceOrEnv = types.BoolPointerValue(v.IncludeEventsWithoutServiceOrEnv)
+	out.IncludeGlobalEvents = types.BoolPointerValue(v.IncludeGlobalEvents)
 	out.MatchMode = flattenEnumMapped(p.AtName("match_mode"), v.MatchMode, matchModeFromAPI, diags)
 	out.Services = flattenEventFilter(ctx, p.AtName("services"), v.Services, diags)
 	out.Type = flattenEnumMapped(p.AtName("type"), &v.Type, builtInAnnotationTypeFromAPI, diags)
@@ -3628,11 +3628,11 @@ func flattenBuiltInSource(ctx context.Context, p path.Path, v *dashboard_service
 
 func builtInSourceAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"environments":                          types.ObjectType{AttrTypes: eventFilterAttrTypes()},
-		"include_events_without_service_or_env": types.BoolType,
-		"match_mode":                            types.StringType,
-		"services":                              types.ObjectType{AttrTypes: eventFilterAttrTypes()},
-		"type":                                  types.StringType,
+		"environments":          types.ObjectType{AttrTypes: eventFilterAttrTypes()},
+		"include_global_events": types.BoolType,
+		"match_mode":            types.StringType,
+		"services":              types.ObjectType{AttrTypes: eventFilterAttrTypes()},
+		"type":                  types.StringType,
 	}
 }
 
