@@ -1,5 +1,7 @@
 # Unreleased
 
+# Release 3.38.0
+
 #### resource/coralogix_group
 - DOCS: `display_name` now documents the characters the groups API rejects (`<`, `>`, `&`, `"`, `'`, `` ` `` and control characters U+0000 to U+001F, U+007F to U+009F), and that the rule applies only on create and rename.
 
