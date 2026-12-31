@@ -48,6 +48,8 @@ resource "coralogix_saved_heatmap" "example" {
 ### Required
 
 - `app_name` (String) Name of the RUM application the heatmap belongs to, as it appears in Coralogix.
+
+The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the heatmap doesn't match any session.
 - `mode` (String) Kind of heatmap visualization for the page.
 - `name` (String) Heatmap display name.
 - `time_range` (Attributes) Heatmap time range. (see [below for nested schema](#nestedatt--time_range))
@@ -57,13 +59,17 @@ resource "coralogix_saved_heatmap" "example" {
 
 - `action_name_filter` (String) Which clicks the heatmap includes. The default is `ACTION_NAME_FILTER_ALL_CLICKS`.
 - `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
-- `snapshot_id` (String) ID of the page snapshot the heatmap illustrates, as set in Coralogix. When omitted, the heatmap has no snapshot.
+- `snapshot_id` (String) ID of the page snapshot the heatmap is drawn over. Snapshots are the page screenshots captured by Session Replay, as selected in Coralogix. See [Heatmaps](https://coralogix.com/docs/user-guides/product-analytics/heatmaps/).
+
+When omitted, the heatmap is not tied to a snapshot.
 
 ### Read-Only
 
 - `created_at` (String) When the heatmap was created. Set by Coralogix.
 - `id` (String) Unique heatmap ID, set by Coralogix.
-- `owner` (String) Email of the user who created the heatmap. Set by Coralogix. When omitted, the heatmap was saved before owners were recorded.
+- `owner` (String) User who created the heatmap: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.
+
+When omitted, the heatmap has no recorded owner.
 - `updated_at` (String) When the heatmap was last updated, including updates made in Coralogix. Set by Coralogix.
 - `version` (Number) Heatmap version, set by Coralogix.
 
@@ -76,14 +82,14 @@ Optional:
 
 - `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
-- `relative_minutes` (String) Number of minutes back from now.
+- `relative_minutes` (String) Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.
 
 <a id="nestedatt--time_range--fixed"></a>
 ### Nested Schema for `time_range.fixed`
 
 Required:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.
 - `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
 
 
@@ -103,7 +109,7 @@ Optional:
 Required:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>

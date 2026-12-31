@@ -1,5 +1,14 @@
 # Unreleased
 
+#### resource/coralogix_saved_pathway
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261229093222-40524d1fcfc7`.
+
+#### resource/coralogix_saved_heatmap
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261229093222-40524d1fcfc7`.
+
+#### resource/coralogix_saved_funnel
+- CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261229093222-40524d1fcfc7`.
+
 # Release 3.38.0
 
 #### resource/coralogix_group
