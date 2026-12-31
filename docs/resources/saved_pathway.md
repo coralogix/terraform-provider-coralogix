@@ -48,6 +48,8 @@ resource "coralogix_saved_pathway" "example" {
 ### Required
 
 - `app_name` (String) Name of the RUM application the pathway belongs to, as it appears in Coralogix.
+
+The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the pathway doesn't match any session.
 - `name` (String) Pathway display name.
 - `time_range` (Attributes) Pathway time range. (see [below for nested schema](#nestedatt--time_range))
 - `view` (String) Page the paths are traced from, specified by its path, such as `/cart`.
@@ -63,7 +65,9 @@ resource "coralogix_saved_pathway" "example" {
 
 - `created_at` (String) When the pathway was created. Set by Coralogix.
 - `id` (String) Unique pathway ID, set by Coralogix.
-- `owner` (String) Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.
+- `owner` (String) User who created the pathway: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.
+
+When omitted, the pathway has no recorded owner.
 - `updated_at` (String) When the pathway was last updated, including updates made in Coralogix. Set by Coralogix.
 - `version` (Number) Pathway version, set by Coralogix.
 
@@ -76,14 +80,14 @@ Optional:
 
 - `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
-- `relative_minutes` (String) Number of minutes back from now.
+- `relative_minutes` (String) Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.
 
 <a id="nestedatt--time_range--fixed"></a>
 ### Nested Schema for `time_range.fixed`
 
 Required:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.
 - `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
 
 
@@ -103,7 +107,7 @@ Optional:
 Required:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>

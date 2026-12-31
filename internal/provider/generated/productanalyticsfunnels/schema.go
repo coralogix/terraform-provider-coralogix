@@ -35,7 +35,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				MarkdownDescription: "Name of the RUM application the funnel belongs to, as it appears in Coralogix.",
+				MarkdownDescription: "Name of the RUM application the funnel belongs to, as it appears in Coralogix.\n\nThe app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the funnel doesn't match any session.",
 			},
 			"breakdown": schema.SingleNestedAttribute{
 				Optional: true,
@@ -163,7 +163,7 @@ func Schema() schema.Schema {
 																		},
 																		"value": schema.BoolAttribute{
 																			Required:            true,
-																			MarkdownDescription: "Value of `field` by which to filter.",
+																			MarkdownDescription: "Value that `field` must have to match.",
 																		},
 																	},
 																	MarkdownDescription: "Boolean field with the value the action must have.",
@@ -296,7 +296,7 @@ func Schema() schema.Schema {
 																		},
 																		"value": schema.BoolAttribute{
 																			Required:            true,
-																			MarkdownDescription: "Value of `field` by which to filter.",
+																			MarkdownDescription: "Value that `field` must have to match.",
 																		},
 																	},
 																	MarkdownDescription: "Boolean field with the value it must have.",
@@ -425,7 +425,7 @@ func Schema() schema.Schema {
 																MarkdownDescription: "Values to match. This can't be empty.",
 															},
 														},
-														MarkdownDescription: "Condition on the page name. When omitted, matches any page view.",
+														MarkdownDescription: "Condition on the page path, such as `/cart`. When omitted, matches any page view.",
 													},
 												},
 												MarkdownDescription: "Page visit.",
@@ -454,7 +454,7 @@ func Schema() schema.Schema {
 										stringvalidator.LengthBetween(1, 1024),
 										stringvalidator.RegexMatches(regexp.MustCompile(`^[\s\S]*\S[\s\S]*$`), ""),
 									},
-									MarkdownDescription: "Unique step ID as specified in the request.\n\nSteps saved in Coralogix read as `s1`, `s2`, and so on, by position.",
+									MarkdownDescription: "Step ID, as specified in the request. Two steps of one funnel can't share the same ID.\n\nA step saved in Coralogix without an ID reads as `s1`, `s2`, and so on, by its position in the funnel.",
 								},
 							},
 						},
@@ -482,7 +482,7 @@ func Schema() schema.Schema {
 								},
 								"value": schema.BoolAttribute{
 									Required:            true,
-									MarkdownDescription: "Value of `field` by which to filter.",
+									MarkdownDescription: "Value that `field` must have to match.",
 								},
 							},
 							MarkdownDescription: "Boolean field with the value it must have.",
@@ -606,7 +606,7 @@ func Schema() schema.Schema {
 			},
 			"owner": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.",
+				MarkdownDescription: "User who created the funnel: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.\n\nWhen omitted, the funnel has no recorded owner.",
 			},
 			"time_range": schema.SingleNestedAttribute{
 				Required: true,
@@ -630,7 +630,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
+								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.",
 							},
 							"to_timestamp_ms": schema.StringAttribute{
 								Required: true,
@@ -649,7 +649,7 @@ func Schema() schema.Schema {
 							stringvalidator.LengthBetween(1, 20),
 							stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 						},
-						MarkdownDescription: "Number of minutes back from now.",
+						MarkdownDescription: "Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.",
 					},
 				},
 				MarkdownDescription: "Funnel time range.",

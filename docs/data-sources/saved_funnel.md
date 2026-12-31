@@ -36,12 +36,16 @@ data "coralogix_saved_funnel" "example" {
 ### Read-Only
 
 - `app_name` (String) Name of the RUM application the funnel belongs to, as it appears in Coralogix.
+
+The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the funnel doesn't match any session.
 - `breakdown` (Attributes) Funnel breakdown by session dimension. When omitted, the funnel has no breakdown. (see [below for nested schema](#nestedatt--breakdown))
 - `created_at` (String) When the funnel was created. Set by Coralogix.
 - `definition` (Attributes) Funnel mode, conversion window, and steps. (see [below for nested schema](#nestedatt--definition))
 - `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
 - `name` (String) Funnel display name.
-- `owner` (String) Email of the user who created the funnel. Set by Coralogix. When omitted, the funnel was saved before owners were recorded.
+- `owner` (String) User who created the funnel: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.
+
+When omitted, the funnel has no recorded owner.
 - `time_range` (Attributes) Funnel time range. (see [below for nested schema](#nestedatt--time_range))
 - `updated_at` (String) When the funnel was last updated, including updates made in Coralogix. Set by Coralogix.
 - `version` (Number) Funnel version, set by Coralogix.
@@ -77,9 +81,9 @@ Read-Only:
 
 - `conditions` (Attributes Set) Step conditions, with an OR relationship between them. This can't be empty. (see [below for nested schema](#nestedatt--definition--steps--conditions))
 - `label` (String) Step display label. When empty, the step has no label.
-- `step_id` (String) Unique step ID as specified in the request.
+- `step_id` (String) Step ID, as specified in the request. Two steps of one funnel can't share the same ID.
 
-Steps saved in Coralogix read as `s1`, `s2`, and so on, by position.
+A step saved in Coralogix without an ID reads as `s1`, `s2`, and so on, by its position in the funnel.
 
 <a id="nestedatt--definition--steps--conditions"></a>
 ### Nested Schema for `definition.steps.conditions`
@@ -133,7 +137,7 @@ Read-Only:
 Read-Only:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--definition--steps--conditions--action--filters--numeric_filter"></a>
@@ -190,7 +194,7 @@ Read-Only:
 Read-Only:
 
 - `filters` (Attributes Set) Filters that narrow this page view condition only, with an AND relationship between them. When empty, no additional filtering applies. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--filters))
-- `name` (Attributes) Condition on the page name. When omitted, matches any page view. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--name))
+- `name` (Attributes) Condition on the page path, such as `/cart`. When omitted, matches any page view. (see [below for nested schema](#nestedatt--definition--steps--conditions--view--name))
 
 <a id="nestedatt--definition--steps--conditions--view--filters"></a>
 ### Nested Schema for `definition.steps.conditions.view.filters`
@@ -207,7 +211,7 @@ Read-Only:
 Read-Only:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--definition--steps--conditions--view--filters--numeric_filter"></a>
@@ -285,7 +289,7 @@ Read-Only:
 Read-Only:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>
@@ -342,12 +346,12 @@ Read-Only:
 
 - `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
-- `relative_minutes` (String) Number of minutes back from now.
+- `relative_minutes` (String) Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.
 
 <a id="nestedatt--time_range--fixed"></a>
 ### Nested Schema for `time_range.fixed`
 
 Read-Only:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.
 - `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.

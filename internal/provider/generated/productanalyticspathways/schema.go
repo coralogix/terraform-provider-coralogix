@@ -34,7 +34,7 @@ func Schema() schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				MarkdownDescription: "Name of the RUM application the pathway belongs to, as it appears in Coralogix.",
+				MarkdownDescription: "Name of the RUM application the pathway belongs to, as it appears in Coralogix.\n\nThe app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the pathway doesn't match any session.",
 			},
 			"created_at": schema.StringAttribute{
 				Computed:            true,
@@ -70,7 +70,7 @@ func Schema() schema.Schema {
 								},
 								"value": schema.BoolAttribute{
 									Required:            true,
-									MarkdownDescription: "Value of `field` by which to filter.",
+									MarkdownDescription: "Value that `field` must have to match.",
 								},
 							},
 							MarkdownDescription: "Boolean field with the value it must have.",
@@ -194,7 +194,7 @@ func Schema() schema.Schema {
 			},
 			"owner": schema.StringAttribute{
 				Computed:            true,
-				MarkdownDescription: "Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.",
+				MarkdownDescription: "User who created the pathway: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.\n\nWhen omitted, the pathway has no recorded owner.",
 			},
 			"pages_count": schema.Int32Attribute{
 				Optional: true,
@@ -229,7 +229,7 @@ func Schema() schema.Schema {
 									stringvalidator.LengthBetween(1, 20),
 									stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 								},
-								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.",
+								MarkdownDescription: "Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.",
 							},
 							"to_timestamp_ms": schema.StringAttribute{
 								Required: true,
@@ -248,7 +248,7 @@ func Schema() schema.Schema {
 							stringvalidator.LengthBetween(1, 20),
 							stringvalidator.RegexMatches(regexp.MustCompile(`^[1-9][0-9]{0,18}$`), ""),
 						},
-						MarkdownDescription: "Number of minutes back from now.",
+						MarkdownDescription: "Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.",
 					},
 				},
 				MarkdownDescription: "Pathway time range.",

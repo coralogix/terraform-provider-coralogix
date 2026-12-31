@@ -36,11 +36,15 @@ data "coralogix_saved_pathway" "example" {
 ### Read-Only
 
 - `app_name` (String) Name of the RUM application the pathway belongs to, as it appears in Coralogix.
+
+The app name isn't verified against the team's apps. An app name that matches none is stored as it appears in the request, and the pathway doesn't match any session.
 - `created_at` (String) When the pathway was created. Set by Coralogix.
 - `direction` (String) Whether the paths show the pages after or before `view`. The default is `PATHWAY_DIRECTION_AFTER`.
 - `filters` (Attributes Set) Session filters, with an AND relationship between them. When empty, no session filtering applies. (see [below for nested schema](#nestedatt--filters))
 - `name` (String) Pathway display name.
-- `owner` (String) Email of the user who created the pathway. Set by Coralogix. When omitted, the pathway was saved before owners were recorded.
+- `owner` (String) User who created the pathway: their name where Coralogix has one on record, and their user ID otherwise. Set by Coralogix.
+
+When omitted, the pathway has no recorded owner.
 - `pages_count` (Number) Number of pages after or before `view` in each path. The default is 5.
 - `time_range` (Attributes) Pathway time range. (see [below for nested schema](#nestedatt--time_range))
 - `top_n` (Number) Number of paths shown, most common first. The default is 20.
@@ -65,7 +69,7 @@ Read-Only:
 Read-Only:
 
 - `field` (String) Boolean field to filter on.
-- `value` (Boolean) Value of `field` by which to filter.
+- `value` (Boolean) Value that `field` must have to match.
 
 
 <a id="nestedatt--filters--numeric_filter"></a>
@@ -122,12 +126,12 @@ Read-Only:
 
 - `calendar` (String) Named calendar window.
 - `fixed` (Attributes) Absolute time range between two timestamps. (see [below for nested schema](#nestedatt--time_range--fixed))
-- `relative_minutes` (String) Number of minutes back from now.
+- `relative_minutes` (String) Number of minutes back from the moment the saved funnel, pathway, or heatmap is opened.
 
 <a id="nestedatt--time_range--fixed"></a>
 ### Nested Schema for `time_range.fixed`
 
 Read-Only:
 
-- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range.
+- `from_timestamp_ms` (String) Start of the range, in Unix milliseconds. Events that occurred at or after this time are in range. Must be earlier than `toTimestampMs`.
 - `to_timestamp_ms` (String) End of the range, in Unix milliseconds. Events at exactly this time or later are not in range.
