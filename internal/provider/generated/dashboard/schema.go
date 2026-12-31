@@ -106,8 +106,22 @@ func Schema() schema.Schema {
 							MarkdownDescription: "Unique identifier.",
 						},
 						"name": schema.StringAttribute{
-							Required:            true,
-							MarkdownDescription: "Display name.",
+							Optional:            true,
+							MarkdownDescription: "Display name. Required with `source`. On an annotation with `reference`, it only labels the link when the referenced annotation cannot be found.",
+						},
+						"reference": schema.SingleNestedAttribute{
+							Optional: true,
+							Attributes: map[string]schema.Attribute{
+								"annotation_id": schema.StringAttribute{
+									Required:            true,
+									MarkdownDescription: "Annotation ID within the referenced dashboard.",
+								},
+								"dashboard_id": schema.StringAttribute{
+									Required:            true,
+									MarkdownDescription: "ID of the dashboard that defines the referenced annotation (21-char NanoIds). It must be another dashboard than the one that holds this reference; a reference to the same dashboard is rejected.",
+								},
+							},
+							MarkdownDescription: "Reference to an annotation defined on another dashboard. An annotation has either `source` or `reference`: a request that sets both, or neither, is rejected. When set, the definition is resolved from the source; the id, the enabled flag and the widget scope are kept on this dashboard, and the name may be kept to label the link when the source cannot be resolved.",
 						},
 						"scope": schema.SingleNestedAttribute{
 							Optional: true,
@@ -135,11 +149,77 @@ func Schema() schema.Schema {
 							MarkdownDescription: "Widget scope.",
 						},
 						"source": schema.SingleNestedAttribute{
-							Required: true,
+							Optional: true,
 							Validators: []validator.Object{
-								oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"dataprime", "event_recurrence", "logs", "manual", "metrics", "spans"}, Required: true}}},
+								oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"built_in", "dataprime", "event_recurrence", "logs", "manual", "metrics", "spans"}, Required: true}}},
 							},
 							Attributes: map[string]schema.Attribute{
+								"built_in": schema.SingleNestedAttribute{
+									Optional: true,
+									Attributes: map[string]schema.Attribute{
+										"environments": schema.SingleNestedAttribute{
+											Optional: true,
+											Validators: []validator.Object{
+												oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"values", "variable_name"}, Required: true}}},
+											},
+											Attributes: map[string]schema.Attribute{
+												"values": schema.SingleNestedAttribute{
+													Optional: true,
+													Attributes: map[string]schema.Attribute{
+														"values": schema.SetAttribute{
+															Required:            true,
+															ElementType:         types.StringType,
+															MarkdownDescription: "The values, at least one. Order and duplicates do not matter. Reads return the values as saved; they are never expanded to the values currently found in events.",
+														},
+													},
+													MarkdownDescription: "Show events whose field is one of these values. To filter nothing, leave the filter unset instead.",
+												},
+												"variable_name": schema.StringAttribute{
+													Optional:            true,
+													MarkdownDescription: "Name of a dashboard variable, without the `$`, whose current selection is used as the values, so the annotation follows the dashboard. If the variable does not exist on the dashboard, is unset or has all values selected, no filter applies to this field and the dashboard reports the missing variable.",
+												},
+											},
+											MarkdownDescription: "Environment filter of this annotation. Unset means no environment filter.",
+										},
+										"include_global_events": schema.BoolAttribute{
+											Optional:            true,
+											MarkdownDescription: "Whether to also show events that carry neither a service nor an environment under `exact` and `partial`. `all` always shows them. Defaults to false.",
+										},
+										"match_mode": schema.StringAttribute{
+											Optional:            true,
+											MarkdownDescription: "How the `services` and `environments` filters narrow the events. `all`: no filtering, every event in the time range. `exact`: the event matches every field the annotation filters on. `partial`: the event matches at least one of them. `unspecified` behaves as `exact`.",
+										},
+										"services": schema.SingleNestedAttribute{
+											Optional: true,
+											Validators: []validator.Object{
+												oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"values", "variable_name"}, Required: true}}},
+											},
+											Attributes: map[string]schema.Attribute{
+												"values": schema.SingleNestedAttribute{
+													Optional: true,
+													Attributes: map[string]schema.Attribute{
+														"values": schema.SetAttribute{
+															Required:            true,
+															ElementType:         types.StringType,
+															MarkdownDescription: "The values, at least one. Order and duplicates do not matter. Reads return the values as saved; they are never expanded to the values currently found in events.",
+														},
+													},
+													MarkdownDescription: "Show events whose field is one of these values. To filter nothing, leave the filter unset instead.",
+												},
+												"variable_name": schema.StringAttribute{
+													Optional:            true,
+													MarkdownDescription: "Name of a dashboard variable, without the `$`, whose current selection is used as the values, so the annotation follows the dashboard. If the variable does not exist on the dashboard, is unset or has all values selected, no filter applies to this field and the dashboard reports the missing variable.",
+												},
+											},
+											MarkdownDescription: "Service filter of this annotation. Unset means no service filter.",
+										},
+										"type": schema.StringAttribute{
+											Required:            true,
+											MarkdownDescription: "Built-in annotation type: `deployments` or `custom_events`.",
+										},
+									},
+									MarkdownDescription: "Built-in annotation, narrowed by its own service and environment filters, not by the dashboard's filters. It stores no query.",
+								},
 								"dataprime": schema.SingleNestedAttribute{
 									Optional: true,
 									Attributes: map[string]schema.Attribute{
@@ -933,6 +1013,9 @@ func Schema() schema.Schema {
 							},
 							MarkdownDescription: "Source.",
 						},
+					},
+					Validators: []validator.Object{
+						oneOfArmsValidator{Groups: []oneOfArmGroup{{Arms: []string{"reference", "source"}, Required: true}}},
 					},
 				},
 				MarkdownDescription: "A list of annotations that can be used within the dashboard's visualizations",

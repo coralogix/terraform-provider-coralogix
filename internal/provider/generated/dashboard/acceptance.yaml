@@ -142,6 +142,9 @@ skip:
   - variables_v2[].id
   # A widget has a definition or a reference to a widget of another dashboard, not both.
   - layout.sections[].rows[].widgets[].reference
+  # An annotation has a source or a reference to an annotation of another dashboard. The sweep of the
+  # generated test cannot keep exactly one of them set: the handwritten test covers the reference.
+  - annotations[].reference
   - layout.sections[].id
   - layout.sections[].rows[].id
   - layout.sections[].rows[].widgets[].id

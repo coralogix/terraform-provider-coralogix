@@ -35,6 +35,7 @@
 - DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
 
 #### resource/coralogix_dashboard
+- FEAT: Add `annotations.reference`, a link to an annotation of another dashboard, and `annotations.source.built_in`, the built-in deployments and custom events annotations. `annotations.name` is optional on an annotation with `reference`.
 - FEAT: Add `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.keypath`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.field.scope`, `layout.sections.rows.widgets.definition.dynamic.visualization.table.settings.column_sort.order_direction` from the API contract of Management SDK `v1.9.4-0.20261222135219-44be98956639`.
 - DOCS: List the Terraform values of every enum attribute. Some descriptions named only the API values, which the provider rejects.
 - CHORE: Regenerate from the API contract of Management SDK `v1.9.4-0.20261223142852-c45f1a4234c8`.

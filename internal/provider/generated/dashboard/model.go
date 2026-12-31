@@ -37,6 +37,11 @@ type DashboardTimeFrameModel struct {
 	Relative          *DashboardTimeFrameRelativeModel `tfsdk:"relative"`
 }
 
+type AnnotationReferenceModel struct {
+	AnnotationId types.String `tfsdk:"annotation_id"`
+	DashboardId  types.String `tfsdk:"dashboard_id"`
+}
+
 type AnnotationWidgetScopeAllWidgetsModel struct {
 }
 
@@ -47,6 +52,23 @@ type AnnotationWidgetScopeSpecificWidgetsModel struct {
 type AnnotationWidgetScopeModel struct {
 	AllWidgets      *AnnotationWidgetScopeAllWidgetsModel      `tfsdk:"all_widgets"`
 	SpecificWidgets *AnnotationWidgetScopeSpecificWidgetsModel `tfsdk:"specific_widgets"`
+}
+
+type EventFilterValuesModel struct {
+	Values types.Set `tfsdk:"values"`
+}
+
+type EventFilterModel struct {
+	Values       *EventFilterValuesModel `tfsdk:"values"`
+	VariableName types.String            `tfsdk:"variable_name"`
+}
+
+type BuiltInSourceModel struct {
+	Environments        *EventFilterModel `tfsdk:"environments"`
+	IncludeGlobalEvents types.Bool        `tfsdk:"include_global_events"`
+	MatchMode           types.String      `tfsdk:"match_mode"`
+	Services            *EventFilterModel `tfsdk:"services"`
+	Type                types.String      `tfsdk:"type"`
 }
 
 type ObservationFieldModel struct {
@@ -225,6 +247,7 @@ type SpansSourceModel struct {
 }
 
 type AnnotationSourceModel struct {
+	BuiltIn         *BuiltInSourceModel         `tfsdk:"built_in"`
 	Dataprime       *DataprimeSourceModel       `tfsdk:"dataprime"`
 	EventRecurrence *EventRecurrenceSourceModel `tfsdk:"event_recurrence"`
 	Logs            *LogsSourceModel            `tfsdk:"logs"`
@@ -239,6 +262,7 @@ type AnnotationModel struct {
 	Enabled     types.Bool                  `tfsdk:"enabled"`
 	Id          types.String                `tfsdk:"id"`
 	Name        types.String                `tfsdk:"name"`
+	Reference   *AnnotationReferenceModel   `tfsdk:"reference"`
 	Scope       *AnnotationWidgetScopeModel `tfsdk:"scope"`
 	Source      *AnnotationSourceModel      `tfsdk:"source"`
 }

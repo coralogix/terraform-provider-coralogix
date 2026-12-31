@@ -1362,6 +1362,128 @@ resource "coralogix_dashboard" "test" {
 `, sourceName, consumerName)
 }
 
+func TestAccCoralogixResourceDashboardAnnotationReference(t *testing.T) {
+	sourceName := dashboardOpenAPIFixtureName(t.Name() + "-source")
+	consumerName := dashboardOpenAPIFixtureName(t.Name() + "-consumer")
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckDashboardDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCoralogixResourceDashboardAnnotationReference(sourceName, consumerName, true),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr("coralogix_dashboard.source", "annotations.0.source.built_in.type", "deployments"),
+					resource.TestCheckResourceAttrPair(
+						dashboardResourceName, "annotations.0.reference.dashboard_id",
+						"coralogix_dashboard.source", "id",
+					),
+					resource.TestCheckResourceAttrPair(
+						dashboardResourceName, "annotations.0.reference.annotation_id",
+						"coralogix_dashboard.source", "annotations.0.id",
+					),
+					resource.TestCheckResourceAttr(dashboardResourceName, "annotations.0.enabled", "true"),
+					resource.TestCheckNoResourceAttr(dashboardResourceName, "annotations.0.source"),
+					resource.TestCheckNoResourceAttr(dashboardResourceName, "annotations.0.name"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			testAccDashboardImportStep(),
+			{
+				Config: testAccCoralogixResourceDashboardAnnotationReference(sourceName, consumerName, false),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(dashboardResourceName, "annotations.0.enabled", "false"),
+					resource.TestCheckResourceAttrSet(dashboardResourceName, "annotations.0.reference.annotation_id"),
+				),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(dashboardResourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+		},
+	})
+}
+
+func testAccCoralogixResourceDashboardAnnotationReference(sourceName, consumerName string, enabled bool) string {
+	return fmt.Sprintf(`resource "coralogix_dashboard" "source" {
+  name        = %q
+  description = "source dashboard for annotation reference"
+  time_frame = {
+    relative = {
+      duration = "seconds:900"
+    }
+  }
+  layout = {
+    sections = [{
+      rows = [{
+        height = 19
+        widgets = [{
+          definition = {
+            markdown = {
+              markdown_text = "annotated widget"
+            }
+          }
+        }]
+      }]
+    }]
+  }
+  annotations = [{
+    name = "Deployments"
+    source = {
+      built_in = {
+        type       = "deployments"
+        match_mode = "exact"
+        services = {
+          values = {
+            values = ["frontend"]
+          }
+        }
+      }
+    }
+  }]
+}
+
+resource "coralogix_dashboard" "test" {
+  name        = %q
+  description = "consumer dashboard with annotation reference"
+  time_frame = {
+    relative = {
+      duration = "seconds:900"
+    }
+  }
+  layout = {
+    sections = [{
+      rows = [{
+        height = 19
+        widgets = [{
+          definition = {
+            markdown = {
+              markdown_text = "annotated widget"
+            }
+          }
+        }]
+      }]
+    }]
+  }
+  annotations = [{
+    enabled = %t
+    reference = {
+      dashboard_id  = coralogix_dashboard.source.id
+      annotation_id = coralogix_dashboard.source.annotations[0].id
+    }
+  }]
+}
+`, sourceName, consumerName, enabled)
+}
+
 func TestAccCoralogixResourceDashboardGaugeWidgetThresholdType(t *testing.T) {
 	name := dashboardOpenAPIFixtureName(t.Name())
 	resource.ParallelTest(t, resource.TestCase{
